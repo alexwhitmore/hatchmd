@@ -79,6 +79,7 @@ In `.hatch/site.json`, next to the usual fields. Publish shows them under Docs.
 | `variants` | Folder names that are versions of the same pages, default first, like `["Radix UI", "Base UI"]`. |
 | `image` | A picture in the vault that link previews on X, Slack and iMessage show for every page without its own cover. 1200 by 630 pixels fits everywhere. Needs `url`, since previews need a full address. |
 | `languages` | Languages the site is written in, default first, like `["en", "ja"]`. See Translations. |
+| `words` | The site's own words (On this page, Search) by language, keyed by the English word. See The site's own words. |
 | `favicon` | A picture in the vault for the browser tab. Falls back to the logo, then to the site's first letter in its accent color. `false` for none. |
 | `css` | A CSS file in the vault, loaded after the theme. |
 | `footer` | `{ links: [{ label, url }], credit }`. `credit: false` leaves out Made with Hatch. |
@@ -90,7 +91,7 @@ When Hatch saves `.hatch/site.json` it starts it with `"$schema": "./site.schema
 
 ## Translations
 
-Set `languages` in `.hatch/site.json`, default first: `["en", "ja", "de"]`. Then write each translation as a note beside the original, with the language before `.md`:
+Type the language codes in Publish > Site > Languages, default first (`en, ja, de`), or set `languages` in `.hatch/site.json`: `["en", "ja", "de"]`. Under the field, Publish shows how many pages each language has translated. Then write each translation as a note beside the original, with the language before `.md`:
 
 ```
 Docs/
@@ -105,9 +106,19 @@ Or keep each language in a folder named for it at the top of the published folde
 - A page with no translation yet shows the original, so no link breaks. Search engines are asked to skip that copy and pointed to the original, and it stays out of the sitemap.
 - Every page sets its `lang`, lists its other languages for search engines (`hreflang`, when `url` is set), and has a language menu in the header beside the light and dark switch.
 - Each language gets its own search, `llms.txt`, `llms-full.txt` and Markdown copies.
-- With one language, or none, nothing changes, and a note named `Install.ja.md` is an ordinary page.
+- With only English, or no languages set, nothing changes, and a note named `Install.ja.md` is an ordinary page.
 
-The words Hatch adds around a page (Search, On this page, Previous and Next) are in English for now.
+### The site's own words
+
+The words Hatch puts around a page (Search, On this page, Previous, Next, Copy page, Edit this page, Last updated, the search box) follow each page's language. Hatch knows them in Japanese, Chinese (Simplified), Korean, Spanish, French, German, Portuguese, Italian and Russian, and writes Last updated dates the language's way. A note's own text is never changed.
+
+A site in one language other than English needs only that language: `"languages": ["fr"]`. To change a word, or give one in a language Hatch doesn't know, use `words`, keyed by the English word:
+
+```json
+{ "languages": ["en", "ja", "nl"], "words": { "ja": { "On this page": "このページ" }, "nl": { "On this page": "Op deze pagina", "Search": "Zoeken" } } }
+```
+
+`words` with `en` changes the English ones too, on any site.
 
 The idea of a file per language beside the original, and of falling back to it, comes from Fumadocs and Starlight.
 

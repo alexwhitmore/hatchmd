@@ -7,5 +7,17 @@
     "starter": "The demo vault, read with import.meta.glob",
     "plugin-api": "Needs the app's served plugin frame page",
     "plugins": "Built on plugin-api"
+  },
+  "docs": {
+    "ai-sdk": [
+      "mcp.md"
+    ],
+    "mcp": [
+      "agents.md"
+    ],
+    "react": [
+      "webmcp.md",
+      "live.md"
+    ]
   }
 }

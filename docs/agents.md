@@ -21,6 +21,16 @@ This page is for AI agents setting Hatch up for someone: Claude Code, Codex, Cur
 | Move a docs site to Hatch | Run `hatch-migrate`, then follow [Moving a docs site to Hatch](migrate-docs.md) |
 | Add Hatch to their own app | Install the packages, see [React hooks](react.md), [Agent memory with the AI SDK](ai-sdk.md) or [Hatch's shadcn registry](shadcn.md) |
 
+## Add Hatch to an app
+
+Every `@hatchmd` package carries its own docs for the version installed. After installing one, read `node_modules/@hatchmd/<name>/docs/llms.txt` before you write code with it: it lists the package's entries and guides, and the guides sit beside it. Prefer these over the website when the two differ, since the website follows the newest release.
+
+Add a note to the project's `AGENTS.md` (make one if there isn't any) so later sessions do the same:
+
+```md
+Before using a @hatchmd package, read node_modules/@hatchmd/<name>/docs/llms.txt and the guides it links.
+```
+
 ## Connect the MCP server
 
 Ask which folder is their vault, then add the server. For Claude Code:
@@ -51,4 +61,4 @@ The vault needs a `.hatch/site.json` first. The app writes it from Settings, Pub
 
 - After connecting the server, call `vault_guide` and tell the person what it found.
 - After building a site, open the home page and one inner page, and check that the build printed no problems.
-- After installing a package, run the project's own type check and build.
+- After installing a package, check that its `docs/llms.txt` is there, then run the project's own type check and build.

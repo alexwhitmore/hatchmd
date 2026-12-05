@@ -5,6 +5,10 @@ Written by `npx tsx scripts/api-report.ts`. Don't edit by hand: a change here is
 ## @hatchmd/platform
 
 ```ts
+interface CaptureChoice
+  on: boolean
+  hotkey: string
+  taken: boolean
 const CRASH_REPORTS: "privacy:crashReports"
 const crashReportsOn: () => boolean
 function detectOS: () => OS
@@ -34,6 +38,9 @@ interface Platform
   secrets?: { get(name: string): Promise<string | null>; set(name: string, value: string): Promise<void>; remove(name: string): Promise<void>; where?(): Promise<"keychain" | "session">; } | undefined
   agents?: AgentBridge | undefined
   sessions?: SessionsBridge | undefined
+  capture?: { get(): Promise<CaptureChoice>; set(patch: { on?: boolean; hotkey?: string | null; }): Promise<CaptureChoice>; open?(): void; } | undefined
+  onFilesChanged?: ((fn: (path: string) => void) => () => void) | undefined
+  onBeforeFileChange?: ((fn: (path: string) => Promise<void>) => void) | undefined
   privacy?: { get(): Promise<PrivacyChoices>; set(patch: Partial<PrivacyChoices>): Promise<void>; crashReports?(): boolean; } | undefined
 type PlatformKind = (itself)
 interface PrivacyChoices
@@ -58,6 +65,9 @@ interface DesktopBridge
   shown?: (() => void) | undefined
   sessions?: SessionsBridge | undefined
   privacy?: { get(): Promise<platform/index:PrivacyChoices>; set(patch: Partial<platform/index:PrivacyChoices>): Promise<void>; crashReports?(): boolean; } | undefined
+  capture?: { get(): Promise<platform/index:CaptureChoice>; set(patch: { on?: boolean; hotkey?: string | null; }): Promise<platform/index:CaptureChoice>; open?(): void; } | undefined
+  onFilesChanged?: ((fn: (path: string) => void) => () => void) | undefined
+  onBeforeFileChange?: ((fn: (path: string) => Promise<void>) => void) | undefined
   ai?: (AgentBridge & { keys: { get(name: string): Promise<string | null>; set(name: string, value: string): Promise<void>; remove(name: string): Promise<void>; where?(): Promise<"keychain" | "session">; }; }) | undefined
 ```
 

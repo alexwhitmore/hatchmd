@@ -45,7 +45,8 @@
       "@types/node": "^22.10.0",
       "image-size": "^2.0.3",
       "tar": "^8.0.4",
-      "mermaid>katex": "^0.19.1"
+      "mermaid>katex": "^0.19.1",
+      "cross-spawn@7": "^7.1.2"
     }
   }
 }

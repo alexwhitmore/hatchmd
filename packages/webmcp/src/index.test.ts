@@ -9,7 +9,7 @@ function fakeBrowser(failOn?: string) {
   const mc = {
     registerTool(tool: Registered, opts?: { signal?: AbortSignal }) {
       if (tool.name === failOn) throw new Error('refused')
-      if (tools.has(tool.name)) throw new Error('taken')
+      if (tools.has(tool.name)) throw Object.assign(new Error('Duplicate tool name'), { name: 'InvalidStateError' })
       tools.set(tool.name, tool)
       opts?.signal?.addEventListener('abort', () => tools.delete(tool.name))
     },
@@ -55,6 +55,21 @@ describe('registerTools', () => {
     expect(tools.size).toBe(0)
     await expect(registerTools([echo, echo])).rejects.toThrow('Two tools')
     await expect(registerTools([{ ...echo, name: 'has space' }])).rejects.toThrow('not a tool name')
+  })
+
+  it('says which name another script on the page took', async () => {
+    const tools = fakeBrowser()
+    // UI SDK's components register these three on the same page
+    const ui = await registerTools([{ ...echo, name: 'snapshot' }])
+    await expect(registerTools([echo, { ...echo, name: 'snapshot' }])).rejects.toThrow('already has a tool named "snapshot", so none of these tools were added. UI SDK')
+    expect([...tools.keys()]).toEqual(['snapshot'])
+    await expect(
+      registerTools([
+        { ...echo, name: 'echo' },
+        { ...echo, name: 'echo2' },
+      ]),
+    ).resolves.toBeTypeOf('function')
+    ui()
   })
 
   it('asks allow first and reports each call', async () => {

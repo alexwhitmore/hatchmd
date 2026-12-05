@@ -28,6 +28,8 @@ export interface SiteConfig {
    * a published folder. Pages not translated yet show the original (see i18n.ts)
    */
   languages?: string[]
+  /** The site's own words (On this page, Search) in each language, by the English word: `{ "ja": { "On this page": "このページ" } }` (siteWords.ts) */
+  words?: Record<string, Record<string, string>>
   /** The address on the Hatch server this vault publishes to (/s/<hosted>/) */
   hosted?: string
   /** Show a subscribe form for email updates (needs Hatch hosting) */

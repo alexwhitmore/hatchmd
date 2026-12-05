@@ -4,7 +4,8 @@ import { type KeyboardEvent, useEffect, useState } from 'react'
 import { useStore } from '../../store.ts'
 import { Button, IconButton, Keys, SwitchRow } from '../ui.tsx'
 
-const DEFAULT = 'Mod-Shift-Space'
+/** What older shells come with, before they said */
+const OLD_DEFAULT = 'Mod-Shift-Space'
 const TAKEN = 'Another app already uses that shortcut. Pick a different one.'
 
 /**
@@ -28,6 +29,7 @@ export function QuickCapture() {
     })
   }, [capture])
   if (!capture || !choice) return null
+  const DEFAULT = choice.defaultHotkey ?? OLD_DEFAULT
 
   const apply = async (patch: { on?: boolean; hotkey?: string | null }) => {
     try {
@@ -105,6 +107,9 @@ export function QuickCapture() {
             )}
           </li>
         </ul>
+      )}
+      {choice.on && (
+        <p className="h-help h-hotkeys-note">Another app may answer the same shortcut first (1Password, Raycast or Alfred, for example). If the box doesn't open, press a different one here.</p>
       )}
     </>
   )

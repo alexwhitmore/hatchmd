@@ -64,8 +64,8 @@ const front = (fields: Record<string, string | number | boolean | undefined>) =>
     )
     .join('\n')}\n---\n`
 
-/** A table for each tag: the endpoint, then a link to its page */
-const table = (lines: string[]) => (lines.length ? ['| Endpoint | What it does |', '| --- | --- |', ...lines].join('\n') : '')
+/** A list for each tag: a link to each page, then its endpoint. A list wraps on a phone where a table squeezes */
+const table = (lines: string[]) => lines.join('\n')
 
 /** Every page of the reference */
 export function referencePages(spec: Spec, o: ReferenceOptions): ReferencePage[] {
@@ -104,7 +104,7 @@ export function referencePages(spec: Spec, o: ReferenceOptions): ReferencePage[]
       operation,
       text: `${front({ title: r.title, method: r.method.toUpperCase(), openapi: operation, order: i + 1, deprecated: r.op.deprecated || undefined })}\n${body}\n`,
     })
-    linked.push({ tag: r.tag, line: `| \`${operation}\` | [[${path}\\|${r.title.replace(/[[\]|]/g, ' ')}]] |` })
+    linked.push({ tag: r.tag, line: `- [[${path}|${r.title.replace(/[[\]|]/g, ' ')}]] \`${operation}\`` })
   })
   // The overview: what the API is, then every endpoint by tag
   const groups = [

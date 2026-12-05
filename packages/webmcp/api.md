@@ -24,6 +24,7 @@ interface ToolCall
   readOnly: boolean
   consequential: boolean
 function toOutput: (value: unknown) => string
+const UI_SDK_TOOLS: readonly string[]
 interface WebMcpTool
   name: string
   description: string

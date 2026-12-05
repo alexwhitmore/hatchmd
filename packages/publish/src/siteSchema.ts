@@ -52,6 +52,12 @@ const PROPS: Record<keyof SiteConfig, Schema> = {
     description:
       'Languages the site is written in, like ["en", "ja"]. The first is the default. Translations are notes named Guide.ja.md, or the same path under a ja folder at the top of a published folder',
   },
+  words: {
+    type: 'object',
+    additionalProperties: { type: 'object', additionalProperties: { type: 'string' } },
+    description:
+      'The site’s own words (On this page, Search, Previous) in each language, by the English word, like {"ja": {"On this page": "このページ"}}. Hatch knows them in ja, zh, ko, es, fr, de, pt, it and ru',
+  },
   hosted: str('The address on the Hatch server this vault publishes to. Hatch sets it'),
   newsletter: bool('Show a subscribe form for email updates (needs Hatch hosting)'),
   columns: strings('Roadmap sites: the order of status columns'),

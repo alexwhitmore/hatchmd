@@ -12,6 +12,11 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- `@hatchmd/webmcp`: when another script on the page already took a tool's name, `registerTools` says which name and how to fix it. `UI_SDK_TOOLS` lists the names UI SDK's components use. [webmcp.md](webmcp.md#with-ui-sdk) shows Hatch's tools and UI SDK's on one page.
+- `@hatchmd/platform`: `capture` (the desktop's quick capture switch and hotkey, `CaptureChoice`), `onFilesChanged` and `onBeforeFileChange` on `Platform`.
+- Publish settings: Languages, with how many pages each language has translated. `languageName`, `siteLanguages`, `translationOf` and `WORD_LANGUAGES` in `@hatchmd/publish`.
+- Every `@hatchmd` package ships `docs/llms.txt` and its guides, so coding agents read docs for the installed version from `node_modules` ([npm.md](npm.md#docs-for-agents)).
+- Site setting `words`, and the site's own words (Search, On this page, Previous, Copy page, Last updated) in each page's language: Japanese, Chinese, Korean, Spanish, French, German, Portuguese, Italian and Russian built in. A site in one language other than English needs only `languages: ["fr"]` ([docs-sites.md](docs-sites.md#the-sites-own-words)).
 - `@hatch/app/ui`: `InviteLinkField` (Join with an invite link) and `readInviteLink`, for apps built on Hatch. The team app's Sync with a vault and the wiki's Team and sync take an invite link.
 - Site setting `image`: a picture in the vault that link previews show, as a large card, for every page without its own cover or card ([docs-sites.md](docs-sites.md)).
 - Site setting `languages`: sites in more than one language, from translations named `Guide.ja.md` or kept in a `ja/` folder, with a language menu, `hreflang` links and the original shown where a translation is missing ([docs-sites.md](docs-sites.md#translations)). Pages get `sortTitle`.

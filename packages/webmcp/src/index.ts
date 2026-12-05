@@ -111,20 +111,33 @@ export async function registerTools(tools: readonly WebMcpTool[], options: Regis
     if (seen.has(t.name)) throw new Error(`Two tools are named "${t.name}"`)
     seen.add(t.name)
   }
+  let current = ''
   try {
     for (const t of tools) {
       // Taken back while still being added: the ones added so far went with the abort
       if (stop.signal.aborted) return off
+      current = t.name
       await mc.registerTool(toBrowser(t, options), { signal: stop.signal })
     }
   } catch (e) {
     // A batch aborted meanwhile fails quietly: whoever aborted it is registering the next
     if (stop.signal.aborted) return off
     off()
-    throw e
+    throw isDuplicate(e) ? new Error(duplicateMessage(current), { cause: e }) : e
   }
   return off
 }
+
+/** Tool names UI SDK's components register on every page that uses them (vercel-labs/ui, `registerTools` from its agent entry) */
+export const UI_SDK_TOOLS: readonly string[] = ['snapshot', 'query', 'act']
+
+/** Chrome refuses a name another script on the page already took with an InvalidStateError, "Duplicate tool name" */
+const isDuplicate = (e: unknown) => e instanceof Error && (e.name === 'InvalidStateError' || /duplicate/i.test(e.message))
+
+const duplicateMessage = (name: string) =>
+  `Another script on this page already has a tool named "${name}", so none of these tools were added.` +
+  (UI_SDK_TOOLS.includes(name) ? " UI SDK's components use snapshot, query and act." : '') +
+  ' Give yours a name of its own, like "board_add_card".'
 
 /** A tool as the browser takes it: input checked as an object, `allow` asked, the answer made text */
 function toBrowser(t: WebMcpTool, { allow, onCall }: RegisterOptions) {

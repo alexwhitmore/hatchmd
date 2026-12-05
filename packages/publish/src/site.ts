@@ -11,7 +11,7 @@ import { type DocsPart, type SiteConfig, selectNotes } from './config.ts'
 import { llmsTxt, robotsTxt } from './seo.ts'
 import { contentApi } from './api.ts'
 import { apiReference } from './apiReference.ts'
-import { buildLanguages, LANG_CSS, siteLanguages } from './i18n.ts'
+import { buildLanguages, LANG_CSS, needsLanguages, siteLanguages } from './i18n.ts'
 import { emailHtml, esc, type Heading, htmlToText, renderBlocks, type RenderHooks, sectionOf, slugify } from '@hatch/text'
 import { itemKey, mergeItems, ROADMAP_CSS, ROADMAP_JS, roadmapBoard, roadmapEmbed, roadmapFollow, roadmapItemHead, roadmapJson, type RoadmapItem } from './roadmap.ts'
 import { FORMS_CSS, formEmbed, formEmbedPath, formHtml, formsJson, type FormSpec, parseForm } from './forms.ts'
@@ -78,7 +78,7 @@ export async function buildSite(vault: Vault, config: SiteConfig, opts: BuildOpt
   const cache = startCache(opts.cache)
   // API pages from an OpenAPI spec are notes for each build (apiReference.ts). A translated site builds once per language, a live preview the default only (i18n.ts)
   const one = (v: Vault, c: SiteConfig) => apiReference(v, c).then((ref) => withSiteComponents(ref.vault, opts.components, () => buildWith(ref.vault, c, opts, cache.parse)).then(ref.finish))
-  return (opts.only || !siteLanguages(config).length ? one(vault, config) : buildLanguages(vault, config, one)).finally(cache.done)
+  return (opts.only || !needsLanguages(config) ? one(vault, config) : buildLanguages(vault, config, one)).finally(cache.done)
 }
 
 async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, parse: typeof parseDocument): Promise<BuiltSite> {

@@ -94,6 +94,7 @@ interface Job
   questions: string[]
   apply: boolean
 function jobFrom: (fm: Record<string, unknown>, folder: string, url: string, title: string) => publish/careers:Job | null
+function languageName: (code: string) => string
 function mathToMathml: (tex: string, display: boolean) => string
 function migrateDocs: (vault: vault/vault:Vault, files: import/index:InputFile[], opts?: { folder?: string; }) => Promise<publish/migrate:Migration>
 interface Migration
@@ -178,6 +179,7 @@ interface SiteConfig
   theme?: { light?: string; dark?: string; } | undefined
   url?: string | undefined
   languages?: string[] | undefined
+  words?: Record<string, Record<string, string>> | undefined
   hosted?: string | undefined
   newsletter?: boolean | undefined
   columns?: string[] | undefined
@@ -212,6 +214,7 @@ interface SiteConfig
 type SiteDomain = { domain: string; verified: boolean; proof: boolean | null; pointing: boolean | null; checkedAt: number | null; records: { type: "CNAME" | "TXT"; name: string; value: string; }[]; addresses: string[]; }
 type SiteFeatures = { private: boolean; invites: boolean; newsletter: boolean; careers: boolean; domains: boolean; analytics: boolean; notify: boolean; }
 type SiteKind = publish/templates:SiteKind
+function siteLanguages: (config: Pick<publish/config:SiteConfig, "languages">) => string[]
 type SiteNotify = { email: boolean; }
 type SiteStats = { days: { day: string; views: number; visitors: number; }[]; totals: { views: number; visitors: number; }; pages: { path: string; views: number; }[]; referrers: { host: string; views: number; }[]; forms?: { id: string; title: string; views: number; responses: number; }[] | undefined; }
 interface SiteStyle
@@ -290,6 +293,7 @@ type TemplateId = "index" | "hatch" | "quiet" | "essay" | "compact"
 const TEMPLATES: publish/siteStyle:Template[]
 function tocBlock: (headings: readonly text/html:Heading[], variant: Exclude<publish/siteStyle:SiteStyle["toc"], "hide">) => string
 const tocHeadings: (headings: readonly text/html:Heading[]) => text/html:Heading[]
+function translationOf: (path: string, codes: readonly string[], folders: readonly string[]) => { of: string; code: string; } | null
 const TYPE_ROLES: readonly ["title", "h2", "h3", "body", "homeBody", "brand", "tagline", "nav", "label", "meta", "postTitle", "postDesc", "code"]
 type TypeRole = "label" | "title" | "code" | "body" | "h2" | "h3" | "meta" | "nav" | "homeBody" | "brand" | "tagline" | "postTitle" | "postDesc"
 interface TypeStyle
@@ -302,6 +306,7 @@ interface TypeStyle
   case?: "none" | "upper" | "lower" | undefined
   italic?: boolean | undefined
 type Visibility = "public" | "link" | "invite"
+const WORD_LANGUAGES: string[]
 function writeSiteConfig: (vault: vault/vault:Vault, config: publish/config:SiteConfig) => Promise<void>
 ```
 

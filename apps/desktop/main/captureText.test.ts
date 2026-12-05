@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addCapture, addSection, isLocked, sectionCommand, toAccelerator } from './captureText.ts'
+import { addCapture, addSection, CAPTURE_HOTKEY, isLocked, sectionCommand, toAccelerator } from './captureText.ts'
 
 describe('addCapture', () => {
   it('starts a new note with a title', () => {
@@ -72,6 +72,7 @@ describe('sections', () => {
 describe('toAccelerator', () => {
   it('writes Hatch hotkeys for Electron', () => {
     expect(toAccelerator('Mod-Shift-Space')).toBe('CommandOrControl+Shift+Space')
+    expect(toAccelerator(CAPTURE_HOTKEY)).toBe('Alt+Shift+Space')
     expect(toAccelerator('Ctrl-Alt-k')).toBe('Control+Alt+K')
     expect(toAccelerator('Mod-Alt-ArrowUp')).toBe('CommandOrControl+Alt+Up')
     expect(toAccelerator('Mod-Shift--')).toBe('CommandOrControl+Shift+-')

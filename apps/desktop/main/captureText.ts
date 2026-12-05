@@ -6,8 +6,14 @@
 
 /** The note captures go to, at the vault's top */
 export const CAPTURE_NOTE = 'Inbox.md'
-/** Mod is ⌘ on a Mac and Ctrl elsewhere. ⇧⌘Space is free on a new Mac and Ctrl+Shift+Space on Windows and Linux */
-export const CAPTURE_HOTKEY = 'Mod-Shift-Space'
+/**
+ * ⌥⇧Space (Alt+Shift+Space on Windows and Linux). Common apps claim the
+ * neighbours: ⌘Space Spotlight or Raycast, ⌥Space ChatGPT, Alfred and Raycast,
+ * ⇧⌘Space 1Password, ⌃Space and ⌃⌥Space Things and input sources, and
+ * ⌃⌥ is VoiceOver's own key pair. ⇧⌘Space and Ctrl+Shift+Space were the first
+ * choice until 1Password answered instead.
+ */
+export const CAPTURE_HOTKEY = 'Alt-Shift-Space'
 /** Longest capture kept, in characters: a pasted chat answer fits, a whole book doesn't */
 export const CAPTURE_MAX = 100_000
 

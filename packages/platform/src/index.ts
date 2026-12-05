@@ -94,7 +94,7 @@ export interface Platform {
    */
   capture?: {
     get(): Promise<CaptureChoice>
-    /** A hotkey as Hatch writes it ("Mod-Shift-Space"), null for the one it comes with. `taken` comes back true when another app holds it */
+    /** A hotkey as Hatch writes it ("Alt-Shift-Space"), null for the one it comes with. `taken` comes back true when another app holds it */
     set(patch: { on?: boolean; hotkey?: string | null }): Promise<CaptureChoice>
     /** Open the capture box now, as the shortcut does */
     open?(): void
@@ -121,6 +121,8 @@ export interface CaptureChoice {
   hotkey: string
   /** Another app holds the shortcut, so it does nothing in Hatch */
   taken: boolean
+  /** The shortcut it comes with. Missing in older shells */
+  defaultHotkey?: string
 }
 
 /**

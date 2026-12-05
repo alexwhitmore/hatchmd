@@ -69,6 +69,37 @@ Good tools, from what we found writing these:
 - **Annotate honestly.** `readOnlyHint` only if nothing changes, `untrustedContentHint` on anything people wrote, `consequentialHint` on anything that can't be undone.
 - **All or nothing.** `registerTools` registers a batch at once and takes it all back if one fails, so the agent never sees half a workflow.
 
+## With UI SDK
+
+[UI SDK](https://ui-sdk.dev) (Vercel's library of component behaviors) gives the browser's agent three tools for its components: `snapshot` lists the controls on screen with their values and actions, `query` lists a control's choices, and `act` sets values and presses buttons. Hatch's tools work on the vault, including notes that aren't open. The two kinds go on the same page side by side, so an agent can fill a form from your notes: search the vault with Hatch's tools, then set the fields with UI SDK's.
+
+```ts
+import { createAgent, registerTools as registerPageTools } from '@ui-sdk/react/agent'
+import { registerTools } from '@hatchmd/webmcp'
+
+const agent = createAgent()
+registerPageTools(agent, { allow: (step) => !step.confirm })
+await registerTools(vaultTools, { allow: (call) => !call.consequential })
+```
+
+Each library asks its own `allow` for its own tools. Checked on 2026-12-05 in Chromium with WebMCP and `@ui-sdk/react` 0.1.0-beta.24: the browser listed all five tools, `act` set a Select and an input, and `search_notes` and `read_note` answered from the vault, each through its own `allow`.
+
+Don't name your own tools `snapshot`, `query` or `act` on a page with UI SDK. The browser refuses a name that's already taken, and `registerTools` then takes the whole batch back and says which name clashed (`UI_SDK_TOOLS` lists the three).
+
+When the model runs on your server with the [AI SDK](ai-sdk.md), give it both kinds in one call. Hatch's tools run on the server; UI SDK's `agentTools` have no `execute`, so the browser runs them and sends the result back:
+
+```ts
+import { hatchTools } from '@hatchmd/ai-sdk'
+import { agentTools } from '@ui-sdk/react/agent'
+import { jsonSchema, tool, type JSONSchema7 } from 'ai'
+
+const hatch = await hatchTools({ fs, readOnly: true })
+const page = Object.fromEntries(agentTools.map(({ name, description, inputSchema }) => [name, tool({ description, inputSchema: jsonSchema(inputSchema as JSONSchema7) })]))
+// streamText({ ..., instructions: hatch.instructions, tools: { ...hatch.tools, ...page } })
+```
+
+The browser side runs each call with `agent[toolName](input)` in `useChat`'s `onToolCall`, as UI SDK's guide to running the model on your server shows.
+
 ## The benchmark
 
 `bench/webmcp` runs the same task in Hatch with Claude Code three ways: the usual browser tools (Playwright MCP) in a browser without WebMCP, the same browser tools in a browser with it (Playwright MCP then lists the page's tools too, as `webmcp_<name>`), and only Hatch's WebMCP tools. The task: make a note with a checklist in a folder, add a link to it at the end of another note, and switch to the dark theme. Every run starts from a fresh vault and is checked against the files afterwards.

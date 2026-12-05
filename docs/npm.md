@@ -24,6 +24,11 @@ npm needs a token with publish rights to the scope. Either sign in with `npm log
 - Its dependencies stay imports. Hatch's own are pinned to the release version.
 - `bin` entries (`hatch-mcp`, `hatch-site`, `hatch-migrate`) run with plain Node.
 - The MIT license and the package's `README.md`, when it has one.
+- `docs/llms.txt` and the package's guides, for coding agents. See below.
+
+## Docs for agents
+
+Each package ships `docs/llms.txt`: its name, description and version, the import path of every entry, its guides, then its README. The guides are copied beside it: `docs/<name>.md` when there is one, plus any listed for the package under `docs` in `scripts/publish.json` (React ships the WebMCP and live editing guides too). An agent reads them from `node_modules`, so it works from docs for the version installed rather than the website's newest. Links to a shipped guide stay relative; every other relative link points at the repository, so none leads nowhere. [agents.md](agents.md) tells agents to read it.
 
 `@hatch/editor` keeps its own build (`scripts/build-editor-package.ts`): one bundle with Hatch's packages inside, plus its stylesheets. See `packages/editor/README.md`.
 

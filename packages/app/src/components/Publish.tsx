@@ -14,6 +14,7 @@ import { Icon } from './Icon.tsx'
 import { Button, Confirm, Segmented, SwitchRow } from './ui.tsx'
 import { rememberSiteKind } from './Sites.tsx'
 import { DocsSettings } from './DocsSettings.tsx'
+import { LanguagesField } from './LanguagesField.tsx'
 import { SiteLook } from './SiteLook.tsx'
 import { SiteDomainSettings } from './SiteDomain.tsx'
 import { SiteContentApi } from './SiteContentApi.tsx'
@@ -275,6 +276,7 @@ export function PublishSettings() {
           <label htmlFor={ids.author}>Author</label>
           <input id={ids.author} className="h-input" value={config.author ?? ''} placeholder={user?.name ?? ''} onChange={(e) => update({ author: e.target.value })} />
         </div>
+        <LanguagesField config={config} notes={notes.map((n) => n.path)} update={update} />
       </section>
 
       <section className="h-publish-section" aria-labelledby={`${ids.home}-h`}>

@@ -46,3 +46,5 @@ export {
 export { checkTemplate, pluginLooks, readSiteTemplates, saveSiteTemplate, SITE_TEMPLATES_DIR, templateId } from './siteTemplates.ts'
 export { STYLE_FIELDS, STYLE_GROUPS, fieldRule, fieldValue, styleGuide, type StyleField, type StyleGroup, type StyleKey } from './styleFields.ts'
 export { BLOCK_PARTS, blockChoices, type BlockChoice, tocBlock, tocHeadings } from './siteBlocks.ts'
+export { languageName, siteLanguages, translationOf } from './i18n.ts'
+export { WORD_LANGUAGES } from './siteWords.ts'

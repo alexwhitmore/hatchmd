@@ -17,7 +17,7 @@ import { addCapture, addSection, CAPTURE_HOTKEY, CAPTURE_MAX, CAPTURE_NOTE, isLo
 export interface CaptureSettings {
   /** Off: the shortcut is let go. On unless the person turns it off */
   on?: boolean
-  /** As Hatch writes hotkeys ("Mod-Shift-Space") */
+  /** As Hatch writes hotkeys ("Alt-Shift-Space") */
   hotkey?: string
   /** The section new captures go to in each vault (by its folder), chosen with `# Name` */
   sections?: Record<string, string>
@@ -28,6 +28,8 @@ export interface CaptureState {
   hotkey: string
   /** The shortcut couldn't be taken: another app holds it */
   taken: boolean
+  /** The one it comes with */
+  defaultHotkey: string
 }
 
 /**
@@ -238,7 +240,7 @@ export function registerCapture(ctx: {
   })
 
   // Settings, Hotkeys: the shortcut, from the main window only
-  const state = (): CaptureState => ({ on: settings().on !== false, hotkey: hotkey(), taken })
+  const state = (): CaptureState => ({ on: settings().on !== false, hotkey: hotkey(), taken, defaultHotkey: CAPTURE_HOTKEY })
   ctx.handle('capture:get', () => state())
   // The command in the app's palette
   ctx.handle('capture:open', () => show())

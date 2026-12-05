@@ -507,6 +507,9 @@ span.page-step{opacity:.45;box-shadow:none}
 .kind-docs .prose .table tr>th:first-child{background:var(--h-bg-subtle)}
 /* Code in a cell stays whole (no break inside claude-agent-acp); a wide table scrolls instead */
 .kind-docs .prose .table td code{white-space:nowrap}
+/* On a phone a two-column table (a name and what it does) stacks each row, the name over its text. Wider tables keep
+   room for a few words a column and scroll, rather than squeezing a column to a word a line */
+@media (max-width:640px){.kind-docs .prose .table td{min-width:9em}.kind-docs .prose .table:has(tr>:nth-child(2):last-child):not(:has(tr>:nth-child(3))) :is(table,tbody,tr,td){display:block;min-width:0}.kind-docs .prose .table:has(tr>:nth-child(2):last-child):not(:has(tr>:nth-child(3))) thead{display:none}.kind-docs .prose .table:has(tr>:nth-child(2):last-child):not(:has(tr>:nth-child(3))) td{border:0;padding:0 14px}.kind-docs .prose .table:has(tr>:nth-child(2):last-child):not(:has(tr>:nth-child(3))) td:first-child{padding-top:12px}.kind-docs .prose .table:has(tr>:nth-child(2):last-child):not(:has(tr>:nth-child(3))) td:last-child{padding-bottom:12px}.kind-docs .prose .table:has(tr>:nth-child(2):last-child):not(:has(tr>:nth-child(3))) tr+tr{border-top:1px solid var(--h-border)}}
 .kind-docs .callout{display:block;padding:14px 16px 14px 44px;position:relative;border-radius:var(--h-radius-xl);font-size:15px;line-height:1.65}
 .kind-docs .callout :is(.callout-title,summary){margin:0 0 4px;font-size:15px}
 .kind-docs .callout :is(.callout-title,summary)::before{content:'';position:absolute;left:16px;top:17px;width:16px;height:16px;background:currentColor;-webkit-mask:var(--callout-icon) center/16px no-repeat;mask:var(--callout-icon) center/16px no-repeat}

@@ -2,6 +2,8 @@ import { normalizePath, type NoteMeta, type Vault } from '@hatch/vault'
 import type { SiteConfig } from './config.ts'
 import type { BuiltSite } from './buildTypes.ts'
 import { esc } from '@hatch/text'
+import { hash10 } from './fingerprint.ts'
+import { siteWords, translatePage, translateScript } from './siteWords.ts'
 
 /**
  * Sites in more than one language (site.json `languages`, the first is the default). A translation is a note beside
@@ -27,6 +29,12 @@ export function siteLanguages(config: Pick<SiteConfig, 'languages'>): string[] {
     if (CODE.test(code) && !out.includes(code)) out.push(code)
   }
   return out.length > 1 ? out.slice(0, 30) : []
+}
+
+/** Whether a build goes through buildLanguages: more than one language, one that isn't English, or words of its own */
+export function needsLanguages(config: Pick<SiteConfig, 'languages' | 'words'>): boolean {
+  const first = Array.isArray(config.languages) && typeof config.languages[0] === 'string' ? config.languages[0].trim().toLowerCase() : ''
+  return siteLanguages(config).length > 1 || (CODE.test(first) && first !== 'en' && !first.startsWith('en-')) || !!(config.words && Object.keys(config.words).length)
 }
 
 /** A language's own name for itself, like 日本語 for ja, or its code when the runtime doesn't know it */
@@ -123,12 +131,14 @@ type Built = { code: string; site: BuiltSite; missing: Set<string> }
  * code. `build` is the one-language build (site.ts)
  */
 export async function buildLanguages(vault: Vault, config: SiteConfig, build: (vault: Vault, config: SiteConfig) => Promise<BuiltSite>): Promise<BuiltSite> {
-  const codes = siteLanguages(config)
+  const one = Array.isArray(config.languages) && typeof config.languages[0] === 'string' && CODE.test(config.languages[0].trim()) ? config.languages[0].trim().toLowerCase() : 'en'
+  const codes = siteLanguages(config).length ? siteLanguages(config) : [one]
   const folders = (config.folders ?? []).map(key).filter(Boolean)
   const url = config.url ? (config.url.endsWith('/') ? config.url : `${config.url}/`) : ''
   const builds: Built[] = []
   for (const [i, code] of codes.entries()) {
-    const lv = languageVault(vault, codes, folders, i ? code : null)
+    // One language: nothing to hide or swap, only the site's words to put in it
+    const lv = codes.length > 1 ? languageVault(vault, codes, folders, i ? code : null) : { vault, missing: new Set<string>() }
     const site = await build(lv.vault, { ...config, ...(url ? { url: i ? `${url}${code}/` : url } : {}) })
     builds.push({ code, site, missing: lv.missing })
   }
@@ -144,10 +154,21 @@ export async function buildLanguages(vault: Vault, config: SiteConfig, build: (v
   for (const b of builds) {
     const prefix = b === def ? '' : `${b.code}/`
     const byFile = new Map(b.site.pages.map((p) => [`${p.url}index.html`, p]))
+    const words = siteWords(b.code, config)
+    // Scripts in the language's words, under a name for their new content (fingerprint.ts)
+    const renamed = new Map<string, string>()
+    for (const [file, data] of b.site.files) {
+      if (!words.size || !file.endsWith('.js')) continue
+      const js = enc.encode(translateScript(dec.decode(data), words))
+      const named = /^(.+)\.[0-9a-f]{10}\.js$/.exec(file)
+      const to = named && dec.decode(data) !== dec.decode(js) ? `${named[1]}.${await hash10(js)}.js` : file
+      if (to !== file) renamed.set(file, to)
+      files.set(prefix + to, js)
+    }
     for (const [file, data] of b.site.files) {
       if (b !== def && (file === 'robots.txt' || file === 'api-connect.json' || file === '_headers' || file === '_redirects')) continue
       if (!file.endsWith('.html')) {
-        files.set(prefix + file, data)
+        if (!(words.size && file.endsWith('.js'))) files.set(prefix + file, data)
         continue
       }
       const page = byFile.get(file)
@@ -156,10 +177,11 @@ export async function buildLanguages(vault: Vault, config: SiteConfig, build: (v
       const root = '../'.repeat(depth)
       const links = codes.map((c) => ({ code: c, href: at?.get(c) ?? (c === codes[0] ? '' : `${c}/`) }))
       let html = dec.decode(data)
-      html = html.replace(/<html lang="[^"]*"/, `<html lang="${b.code}"`)
+      html = translatePage(html.replace(/<html lang="[^"]*"/, `<html lang="${b.code}"`), words, b.code)
+      for (const [from, to] of renamed) html = html.replaceAll(`/${from}"`, `/${to}"`).replaceAll(`"${from}"`, `"${to}"`)
       if (html.includes(LANG_MARK)) html = html.replace(LANG_MARK, switcher(b.code, links, root))
       const head: string[] = []
-      if (url && page && !page.noindex) {
+      if (url && page && !page.noindex && codes.length > 1) {
         for (const l of links)
           if (at?.has(l.code) && !(l.code !== codes[0] && builds.find((x) => x.code === l.code)?.missing.has(page.path)))
             head.push(`<link rel="alternate" hreflang="${l.code}" href="${esc(new URL(l.href, url).href)}">`)
@@ -176,7 +198,7 @@ export async function buildLanguages(vault: Vault, config: SiteConfig, build: (v
       for (const p of b.site.pages) pages.push({ ...p, url: prefix + p.url })
     }
   }
-  files.set('lang.js', enc.encode(LANG_JS))
+  if (codes.length > 1) files.set('lang.js', enc.encode(LANG_JS))
   // One sitemap for every language, without the pages that only show the original
   const map = files.get('sitemap.xml')
   if (map) {

@@ -13,6 +13,8 @@
  * (scripts/build-editor-package.ts), with Hatch's packages inside it.
  * Packages in publish.json's skip list need the app's Vite build, so they
  * stay in the repo. Publishing needs an npm token (NPM_TOKEN, or npm login).
+ * Each package also carries docs/llms.txt and its guides, so a coding agent
+ * reads docs that match the installed version from node_modules.
  * Guide: docs/npm.md
  */
 import { execFileSync } from 'node:child_process'
@@ -22,7 +24,14 @@ import { fileURLToPath } from 'node:url'
 import { build, type Plugin } from 'esbuild'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const config = JSON.parse(readFileSync(join(root, 'scripts/publish.json'), 'utf8')) as { scope: string; version: string; repository: string; skip: Record<string, string> }
+const config = JSON.parse(readFileSync(join(root, 'scripts/publish.json'), 'utf8')) as {
+  scope: string
+  version: string
+  repository: string
+  skip: Record<string, string>
+  /** Guides in docs/ shipped with a package, besides docs/<name>.md */
+  docs?: Record<string, string[]>
+}
 const args = process.argv.slice(2)
 const packDir = args.includes('--pack') ? resolve(args[args.indexOf('--pack') + 1] ?? '') : null
 const publish = args.includes('--publish')
@@ -142,6 +151,78 @@ const common = (p: Pkg) => ({
   homepage: config.repository,
 })
 
+/** Headings one level down, so they sit under "## README". Code blocks stay as they are */
+function demote(md: string): string {
+  let fence = false
+  return md
+    .split('\n')
+    .map((line) => {
+      if (/^(```|~~~)/.test(line)) fence = !fence
+      return !fence && /^#{1,5} /.test(line) ? `#${line}` : line
+    })
+    .join('\n')
+}
+
+/** A guide's first heading, or its file name */
+const titleOf = (md: string, file: string) => /^# (.+)$/m.exec(md)?.[1]?.trim() ?? file
+
+/**
+ * Relative links in a Markdown file from `fromDir` (relative to the repo):
+ * a link to a guide shipped beside it stays relative, anything else points at
+ * the repository, so no link in the package leads nowhere.
+ */
+function linksForPackage(md: string, fromDir: string, shipped: Set<string>): string {
+  return md.replace(/(\]\()([^)\s#]+)(#[^)\s]*)?(\s+"[^"]*")?\)/g, (m, open: string, target: string, hash = '', title = '') => {
+    // The repository's own link to a guide shipped here reads the copy beside it
+    const own = `${config.repository}/blob/main/docs/`
+    if (target.startsWith(own) && shipped.has(target.slice(own.length))) return `${open}./${target.slice(own.length)}${hash}${title})`
+    if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('/')) return m
+    const inRepo = relative(root, resolve(root, fromDir, target))
+      .split(sep)
+      .join('/')
+    if (inRepo.startsWith('docs/') && shipped.has(inRepo.slice(5))) return `${open}./${inRepo.slice(5)}${hash}${title})`
+    return `${open}${config.repository}/blob/main/${inRepo}${hash}${title})`
+  })
+}
+
+/**
+ * docs/ in the package: llms.txt (what the package is, its entries, its
+ * guides, then its README) and the guides themselves. An agent pointed at
+ * node_modules/<package>/docs/llms.txt reads docs for the version installed.
+ */
+function agentDocs(dir: string, p: Pkg, dist: string) {
+  const out = join(dist, 'docs')
+  rmSync(out, { recursive: true, force: true })
+  mkdirSync(out, { recursive: true })
+  const guides = [...new Set([`${dir}.md`, ...(config.docs?.[dir] ?? [])])].filter((f) => existsSync(join(root, 'docs', f)))
+  for (const f of config.docs?.[dir] ?? []) if (!existsSync(join(root, 'docs', f))) throw new Error(`publish.json docs for ${dir}: docs/${f} is missing`)
+  const shipped = new Set(guides)
+  const name = scoped(p.name)
+  const lines = [`# ${name}`, '', `> ${p.description ?? ''}`, '', `Version ${config.version}. These docs ship with the package, so they match the version installed.`, '']
+  const entries = Object.keys(p.exports).filter((k) => k !== './types/*')
+  if (entries.length) {
+    lines.push('## Entries', '')
+    for (const k of entries) lines.push(`- \`${k === '.' ? name : `${name}/${k.replace(/^\.\//, '')}`}\``)
+    lines.push('')
+  }
+  if (guides.length) {
+    lines.push('## Guides', '')
+    for (const f of guides) {
+      const md = readFileSync(join(root, 'docs', f), 'utf8')
+      writeFileSync(join(out, f), linksForPackage(md, 'docs', shipped))
+      lines.push(`- [${titleOf(md, f)}](./${f})`)
+    }
+    lines.push('')
+  }
+  const readme = join(root, 'packages', dir, 'README.md')
+  if (existsSync(readme)) {
+    // The README's own title is the package name, already at the top
+    const body = readFileSync(readme, 'utf8').replace(/^# .*\n+/, '')
+    lines.push('## README', '', demote(linksForPackage(body, `packages/${dir}`, shipped)).trimEnd(), '')
+  }
+  writeFileSync(join(out, 'llms.txt'), lines.join('\n'))
+}
+
 // 2. JavaScript and package.json for each
 for (const dir of targets) {
   const p = all.get(dir)!
@@ -215,6 +296,7 @@ for (const dir of targets) {
     if (existsSync(readme)) cpSync(readme, join(dist, 'README.md'))
   }
   writeFileSync(join(dist, 'LICENSE'), license)
+  agentDocs(dir, p, dist)
 }
 
 // 3. Tarballs, or the registry
