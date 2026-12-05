@@ -12,6 +12,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- Site setting `image`: a picture in the vault that link previews show, as a large card, for every page without its own cover or card ([docs-sites.md](docs-sites.md)).
 - Server: `HATCH_SIGNUPS` (`open`, `invite` or `closed`) says who can make an account. The first account can always be made.
 - Docs sites: Publish warns about links to a section a page doesn't have (`[[Guide#Setup]]`).
 - `@hatch/openapi`: reads an OpenAPI 3 or Swagger 2 spec (JSON or YAML) and writes API reference pages as Markdown, with code samples in seven languages.
@@ -32,6 +33,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 - `@hatchmd/highlight`: stays fast on code written to be slow.
 - `@hatchmd/publish`: tag pages work for tags in any script, nested tags and tags with `#`, and tags that differ only in such letters get pages of their own.
 - Plugin API: `vault:write` never writes to dot folders or creates dot files, and an unknown permission in a manifest is an error.
+- Server: a directory (SCIM) linking an account nobody confirmed, on a server without mail or single sign-on, no longer marks its address confirmed.
 - Server: site webhook and SIEM stream secrets are sealed in the database (AES-256-GCM, bound to their site or workspace). Rows saved before are sealed at start-up, so an older server can't sign with them after this one has run.
 - Server: every API request body is limited; `HATCH_MAIL=log` sends nothing in production; live editing ends a socket when its session is signed out or runs out, and bounds the memory rooms hold.
 

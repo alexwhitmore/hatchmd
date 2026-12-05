@@ -77,6 +77,7 @@ In `.hatch/site.json`, next to the usual fields. Publish shows them under Docs.
 | `parts` | The parts around each page: `copyPage`, `pageSteps` (the arrows by the title), `pager`, `toc` and `breadcrumb` (the folders above the title). `false` leaves one out and the page closes up around it. A component name from `.hatch/components` draws it in its place, given `prevTitle`, `prevLink`, `nextTitle`, `nextLink`, `title` and `markdown`. A note's `hide: [pager, toc]` leaves parts out on that page. |
 | `transitions` | `true` cross-fades pages as readers move between them (Settings, Fade between pages). Off by default. Readers who ask their device for less motion never see the fade. |
 | `variants` | Folder names that are versions of the same pages, default first, like `["Radix UI", "Base UI"]`. |
+| `image` | A picture in the vault that link previews on X, Slack and iMessage show for every page without its own cover. 1200 by 630 pixels fits everywhere. Needs `url`, since previews need a full address. |
 | `favicon` | A picture in the vault for the browser tab. Falls back to the logo, then to the site's first letter in its accent color. `false` for none. |
 | `css` | A CSS file in the vault, loaded after the theme. |
 | `footer` | `{ links: [{ label, url }], credit }`. `credit: false` leaves out Made with Hatch. |

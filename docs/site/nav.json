@@ -2,6 +2,7 @@
   "folder": "Hatch docs",
   "home": "site/home.md",
   "homeHtml": "site/home.html",
+  "image": "images/site/og.png",
   "site": {
     "title": "Hatch",
     "url": "https://hatch-docs.pages.dev/",

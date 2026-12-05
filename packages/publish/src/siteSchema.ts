@@ -53,6 +53,7 @@ const PROPS: Record<keyof SiteConfig, Schema> = {
   retention: { type: 'number', minimum: 0, description: 'Careers sites: months to keep candidates after their process ended. 0 keeps them until deleted' },
   logo: str('A picture from the vault. Docs show it in place of the title; blogs and portfolios beside the name, sized and shaped by style.logoSize and style.logoShape'),
   logoDark: str('The logo for dark mode'),
+  image: str('A picture in the vault that link previews (X, Slack, iMessage) show for every page without its own cover or card. 1200 by 630 fits everywhere'),
   accent: str('The accent color, like #16a34a: links, the page you’re on, and focus', { pattern: '^#[0-9a-fA-F]{3,8}$' }),
   links: { type: 'array', items: { ...link, properties: { ...link.properties, primary: { type: 'boolean' } } }, description: 'Links on the right of the header. "primary" makes one a filled button' },
   cards: bool('Blogs and portfolios: posts without a cover picture get a made link-preview card with their title, the site name and the date. On unless false'),

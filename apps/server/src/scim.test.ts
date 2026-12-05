@@ -147,6 +147,19 @@ describe('user provisioning (SCIM)', () => {
     expect(w.db.prepare(`select count(*) as n from account where userId = ? and providerId = 'credential'`).get(squat.id)).toEqual({ n: 0 })
   })
 
+  it('leaves an unconfirmed account it can’t take back unconfirmed, without mail or single sign-on', async () => {
+    const w = await world({ confirmEmail: false })
+    const token = await w.turnOn()
+    const squat = await w.user('cfo@acme.dev', false)
+    expect((await w.scim(token, 'POST', '/Users', w.person('cfo@acme.dev'))).status).toBe(201)
+    // Nobody could get back in if it were taken back, so it stays, but the directory doesn't vouch for whoever made it
+    expect((await squat.call('GET', '/api/me')).json.user).toBeTruthy()
+    expect(w.db.prepare(`select emailVerified as v from user where id = ?`).get(squat.id)).toEqual({ v: 0 })
+    // An account the directory makes itself is confirmed
+    expect((await w.scim(token, 'POST', '/Users', w.person('new@acme.dev'))).status).toBe(201)
+    expect(w.db.prepare(`select emailVerified as v from user where email = 'new@acme.dev'`).get()).toEqual({ v: 1 })
+  })
+
   it('stops when turned off, and goes with its workspace', async () => {
     const w = await world()
     const token = await w.turnOn()

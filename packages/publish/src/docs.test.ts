@@ -682,6 +682,18 @@ describe('docs landings', () => {
     expect(text(files, 'guides/writing/index.html')).toContain('<header class="top docs-top">')
   })
 
+  it('shows the site’s preview picture in link previews for pages without their own', async () => {
+    const { files } = await build({ url: 'https://docs.example.com/', image: 'Site/card.png' }, { ...DOCS, 'Site/card.png': 'png' })
+    for (const page of ['index.html', 'guides/writing/index.html']) {
+      const html = text(files, page)
+      expect(html).toMatch(/<meta property="og:image" content="https:\/\/docs\.example\.com\/assets\/card[^"]*\.png">/)
+      expect(html).toContain('<meta name="twitter:card" content="summary_large_image">')
+    }
+    const missing = await build({ url: 'https://docs.example.com/', image: 'Site/nope.png' })
+    expect(missing.warnings.join(' ')).toContain('isn’t a picture in the vault')
+    expect(text(missing.files, 'index.html')).not.toContain('og:image')
+  })
+
   it('gives a landing the same phone menu as every docs page', async () => {
     const { files } = await build({ landing: { html: 'Site/home.html' } }, { ...DOCS, 'Site/home.html': '<section><h1>Ship it</h1></section>' })
     const menu = (html: string, root: string) =>

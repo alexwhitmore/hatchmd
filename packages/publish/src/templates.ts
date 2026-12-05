@@ -93,6 +93,8 @@ export interface Shell {
     icon?: string
     /** The 180px home screen icon iOS asks for */
     touchIcon?: string
+    /** Site-relative address of the link preview picture for pages without their own (the image setting) */
+    image?: string
     css?: string
     /** Blogs and portfolios: HTML from the header and footer slot notes, with ROOT_MARK for the way to the site root */
     slots?: { header?: string; footer?: string; post?: string }

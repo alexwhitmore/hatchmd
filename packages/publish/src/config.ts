@@ -50,6 +50,8 @@ export interface SiteConfig {
   transitions?: boolean
   /** Blogs and portfolios: posts without a cover get a made link-preview picture (title, site name, date). On unless false */
   cards?: boolean
+  /** A picture in the vault that link previews (X, Slack, iMessage) show for every page without its own cover or card. 1200 by 630 fits everywhere */
+  image?: string
   /** Docs sites: each top-level folder becomes a tab in the header */
   tabs?: boolean
   /**

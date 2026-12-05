@@ -36,7 +36,8 @@ const jsonForScript = (v: unknown) =>
 export function seoTags(s: SeoInput): string {
   const { site, page } = s
   const url = s.path === null ? null : abs(site.url, s.path)
-  const image = page?.cover || page?.card ? abs(site.url, (page.cover ?? page.card)!) : null
+  const own = page?.cover || page?.card
+  const image = own || site.image ? abs(site.url, (own || site.image)!) : null
   const video = page?.video ? abs(site.url, page.video) : null
   const description = s.description.trim().slice(0, 300)
   const article = page?.kind === 'post' || (page?.kind === 'page' && !!page.date)

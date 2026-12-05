@@ -144,9 +144,13 @@ export function scimHooks(db: Database.Database, o: { canMail?: boolean } = {}) 
         // Same rule as single sign-on: an account nobody confirmed, linked now, may be a squat, so the directory takes
         // it back. Not on a rename of someone already linked, and not where nobody could get back in (no mail to set a
         // password, no single sign-on), since there every account is unconfirmed.
-        if (!account.emailVerified && firstLink && (o.canMail || q.sso.get(ws))) takeBackAddress(db, state.userId)
-        // The workspace proved the domain and the directory vouches for the address
-        if (!account.emailVerified) q.confirm.run(state.userId)
+        const squat = !account.emailVerified && firstLink
+        const takeBack = squat && (o.canMail || !!q.sso.get(ws))
+        if (takeBack) takeBackAddress(db, state.userId)
+        // The workspace proved the domain and the directory vouches for the address, so the account is confirmed: once
+        // it's the directory's own (made here, or taken back). An unconfirmed account linked where nothing could take it
+        // back stays unconfirmed, so whoever made it can't take invites meant for the address's owner
+        if (!account.emailVerified && (!squat || takeBack)) q.confirm.run(state.userId)
         if (!role) {
           q.join.run(randomBytes(16).toString('base64url'), ws, state.userId, new Date(clock.now()).toISOString())
           pending.push({ kind: 'member.add', workspaceId: ws, userId: state.userId, role: 'member' })

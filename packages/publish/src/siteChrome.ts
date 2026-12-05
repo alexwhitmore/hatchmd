@@ -7,7 +7,7 @@ import type { Shell } from './templates.ts'
 /** A link from the config: web addresses, mail, and paths on the site. Never scripts */
 const safeLink = (u: string) => !/[\u0000-\u001f\u007f]/.test(u) && (!/^\s*[a-z][\w+.-]*:/i.test(u) || /^\s*(https?:|mailto:)/i.test(u))
 
-/** The tab icon, the logo, the site's own stylesheet and the footer, from the site's settings */
+/** The tab icon, the logo, the link preview picture, the site's own stylesheet and the footer, from the site's settings */
 export function siteChrome(
   config: SiteConfig,
   vault: Vault,
@@ -15,12 +15,17 @@ export function siteChrome(
   asset: (path: string) => string,
   logo: { light: string | null; dark: string | null },
   warnings: string[],
-): Pick<Shell['site'], 'icon' | 'css' | 'footer' | 'logo'> {
-  const out: Pick<Shell['site'], 'icon' | 'css' | 'footer' | 'logo'> = {}
+): Pick<Shell['site'], 'icon' | 'css' | 'footer' | 'logo' | 'image'> {
+  const out: Pick<Shell['site'], 'icon' | 'css' | 'footer' | 'logo' | 'image'> = {}
   // Blogs and portfolios show the logo beside the name; docs put it in place of the title (docsTheme.ts)
   if (logo.light && config.kind !== 'docs') out.logo = { light: logo.light, ...(logo.dark ? { dark: logo.dark } : {}) }
   const icon = config.favicon ? picture(config.favicon) : logo.light
   if (icon) out.icon = icon
+  // The link preview picture for pages without their own
+  const image = typeof config.image === 'string' ? config.image.trim().replace(/^!?\[\[|\]\]$/g, '') : ''
+  const imagePath = /\.(png|jpe?g|webp|gif|avif)$/i.test(image) && !isHiddenPath(image) && !image.split(/[\\/]/).includes('..') ? normalizePath(image) : ''
+  if (imagePath && vault.entries().some((e) => e.kind === 'file' && e.path === imagePath)) out.image = asset(imagePath)
+  else if (image) warnings.push(`The image "${image}" isn’t a picture in the vault, so link previews show no picture.`)
   const css = typeof config.css === 'string' ? config.css.trim().replace(/^!?\[\[|\]\]$/g, '') : ''
   const path = /\.css$/i.test(css) && !isHiddenPath(css) && !css.split(/[\\/]/).includes('..') ? normalizePath(css) : ''
   if (path && vault.entries().some((e) => e.kind === 'file' && e.path === path)) out.css = asset(path)

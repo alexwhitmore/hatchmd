@@ -14,6 +14,8 @@ type Nav = {
   home: string
   /** An HTML file in docs/ drawn as the home page in place of the note's own layout. The note still gives the title and description */
   homeHtml?: string
+  /** The link preview picture (X, Slack) for every page, a file in docs/. 1200 by 630 */
+  image?: string
   /** Sidebar groups in order. Each page is a file in docs/ */
   sections: { title: string; pages: string[] }[]
   /** Old addresses that moved, as { from, to } site paths */
@@ -176,6 +178,15 @@ export function buildDocsVault(root: string): DocsVault {
     files.set(`${nav.folder}/home.html`, html)
     landing = { ...landing, html: `${nav.folder}/home.html` }
   }
+  // The link preview picture goes with the other pictures
+  let image: string | undefined
+  if (nav.image) {
+    if (!existsSync(join(docs, nav.image))) problems.push(`docs/site/nav.json names the image ${nav.image}, which isn't in docs/.`)
+    else {
+      images.add(nav.image)
+      image = `${nav.folder}/${nav.image}`
+    }
+  }
   for (const img of images) files.set(`${nav.folder}/${img}`, readFileSync(join(docs, img)))
   // The spec goes in the vault beside the pages, and the reference after the last section
   let openapi: Record<string, unknown> | undefined
@@ -189,6 +200,7 @@ export function buildDocsVault(root: string): DocsVault {
   const site = {
     ...nav.site,
     ...(landing ? { landing } : {}),
+    ...(image ? { image } : {}),
     kind: 'docs',
     folders: [nav.folder],
     home: `${nav.folder}/index.md`,

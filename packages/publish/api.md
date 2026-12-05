@@ -188,6 +188,7 @@ interface SiteConfig
   links?: { label: string; url: string; primary?: boolean; }[] | undefined
   transitions?: boolean | undefined
   cards?: boolean | undefined
+  image?: string | undefined
   tabs?: boolean | undefined
   variants?: string[] | undefined
   parts?: Partial<Record<"toc" | "posts" | "pager" | "copyPage" | "pageSteps" | "breadcrumb", string | boolean>> | undefined
