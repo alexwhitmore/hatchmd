@@ -199,6 +199,7 @@ The settings screen is `components/Settings.tsx` (sections list, `styles/11-sett
 | Content API section | pages as JSON | `components/SiteContentApi.tsx` | e2e-publish |
 | Look section | site template, fonts, spacing, header, post list, footer links, saved templates, style JSON | `components/SiteLook.tsx`, `components/SiteLookPreview.tsx` (the live preview), `components/SiteBlocks.tsx` (the Blocks tab), `components/SiteFooter.tsx` (footer links), `components/SiteLogo.tsx` (logo, header and footer slots), `packages/publish/src/siteStyle.ts`, `packages/publish/src/styleFields.ts`, `styles/22-publish.css` | e2e-site-look |
 | Docs settings | docs site, tabs, fade between pages, API reference, Try it | `components/DocsSettings.tsx` (see `docs/docs-sites.md`) | e2e-docs |
+| Languages field | site languages, translations, how many pages are translated | `components/LanguagesField.tsx`, `packages/publish/src/i18n.ts` (see `docs/site-templates.md`) | e2e-publish |
 | Email updates | newsletter | `components/Publish.tsx`, `styles/25-newsletter.css` | e2e-publish |
 | Hiring | careers, candidates, applications | `components/EmailCandidate.tsx`, `components/DeleteCandidates.tsx` (see `docs/careers.md`) | e2e-careers |
 | Presenting | slideshow, speaker notes | `components/Present.tsx`, `styles/35-present.css` (see `docs/slides.md`) | e2e-slides |

@@ -16,10 +16,14 @@ body {
   gap: var(--h-space-2);
   height: 100%;
   padding: var(--h-space-3) var(--h-space-4);
+  /* Square, like the window on Windows and Linux. On a Mac the system rounds the window and draws its outline */
   border: 1px solid var(--h-border-strong);
-  border-radius: var(--h-radius-xl);
   /* The window has no frame: this strip moves it */
   -webkit-app-region: drag;
+}
+
+:root[data-os='mac'] .cap {
+  border: 0;
 }
 
 .cap-label {

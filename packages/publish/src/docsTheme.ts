@@ -88,7 +88,7 @@ export function docsHeader(site: { title: string; languages?: string[] }, d: Doc
   const gh = github ? `<a class="top-icon" href="${esc(github.url)}" rel="noopener" aria-label="${esc(github.label)}">${icon('github')}</a>` : ''
   return `<header class="top docs-top">
   ${menu ? `<button type="button" class="menu-open" popovertarget="docs-menu" aria-label="Pages">${icon('menu')}</button>` : ''}${side ? `<button type="button" class="side-toggle" data-side-toggle aria-controls="docs-side" aria-expanded="true" aria-label="Hide sidebar" aria-keyshortcuts="Meta+B Control+B">${icon('panel')}</button>` : ''}<a class="brand" href="${root || './'}">${brand}</a>${nav}
-  <div class="top-end">${search ? `<button class="search-open search-field" type="button" aria-haspopup="dialog" data-root="${root}">${icon('search')}<span>Search</span><kbd aria-hidden="true">⌘K</kbd></button>` : ''}${gh}${site.languages && site.languages.length > 1 ? LANG_MARK : ''}${MODE_BUTTON}${primary}</div>
+  <div class="top-end">${search ? `<button class="search-open search-field" type="button" aria-haspopup="dialog" data-root="${root}">${icon('search')}<span>Search</span><kbd aria-hidden="true"><span class="k-mac">⌘K</span><span class="k-ctrl">Ctrl K</span></kbd></button>` : ''}${gh}${site.languages && site.languages.length > 1 ? LANG_MARK : ''}${MODE_BUTTON}${primary}</div>
 </header>`
 }
 
@@ -140,7 +140,7 @@ export function homeParts(p: Pick<Page, 'title' | 'html' | 'lead' | 'landing' | 
   const html = p.html.replace(/^<h1 id="[^"]*">(?:<a class="anchor"[^>]*>#<\/a>)?[\s\S]*?<\/h1>\n?/, '')
   const actions = (p.landing ?? []).map((a, i) => `<a class="btn${i === 0 ? ' primary' : ''}" href="${esc(a.url)}"${ext(a.url) ? ' rel="noopener"' : ''}>${esc(a.label)}</a>`).join('')
   const search = o.search
-    ? `<button class="search-open docs-hero-search" type="button" aria-haspopup="dialog" data-root="${o.root}">${icon('search')}<span>Search the docs</span><kbd aria-hidden="true">⌘K</kbd></button>`
+    ? `<button class="search-open docs-hero-search" type="button" aria-haspopup="dialog" data-root="${o.root}">${icon('search')}<span>Search the docs</span><kbd aria-hidden="true"><span class="k-mac">⌘K</span><span class="k-ctrl">Ctrl K</span></kbd></button>`
     : ''
   // A description that opens with the name says the rest: "Vue.js - The Progressive JavaScript Framework" under Vue.js
   const rest = p.lead?.startsWith(p.title) ? /^\s*[-–—|:·]\s*(.+)$/.exec(p.lead.slice(p.title.length))?.[1] : undefined
@@ -348,6 +348,7 @@ ${darkCss([
 @media (hover:hover) and (pointer:fine){.search-field:hover{background:var(--h-bg-subtle);box-shadow:inset 0 0 0 1px var(--h-border-strong);color:var(--h-text-muted)}}
 .search-field:focus-visible{box-shadow:inset 0 0 0 1px var(--h-border-strong),var(--site-focus-ring)}
 .search-field span{flex:1;text-align:left}
+.k-ctrl,:root[data-keys=ctrl] .k-mac{display:none}:root[data-keys=ctrl] .k-ctrl{display:inline}
 .search-field kbd{display:inline-grid;place-items:center;height:22px;min-width:30px;padding:0 6px;border-radius:var(--h-radius-xs);background:var(--h-bg);box-shadow:inset 0 0 0 1px var(--h-border);font:var(--h-weight-medium) var(--h-text-xs)/1 var(--h-font-ui);color:var(--h-text-muted)}
 .i{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 /* The search, links and buttons keep their room; the sections give way and scroll */

@@ -41,7 +41,7 @@ import { mountDevices } from './devices.ts'
 import { mountAiKeys } from './aiKeys.ts'
 import { mountScim } from './scim.ts'
 import { mountActivity } from './activityStream.ts'
-import { type Discover, mountSso } from './sso.ts'
+import { type Discover, mountSso, type ResolveHost } from './sso.ts'
 
 /** The optional parts of the API: a store per feature, plus mail, billing and error reporting */
 export interface AppOptions {
@@ -74,6 +74,8 @@ export interface AppOptions {
   limits?: Limits
   /** Reads an identity provider's OIDC configuration, for tests. The real one only reaches public https addresses. */
   ssoDiscover?: Discover
+  /** How single sign-on setup resolves a provider's host names (tests) */
+  ssoResolve?: ResolveHost
   /** Sends a workspace's activity to its SIEM, for tests. The real one only reaches public https addresses. */
   streamDeliver?: Deliver
   /** Turnstile on public forms (turnstile.ts). From HATCH_TURNSTILE_* when unset, null for off. */
@@ -391,7 +393,7 @@ export function createApp(auth: Auth, origins: string[], sync?: SyncStore, sites
   mountAiKeys(app, auth, audit)
   for (const m of modules) m.routes?.(app, ctx)
   // Single sign-on belongs to workspaces, which come with sync
-  if (sync) mountSso(app, ctx, { store: sync.workspaces, limits: opts.limits, discover: opts.ssoDiscover })
+  if (sync) mountSso(app, ctx, { store: sync.workspaces, limits: opts.limits, discover: opts.ssoDiscover, resolve: opts.ssoResolve })
   if (sync) mountScim(app, ctx, { store: sync.workspaces })
   if (sync) mountActivity(app, ctx, { store: sync.workspaces, deliver: opts.streamDeliver })
   mountAccount(app, ctx, { sync, sites, billing: opts.billing, audit: opts.audit, siteModules })

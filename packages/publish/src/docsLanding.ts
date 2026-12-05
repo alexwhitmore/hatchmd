@@ -153,7 +153,7 @@ function landingHtml(source: string, path: string, root: string, parts: Record<s
     },
   })
   const search = ctx.search
-    ? `<button class="search-open docs-hero-search" type="button" aria-haspopup="dialog" data-root="${root}"><span>Search the docs</span><kbd aria-hidden="true">⌘K</kbd></button>`
+    ? `<button class="search-open docs-hero-search" type="button" aria-haspopup="dialog" data-root="${root}"><span>Search the docs</span><kbd aria-hidden="true"><span class="k-mac">⌘K</span><span class="k-ctrl">Ctrl K</span></kbd></button>`
     : ''
   // Only a mark in the page's text: attribute values are escaped, so the next bracket after one there is not <
   const out = clean.replace(new RegExp(`${MARK}(hero|text|sections|ai|search):(?=[^<>]*(?:<|$))`, 'g'), (_m, name: string) => (name === 'search' ? search : (parts[name] ?? '')))

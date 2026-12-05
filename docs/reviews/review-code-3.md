@@ -39,7 +39,7 @@ No subsystem needs replacing with a dependency.
 ## Open, as follow-ups
 
 - Registration can't be closed (`HATCH_SIGNUPS`), and without mail an invite goes to whoever signs up with that address. Fixed: `HATCH_SIGNUPS`, and accepting an invite needs a confirmed address or the invite's link.
-- SSO doesn't check the resolved address of a provider's endpoints.
+- SSO doesn't check the resolved address of a provider's endpoints. Fixed: checked at setup, and Better Auth 1.7 checks again before each fetch.
 - E2EE: deletes aren't authenticated, a failed integrity check is silent, key wrapping should be reviewed.
 - Sign-in lockout per address and IP pair.
 - Webhook and SIEM secrets are stored in plain text. Fixed: sealed at rest, bound to their site or workspace.

@@ -24,7 +24,7 @@ import { searchText as plain } from './searchText.ts'
 import { makeLandings } from './docsLanding.ts'
 import { PICTURES_CSS, PICTURES_JS } from './pictures.ts'
 import { accentCss, docsNotFound, feedPage, docsArticle, DOCS_CSS, DOCS_JS, DOCS_SIDE_JS, type DocsShell, pageActions } from './docsTheme.ts'
-import { FRAME_JS, MODE_JS, modeJs, SIDE_HIDDEN_JS } from './mode.ts'
+import { FRAME_JS, KEYS_JS, MODE_JS, modeJs, SIDE_HIDDEN_JS } from './mode.ts'
 import { pageFoot, siteChrome, siteSlots } from './siteChrome.ts'
 import type { BuildOptions, BuiltSite } from './buildTypes.ts'
 import { siteLook } from './siteLook.ts'
@@ -404,7 +404,7 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
   const dark = look.dark ?? all.find((t) => t.id === config.theme?.dark) ?? builtinThemes.find((t) => t.id === 'hatch-dark')!
   const put = (path: string, text: string) => files.set(path, enc.encode(text))
   const blocks = pageBlocks(config, style, warnings)
-  put('mode.js', announcement || popup || config.kind === 'docs' ? modeJs((announcement || popup ? DISMISSED_JS : '') + (config.kind === 'docs' ? SIDE_HIDDEN_JS : '')) : MODE_JS)
+  put('mode.js', announcement || popup || config.kind === 'docs' ? modeJs((announcement || popup ? DISMISSED_JS : '') + (config.kind === 'docs' ? SIDE_HIDDEN_JS + KEYS_JS : '')) : MODE_JS)
   if ((announcement && (announcement.dismissible !== false || announcement.until)) || popup) put('announce.js', ANNOUNCE_JS)
   // A docs home page written in HTML can hold pictures, and they open like any other
   if (!usesPictures && config.kind === 'docs' && config.landing?.html && /<img\b/i.test(await vault.fs.readText(config.landing.html.replace(/^\/+/, '')).catch(() => ''))) usesPictures = true

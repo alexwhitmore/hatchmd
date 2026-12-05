@@ -20,6 +20,9 @@ const where = document.getElementById('cap-where')!
 const hint = document.getElementById('cap-hint')!
 const tips = [...hint.childNodes].map((n) => n.cloneNode(true))
 
+// macOS rounds the window and draws its edge (roundedCorners in main/capture.ts), so the box draws none of its own there
+if (navigator.userAgent.includes('Macintosh')) document.documentElement.dataset.os = 'mac'
+
 const dark = matchMedia('(prefers-color-scheme: dark)')
 const theme = () => applyTheme(dark.matches ? hatchDark : hatchLight)
 theme()

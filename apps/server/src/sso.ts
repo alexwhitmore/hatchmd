@@ -1,5 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual, X509Certificate } from 'node:crypto'
 import { isIP } from 'node:net'
+import { lookup as lookupAll } from 'node:dns/promises'
 import { Agent, request } from 'node:https'
 import { domainToASCII } from 'node:url'
 import { routes, type UserId } from '@hatch/api'
@@ -120,6 +121,27 @@ export function dropSsoForDomain(db: Database.Database, workspaceId: string, dom
   if (p?.domain.split(',').some((d) => d.trim().toLowerCase() === domain)) dropSso(db, workspaceId)
 }
 
+/** The addresses a host name resolves to */
+export type ResolveHost = (host: string) => Promise<string[]>
+const resolveHost: ResolveHost = async (host) => (await lookupAll(host, { all: true })).map((a) => a.address)
+
+/**
+ * Whether every server-fetched address of a provider resolves only to the public internet. Checked when
+ * single sign-on is set up, so a name that leads into this server's network is refused with a clear reason;
+ * Better Auth checks again right before each fetch at sign-in. A name that doesn't resolve is refused too.
+ */
+async function resolvesPublic(urls: (string | null | undefined)[], resolve: ResolveHost): Promise<boolean> {
+  for (const url of urls) {
+    if (!url) continue
+    const host = new URL(url).hostname.replace(/^\[|\]$/g, '')
+    // Numbers were checked by httpsUrl already
+    if (isIP(host)) continue
+    const addresses = await resolve(host).catch(() => [])
+    if (!addresses.length || !addresses.every((a) => publicAddress(a))) return false
+  }
+  return true
+}
+
 /** Fetches a provider's OIDC discovery document: https, public addresses only, small, quick */
 export type Discover = (url: string) => Promise<unknown>
 
@@ -190,12 +212,14 @@ interface SsoOptions {
   store: WorkspacesStore
   limits?: Limits
   discover?: Discover
+  resolve?: ResolveHost
 }
 
 export function mountSso(app: Hono<AppEnv>, ctx: ModuleContext, o: SsoOptions) {
   const { auth, audit, store } = { ...ctx, ...o }
   const db = auth.options.database
   const discover = o.discover ?? discoverPublic
+  const resolve = o.resolve ?? resolveHost
   const base = String(auth.options.baseURL).replace(/\/$/, '')
   const authBase = `${base}/api/auth`
   const secure = base.startsWith('https')
@@ -281,6 +305,9 @@ export function mountSso(app: Hono<AppEnv>, ctx: ModuleContext, o: SsoOptions) {
       if (!doc || !endpoints?.authorizationEndpoint || !endpoints.tokenEndpoint || !endpoints.jwksEndpoint)
         throw fail.input('Hatch couldn’t read that issuer’s OpenID configuration. Check the issuer URL.', 'discovery-failed')
       if (typeof doc.issuer !== 'string' || doc.issuer.replace(/\/$/, '') !== issuer.replace(/\/$/, '')) throw fail.input('That issuer’s configuration names a different issuer.', 'discovery-failed')
+      const userInfoEndpoint = httpsUrl(doc.userinfo_endpoint) ?? undefined
+      if (!(await resolvesPublic([endpoints.tokenEndpoint, endpoints.jwksEndpoint, userInfoEndpoint], resolve)))
+        throw fail.input('That issuer’s token or key addresses lead somewhere other than the public internet.', 'discovery-failed')
       // Tokens name the issuer exactly as its configuration does, so keep that spelling
       issuer = doc.issuer
       config = {
@@ -291,7 +318,7 @@ export function mountSso(app: Hono<AppEnv>, ctx: ModuleContext, o: SsoOptions) {
           pkce: true,
           scopes: ['openid', 'email', 'profile'],
           ...endpoints,
-          userInfoEndpoint: httpsUrl(doc.userinfo_endpoint) ?? undefined,
+          userInfoEndpoint,
         },
       }
     } else {

@@ -244,7 +244,7 @@ function LandingSettings({ config, files, update }: { config: SiteConfig; files:
         checked={landing.search !== false}
         onChange={(on) => set({ search: on ? undefined : false })}
         label="Search field under the title"
-        description="Search stays in the header and opens with ⌘K either way."
+        description="Search stays in the header and opens with ⌘K (Ctrl K off a Mac) either way."
       />
       <SwitchRow
         checked={landing.header !== false}

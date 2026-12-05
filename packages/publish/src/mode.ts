@@ -40,6 +40,9 @@ export const MODE_JS = modeJs()
 /** Docs: the sidebar the reader hid stays hidden, set before the page draws so nothing moves */
 export const SIDE_HIDDEN_JS = `try{if(localStorage.getItem('hb-side-hidden')==='1')r.setAttribute('data-side','hidden')}catch(e){}`
 
+/** Docs: the search key reads Ctrl K off a Mac, picked before the page draws so the label never swaps */
+export const KEYS_JS = `if(!/Mac|iPhone|iPad|iPod/.test(navigator.platform||navigator.userAgent))r.setAttribute('data-keys','ctrl')`
+
 /**
  * Put into each demo frame's pages: the page's light or dark mode, sent again once the frame loads
  * in case it read ?theme too early. A menu or popover that opens past the frame's bottom grows

@@ -41,6 +41,9 @@ function fakeIdp() {
 
 /** Set by a test to make the configuration name a token address on a private network */
 let tokenHost = IDP
+/** Where each host name leads: the pretend provider is on the public internet */
+const hosts: Record<string, string[]> = { 'idp.test': ['93.184.215.14'] }
+const resolve = async (host: string) => hosts[host] ?? []
 const discovery = async (url: string) => {
   if (url !== `${IDP}/.well-known/openid-configuration`) throw new Error('unknown')
   return { issuer: IDP, authorization_endpoint: `${IDP}/authorize`, token_endpoint: `${tokenHost}/token`, jwks_uri: `${IDP}/jwks` }
@@ -69,7 +72,10 @@ function jar() {
 async function world(o: { confirmEmail?: boolean } = {}) {
   const txt = new Map<string, string[]>()
   const resolver: Resolver = { txt: async (n) => txt.get(n) ?? [], cname: async () => [], addresses: async () => [] }
-  const t = await testApp(({ db, blobs }) => ({ sync: createSyncStore(db, blobs), resolver, ssoDiscover: discovery }), { origin: 'http://localhost:5173', confirmEmail: o.confirmEmail ?? true })
+  const t = await testApp(({ db, blobs }) => ({ sync: createSyncStore(db, blobs), resolver, ssoDiscover: discovery, ssoResolve: resolve }), {
+    origin: 'http://localhost:5173',
+    confirmEmail: o.confirmEmail ?? true,
+  })
   const user = async (email: string, verified = true) => {
     let token: string | null = null
     const client = createAccountClient({ baseUrl: API, fetch: t.fetch, tokens: { get: () => token, set: (v) => void (token = v) } })
@@ -457,6 +463,28 @@ describe('discovery fetch', () => {
       } finally {
         tokenHost = IDP
       }
+    }
+  })
+
+  it('refuses a token or key address whose name resolves into a private network, or doesn’t resolve', async () => {
+    const w = await world()
+    hosts['tokens.idp.test'] = ['93.184.215.14', '10.0.0.7']
+    for (const host of ['https://tokens.idp.test', 'https://nowhere.idp.test']) {
+      tokenHost = host
+      try {
+        const res = await w.setUp()
+        expect(res.status, host).toBe(400)
+        expect(res.json.code).toBe('discovery-failed')
+      } finally {
+        tokenHost = IDP
+      }
+    }
+    hosts['tokens.idp.test'] = ['93.184.215.14']
+    tokenHost = 'https://tokens.idp.test'
+    try {
+      expect((await w.setUp()).status).toBe(200)
+    } finally {
+      tokenHost = IDP
     }
   })
 

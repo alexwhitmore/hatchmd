@@ -7,7 +7,7 @@ import { applyTheme, hatchDark, hatchLight } from '@hatch/theme'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Icon } from './Icon.tsx'
 import { ICONS } from '@hatch/icons'
-import { button as domButton, ghostButton, iconButton, installTooltips, segmented, toolbar } from '@hatch/ui-dom'
+import { button as domButton, ghostButton, iconButton, installTooltips, segmented, toolbar, hotkeyText } from '@hatch/ui-dom'
 import { Button, Confirm, Dialog, Disclosure, DomSlot, Keys, Menu, type MenuEntry, Popover, Range, Segmented, Switch, SwitchRow } from './ui.tsx'
 import { SitesList } from './Sites.tsx'
 import { SidebarCardView } from './SidebarCard.tsx'
@@ -245,7 +245,7 @@ export function Kit() {
   }, [])
 
   const items: MenuEntry[] = [
-    { label: 'Open', icon: 'file', hint: '⌘O', onSelect() {} },
+    { label: 'Open', icon: 'file', hint: hotkeyText('Mod-O'), onSelect() {} },
     { label: 'Copy link', icon: 'link', onSelect() {} },
     { label: 'Rename', icon: 'edit', onSelect() {} },
     'separator',
