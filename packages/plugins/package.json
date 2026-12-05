@@ -1,0 +1,22 @@
+{
+  "name": "@hatch/plugins",
+  "version": "0.0.1",
+  "description": "Hatch's built-in plugins, written against the public plugin API.",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./plugins.css": "./src/plugins.css"
+  },
+  "dependencies": {
+    "@hatch/editor": "workspace:*",
+    "@hatch/markdown": "workspace:*",
+    "@hatch/plugin-api": "workspace:*",
+    "@hatch/ui-dom": "workspace:*",
+    "@hatch/vault": "workspace:*",
+    "prosemirror-model": "^1.24.0"
+  },
+  "license": "MIT"
+}

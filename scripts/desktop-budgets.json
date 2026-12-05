@@ -1,0 +1,26 @@
+{
+  "about": "Limits for scripts/desktop-budget.py, measured on an unpacked desktop build. Sizes get about 3% headroom, times and memory about 1.5x (machines differ, launches vary). Each platform has its own sizes and times, since the Electron runtime is most of the app. Lower one when the app gets smaller or faster; raise one only with a reason in the commit.",
+  "budgets": {
+    "main process JS (kB)": 655,
+    "MCP server JS (kB)": 1065,
+    "window startup JS (kB, gzip)": 460
+  },
+  "linux": {
+    "app on disk (MB)": 295,
+    "Hatch's own files (MB)": 11.8,
+    "first launch: window shown (ms)": 4000,
+    "launch: main process JS ran (ms)": 30,
+    "launch: app ready (ms)": 185,
+    "launch: window shown (ms)": 720,
+    "memory once settled (MB)": 700
+  },
+  "mac": {
+    "app on disk (MB)": 277,
+    "Hatch's own files (MB)": 11.8,
+    "first launch: window shown (ms)": 1500,
+    "launch: main process JS ran (ms)": 30,
+    "launch: app ready (ms)": 220,
+    "launch: window shown (ms)": 650,
+    "memory once settled (MB)": 600
+  }
+}

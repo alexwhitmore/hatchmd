@@ -1,0 +1,75 @@
+{
+  "_doc": "How to run each coding agent headless. {prompt} is the task text, {model} the part after the colon in --agents (claude:haiku), {here} this folder. parse picks how tokens and cost are read from its output. prices are USD per million tokens [input, cached input, output], used only when the CLI doesn't report a cost itself. isolate runs the agent with a fresh HOME and only the network and API settings from your environment, so your own skills, CLAUDE.md, memory and hooks stay out.",
+  "agents": {
+    "claude": {
+      "cmd": [
+        "claude",
+        "-p",
+        "{prompt}",
+        "--model",
+        "{model}",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--permission-mode",
+        "acceptEdits",
+        "--no-session-persistence",
+        "--allowedTools",
+        "Read,Edit,Write,MultiEdit,Glob,Grep,TodoWrite,Bash(npx vitest:*),Bash(npx tsc:*),Bash(pnpm:*),Bash(node scripts/lint.mjs:*),Bash(git diff:*),Bash(git status:*),Bash(git log:*),Bash(git show:*),Bash(grep:*),Bash(rg:*),Bash(ls:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(sed -n:*),Bash(find:*),Bash(wc:*),Bash(python3 scripts/:*)"
+      ],
+      "parse": "claude",
+      "isolate": true
+    },
+    "codex": {
+      "cmd": [
+        "codex",
+        "exec",
+        "--model",
+        "{model}",
+        "--sandbox",
+        "workspace-write",
+        "--ignore-user-config",
+        "--disable",
+        "plugins",
+        "--skip-git-repo-check",
+        "--json",
+        "{prompt}"
+      ],
+      "parse": "codex"
+    },
+    "cursor": {
+      "cmd": [
+        "{here}/isolated-home.sh",
+        "cursor-agent",
+        "-p",
+        "--model",
+        "{model}",
+        "--output-format",
+        "stream-json",
+        "--trust",
+        "--sandbox",
+        "enabled",
+        "{prompt}"
+      ],
+      "parse": "generic"
+    },
+    "grok": {
+      "_doc": "Grok models through Cursor (no grok CLI here), like grok:cursor-grok-4.5-low",
+      "cmd": [
+        "{here}/isolated-home.sh",
+        "cursor-agent",
+        "-p",
+        "--model",
+        "{model}",
+        "--output-format",
+        "stream-json",
+        "--trust",
+        "--sandbox",
+        "enabled",
+        "{prompt}"
+      ],
+      "parse": "generic"
+    }
+  },
+  "prices": {}
+}

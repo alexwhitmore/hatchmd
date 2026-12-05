@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": [
+      "node",
+      "vite/client"
+    ]
+  },
+  "include": [
+    "packages/*/src",
+    "apps/*/src",
+    "apps/desktop/main",
+    "apps/desktop/build-main.ts",
+    "apps/*/vite.config.ts",
+    "apps/mobile/capacitor.config.ts",
+    "vitest.config.ts",
+    "scripts/*.ts",
+    "scripts/docs-site"
+  ]
+}

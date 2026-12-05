@@ -1,0 +1,84 @@
+diff --git a/docs/components.md b/docs/components.md
+index 805e15e..5707f49 100644
+--- a/docs/components.md
++++ b/docs/components.md
+@@ -46,7 +46,7 @@ aggregate: average
+ 
+ - `collection` is the `.base` file to count.
+ - `x` is the property to group by. `y` is the property to add up. Without `y`, it counts notes.
+-- `aggregate` is how `y` is added up: `sum` (the default), `average`, `min`, `max` or `count`.
++- `aggregate` is how `y` is added up: `sum` (the default), `average`, `median`, `min`, `max` or `count`.
+ - `view` picks one of the collection's views. Without `x`, the view's own chart settings are used.
+ - The chart redraws as your notes change. On a published site it counts published notes only.
+ 
+diff --git a/packages/app/src/components/bases/Chart.tsx b/packages/app/src/components/bases/Chart.tsx
+index 98aac24..2c2edce 100644
+--- a/packages/app/src/components/bases/Chart.tsx
++++ b/packages/app/src/components/bases/Chart.tsx
+@@ -18,7 +18,7 @@ export function Chart({ doc, result }: ResultsProps) {
+       </div>
+     )
+   }
+-  const what = c.y ? `${{ sum: 'Total', average: 'Average', min: 'Smallest', max: 'Largest', count: 'Count of' }[c.aggregate]} ${displayName(doc, c.y)}` : 'Number of notes'
++  const what = c.y ? `${{ sum: 'Total', average: 'Average', median: 'Middle', min: 'Smallest', max: 'Largest', count: 'Count of' }[c.aggregate]} ${displayName(doc, c.y)}` : 'Number of notes'
+   const title = `${what} by ${displayName(doc, c.x)}`
+   // Round the top of the scale up to a tidy number, so the lines fall on whole steps
+   const top = Math.max(1, ...data.map((d) => d.value))
+diff --git a/packages/app/src/components/bases/Toolbar.tsx b/packages/app/src/components/bases/Toolbar.tsx
+index c77dd16..1616433 100644
+--- a/packages/app/src/components/bases/Toolbar.tsx
++++ b/packages/app/src/components/bases/Toolbar.tsx
+@@ -542,6 +542,7 @@ function ViewOptions({ open, doc, view, index, files, onClose, onPatchView }: {
+                 <select className="h-input" value={chart.aggregate} onChange={(e) => setChart({ ...chart, aggregate: e.target.value as Aggregate })}>
+                   <option value="sum">Total</option>
+                   <option value="average">Average</option>
++                  <option value="median">Middle value</option>
+                   <option value="min">Smallest</option>
+                   <option value="max">Largest</option>
+                   <option value="count">Count</option>
+diff --git a/packages/bases/src/base.ts b/packages/bases/src/base.ts
+index f7331fe..53cd878 100644
+--- a/packages/bases/src/base.ts
++++ b/packages/bases/src/base.ts
+@@ -43,8 +43,8 @@ export interface ViewInfo {
+   pinned: number
+ }
+ 
+-export type Aggregate = 'count' | 'sum' | 'average' | 'min' | 'max'
+-export const AGGREGATES: Aggregate[] = ['count', 'sum', 'average', 'min', 'max']
++export type Aggregate = 'count' | 'sum' | 'average' | 'median' | 'min' | 'max'
++export const AGGREGATES: Aggregate[] = ['count', 'sum', 'average', 'median', 'min', 'max']
+ 
+ export function parseBase(text: string): BaseDoc {
+   let v: YamlValue
+@@ -534,6 +534,7 @@ export function chartData(rows: Row[], chart: ViewInfo['chart'], max = 60): Char
+       case 'count': return g.n
+       case 'sum': return v.reduce((a, b) => a + b, 0)
+       case 'average': return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0
++      case 'median': return (summarize('Median', v) as number | null) ?? 0
+       case 'min': return v.length ? v.reduce((a, b) => (b < a ? b : a)) : 0
+       case 'max': return v.length ? v.reduce((a, b) => (b > a ? b : a)) : 0
+     }
+@@ -610,8 +611,7 @@ export function collectionChart(
+   const x = prop(o.x) ?? own.x ?? result.view.groupBy?.property ?? null
+   if (!x) return 'Say which property to group by with "x", like x: status'
+   const y = prop(o.y) ?? (o.x ? null : own.y)
+-  const AGG = ['sum', 'average', 'min', 'max', 'count'] as const
+-  const aggregate = (AGG as readonly string[]).includes(o.aggregate ?? '') ? (o.aggregate as Aggregate) : y ? (o.x ? 'sum' : own.aggregate) : 'count'
++  const aggregate = (AGGREGATES as readonly string[]).includes(o.aggregate ?? '') ? (o.aggregate as Aggregate) : y ? (o.x ? 'sum' : own.aggregate) : 'count'
+   const points = chartData(result.rows.filter((r) => keep(r.file.path)), { kind: 'bar', x, y, aggregate })
+   return { labels: points.map((p) => p.label), series: [{ title: y ? displayName(doc, y) : 'Notes', data: points.map((p) => p.value) }] }
+ }
+diff --git a/packages/blocks/src/defs.ts b/packages/blocks/src/defs.ts
+index 2c3414d..400f606 100644
+--- a/packages/blocks/src/defs.ts
++++ b/packages/blocks/src/defs.ts
+@@ -123,7 +123,7 @@ export const BLOCKS: BlockDef[] = [
+       { name: 'view', type: 'text', doc: "The collection's view to use. Default: the first" },
+       { name: 'x', type: 'text', doc: 'One bar per value of this property, like status' },
+       { name: 'y', type: 'text', doc: 'Add up this property, like pages. Default: count notes' },
+-      { name: 'aggregate', type: 'enum', doc: 'How to add up y. Default: sum', values: ['sum', 'average', 'min', 'max', 'count'] },
++      { name: 'aggregate', type: 'enum', doc: 'How to add up y. Default: sum', values: ['sum', 'average', 'median', 'min', 'max', 'count'] },
+     ],
+     example: 'type: bar\nlabels: [Mon, Tue, Wed, Thu, Fri]\nseries:\n  - title: Pages read\n    data: [12, 30, 8, 22, 15]\n',
+   },

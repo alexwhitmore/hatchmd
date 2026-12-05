@@ -1,0 +1,133 @@
+/* Scroll fades -------------------------------------------------------------------- */
+/* A list that runs on past its edge fades out there, so a row cut in half reads as "there's more"
+   rather than a mistake. Each edge fades only while there is more to scroll that way: at the top
+   of the list the top edge is sharp, at the end the bottom edge is. Nothing moves or changes size.
+
+   The scroll position drives it on its own (a scroll-driven animation, no script), so a list that
+   doesn't overflow never fades. A browser without scroll timelines shows plain edges, as before.
+
+   Two kinds:
+   - A list with nothing painted behind it (the file tree, a panel's body) masks its own content.
+   - A box with its own background, border and shadow (a menu) can't be masked without fading
+     those too, so it lays a strip of its background over each edge instead. */
+
+@property --h-fade-top {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --h-fade-bottom {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes h-fade-top {
+  from {
+    --h-fade-top: 0;
+  }
+  to {
+    --h-fade-top: 1;
+  }
+}
+@keyframes h-fade-bottom {
+  from {
+    --h-fade-bottom: 1;
+  }
+  to {
+    --h-fade-bottom: 0;
+  }
+}
+@keyframes h-fade-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes h-fade-hide {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  :root {
+    /* How far into the list each fade reaches: most of a row, so the cut-off row is the faded one */
+    --h-fade-edge: 24px;
+  }
+  /* Rows are 44px under a finger: a short fade over a tall row reads as the row being cut off, so
+     the fade covers most of a row there too */
+  @media (pointer: coarse) {
+    :root {
+      --h-fade-edge: 40px;
+    }
+  }
+
+  /* Lists with nothing behind them */
+  .h-tree-wrap,
+  .h-side-list,
+  .h-rightpanel-body,
+  .h-palette-list,
+  .h-settings-nav,
+  .h-settings-body:not(:has(.h-studio-footer)),
+  .h-chat-log,
+  .h-icon-grid,
+  .h-tpl-list,
+  .h-sessions-all,
+  .h-sessions-dialog-body,
+  .h-session {
+    /* Keys and "show this row" stop a row short of the faded edge */
+    scroll-padding-block: var(--h-fade-edge);
+    mask-image: linear-gradient(to bottom, transparent, #000 calc(var(--h-fade-top) * var(--h-fade-edge)), #000 calc(100% - var(--h-fade-bottom) * var(--h-fade-edge)), transparent);
+    animation-name: h-fade-top, h-fade-bottom;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(self);
+    animation-range:
+      0 var(--h-fade-edge),
+      calc(100% - var(--h-fade-edge)) 100%;
+  }
+
+  .h-menu {
+    scroll-padding-block: var(--h-fade-edge);
+  }
+
+  /* Menus and lists that paint their own background: a strip of it over each edge.
+     Sticky, with a negative margin as tall as itself, so it takes no room in the list */
+  :is(.h-menu, .h-slash)::before,
+  :is(.h-menu, .h-slash)::after {
+    content: '';
+    position: sticky;
+    z-index: 1;
+    display: block;
+    height: var(--h-fade-edge);
+    pointer-events: none;
+    /* Hidden on a menu that doesn't scroll, where the scroll timeline has nothing to drive */
+    opacity: 0;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(nearest);
+  }
+  :is(.h-menu, .h-slash)::before {
+    /* A sticky box stops at the menu's 5px padding, so it is pulled out over the padding on
+       every side: otherwise a row shows through that sliver at the very edge */
+    top: -5px;
+    margin: -5px -5px calc(5px - var(--h-fade-edge));
+    background: var(--h-surface-elevated);
+    mask-image: linear-gradient(#000, transparent);
+    animation-name: h-fade-show;
+    animation-range: 0 var(--h-fade-edge);
+  }
+  :is(.h-menu, .h-slash)::after {
+    bottom: -5px;
+    margin: calc(5px - var(--h-fade-edge)) -5px -5px;
+    background: var(--h-surface-elevated);
+    mask-image: linear-gradient(transparent, #000);
+    animation-name: h-fade-hide;
+    animation-range: calc(100% - var(--h-fade-edge)) 100%;
+  }
+}

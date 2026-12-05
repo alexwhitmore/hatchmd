@@ -1,0 +1,9 @@
+{
+  "name": "@hatch/yaml",
+  "version": "0.0.1",
+  "description": "A small YAML reader and writer for config files like Obsidian's .base files.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts" },
+  "license": "MIT"
+}

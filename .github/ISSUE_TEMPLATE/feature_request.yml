@@ -1,0 +1,22 @@
+name: Feature request
+description: An idea for Hatch
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do
+      description: The problem, in your own words. What you do today, and what gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+      description: How you'd like it to work. Sketches and links to other apps welcome.
+  - type: checkboxes
+    id: plugin
+    attributes:
+      label: Could it be a plugin?
+      options:
+        - label: I'd be happy to see this as a plugin rather than built in

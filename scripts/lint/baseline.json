@@ -1,0 +1,178 @@
+{
+  "apps/desktop/main/claudeCheck.ts": {
+    "hatch/format": 1
+  },
+  "apps/desktop/main/guardsIpc.ts": {
+    "hatch/format": 1
+  },
+  "apps/desktop/main/replay.test.ts": {
+    "hatch/format": 1
+  },
+  "apps/desktop/main/replayIpc.ts": {
+    "hatch/format": 1
+  },
+  "apps/desktop/main/sessions.ts": {
+    "hatch/format": 1
+  },
+  "apps/desktop/main/sessionsMcpIpc.ts": {
+    "hatch/format": 1
+  },
+  "apps/desktop/main/skills.test.ts": {
+    "hatch/format": 1
+  },
+  "apps/desktop/main/skillsIpc.ts": {
+    "hatch/format": 1
+  },
+  "apps/desktop/src/main.tsx": {
+    "hatch/format": 1
+  },
+  "apps/server/src/blobs.ts": {
+    "hatch/strict-tables": 1
+  },
+  "apps/server/src/db.ts": {
+    "hatch/strict-tables": 22
+  },
+  "apps/server/src/features.ts": {
+    "hatch/strict-tables": 13
+  },
+  "apps/server/src/sites.ts": {
+    "hatch/format": 1
+  },
+  "packages/app/src/ai/ChatPanel.tsx": {
+    "hatch/format": 1
+  },
+  "packages/app/src/components/BoardView.tsx": {
+    "jsx-a11y(no-noninteractive-element-interactions)": 1
+  },
+  "packages/app/src/components/CanvasView.tsx": {
+    "hatch/file-size": 1,
+    "hatch/format": 1,
+    "jsx-a11y(no-noninteractive-element-interactions)": 1,
+    "jsx-a11y(no-noninteractive-tabindex)": 1,
+    "jsx-a11y(no-static-element-interactions)": 1
+  },
+  "packages/app/src/components/Chrome.tsx": {
+    "hatch/format": 1
+  },
+  "packages/app/src/components/CommandPalette.tsx": {
+    "jsx-a11y(no-noninteractive-element-interactions)": 1
+  },
+  "packages/app/src/components/CoverPicker.tsx": {
+    "jsx-a11y(no-noninteractive-element-interactions)": 1
+  },
+  "packages/app/src/components/DiffView.tsx": {
+    "jsx-a11y(no-noninteractive-tabindex)": 1
+  },
+  "packages/app/src/components/Icon.tsx": {
+    "react(no-danger)": 1
+  },
+  "packages/app/src/components/IconPicker.tsx": {
+    "jsx-a11y(no-noninteractive-element-interactions)": 1
+  },
+  "packages/app/src/components/Kit.tsx": {
+    "jsx-a11y(control-has-associated-label)": 1
+  },
+  "packages/app/src/components/NoteView.tsx": {
+    "jsx-a11y(no-noninteractive-tabindex)": 1,
+    "jsx-a11y(no-static-element-interactions)": 1
+  },
+  "packages/app/src/components/Publish.tsx": {
+    "hatch/format": 1
+  },
+  "packages/app/src/components/Sidebar.tsx": {
+    "hatch/format": 1,
+    "jsx-a11y(click-events-have-key-events)": 2,
+    "jsx-a11y(no-noninteractive-element-interactions)": 2,
+    "jsx-a11y(role-supports-aria-props)": 1
+  },
+  "packages/app/src/components/Sites.tsx": {
+    "jsx-a11y(no-static-element-interactions)": 1
+  },
+  "packages/app/src/components/bases/Board.tsx": {
+    "jsx-a11y(no-noninteractive-element-interactions)": 2
+  },
+  "packages/app/src/components/bases/Results.tsx": {
+    "jsx-a11y(click-events-have-key-events)": 1,
+    "jsx-a11y(no-static-element-interactions)": 1
+  },
+  "packages/app/src/components/canvas/nodes.tsx": {
+    "jsx-a11y(click-events-have-key-events)": 1,
+    "jsx-a11y(no-noninteractive-element-interactions)": 1,
+    "jsx-a11y(no-noninteractive-tabindex)": 1,
+    "react(no-danger)": 2
+  },
+  "packages/app/src/components/ui.tsx": {
+    "jsx-a11y(control-has-associated-label)": 1,
+    "jsx-a11y(no-noninteractive-element-interactions)": 2
+  },
+  "packages/app/src/embeds.tsx": {
+    "jsx-a11y(click-events-have-key-events)": 1,
+    "jsx-a11y(no-static-element-interactions)": 1,
+    "react(no-danger)": 1
+  },
+  "packages/app/src/store.ts": {
+    "hatch/format": 1
+  },
+  "packages/app/src/styles/01-buttons.css": {
+    "browser/animate-layout": 1,
+    "design/no-gradient": 1,
+    "design/no-raw-color": 2,
+    "design/shadow": 1
+  },
+  "packages/app/src/styles/03-main.css": {
+    "design/motion": 1
+  },
+  "packages/app/src/styles/04-page-header.css": {
+    "design/font-size": 1,
+    "design/no-raw-color": 2
+  },
+  "packages/app/src/styles/11-settings.css": {
+    "design/no-gradient": 1
+  },
+  "packages/app/src/styles/15-responsive-phone.css": {
+    "design/font-size": 1
+  },
+  "packages/app/src/styles/23-canvas.css": {
+    "design/no-gradient": 1,
+    "design/no-raw-color": 2
+  },
+  "packages/app/src/styles/30-comments.css": {
+    "design/shadow": 3
+  },
+  "packages/app/src/styles/34-touch.css": {
+    "design/font-size": 1,
+    "design/no-gradient": 1
+  },
+  "packages/blocks/src/custom.ts": {
+    "hatch/format": 1
+  },
+  "packages/blocks/src/interact.ts": {
+    "typescript(no-deprecated)": 1
+  },
+  "packages/editor/src/editor.css": {
+    "design/font-size": 3,
+    "design/no-raw-color": 2,
+    "design/shadow": 2
+  },
+  "packages/editor/src/highlight.ts": {
+    "typescript(no-deprecated)": 1
+  },
+  "packages/import/src/docs.ts": {
+    "hatch/format": 1
+  },
+  "packages/publish/src/llm.ts": {
+    "hatch/format": 1
+  },
+  "packages/publish/src/site.ts": {
+    "hatch/format": 1
+  },
+  "packages/sessions/src/node/library.ts": {
+    "hatch/format": 1
+  },
+  "packages/text/src/html.ts": {
+    "hatch/format": 1
+  },
+  "packages/vault/src/vault.ts": {
+    "hatch/file-size": 2
+  }
+}

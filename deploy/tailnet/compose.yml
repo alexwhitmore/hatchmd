@@ -1,0 +1,21 @@
+# Hatch on a private Tailscale network, next to whatever else the machine runs.
+# Nothing is opened to the internet: Caddy and the server listen on localhost
+# only, and `tailscale serve` gives them HTTPS on the machine's tailnet name.
+# Published sites need a public domain, so they're off here. See docs/deploy.md,
+# "Only on a tailnet". From the repo root:
+#   docker compose -f deploy/docker-compose.yml -f deploy/tailnet/compose.yml --env-file deploy/.env up -d
+services:
+  server:
+    ports:
+      - '127.0.0.1:${HATCH_API_PORT:-8790}:8787'
+    # A small machine shared with other services: Hatch stays inside its share
+    mem_limit: ${HATCH_SERVER_MEMORY:-512m}
+
+  caddy:
+    # Plain HTTP on localhost. Tailscale adds HTTPS in front
+    ports: !override
+      - '127.0.0.1:${HATCH_APP_PORT:-8791}:80'
+    volumes:
+      # Relative to deploy/, the folder of the first compose file
+      - ./tailnet/Caddyfile:/etc/caddy/Caddyfile:ro
+    mem_limit: 128m

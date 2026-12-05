@@ -1,0 +1,191 @@
+/*
+ * The desktop app's window. Loaded after everything else, so it wins ties.
+ *
+ * On a Mac the window has no title bar: the close, minimize and zoom buttons
+ * sit in the top bar, from 19px to 79px across and 19px to 33px down
+ * (trafficLightPosition in apps/desktop/main/main.ts).
+ */
+.is-desktop.os-mac {
+  /* Where the first control beside the window buttons starts. Full screen hides the buttons (preload.ts) */
+  --window-buttons: 92px;
+  /* One height at every width, so the buttons stay centered in it */
+  --topbar-h: 52px;
+}
+[data-fullscreen] .is-desktop.os-mac {
+  --window-buttons: 12px;
+}
+.is-desktop.os-mac .h-sidebar .h-sidebar-top {
+  height: var(--topbar-h);
+  padding-left: calc(var(--window-buttons) + 4px);
+}
+.is-desktop.os-mac.sidebar-closed .h-topbar,
+/* The vault is still opening: no sidebar yet, so the top bar is beside the buttons */
+.is-desktop.os-mac:not(:has(.h-sidebar)) .h-topbar {
+  padding-left: var(--window-buttons);
+}
+/* Menus and popovers (placed with visibleViewport()) stay below the window buttons */
+html:not([data-fullscreen]):has(.h-app.is-desktop.os-mac) {
+  --h-safe-top: 40px;
+}
+/* Anywhere in the top bars that isn't a control or a name moves the window */
+.is-desktop .h-topbar-title,
+.is-desktop .h-rightpanel-head {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+.is-desktop .h-topbar-title > *,
+.is-desktop .h-crumb,
+.is-desktop .h-rightpanel-tools {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+/* Presenting fills the window, so the top bars under it don't catch its presses */
+html:has(.h-present[open]) .is-desktop .drag,
+html:has(.h-present[open]) .is-desktop :is(.h-topbar-title, .h-rightpanel-head) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+/* Narrow: Settings and peek fill the window, and the search box sits at the top */
+@media (max-width: 759px) {
+  .is-desktop.os-mac :is(.h-settings-nav-head, .h-settings-page-head, .h-peek-head) {
+    padding-left: var(--window-buttons);
+  }
+  .is-desktop :is(.h-settings-nav-head, .h-settings-page-head) {
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
+  .is-desktop :is(.h-settings-nav-head, .h-settings-page-head) button {
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+  }
+  .is-desktop.os-mac .h-settings-nav {
+    padding-top: 0;
+  }
+  .is-desktop.os-mac :is(.h-settings-nav-head, .h-settings-page-head) {
+    height: var(--topbar-h);
+  }
+  .is-desktop.os-mac .h-palette {
+    margin-top: var(--topbar-h);
+  }
+}
+
+/*
+ * A narrow window is still a window with a pointer, not a phone: the phone
+ * layout's finger-sized rows go back to their usual size, and the side panel
+ * comes in from the side instead of up from the bottom.
+ */
+@media (max-width: 759px) and (pointer: fine) {
+  .h-app.is-desktop {
+    font-size: var(--h-text-base);
+  }
+  .is-desktop .h-sidebar,
+  .is-desktop.sidebar-closed .h-sidebar {
+    width: 272px;
+  }
+  .is-desktop :is(.h-vault, .h-search-btn, .h-tree-row, .h-side-item) {
+    height: 30px;
+    font-size: var(--h-text-base);
+    gap: 8px;
+  }
+  .is-desktop .h-search-btn {
+    margin: 12px 12px 6px;
+  }
+  .is-desktop .h-search-btn .h-keys {
+    display: inline-flex;
+  }
+  .is-desktop .h-account-btn {
+    height: 32px;
+    font-size: var(--h-text-base);
+  }
+  .is-desktop .h-icon-btn:not(.sm) {
+    width: 30px;
+    height: 30px;
+  }
+  .is-desktop .h-icon-btn.sm {
+    width: 26px;
+    height: 26px;
+  }
+  .is-desktop .h-icon-btn.sm.xs {
+    width: 22px;
+    height: 22px;
+  }
+  .is-desktop :is(.h-nav-btn, .h-panel-toggle) {
+    display: inline-grid;
+  }
+  .is-desktop .h-mobile-search {
+    display: none;
+  }
+  .is-desktop .h-page {
+    padding: 24px 32px 0;
+  }
+  .is-desktop .has-cover .h-page {
+    padding-top: 0;
+  }
+  .is-desktop .h-palette-item {
+    height: 36px;
+  }
+  .is-desktop .h-settings-tab {
+    height: 36px;
+    font-size: var(--h-text-base);
+  }
+  .is-desktop .h-rightpanel {
+    position: absolute;
+    inset: calc(var(--topbar-h) + 8px) 8px 8px auto;
+    width: min(var(--panel-w), calc(100vw - 16px));
+    height: auto;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+  }
+  .is-desktop .h-rightpanel-head {
+    height: 44px;
+    padding: 0 6px 0 8px;
+    display: flex;
+    gap: 8px;
+  }
+  .is-desktop .h-rightpanel-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .is-desktop .h-rightpanel-tools {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    justify-content: space-between;
+  }
+  .is-desktop .h-rightpanel-tabs {
+    gap: 2px;
+  }
+  .is-desktop .h-rightpanel-tabs .h-icon-btn {
+    flex: none;
+  }
+}
+/* Between the two, the panel floats just under the top bar */
+@media (min-width: 760px) and (max-width: 1199px) {
+  .is-desktop .h-rightpanel {
+    top: calc(var(--topbar-h) + 8px);
+    bottom: 8px;
+  }
+  .is-desktop .h-rightpanel-head {
+    height: 44px;
+  }
+}
+
+/* Type: the sidebar reads at 13px, the size the Mac and other desktop apps use for lists, and the top bar's name sits one step up */
+@media (pointer: fine) {
+  .is-desktop :is(.h-search-btn, .h-tree-row, .h-side-item, .h-account-btn) {
+    font-size: var(--h-text-ui);
+  }
+  .is-desktop .h-topbar-title {
+    font-size: var(--h-text-base);
+  }
+  /* The sidebar's button says what it does in its tooltip. Lit all day beside the window buttons, it would read as a selection */
+  .is-desktop .h-sidebar-toggle[aria-expanded='true']:not(:hover, :active) {
+    background: none;
+    color: var(--h-text-muted);
+  }
+}

@@ -1,0 +1,2 @@
+/* The desktop app's window, on top of app.css. Only the desktop app loads it, so the web app doesn't carry it */
+@import './styles/37-desktop.css' layer(hatch.app);

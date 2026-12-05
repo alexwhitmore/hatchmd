@@ -1,0 +1,9 @@
+{
+  "name": "@hatch/canvas",
+  "version": "0.0.1",
+  "description": "JSON Canvas (the open .canvas format Obsidian uses): parse, edit and save without losing anything another app wrote.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts" },
+  "license": "MIT"
+}

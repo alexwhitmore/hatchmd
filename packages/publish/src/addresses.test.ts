@@ -1,0 +1,24 @@
+import { MemoryFileSystem, moveWithLinks, Vault } from '@hatch/vault'
+import { describe, expect, it } from 'vitest'
+import { buildSite } from './site.ts'
+
+const target = (files: Map<string, Uint8Array>, path: string) => /url=([^"]*)"/.exec(new TextDecoder().decode(files.get(path)))?.[1]
+
+describe('moved notes on a published site', () => {
+  it('an old address leads to the note that left it last, even when the name was used again', async () => {
+    const v = await Vault.open(new MemoryFileSystem({ 'Docs/A.md': '# Y\n', 'Docs/D.md': '# X\n' }))
+    await moveWithLinks(v, 'Docs/A.md', 'Docs/B.md')
+    await moveWithLinks(v, 'Docs/B.md', 'Docs/Zed.md')
+    await moveWithLinks(v, 'Docs/D.md', 'Docs/B.md')
+    const { files } = await buildSite(v, { title: 'Docs', kind: 'blog', folders: ['Docs'] })
+    expect(target(files, 'docs/a/index.html')).toBe('../../docs/zed/')
+    expect(target(files, 'docs/d/index.html')).toBe('../../docs/b/')
+    expect(new TextDecoder().decode(files.get('docs/b/index.html'))).toContain('X')
+  })
+  it('leaves redirects out of the one-page preview', async () => {
+    const v = await Vault.open(new MemoryFileSystem({ 'Docs/A.md': '# A\n' }))
+    await moveWithLinks(v, 'Docs/A.md', 'Docs/B.md')
+    const { files } = await buildSite(v, { title: 'Docs', kind: 'blog', folders: ['Docs'] }, { only: new Set(['Docs/B.md']) })
+    expect(files.has('docs/a/index.html')).toBe(false)
+  })
+})

@@ -1,0 +1,86 @@
+{
+	"nodes": [
+		{
+			"id": "g1",
+			"type": "group",
+			"x": -60,
+			"y": -80,
+			"width": 900,
+			"height": 420,
+			"label": "Cabin build",
+			"color": "4"
+		},
+		{
+			"id": "t1",
+			"type": "text",
+			"x": 0,
+			"y": 0,
+			"width": 280,
+			"height": 150,
+			"text": "# Plan\nFinish the **roof** before winter.\n\nSee [[Cabin]] for the sketch."
+		},
+		{
+			"id": "f1",
+			"type": "file",
+			"x": 400,
+			"y": -20,
+			"width": 380,
+			"height": 280,
+			"file": "Projects/Solar sizing.md"
+		},
+		{
+			"id": "t2",
+			"type": "text",
+			"x": 0,
+			"y": 220,
+			"width": 280,
+			"height": 90,
+			"text": "Order panels by **March**",
+			"color": "2"
+		},
+		{
+			"id": "i1",
+			"type": "file",
+			"x": 960,
+			"y": 0,
+			"width": 320,
+			"height": 220,
+			"file": "Projects/Cabin.assets/site-sketch.png"
+		},
+		{
+			"id": "l1",
+			"type": "link",
+			"x": 960,
+			"y": 280,
+			"width": 320,
+			"height": 80,
+			"url": "https://jsoncanvas.org"
+		}
+	],
+	"edges": [
+		{
+			"id": "e1",
+			"fromNode": "t1",
+			"fromSide": "right",
+			"toNode": "f1",
+			"toSide": "left",
+			"toEnd": "arrow"
+		},
+		{
+			"id": "e2",
+			"fromNode": "t1",
+			"fromSide": "bottom",
+			"toNode": "t2",
+			"toSide": "top",
+			"label": "then"
+		},
+		{
+			"id": "e3",
+			"fromNode": "f1",
+			"fromSide": "right",
+			"toNode": "i1",
+			"toSide": "left",
+			"color": "5"
+		}
+	]
+}

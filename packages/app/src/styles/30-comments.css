@@ -1,0 +1,193 @@
+/* -- Comments panel -----------------------------------------------------------
+   Threads on the open note. The quote wears the same tint as its highlight in
+   the editor (see the Comments section of editor.css). */
+.h-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: -4px;
+}
+.h-comments-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 8px 8px;
+  font-size: var(--h-text-sm);
+  color: var(--h-text-muted);
+}
+.h-comments-count {
+  font-variant-numeric: tabular-nums;
+}
+.h-comments-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.h-comments .h-form-error {
+  margin: 0;
+  padding: 0 8px 8px;
+}
+.h-comments-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.h-comment-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 8px;
+  border-radius: var(--h-radius);
+  scroll-margin: 8px;
+}
+.h-comment-thread + .h-comment-thread {
+  box-shadow: 0 -1px 0 var(--h-border);
+}
+.h-comment-thread.is-active,
+.h-comment-thread.is-active + .h-comment-thread {
+  box-shadow: none;
+}
+.h-comment-thread.is-active {
+  background: var(--h-bg-subtle);
+}
+.h-comment-draft {
+  margin-bottom: 2px;
+}
+
+/* The text a thread is about */
+.h-comment-quote {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--h-radius-xs);
+  background: none;
+  font: inherit;
+  font-size: var(--h-text-ui);
+  line-height: 1.5;
+  text-align: left;
+  color: var(--h-text-muted);
+}
+button.h-comment-quote {
+  cursor: pointer;
+}
+button.h-comment-quote:focus-visible {
+  outline: 2px solid var(--h-focus);
+  outline-offset: 2px;
+}
+.h-comment-quote-text {
+  padding: 1px 0;
+  background: color-mix(in srgb, var(--h-warning) 14%, transparent);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--h-warning) 55%, transparent);
+  border-radius: var(--h-radius-xs);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  overflow-wrap: anywhere;
+}
+button.h-comment-quote:hover .h-comment-quote-text,
+.h-comment-thread.is-active .h-comment-quote-text {
+  color: var(--h-text);
+  background: color-mix(in srgb, var(--h-warning) 34%, transparent);
+  box-shadow: inset 0 -2px 0 var(--h-warning);
+}
+.h-comment-thread .h-comment-quote-text.is-detached,
+.h-comment-thread.is-resolved:not(.is-active) .h-comment-quote-text {
+  background: none;
+  box-shadow: none;
+  color: var(--h-text-faint);
+}
+.h-comment-quote-text.is-detached {
+  text-decoration: line-through;
+}
+.h-comment-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+}
+
+/* Messages */
+.h-comment-messages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.h-comment-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+}
+.h-comment-author {
+  font-size: var(--h-text-ui);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text);
+}
+.h-comment-text {
+  margin: 2px 0 0;
+  font-size: var(--h-text-base);
+  line-height: 1.45;
+  color: var(--h-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.h-comment-thread.is-resolved .h-comment-text {
+  color: var(--h-text-muted);
+}
+
+/* Writing a comment or a reply */
+.h-comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+.h-comment-input {
+  display: block;
+  height: auto;
+  min-height: var(--h-field);
+  max-height: 200px;
+  padding: 6px 10px;
+  resize: none;
+  field-sizing: content;
+  font: inherit;
+  font-size: var(--h-text-base);
+  line-height: 1.4;
+  color: var(--h-text);
+}
+.h-comment-input::placeholder {
+  color: var(--h-text-faint);
+}
+.h-comment-form-actions,
+.h-comment-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.h-comment-actions {
+  justify-content: space-between;
+  margin: -2px -4px -4px;
+}
+.h-comment-actions .h-btn {
+  color: var(--h-text-muted);
+}
+
+/* Phones: the larger interface text */
+@media (max-width: 760px) {
+  .h-comment-input {
+    font-size: var(--h-text-md);
+  }
+}

@@ -1,0 +1,34 @@
+# Continuous backups of the server's database. See docs/deploy.md, "Backups".
+#
+# deploy/start.sh runs this when HATCH_BACKUP_BUCKET is set. Litestream then:
+# 1. restores the database from the bucket if the volume has none (a new machine)
+# 2. starts the server
+# 3. sends every change to the bucket within seconds, for as long as the server runs
+#
+# The server never sees the backup keys: they are removed from its environment.
+exec: env -u HATCH_BACKUP_KEY_ID -u HATCH_BACKUP_SECRET node server.mjs
+
+# Pinged every 5 minutes, but only while backups are getting through.
+# Point it at a monitor that alerts when the pings stop (healthchecks.io works).
+heartbeat-url: ${HATCH_BACKUP_HEARTBEAT_URL}
+
+# A full copy every day, kept for 7 days. Changes in between are kept too,
+# so a restore can go back to any moment in that week.
+snapshot:
+  interval: 24h
+  retention: 168h
+
+dbs:
+  - path: ${HATCH_DB}
+    restore-if-db-not-exists: true
+    replica:
+      type: s3
+      endpoint: ${HATCH_BACKUP_ENDPOINT}
+      region: auto
+      bucket: ${HATCH_BACKUP_BUCKET}
+      path: ${HATCH_BACKUP_PATH}
+      access-key-id: "${HATCH_BACKUP_KEY_ID}"
+      secret-access-key: "${HATCH_BACKUP_SECRET}"
+      # At most the last 10 seconds of changes can be lost with the disk.
+      # Shorter means more uploads (R2 bills writes after a million a month).
+      sync-interval: 10s

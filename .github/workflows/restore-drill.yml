@@ -1,0 +1,28 @@
+# Once a month, restores the newest database backup into a scratch file and checks it
+# (scripts/restore-drill.sh). Does nothing until the backup settings are added: a
+# HATCH_BACKUP_BUCKET repository variable, plus HATCH_BACKUP_ACCOUNT (or HATCH_BACKUP_ENDPOINT),
+# HATCH_BACKUP_KEY_ID, HATCH_BACKUP_SECRET and optionally HATCH_RESTORE_HEARTBEAT_URL secrets.
+# Use a read-only R2 token: the drill never writes to the bucket.
+name: Restore drill
+# Manual only: Actions minutes are capped. Run the drill locally (scripts/backup-check.sh) or start this by hand
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  restore:
+    if: vars.HATCH_BACKUP_BUCKET != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # The integrity check needs the sqlite3 command
+      - run: command -v sqlite3 || (sudo apt-get update -q && sudo apt-get install -yq sqlite3)
+      - run: scripts/restore-drill.sh
+        env:
+          HATCH_BACKUP_BUCKET: ${{ vars.HATCH_BACKUP_BUCKET }}
+          HATCH_BACKUP_ACCOUNT: ${{ secrets.HATCH_BACKUP_ACCOUNT }}
+          HATCH_BACKUP_ENDPOINT: ${{ secrets.HATCH_BACKUP_ENDPOINT }}
+          HATCH_BACKUP_KEY_ID: ${{ secrets.HATCH_BACKUP_KEY_ID }}
+          HATCH_BACKUP_SECRET: ${{ secrets.HATCH_BACKUP_SECRET }}
+          HATCH_RESTORE_HEARTBEAT_URL: ${{ secrets.HATCH_RESTORE_HEARTBEAT_URL }}

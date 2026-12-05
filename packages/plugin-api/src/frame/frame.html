@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src %CONNECT%; webrtc 'block'; frame-src 'none'; form-action 'none'; base-uri 'none'" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: var(--h-font-ui, system-ui, sans-serif);
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--h-text);
+        background: transparent;
+      }
+      body {
+        margin: 0;
+        padding: 8px;
+      }
+      /* A view (ctx.ui.addView) fills the main area: the plugin's root gets the whole height */
+      html.is-view,
+      html.is-view body,
+      html.is-view #root {
+        height: 100%;
+        box-sizing: border-box;
+      }
+      html.is-view body {
+        padding: 0;
+      }
+      button {
+        font: inherit;
+        color: var(--h-text);
+        background: var(--h-surface);
+        border: 1px solid var(--h-border-control);
+        border-radius: 6px;
+        padding: 4px 10px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: var(--h-surface-hover);
+      }
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: var(--h-text);
+        background: var(--h-bg);
+        border: 1px solid var(--h-border-control);
+        border-radius: 6px;
+        padding: 4px 8px;
+      }
+      :focus-visible {
+        outline: 2px solid var(--h-focus);
+        outline-offset: 1px;
+      }
+      a {
+        color: var(--h-link);
+      }
+      .muted {
+        color: var(--h-text-muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="./plugin-frame.js"></script>
+  </body>
+</html>

@@ -1,0 +1,73 @@
+diff --git a/apps/server/src/votes.test.ts b/apps/server/src/votes.test.ts
+new file mode 100644
+index 0000000..4bd9b37
+--- /dev/null
++++ b/apps/server/src/votes.test.ts
+@@ -0,0 +1,20 @@
++import { describe, expect, it } from 'vitest'
++import { httpSites } from '../../../packages/publish/src/index.ts'
++import { createSitesStore } from './sites.ts'
++import { testApp } from './testing.ts'
++import { createVotesStore } from './votes.ts'
++
++describe('the votes sweep', () => {
++  it('forgets votes on a site that is no longer a roadmap', async () => {
++    let votes!: ReturnType<typeof createVotesStore>
++    const t = await testApp(({ db, blobs }) => {
++      votes = createVotesStore(db)
++      return { sites: createSitesStore(db, blobs), sitesHost: 'sites.test', votes }
++    })
++    const alex = await t.user('alex@example.com')
++    const site = await httpSites(alex.request, 'http://localhost:8787').create('acme-rm', 'Acme')
++    votes.add(site.id, 'sync', 'v1', 'ip1')
++    await t.schedule.run('votes sweep')
++    expect(votes.counts(site.id)).toEqual({})
++  })
++})
+diff --git a/apps/server/src/votes.ts b/apps/server/src/votes.ts
+index 5e5bfd4..93c9569 100644
+--- a/apps/server/src/votes.ts
++++ b/apps/server/src/votes.ts
+@@ -37,6 +37,7 @@ export function createVotesStore(db: Database.Database) {
+     byIp: db.prepare(`select count(*) as n from vote where site_id = ? and item = ? and ip = ? and created_at > ?`),
+     rows: db.prepare(`select count(*) as n from vote where site_id = ?`),
+     items: db.prepare(`select distinct item from vote where site_id = ?`),
++    sites: db.prepare(`select distinct site_id from vote`),
+     drop: db.prepare(`delete from vote where site_id = ? and item = ?`),
+     counts: db.prepare(`select item, count(*) as n from vote where site_id = ? group by item`),
+   }
+@@ -57,6 +58,8 @@ export function createVotesStore(db: Database.Database) {
+       if ((q.rows.get(siteId) as { n: number }).n >= MAX_ROWS) return
+       q.add.run(siteId, item, voter, ip, clock.now())
+     },
++    /** Every site with votes, for the daily sweep */
++    sites: () => (q.sites.all() as { site_id: string }[]).map((r) => r.site_id),
+     /** Forget votes for items that are no longer on the roadmap */
+     prune(siteId: string, keep: Set<string>) {
+       for (const { item } of q.items.all(siteId) as { item: string }[]) if (!keep.has(item)) q.drop.run(siteId, item)
+@@ -156,7 +159,6 @@ async function handleVotes(c: Context, n: VotesContext, site: { id: string }, re
+     setCookie(c, 'hv', id, { path: base, httpOnly: true, sameSite: 'Lax', secure: n.secure, maxAge: 60 * 60 * 24 * 365 })
+   }
+   const hash = (v: string) => createHmac('sha256', n.secret).update(`${site.id}:${v}`).digest('base64url').slice(0, 22)
+-  if (Math.random() < 0.02) n.store.prune(site.id, kept(roadmap))
+   const merged = roadmap.merged.get(item) ?? []
+   // Taking a vote back takes back the one on a merged duplicate too, so the count drops
+   if (body.undo) for (const k of [item, ...merged]) n.store.remove(site.id, k, hash(id))
+@@ -219,9 +221,16 @@ export function votesModule(store: VotesStore): SiteModule {
+         for (let i = 0; i < once.length; i += STATUS_BATCH) queue.push('roadmap.status', { siteId: site.id, change, to: once.slice(i, i + STATUS_BATCH) } satisfies StatusJob)
+       }
+     },
+-    routes(app, host, { queue: q }) {
++    routes(app, host, { queue: q, schedule }) {
+       queue = q
+       q.handle<StatusJob>('roadmap.status', (job) => sendStatus(host, store.followers, job))
++      // Votes on items taken off a roadmap (a site that's no longer a roadmap loses them all)
++      schedule.every(clock.days(1), 'votes sweep', async () => {
++        for (const id of store.sites()) {
++          const roadmap = readItems((await host.sites.file(id, 'roadmap.json'))?.data ?? null)
++          store.prune(id, roadmap ? kept(roadmap) : new Set())
++        }
++      })
+       // The owner's app copies these into each note, so a merged item's votes land on the item it went into
+       api(app, contract.votes, async (_c, { site: s }) => {
+         const roadmap = readItems((await host.sites.file(s.id, 'roadmap.json'))?.data ?? null)

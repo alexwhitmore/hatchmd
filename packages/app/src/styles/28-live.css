@@ -1,0 +1,64 @@
+/* -- live editing ------------------------------------------------------------ */
+.h-live {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.h-live-peers {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.h-live-peer {
+  width: 26px;
+  height: 26px;
+  margin-left: -6px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--h-bg);
+  background: var(--h-peer);
+  color: var(--h-peer-fg);
+  font-size: var(--h-text-xs);
+  font-weight: var(--h-weight-medium);
+  line-height: 1;
+}
+.h-live-more {
+  background: var(--h-surface-active);
+  color: var(--h-text-muted);
+}
+.h-live-state {
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+}
+
+/* Other people's carets and selections */
+.h-remote-sel {
+  background: color-mix(in srgb, var(--h-peer) 22%, transparent);
+}
+.h-remote-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.2em;
+  margin: 0 -1px;
+  border-left: 2px solid var(--h-peer);
+  vertical-align: text-bottom;
+  pointer-events: none;
+}
+.h-remote-name {
+  position: absolute;
+  bottom: 100%;
+  left: -2px;
+  padding: 1px 5px;
+  border-radius: var(--h-radius-xs) var(--h-radius-xs) var(--h-radius-xs) 0;
+  background: var(--h-peer);
+  color: var(--h-peer-fg);
+  font: var(--h-weight-medium) var(--h-text-xs)/1.4 var(--h-font-ui);
+  white-space: nowrap;
+  user-select: none;
+}

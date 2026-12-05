@@ -1,0 +1,9 @@
+{
+  "id": "tasks",
+  "name": "Tasks",
+  "version": "1.0.0",
+  "description": "A board of notes, one column per status. Moves show live, and the AI chat can list, create and move tasks.",
+  "author": "Hatch",
+  "icon": "✅",
+  "permissions": ["ui", "vault:write", "live", "agent"]
+}

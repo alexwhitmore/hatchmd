@@ -1,0 +1,537 @@
+/* -- canvas ------------------------------------------------------------------ */
+.h-canvas-stage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  cursor: default;
+  touch-action: none;
+  background-color: var(--h-bg);
+  background-image: radial-gradient(circle, var(--h-border-strong) 1px, transparent 1.2px);
+  outline: none;
+}
+.h-canvas-stage:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--h-focus);
+}
+.h-canvas-stage.is-panning {
+  cursor: grabbing;
+}
+.h-canvas-world {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+.h-canvas-edges {
+  position: absolute;
+  overflow: visible;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.h-canvas-edge {
+  --edge: var(--h-text-faint);
+}
+.h-canvas-edge-line {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 2;
+  pointer-events: none;
+}
+.h-canvas-edge-line.is-ghost {
+  stroke: var(--h-accent);
+  stroke-dasharray: 6 5;
+}
+.h-canvas-edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.h-canvas-edge.is-selected .h-canvas-edge-line {
+  stroke: var(--h-accent);
+  stroke-width: 3;
+}
+.h-canvas-edge-label {
+  font: var(--h-weight-medium) var(--h-text-ui)/1 var(--h-font, inherit);
+  fill: var(--h-text-muted);
+  paint-order: stroke;
+  stroke: var(--h-bg);
+  stroke-width: 6px;
+}
+.h-canvas-node {
+  --node: var(--h-border-strong);
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--h-radius-lg);
+  background: var(--h-surface-elevated);
+  border: 1px solid var(--h-border);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 4px 16px rgb(0 0 0 / 0.04);
+  outline: none;
+  transition:
+    box-shadow var(--h-dur-1) var(--h-ease),
+    border-color var(--h-dur-1) var(--h-ease);
+}
+.h-canvas-node.has-color {
+  border-color: color-mix(in srgb, var(--node) 55%, transparent);
+  background: color-mix(in srgb, var(--node) 9%, var(--h-surface-elevated));
+}
+.h-canvas-node.has-color::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  border-radius: var(--h-radius-lg) var(--h-radius-lg) 0 0;
+  background: var(--node);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-canvas-node:hover {
+    border-color: var(--h-border-strong);
+  }
+}
+.h-canvas-node.is-selected,
+.h-canvas-node:focus-visible {
+  border-color: var(--h-accent);
+  box-shadow:
+    0 0 0 1px var(--h-accent),
+    0 6px 24px rgb(0 0 0 / 0.1);
+}
+.h-canvas-node:focus-visible {
+  box-shadow: 0 0 0 3px var(--h-focus);
+}
+.h-canvas-node.is-group {
+  background: color-mix(in srgb, var(--node) 6%, transparent);
+  border: 1.5px dashed color-mix(in srgb, var(--node) 70%, var(--h-border));
+  box-shadow: none;
+}
+.h-canvas-node.is-group.has-color {
+  border-style: solid;
+}
+.h-canvas-node.is-group::before {
+  display: none;
+}
+.h-canvas-group-label,
+.h-canvas-group-input {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 6px;
+  font-size: var(--h-text-md);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-muted);
+  white-space: nowrap;
+}
+.h-canvas-group-input {
+  font: inherit;
+  font-size: var(--h-text-md);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text);
+  background: var(--h-surface-elevated);
+  border: 1px solid var(--h-accent);
+  border-radius: var(--h-radius-sm);
+  padding: 2px 6px;
+}
+.h-canvas-node-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 16px;
+}
+.h-canvas-md {
+  font-size: var(--h-text-md);
+  line-height: 1.55;
+  color: var(--h-text);
+  overflow-wrap: anywhere;
+}
+.h-canvas-md > :first-child {
+  margin-top: 0;
+}
+.h-canvas-md > :last-child {
+  margin-bottom: 0;
+}
+.h-canvas-md h1,
+.h-canvas-md h2,
+.h-canvas-md h3 {
+  line-height: 1.25;
+  margin: 0.6em 0 0.3em;
+}
+.h-canvas-md h1 {
+  font-size: 1.5em;
+}
+.h-canvas-md h2 {
+  font-size: 1.25em;
+}
+.h-canvas-md p,
+.h-canvas-md ul,
+.h-canvas-md ol {
+  margin: 0.4em 0;
+}
+.h-canvas-md ul,
+.h-canvas-md ol {
+  padding-left: 1.3em;
+}
+.h-canvas-md a {
+  color: var(--h-accent);
+}
+.h-canvas-md img {
+  max-width: 100%;
+}
+.h-canvas-md code {
+  font-family: var(--h-font-mono);
+  font-size: 0.9em;
+}
+/* Math and diagrams draw like in the note, scaled to the card */
+.h-canvas-md figure.diagram {
+  margin: 0.4em 0;
+}
+.h-canvas-md .h-canvas-diagram svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.h-canvas-md .math {
+  margin: 0.4em 0;
+  overflow-x: auto;
+}
+.h-canvas-textarea {
+  flex: 1;
+  resize: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  padding: 12px 16px;
+  font: inherit;
+  font-size: var(--h-text-md);
+  line-height: 1.55;
+  color: var(--h-text);
+  cursor: text;
+}
+.h-canvas-placeholder,
+.h-canvas-missing {
+  margin: auto;
+  padding: 12px;
+  color: var(--h-text-faint);
+  font-size: var(--h-text-base);
+  text-align: center;
+}
+.h-canvas-file-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px 0;
+  font-size: var(--h-text-ui);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-muted);
+}
+/* The image rounds its own corners like the card's, so the card needn't clip: its connection handles sit half outside it */
+.h-canvas-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: var(--h-radius-lg);
+  user-select: none;
+}
+.h-canvas-node.is-file:has(.h-canvas-img) {
+  background: transparent;
+}
+.h-canvas-link {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 16px;
+  color: var(--h-text-muted);
+  min-width: 0;
+}
+.h-canvas-link > div {
+  min-width: 0;
+}
+.h-canvas-link-host {
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text);
+}
+.h-canvas-link-url {
+  display: block;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.h-canvas-handle {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--h-surface-elevated);
+  border: 2px solid var(--h-accent);
+  opacity: 0;
+  cursor: crosshair;
+  transition:
+    opacity var(--h-dur-1) var(--h-ease),
+    transform var(--h-dur-1) var(--h-ease);
+}
+.h-canvas-handle.is-top {
+  top: -7px;
+  left: calc(50% - 6px);
+}
+.h-canvas-handle.is-bottom {
+  bottom: -7px;
+  left: calc(50% - 6px);
+}
+.h-canvas-handle.is-left {
+  left: -7px;
+  top: calc(50% - 6px);
+}
+.h-canvas-handle.is-right {
+  right: -7px;
+  top: calc(50% - 6px);
+}
+.h-canvas-node:hover > .h-canvas-handle,
+.h-canvas-node.is-selected > .h-canvas-handle {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-canvas-handle:hover {
+    transform: scale(1.3);
+  }
+}
+/* Resize: a corner grip tucked inside the bottom-right corner, hidden until
+   the card is hovered or selected. Round dots on the sides draw connections */
+/* Same handle as an image's in a note: a round 20px grip with two diagonal lines */
+.h-canvas-resize {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--h-surface-elevated);
+  border: 1px solid var(--h-border-strong);
+  color: var(--h-text-muted);
+  cursor: nwse-resize;
+  touch-action: none;
+  opacity: 0;
+  transition:
+    opacity var(--h-dur-1) var(--h-ease),
+    color var(--h-dur-1) var(--h-ease),
+    border-color var(--h-dur-1) var(--h-ease);
+}
+/* A bigger target than the grip you see */
+.h-canvas-resize::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.h-canvas-resize-grip {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.h-canvas-node:hover > .h-canvas-resize,
+.h-canvas-node.is-selected > .h-canvas-resize {
+  opacity: 1;
+}
+.h-canvas-resize:active,
+.h-canvas-node.is-resizing > .h-canvas-resize {
+  opacity: 1;
+  color: var(--h-accent);
+  border-color: var(--h-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-canvas-resize:hover {
+    opacity: 1;
+    color: var(--h-accent);
+    border-color: var(--h-accent);
+  }
+}
+@media (pointer: coarse) {
+  .h-canvas-resize {
+    width: 28px;
+    height: 28px;
+  }
+  .h-canvas-resize::after {
+    inset: -11px;
+  }
+  .h-canvas-resize-grip {
+    width: 12px;
+    height: 12px;
+  }
+}
+.h-canvas-marquee {
+  position: absolute;
+  border: 1px solid var(--h-accent);
+  background: color-mix(in srgb, var(--h-accent) 10%, transparent);
+  pointer-events: none;
+}
+/* The bars are the shared toolbar, with shared buttons and swatches. Here they are placed */
+.h-canvas-toolbar,
+.h-canvas-selbar {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: var(--h-shadow-lg);
+}
+/*
+ * As wide as their buttons. Centred with left: 50%, an absolute box only gets
+ * half the canvas to grow into and wraps there, so the bars size to their
+ * content. The tools never wrap. .h-toolbar is named to win over the shared
+ * toolbar's wrap.
+ */
+.h-canvas-toolbar {
+  bottom: 20px;
+}
+.h-toolbar:is(.h-canvas-toolbar, .h-canvas-selbar) {
+  width: max-content;
+  max-width: calc(100% - 24px);
+}
+.h-toolbar.h-canvas-toolbar {
+  flex-wrap: nowrap;
+}
+.h-canvas-toolbar > * {
+  flex: none;
+}
+.h-canvas-selbar {
+  top: 14px;
+}
+.h-canvas-zoom {
+  min-width: 56px;
+  font-variant-numeric: tabular-nums;
+}
+.h-canvas-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: var(--h-text-faint);
+  pointer-events: none;
+  font-size: var(--h-text-base);
+}
+.h-canvas-empty p {
+  margin: 4px 0;
+}
+.h-canvas-empty p:first-child {
+  font-size: var(--h-text-md);
+  color: var(--h-text-muted);
+}
+.h-canvas-picker {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%);
+  width: min(420px, calc(100% - 32px));
+  border-radius: var(--h-radius-xl);
+  background: var(--h-surface-elevated);
+  border: 1px solid var(--h-border);
+  box-shadow: var(--h-shadow-lg);
+  overflow: hidden;
+}
+/* The field is .h-input, set in from the panel's edge */
+.h-canvas-picker-input {
+  width: auto;
+  margin: 8px;
+}
+.h-canvas-picker-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  max-height: 280px;
+  overflow: auto;
+}
+.h-canvas-picker-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--h-radius-sm);
+  font-size: var(--h-text-base);
+  color: var(--h-text);
+  cursor: pointer;
+}
+.h-canvas-picker-list li.is-active {
+  background: var(--h-surface-active);
+}
+.h-canvas-picker-list .h-canvas-picker-none {
+  color: var(--h-text-faint);
+  cursor: default;
+}
+@media (max-width: 760px) {
+  .h-canvas-tool {
+    padding: 0 8px;
+  }
+  .h-canvas-toolbar {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-canvas-node,
+  .h-canvas-handle,
+  .h-canvas-resize {
+    transition: none;
+  }
+}
+.h-canvas-md a.anchor {
+  display: none;
+}
+/* Where the labels don't fit on one row, the tools are icons: each keeps its name for screen readers and in its tooltip */
+@container h-canvas (max-width: 600px) {
+  .h-canvas-tool-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 760px) {
+  .h-canvas-tool,
+  :is(.h-canvas-toolbar, .h-canvas-selbar) .h-icon-btn {
+    min-width: 40px;
+    height: 40px;
+    justify-content: center;
+  }
+  .h-canvas-swatch {
+    width: 28px;
+    height: 28px;
+  }
+  /* Undo and redo share the bar: keep it inside a 375px screen */
+  .h-canvas-toolbar .h-canvas-sep {
+    margin: 0 2px;
+  }
+  .h-canvas-toolbar .h-canvas-zoom {
+    min-width: 48px;
+    padding: 0 4px;
+  }
+  .h-canvas-selbar {
+    max-width: calc(100% - 24px);
+    overflow-x: auto;
+  }
+}
+.h-radio.is-disabled {
+  cursor: default;
+  color: var(--h-text-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-radio.is-disabled:hover {
+    background: none;
+  }
+}
+
+/* A note card that's longer than its box fades out instead of stopping mid-line */
+.h-canvas-node.is-file:not(.is-selected) .h-canvas-node-scroll {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+}

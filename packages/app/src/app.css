@@ -1,0 +1,61 @@
+/*
+ * Hatch app styles, one file per area, loaded in this order (later files
+ * win ties). Everything reads design tokens (--h-*) from the theme.
+ *
+ * A few views' styles load with their code instead (styles/views/), so the first
+ * paint waits on less; only the frame they draw while loading is here.
+ *
+ * All of it sits in cascade layers, so styles added later without a layer
+ * (community themes, plugins, CSS snippets) win over the app's without
+ * needing !important or a more specific selector.
+ */
+@layer hatch.vendor, hatch.base, hatch.editor, hatch.plugins, hatch.app;
+/*
+ * Each file has its own layer inside hatch.app, in this order, so a view's styles that load
+ * later with its code (styles/views/) still sit where their file is in this list.
+ */
+@layer hatch.app.base, hatch.app.people, hatch.app.buttons, hatch.app.sidebar, hatch.app.main, hatch.app.page-header, hatch.app.properties, hatch.app.status-bar, hatch.app.right-panel, hatch.app.menus, hatch.app.palette, hatch.app.dialogs, hatch.app.settings, hatch.app.sign-in, hatch.app.toasts, hatch.app.responsive-medium, hatch.app.responsive-phone, hatch.app.theme-transition, hatch.app.sync, hatch.app.import, hatch.app.fixes-review-3, hatch.app.theme-studio, hatch.app.fixes-review-4, hatch.app.publish, hatch.app.canvas, hatch.app.git-backup, hatch.app.newsletter, hatch.app.board, hatch.app.bases, hatch.app.live, hatch.app.kit, hatch.app.history, hatch.app.comments, hatch.app.nav, hatch.app.present, hatch.app.ai, hatch.app.sessions, hatch.app.dev, hatch.app.csv, hatch.app.scroll-fade, hatch.app.touch;
+@import '@hatch/theme/base.css' layer(hatch.base);
+@import '@hatch/editor/editor.css' layer(hatch.editor);
+@import '@hatch/plugins/plugins.css' layer(hatch.plugins);
+@import './styles/00-base.css' layer(hatch.app.base);
+@import './styles/00-people.css' layer(hatch.app.people);
+@import './styles/01-buttons.css' layer(hatch.app.buttons);
+@import './styles/02-sidebar.css' layer(hatch.app.sidebar);
+@import './styles/03-main.css' layer(hatch.app.main);
+@import './styles/04-page-header.css' layer(hatch.app.page-header);
+@import './styles/05-properties.css' layer(hatch.app.properties);
+@import './styles/06-status-bar.css' layer(hatch.app.status-bar);
+@import './styles/07-right-panel.css' layer(hatch.app.right-panel);
+@import './styles/08-menus.css' layer(hatch.app.menus);
+@import './styles/09-palette.css' layer(hatch.app.palette);
+@import './styles/10-dialogs.css' layer(hatch.app.dialogs);
+@import './styles/11-settings.css' layer(hatch.app.settings);
+@import './styles/12-sign-in.css' layer(hatch.app.sign-in);
+@import './styles/13-toasts.css' layer(hatch.app.toasts);
+@import './styles/14-responsive-medium.css' layer(hatch.app.responsive-medium);
+@import './styles/15-responsive-phone.css' layer(hatch.app.responsive-phone);
+@import './styles/16-theme-transition.css' layer(hatch.app.theme-transition);
+@import './styles/17-sync.css' layer(hatch.app.sync);
+@import './styles/18-import.css' layer(hatch.app.import);
+@import './styles/19-fixes-review-3.css' layer(hatch.app.fixes-review-3);
+@import './styles/20-theme-studio.css' layer(hatch.app.theme-studio);
+@import './styles/21-fixes-review-4.css' layer(hatch.app.fixes-review-4);
+@import './styles/22-publish.css' layer(hatch.app.publish);
+@import './styles/23-canvas-frame.css' layer(hatch.app.canvas);
+@import './styles/24-git-backup.css' layer(hatch.app.git-backup);
+@import './styles/25-newsletter.css' layer(hatch.app.newsletter);
+@import './styles/26-board.css' layer(hatch.app.board);
+@import './styles/27-bases.css' layer(hatch.app.bases);
+@import './styles/28-live.css' layer(hatch.app.live);
+@import './styles/29-kit.css' layer(hatch.app.kit);
+@import './styles/32-history.css' layer(hatch.app.history);
+@import './styles/30-comments.css' layer(hatch.app.comments);
+@import './styles/33-nav.css' layer(hatch.app.nav);
+@import './styles/35-present.css' layer(hatch.app.present);
+@import './styles/35-ai.css' layer(hatch.app.ai);
+@import './styles/36-sessions-frame.css' layer(hatch.app.sessions);
+@import './styles/36-dev.css' layer(hatch.app.dev);
+/* 38-csv.css loads with the CSV grid (styles/views/csv.css) */
+@import './styles/39-scroll-fade.css' layer(hatch.app.scroll-fade);
+@import './styles/34-touch.css' layer(hatch.app.touch);

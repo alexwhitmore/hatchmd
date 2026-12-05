@@ -1,0 +1,3 @@
+1. Page outline: packages/app/src/components/PageOutline.tsx. Outline panel: the outline plugin in packages/plugins/src/core-plugins.ts. The toc component in notes: packages/blocks/src/defs.ts and render.ts. "On this page" on docs sites: packages/publish/src/tocSite.ts. They share packages/toc (@hatch/toc).
+2. The note actions menu: noteMenu in packages/app/src/components/Chrome.tsx.
+3. The file menu: packages/app/src/components/Sidebar.tsx.

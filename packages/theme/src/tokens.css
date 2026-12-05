@@ -1,0 +1,94 @@
+/* Hatch's tokens that aren't colors (sizes, fonts, motion, z-order), without the page reset in base.css. Colors come from theme tokens. */
+:root {
+  --h-font-ui: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --h-font-text: var(--h-font-ui);
+  --h-font-serif: 'Source Serif 4 Variable', Charter, 'Iowan Old Style', Georgia, serif;
+  --h-font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --h-font-emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+
+  /* spacing, 4px grid */
+  --h-space-1: 4px;
+  --h-space-2: 8px;
+  --h-space-3: 12px;
+  --h-space-4: 16px;
+  --h-space-5: 20px;
+  --h-space-6: 24px;
+  --h-space-8: 32px;
+  --h-space-10: 40px;
+  --h-space-12: 48px;
+
+  --h-radius-xs: 4px;
+  --h-radius-sm: 6px;
+  --h-radius: 8px;
+  --h-radius-lg: 10px;
+  --h-radius-xl: 12px;
+
+  /* Text on photos and dark scrims, whatever the theme */
+  --h-on-image: #ffffff;
+
+  /* Type scale for the interface (notes have their own, in the editor) */
+  --h-text-xs: 11px;
+  --h-text-sm: 12px;
+  --h-text-ui: 13px;
+  --h-text-base: 14px;
+  --h-text-md: 15px;
+  --h-text-lg: 18px;
+  --h-text-xl: 22px;
+  /* Two weights for the interface */
+  --h-weight-regular: 400;
+  --h-weight-medium: 500;
+  /* Weights for what people write in a note, not the interface: headings stay bold so long notes scan */
+  --h-weight-note-title: 700; /* the note title above the text */
+  --h-weight-note-h1: 680; /* # headings */
+  --h-weight-note-h2: 650; /* ## headings */
+  --h-weight-note-heading: 600; /* ### and smaller headings, callout titles */
+  --h-weight-note-strong: 620; /* **bold** text */
+  --h-weight-note-label: 550; /* table header cells */
+  --h-weight-note-soft: 450; /* inline code and placeholders */
+
+  /* Controls: one set of sizes for every button and field */
+  --h-control-sm: 26px;
+  --h-control: 30px;
+  --h-control-lg: 40px;
+  --h-field: 32px;
+  --h-menu-item: 32px;
+  /* A field's outline: clearly a box, but quieter than the control border, which a hover reaches */
+  --h-border-field: color-mix(in srgb, var(--h-border-strong) 70%, var(--h-border-control));
+  /* The highlighted row of a menu, list of suggestions or picker: clearly lit on the menu's own surface, in any theme */
+  --h-menu-hover: color-mix(in srgb, var(--h-text) 9%, var(--h-surface-elevated));
+
+  /* A button is lit from above: a hairline ring, a soft drop and a highlight on its top edge */
+  --h-shadow-button: 0 0 0 1px rgb(0 0 0 / 0.07), 0 1px 1px -1px rgb(0 0 0 / 0.08), 0 2px 2px -1px rgb(0 0 0 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --h-shadow-button-primary: 0 1px 1px -1px rgb(0 0 0 / 0.12), 0 2px 3px -1px rgb(0 0 0 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.12);
+  /* Keyboard focus: a solid ring with a gap and a soft halo, in the theme's focus color */
+  --h-focus-ring: 0 0 0 1px var(--h-bg), 0 0 0 3px var(--h-focus), 0 0 0 6px color-mix(in srgb, var(--h-focus) 18%, transparent);
+
+  --h-ease: cubic-bezier(0.2, 0, 0, 1);
+  --h-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --h-dur-1: 100ms;
+  --h-dur-2: 160ms;
+  --h-dur-3: 220ms;
+  --h-fast: var(--h-dur-1);
+
+  --h-z-sidebar: 20;
+  --h-z-topbar: 30;
+  --h-z-popover: 60;
+  --h-z-modal: 100;
+  --h-z-toast: 120;
+
+  --h-measure: 680px;
+  --h-editor-size: 16px;
+  --h-tap: 44px;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --h-text-faint: var(--h-text-muted) !important;
+    /* A step stronger, not all the way to control borders: lines stay quiet.
+       The values are separate tokens every theme carries (see highContrastBorders
+       in index.ts). A token can't be redefined from itself. */
+    /* The fallbacks cover a page whose theme was applied before these tokens existed */
+    --h-border: var(--h-border-hc, #bebebe) !important;
+    --h-border-strong: var(--h-border-strong-hc, #afafaf) !important;
+  }
+}

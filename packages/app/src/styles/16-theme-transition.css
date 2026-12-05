@@ -1,0 +1,6 @@
+/* Theme changes crossfade (skipped under reduced motion by the base rule) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--h-dur-3);
+  animation-timing-function: var(--h-ease);
+}

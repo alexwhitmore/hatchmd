@@ -1,0 +1,11 @@
+{
+  "id": "forest",
+  "name": "Forest",
+  "author": "Hatch examples",
+  "appearance": "dark",
+  "tokens": {
+    "bg": "#121a16",
+    "text": "#e3ece6",
+    "accent": "#7fc79a"
+  }
+}

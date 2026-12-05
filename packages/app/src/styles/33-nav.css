@@ -1,0 +1,148 @@
+/* Sites switcher and the "not in this vault" page ---------------------------------- */
+.h-popover.h-sites {
+  width: min(340px, calc(100vw - 16px));
+  max-height: min(520px, calc(var(--h-visible-h, 100dvh) - 16px));
+  overflow-y: auto;
+  padding: 6px;
+}
+.h-sites-panel .h-popover-title {
+  margin: 6px 8px 4px;
+}
+.h-sites-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.h-sites-list li + li {
+  margin-top: 2px;
+}
+.h-sites-item {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.h-sites-row {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: var(--h-radius-sm);
+  color: var(--h-text);
+  text-align: left;
+  transition: background var(--h-dur-1) var(--h-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-sites-row:hover {
+    background: var(--h-surface-hover);
+  }
+}
+.h-sites-row:focus-visible {
+  outline: none;
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--h-focus-ring);
+}
+.h-sites-row svg {
+  flex: none;
+  color: var(--h-text-muted);
+}
+.h-sites-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.h-sites-name {
+  font-size: var(--h-text-base);
+  font-weight: var(--h-weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-sites-sub {
+  font-size: var(--h-text-sm);
+  color: var(--h-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-sites-row.h-sites-extra {
+  min-height: var(--h-menu-item);
+  /* Lines up with the site's name above */
+  padding-left: 36px;
+}
+.h-sites-empty,
+.h-sites-note {
+  margin: 0;
+  padding: 4px 8px;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+.h-sites-empty p {
+  margin: 0 0 8px;
+}
+.h-sites-panel .h-form-error {
+  margin: 4px 8px;
+}
+.h-sites-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 8px;
+  border-top: 1px solid var(--h-border);
+}
+.h-sites-foot .h-sites-note {
+  flex: 1 0 100%;
+  padding: 0;
+}
+
+.h-notfound {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 15vh 24px 24px;
+}
+.h-notfound h1 {
+  margin: 0;
+  font-size: var(--h-text-xl);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text);
+}
+.h-notfound p {
+  margin: 0;
+  font-size: var(--h-text-base);
+  color: var(--h-text-muted);
+  overflow-wrap: anywhere;
+}
+.h-notfound-path {
+  color: var(--h-text);
+}
+.h-notfound .h-row-actions {
+  margin-top: 8px;
+}
+
+@media (max-width: 760px) {
+  .h-sites-name,
+  .h-sites-empty,
+  .h-sites-note {
+    font-size: var(--h-text-md);
+  }
+}
+.h-sites-wrap {
+  outline: none;
+}
+.h-kit .h-sites.h-kit-static {
+  width: 340px;
+}

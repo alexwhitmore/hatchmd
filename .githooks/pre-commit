@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Git runs this before every commit (pnpm install points core.hooksPath here).
+# It lints only the files being committed, in about a second, so a lint error
+# stops at the commit instead of at the push or in CI.
+#
+# Skip once with: git commit --no-verify   (or HATCH_SKIP_COMMIT_CHECK=1)
+exec "$(git rev-parse --show-toplevel)/scripts/pre-commit.sh" "$@"

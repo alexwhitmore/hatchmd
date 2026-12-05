@@ -1,0 +1,126 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "hatch",
+  "homepage": "https://github.com/alexwhitmore/hatchmd",
+  "items": [
+    {
+      "name": "hatch-vault",
+      "type": "registry:component",
+      "title": "Hatch vault",
+      "description": "A Hatch vault in the browser's own storage, with Hatch's hooks in reach of everything inside it. The other Hatch items need it.",
+      "dependencies": [
+        "@hatchmd/react",
+        "@hatchmd/team-model",
+        "@hatchmd/vault",
+        "@hatchmd/platform"
+      ],
+      "files": [
+        {
+          "path": "src/hatch/hatch-vault.tsx",
+          "type": "registry:component",
+          "target": "components/hatch/hatch-vault.tsx"
+        }
+      ]
+    },
+    {
+      "name": "board",
+      "type": "registry:component",
+      "title": "Board",
+      "description": "A kanban board where every card is a Markdown note. Agents, sync and Obsidian see the same board. Moves show in your other tabs as they happen.",
+      "dependencies": [
+        "@hatchmd/react"
+      ],
+      "registryDependencies": [
+        "@hatchmd/hatch-vault"
+      ],
+      "files": [
+        {
+          "path": "src/hatch/board.tsx",
+          "type": "registry:component",
+          "target": "components/hatch/board.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chat",
+      "type": "registry:component",
+      "title": "Chat",
+      "description": "A chat channel kept as one Markdown note per day, with who's typing. Agents can read it and post to it.",
+      "dependencies": [
+        "@hatchmd/react"
+      ],
+      "registryDependencies": [
+        "@hatchmd/hatch-vault"
+      ],
+      "files": [
+        {
+          "path": "src/hatch/chat.tsx",
+          "type": "registry:component",
+          "target": "components/hatch/chat.tsx"
+        }
+      ]
+    },
+    {
+      "name": "search",
+      "type": "registry:component",
+      "title": "Vault search",
+      "description": "Search over tasks, docs and chat: tasks by id, status, assignee or label first, then full text.",
+      "dependencies": [
+        "@hatchmd/react"
+      ],
+      "registryDependencies": [
+        "@hatchmd/hatch-vault"
+      ],
+      "files": [
+        {
+          "path": "src/hatch/search.tsx",
+          "type": "registry:component",
+          "target": "components/hatch/search.tsx"
+        }
+      ]
+    },
+    {
+      "name": "editor",
+      "type": "registry:component",
+      "title": "Editor",
+      "description": "Hatch's Markdown editor: write like in a notes app, get Markdown back, unchanged blocks byte for byte. Toolbar, / menu, tables, tasks, math and diagrams, in your shadcn colors.",
+      "dependencies": [
+        "@hatchmd/editor",
+        "@hatchmd/webmcp"
+      ],
+      "files": [
+        {
+          "path": "src/hatch/editor.tsx",
+          "type": "registry:component",
+          "target": "components/hatch/editor.tsx"
+        },
+        {
+          "path": "src/hatch/hatch-theme.ts",
+          "type": "registry:component",
+          "target": "components/hatch/hatch-theme.ts"
+        }
+      ]
+    },
+    {
+      "name": "grid",
+      "type": "registry:component",
+      "title": "Grid",
+      "description": "Hatch's spreadsheet grid: a million-row CSV opens as fast as ten rows, with selection, copy and paste, editing, sort, filter and find, in your shadcn colors.",
+      "dependencies": [
+        "@hatchmd/app"
+      ],
+      "files": [
+        {
+          "path": "src/hatch/grid.tsx",
+          "type": "registry:component",
+          "target": "components/hatch/grid.tsx"
+        },
+        {
+          "path": "src/hatch/hatch-theme.ts",
+          "type": "registry:component",
+          "target": "components/hatch/hatch-theme.ts"
+        }
+      ]
+    }
+  ]
+}

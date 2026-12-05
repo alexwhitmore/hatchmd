@@ -1,0 +1,36 @@
+{
+  "name": "@hatch/mobile",
+  "version": "0.0.1",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "ios": "vite build && cap sync ios && cap open ios",
+    "android": "vite build && cap sync android && cap open android",
+    "add:ios": "cap add ios",
+    "add:android": "cap add android"
+  },
+  "dependencies": {
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/filesystem": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0",
+    "@hatch/account": "workspace:*",
+    "@hatch/app": "workspace:*",
+    "@hatch/errors": "workspace:*",
+    "@hatch/platform": "workspace:*",
+    "@hatch/starter": "workspace:*",
+    "@hatch/url-state": "workspace:*",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@vitejs/plugin-react": "~6.3.0",
+    "vite": "~8.4.0"
+  }
+}

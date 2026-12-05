@@ -1,0 +1,48 @@
+.h-app {
+  --sidebar-w: var(--h-sidebar-width, 248px);
+  --panel-w: var(--h-panel-width, 280px);
+  --topbar-h: 52px;
+  display: flex;
+  height: 100%;
+  background: var(--h-bg);
+  position: relative;
+  overflow: hidden;
+}
+
+.drag {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+.no-drag,
+.drag button,
+.drag input {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.h-skip {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  transform: translateY(calc(-100% - 16px));
+  z-index: var(--h-z-toast);
+  background: var(--h-surface-elevated);
+  color: var(--h-text);
+  padding: 8px 12px;
+  border-radius: var(--h-radius-sm);
+}
+.h-skip:focus {
+  transform: none;
+  box-shadow: var(--h-shadow-lg);
+}
+
+.h-emoji {
+  font-family: var(--h-font-emoji), var(--h-font-ui);
+  line-height: 1;
+}
+.h-emoji-icon {
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--h-font-emoji);
+  line-height: 1;
+}

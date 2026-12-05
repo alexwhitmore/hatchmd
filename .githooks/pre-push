@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Git runs this before every push (pnpm install points core.hooksPath here).
+# It's the fast half of scripts/check.sh: typecheck, lint and the unit tests
+# your commits touch, so a push that would fail CI stops here instead of
+# spending Actions minutes. Browser suites take minutes, so they stay a
+# separate step: scripts/check.sh affected.
+#
+# Skip once with: git push --no-verify   (or HATCH_SKIP_PUSH_CHECK=1)
+exec "$(git rev-parse --show-toplevel)/scripts/pre-push.sh" "$@"

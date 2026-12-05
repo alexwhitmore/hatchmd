@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rewriteRelativeImportExtensions": false,
+    "rootDir": "..",
+    "types": ["vite/client"],
+    "paths": { "@hatch/*": ["../*/src/index.ts"] }
+  },
+  "files": ["src/index.ts", "src/element.ts", "src/react.ts"]
+}

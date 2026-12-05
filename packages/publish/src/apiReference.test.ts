@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest'
+import { MemoryFileSystem, Vault } from '../../vault/src/index.ts'
+import { buildSite, type SiteConfig } from './site.ts'
+import { staticHeaders } from './staticHost.ts'
+
+const dec = new TextDecoder()
+const SPEC = {
+  openapi: '3.1.0',
+  info: { title: 'Acme API' },
+  servers: [{ url: 'https://api.acme.dev' }],
+  tags: [{ name: 'Users' }],
+  paths: {
+    '/users/{id}': {
+      get: {
+        tags: ['Users'],
+        operationId: 'users.get',
+        summary: 'Get a user',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'The user' } },
+      },
+      delete: { tags: ['Users'], operationId: 'users.delete', summary: 'Delete a user', responses: { 204: { description: 'Gone' } } },
+    },
+    '/internal': { post: { summary: 'Rotate the signing key', 'x-internal': true } },
+  },
+}
+const build = async (files: Record<string, string>, extra: Partial<SiteConfig> = {}) =>
+  buildSite(await Vault.open(new MemoryFileSystem({ 'Docs/index.md': '# Home\n', 'Docs/api.json': JSON.stringify(SPEC), ...files })), {
+    title: 'Acme',
+    kind: 'docs',
+    folders: ['Docs'],
+    home: 'Docs/index.md',
+    openapi: { spec: 'api.json' },
+    ...extra,
+  })
+
+describe('API reference from a spec in the vault', () => {
+  it('makes an overview and a page per operation that search, llms.txt and the sidebar all see', async () => {
+    const site = await build({})
+    expect(site.warnings).toEqual([])
+    const page = dec.decode(site.files.get('api-reference/users/get/index.html'))
+    expect(page).toContain('class="api-split"')
+    expect(page).toContain('Get a user')
+    expect(page).toContain('m-delete') // the other operation, with its method, in the sidebar
+    expect(dec.decode(site.files.get('api-reference/users/get.md'))).toContain('GET /users/{id}')
+    expect(dec.decode(site.files.get('search.json'))).toContain('Delete a user')
+    expect(dec.decode(site.files.get('llms.txt'))).toContain('- [Acme API OpenAPI spec](./api-reference/openapi.json)')
+  })
+
+  it('keeps operations marked internal off the site and out of the spec it shares', async () => {
+    const site = await build({})
+    const all = [...site.files.values()].map((f) => dec.decode(f)).join('\n')
+    expect(all).not.toContain('Rotate the signing key')
+    expect(JSON.parse(dec.decode(site.files.get('api-reference/openapi.json'))).paths['/internal']).toBeUndefined()
+    const off = await build({}, { openapi: { spec: 'api.json', publishSpec: false } })
+    expect(off.files.has('api-reference/openapi.json')).toBe(false)
+  })
+
+  it('fills a note of the site’s own that names an operation, and a real note wins its path', async () => {
+    const site = await build({
+      'Docs/Guides/Users.md': '---\nopenapi: GET /users/{id}\n---\n# Fetching users\n\nOur own words first.\n',
+      'Docs/API reference/1 Users/delete.md': '# Deleting\n\nHand written.\n',
+    })
+    const own = dec.decode(site.files.get('guides/users.md'))
+    expect(own).toContain('Our own words first.')
+    expect(own.indexOf('Our own words first.')).toBeLessThan(own.indexOf('GET /users/{id}'))
+    expect(site.files.has('api-reference/users/get/index.html')).toBe(false)
+    expect(dec.decode(site.files.get('api-reference/users/delete.md'))).toContain('Hand written.')
+    expect(dec.decode(site.files.get('api-reference/users/delete.md'))).not.toContain('DELETE /users/{id}')
+  })
+
+  it('says what is wrong with a missing or broken spec and still builds', async () => {
+    const missing = await build({}, { openapi: { spec: 'nope.yaml' } })
+    expect(missing.warnings).toContain('The API spec "nope.yaml" isn\'t in the vault.')
+    const broken = await build({ 'Docs/api.json': '{"openapi": "3.1.0"' })
+    expect(broken.warnings.join(' ')).toMatch(/isn't valid JSON/)
+    expect(broken.files.has('index.html')).toBe(true)
+    // Wrong types where the spec should have text or lists, a folder outside the site and a server with a {variable}
+    // in its host: each is a warning or left out, never a failed build
+    const odd = {
+      openapi: '3.1.0',
+      info: { description: 5 },
+      tags: [5],
+      servers: [{ url: 'https://{tenant}.acme.dev' }],
+      paths: { '/a': { get: { summary: 404, tags: 'x', parameters: {}, security: 'x', operationId: 7 } }, '@evil.example/x': { get: {} } },
+    }
+    const weird = await build({ 'Docs/api.json': JSON.stringify(odd) })
+    expect(weird.files.has('api-reference/404/index.html')).toBe(true)
+    expect(weird.connect).toBeUndefined()
+    const outside = await build({}, { openapi: { spec: 'api.json', folder: '../../out' } })
+    expect(outside.warnings.join(' ')).toMatch(/isn't a folder inside the site/)
+  })
+
+  it('adds a Try it panel that may call only the spec’s servers, and none without one', async () => {
+    const site = await build({})
+    const page = dec.decode(site.files.get('api-reference/users/get/index.html'))
+    expect(page).toContain('<details class="api-try" data-api-try>')
+    expect(page).toMatch(/<script src="\.\.\/\.\.\/\.\.\/api-try\.[0-9a-f]{8}\.js" defer>/)
+    expect(site.connect).toEqual(['https://api.acme.dev'])
+    expect(staticHeaders(site.files.keys(), { connect: site.connect })).toContain("connect-src 'self' https://api.acme.dev;")
+    // A spec with only a relative server, or a site that turns it off, gets no panel and no wider policy
+    const off = await build({}, { openapi: { spec: 'api.json', tryIt: false } })
+    expect(dec.decode(off.files.get('api-reference/users/get/index.html'))).not.toContain('data-api-try')
+    expect(off.connect).toBeUndefined()
+  })
+})

@@ -1,0 +1,10 @@
+{
+  "hidden": { "eval-median.bases.test.ts": "packages/bases/src/", "eval-median.blocks.test.ts": "packages/blocks/src/" },
+  "checks": [
+    { "name": "works (hidden tests)", "weight": 4, "cmd": "npx vitest run packages/bases/src/eval-median.bases.test.ts packages/blocks/src/eval-median.blocks.test.ts" },
+    { "name": "offered in the chart settings menu", "weight": 1, "cmd": "grep -q \"value=\\\"median\\\"\" packages/app/src/components/bases/Toolbar.tsx" },
+    { "name": "chart title names it", "weight": 1, "cmd": "grep -q 'median' packages/app/src/components/bases/Chart.tsx" },
+    { "name": "docs mention it", "weight": 1, "cmd": "grep -q 'median' docs/components.md" },
+    { "name": "package suites still pass", "weight": 1, "cmd": "npx vitest run packages/bases packages/blocks packages/publish" }
+  ]
+}

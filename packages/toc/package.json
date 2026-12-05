@@ -1,0 +1,14 @@
+{
+  "name": "@hatch/toc",
+  "version": "0.0.1",
+  "description": "Tables of contents: heading ids, and which heading you're reading as a page scrolls. The app's outline, the marks at a note's edge, the contents block and docs sites all use it.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@hatch/markdown": "workspace:*"
+  },
+  "license": "MIT"
+}

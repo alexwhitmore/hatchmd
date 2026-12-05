@@ -1,0 +1,618 @@
+/* Styles for the built-in plugins. Token-only, so themes restyle them. */
+
+/* Slash menu: compact rows under quiet group headings, each with its icon, its
+   name and the Markdown that makes it. Typing opens it (/, [[), so it appears at
+   once, with no entrance */
+.h-slash {
+  position: fixed;
+  z-index: var(--h-z-popover, 60);
+  width: 300px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 5px;
+  scroll-padding-block: 28px 5px;
+  background: var(--h-surface-elevated);
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius-lg);
+  box-shadow: var(--h-shadow-md);
+  font-family: var(--h-font-ui);
+  font-size: var(--h-text-ui);
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.h-slash[hidden] {
+  display: none;
+}
+.h-slash-group {
+  padding: 8px 8px 4px;
+  font-size: var(--h-text-sm);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-faint);
+}
+.h-slash-group:first-child {
+  padding-top: 4px;
+}
+.h-slash-item {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px;
+  border-radius: var(--h-radius-sm);
+  color: var(--h-text);
+  cursor: default;
+}
+.h-slash-item + .h-slash-item {
+  margin-top: 2px;
+}
+.h-slash-item[aria-selected='true'] {
+  background: var(--h-menu-hover);
+}
+.h-slash-glyph svg {
+  width: 16px;
+  height: 16px;
+}
+.h-slash-glyph {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--h-text-muted);
+  font-size: var(--h-text-sm);
+  font-weight: var(--h-weight-medium);
+}
+.h-slash-item[aria-selected='true'] .h-slash-glyph {
+  color: var(--h-text);
+}
+.h-slash-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--h-weight-medium);
+  font-size: var(--h-text-base);
+}
+.h-slash-hint {
+  flex: none;
+  font-family: var(--h-font-mono);
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+}
+.h-slash-item[aria-selected='true'] .h-slash-hint {
+  color: var(--h-text-muted);
+}
+.h-slash-empty {
+  padding: 8px;
+  color: var(--h-text-faint);
+}
+
+/* [[ link suggestions (linkSuggest.ts in the editor): these rows, with the note's folder after its name */
+.h-link-suggest .h-slash-hint {
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--h-font-ui);
+}
+
+/* The card beside the slash menu: a small example of the highlighted item on
+   the page's own background, then a line on what it makes */
+.h-slash-preview {
+  position: fixed;
+  z-index: var(--h-z-popover, 60);
+  width: 232px;
+  overflow: hidden;
+  background: var(--h-surface-elevated);
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius-lg);
+  box-shadow: var(--h-shadow-md);
+  font-family: var(--h-font-ui);
+  pointer-events: none;
+}
+.h-slash-preview[hidden] {
+  display: none;
+}
+.h-slash-sample {
+  height: 112px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  padding: 12px 14px;
+  background: var(--h-bg);
+  border-bottom: 1px solid color-mix(in srgb, var(--h-border) 60%, transparent);
+  color: var(--h-text);
+  font-family: var(--h-font-text);
+  font-size: var(--h-text-ui);
+  line-height: 1.5;
+}
+.h-slash-sample > * {
+  margin: 0;
+}
+.h-slash-sample > * + * {
+  margin-top: 6px;
+}
+.h-slash-sample p {
+  color: var(--h-text-muted);
+}
+.h-slash-sample :is(ul, ol) {
+  padding-left: 18px;
+}
+.h-slash-sample li + li {
+  margin-top: 2px;
+}
+/* Note headings: real h1 to h3, so they keep the browser's bold, at the editor's sizes */
+.h-slash-s-h1 {
+  letter-spacing: -0.02em;
+  font-size: var(--h-text-xl);
+  line-height: 1.25;
+}
+.h-slash-s-h2 {
+  letter-spacing: -0.017em;
+  font-size: var(--h-text-lg);
+  line-height: 1.3;
+}
+.h-slash-s-h3 {
+  letter-spacing: -0.012em;
+  font-size: var(--h-text-md);
+  line-height: 1.35;
+}
+.h-slash-s-page {
+  color: var(--h-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--h-link) 40%, transparent);
+  text-underline-offset: 3px;
+}
+.h-slash-s-task {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.h-slash-s-task.done span {
+  color: var(--h-text-faint);
+  text-decoration: line-through;
+}
+.h-slash-sample blockquote {
+  padding-left: 12px;
+  border-left: 3px solid var(--h-border-strong);
+}
+.h-slash-s-callout {
+  padding: 8px 10px;
+  background: var(--h-bg-subtle);
+  border-radius: var(--h-radius-sm);
+}
+.h-slash-s-callout-title {
+  color: var(--h-callout-icon, var(--h-accent));
+  font-weight: var(--h-weight-medium);
+}
+.h-slash-sample pre {
+  padding: 8px 10px;
+  background: var(--h-code-bg);
+  border-radius: var(--h-radius-sm);
+  font-family: var(--h-font-mono);
+  font-size: var(--h-text-sm);
+  white-space: pre;
+}
+.h-slash-s-math {
+  text-align: center;
+  font-family: var(--h-font-serif);
+  font-size: var(--h-text-lg);
+  font-style: italic;
+}
+.h-slash-s-flow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: var(--h-text-sm);
+}
+.h-slash-s-flow span {
+  padding: 4px 10px;
+  border: 1px solid var(--h-border-strong);
+  border-radius: var(--h-radius-xs);
+}
+.h-slash-s-flow i {
+  width: 24px;
+  border-top: 1px solid var(--h-text-faint);
+}
+.h-slash-sample hr {
+  border: 0;
+  border-top: 1px solid var(--h-border);
+}
+.h-slash-sample table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--h-text-sm);
+}
+.h-slash-sample :is(th, td) {
+  padding: 4px 6px;
+  border: 1px solid var(--h-border);
+  text-align: left;
+}
+.h-slash-sample th {
+  font-weight: var(--h-weight-medium);
+}
+.h-slash-sample-icon {
+  display: grid;
+  place-items: center;
+  color: var(--h-text-faint);
+}
+/* A component draws at its real size, then shrinks to fit */
+.h-slash-sample-block > * {
+  zoom: 0.72;
+}
+/* Columns' placeholder lines don't read as columns on their own: a thin line between
+   them, here only. In notes and on sites the gap is enough */
+.h-slash-sample-block .hb-columns {
+  align-items: stretch;
+}
+.h-slash-sample-block .hb-column + .hb-column {
+  border-inline-start: 1px solid var(--h-border);
+  padding-inline-start: var(--h-space-6);
+}
+.h-slash-about {
+  padding: 9px 12px 10px;
+  color: var(--h-text-muted);
+  font-size: var(--h-text-sm);
+  line-height: 1.45;
+}
+
+/* Outline */
+.h-outline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+.h-outline::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  /* The same 5px the "you are here" mark keeps from its row's edges, so on the
+     first or last heading the mark covers the end of the rail exactly */
+  top: 5px;
+  bottom: 5px;
+  width: 1px;
+  background: var(--h-border);
+}
+/* Items sit 10px right of the rail, so a hover never covers the line.
+   The "you are here" mark sits on the rail itself */
+/* Rows keep 2px between them and none after the last, so the rail ends where the last row's mark ends */
+.h-outline li + li {
+  margin-top: 2px;
+}
+.h-outline-item {
+  display: block;
+  position: relative;
+  width: calc(100% - 10px);
+  margin-left: 10px;
+  min-height: 26px;
+  padding: 3px 8px;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+  line-height: 20px;
+  overflow: visible;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-outline-item > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.h-outline-item[aria-current='true'] {
+  color: var(--h-text);
+}
+.h-outline-item[aria-current='true']::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 5px;
+  bottom: 5px;
+  width: 3px;
+  border-radius: var(--h-radius-xs);
+  background: var(--h-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-outline-item:hover {
+    color: var(--h-text);
+  }
+}
+
+/* Tags and backlinks panels */
+.h-tag-cloud {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.h-tag-line {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.h-tag-line > .h-tag-row {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+/* The dot shows the tag's color and opens the color picker */
+.h-tag-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--h-tag);
+}
+.h-tag-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+}
+.h-tag-swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 28px);
+  justify-items: center;
+  gap: 6px;
+}
+.h-tag-default[aria-pressed='true'] {
+  background: var(--h-surface-active);
+}
+@media (pointer: coarse) {
+  .h-tag-swatches {
+    grid-template-columns: repeat(5, var(--h-tap));
+    justify-items: center;
+  }
+}
+.h-tag-row,
+.h-panel-link {
+  width: 100%;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  font-size: var(--h-text-ui);
+}
+.h-tag-name {
+  color: var(--h-tag);
+  font-weight: var(--h-weight-medium);
+}
+.h-tag-count {
+  color: var(--h-text-faint);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--h-text-sm);
+}
+.h-panel-link {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 6px 8px;
+}
+.h-panel-link small {
+  color: var(--h-text-faint);
+  font-size: var(--h-text-sm);
+}
+
+/* Template chooser */
+
+@media (max-width: 759px) {
+  .h-slash {
+    left: 8px !important;
+    right: 8px;
+    width: auto;
+  }
+  .h-slash-item {
+    height: 44px;
+  }
+}
+
+/* Graph */
+.h-graph {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 320px;
+  gap: 8px;
+}
+.h-graph-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 2px;
+  flex: none;
+}
+.h-graph-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.h-graph-zoombar {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+}
+.h-graph-count {
+  margin-left: auto;
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.h-graph-canvas {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: var(--h-radius);
+  background: var(--h-bg-subtle);
+  cursor: grab;
+  touch-action: none;
+}
+/* The accessible twin: hidden until a keyboard user tabs into it */
+.h-graph-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 160px;
+  overflow: auto;
+  flex: none;
+}
+.h-graph-list:focus-within {
+  position: absolute;
+  inset: auto 0 0 0;
+  background: var(--h-surface-elevated);
+  border-top: 1px solid var(--h-border);
+  padding: 4px;
+  box-shadow: var(--h-shadow);
+}
+.h-graph-list:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.h-graph-list button {
+  width: 100%;
+  padding: 4px 8px;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+.h-graph-list button:focus-visible {
+  color: var(--h-text);
+  background: var(--h-surface-hover);
+}
+.h-panel:has(> .h-graph) {
+  height: 100%;
+}
+
+/* Attachments */
+.h-attach-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.h-attach-head > :first-child {
+  min-width: 0;
+  margin: 0;
+}
+.h-attach-head.stacked {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.h-attach-dropping {
+  border-radius: var(--h-radius);
+  box-shadow: inset 0 0 0 2px var(--h-accent);
+}
+.h-attach-summary {
+  margin: 0 0 8px;
+  padding: 0 4px;
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+}
+.h-attach-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.h-attach {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 6px;
+  border-radius: var(--h-radius);
+}
+.h-attach:focus-within {
+  background: var(--h-surface-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-attach:hover {
+    background: var(--h-surface-hover);
+  }
+}
+.h-attach-thumb {
+  grid-row: span 2;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--h-radius-sm);
+  border: 1px solid var(--h-border);
+  background: var(--h-bg-subtle);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-size: var(--h-text-xs);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-faint);
+}
+.h-attach-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.h-attach-text {
+  display: grid;
+  min-width: 0;
+}
+.h-attach-name {
+  font-size: var(--h-text-ui);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-attach-text small {
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+}
+.h-attach-actions {
+  display: flex;
+  gap: 2px;
+  margin-left: -6px;
+  margin-top: 2px;
+}
+.h-graph-bar > * {
+  white-space: nowrap;
+  flex: none;
+}
+.h-graph-bar .h-graph-count {
+  margin: 0 4px 0 auto;
+}
+
+/* Suggestions inside components (the editor draws them with the slash menu's look) */
+.hb-suggest {
+  width: 300px;
+  max-height: 320px;
+}
+.h-slash.hb-suggest .h-slash-item {
+  height: 32px;
+  min-height: 0;
+  gap: 12px;
+  padding-block: 0;
+}
+.hb-suggest-label {
+  font-family: var(--h-font-mono);
+  font-size: var(--h-text-ui);
+  white-space: nowrap;
+}
+.h-slash.hb-suggest .h-slash-hint {
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--h-text-sm);
+}

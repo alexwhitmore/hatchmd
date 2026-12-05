@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hatch-vault",
+  "title": "Hatch vault",
+  "description": "A Hatch vault in the browser's own storage, with Hatch's hooks in reach of everything inside it. The other Hatch items need it.",
+  "dependencies": [
+    "@hatchmd/react",
+    "@hatchmd/team-model",
+    "@hatchmd/vault",
+    "@hatchmd/platform"
+  ],
+  "files": [
+    {
+      "path": "src/hatch/hatch-vault.tsx",
+      "content": "'use client'\n\nimport { HatchProvider, type LiveOptions } from '@hatchmd/react'\nimport { starterWorkspace, Team } from '@hatchmd/team-model'\nimport { openBrowserVault } from '@hatchmd/platform/web'\nimport { Vault } from '@hatchmd/vault'\nimport { type ReactNode, useEffect, useRef, useState } from 'react'\n\n/** One open per vault for the page, so StrictMode's second mount (or two providers) never seeds it twice */\nconst opening = new Map<string, Promise<{ vault: Vault; team: Team; scope: string }>>()\n\nexport interface HatchVaultProps {\n  /** Which vault in this browser: letters, digits, - and _. \"app\" unless you say */\n  vaultKey?: string\n  /** Who is using this device: posts and new tasks go out under this name */\n  me: string\n  /** Files to start an empty vault with. A small team workspace (projects, docs, a channel) unless you say */\n  seed?: () => Record<string, string> | Promise<Record<string, string>>\n  /** How live hints reach others. Other tabs on this device unless you say */\n  live?: LiveOptions | false\n  /** Shown while the vault opens (a few milliseconds from the browser's own storage) */\n  fallback?: ReactNode\n  children: ReactNode\n}\n\n/**\n * A Hatch vault in the browser's private storage (OPFS), kept between visits\n * and apart from the vault Hatch's own web app keeps there,\n * with the hooks from @hatchmd/react in reach of everything inside.\n * Swap it for your own `<HatchProvider vault={...}>` to open a folder, a\n * server vault or anything else with a FileSystem.\n */\nexport function HatchVault({ vaultKey = 'app', me, seed = () => starterWorkspace(), live, fallback = null, children }: HatchVaultProps) {\n  const [open, setOpen] = useState<{ vault: Vault; team: Team; scope: string } | null>(null)\n  // Read once: a new seed only matters for a vault that's empty, and the vault opens once\n  const firstSeed = useRef(seed)\n  useEffect(() => {\n    let current = true\n    let ready = opening.get(vaultKey)\n    if (!ready) {\n      ready = (async () => {\n        const opened = await openBrowserVault(vaultKey, async () => firstSeed.current())\n        const vault = await Vault.open(opened.fs, opened.name)\n        return { vault, team: new Team(vault), scope: opened.location ?? opened.name }\n      })()\n      opening.set(vaultKey, ready)\n    }\n    void ready.then((v) => {\n      if (current) setOpen(v)\n    })\n    return () => {\n      current = false\n    }\n  }, [vaultKey])\n  if (!open) return fallback\n  return (\n    <HatchProvider vault={open.vault} team={open.team} me={me} live={live} scope={open.scope}>\n      {children}\n    </HatchProvider>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "components/hatch/hatch-vault.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

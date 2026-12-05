@@ -1,0 +1,11 @@
+{
+  "about": "Bytes of text every agent loads before it does any work, checked by packages/mcp/src/agentContext.test.ts. Lower a number when the text shrinks (HATCH_SHRINK_AGENT_CONTEXT=1 does it). Raise one only by hand, with the reason in the commit, after the agent eval shows the new text earns its place.",
+  "bytes": {
+    "AGENTS.md (root)": 16478,
+    "skill descriptions": 1438,
+    "MCP instructions": 683,
+    "MCP tool list": 11451,
+    "MCP tool list in a wiki vault": 15544,
+    "vault_guide on an almost empty vault": 203
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "name": "@hatch/desktop",
+  "version": "0.0.1",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "out/main.cjs",
+  "scripts": {
+    "build:main": "tsx build-main.ts",
+    "build:renderer": "vite build",
+    "build": "pnpm build:main && pnpm build:renderer",
+    "dev": "pnpm build && electron .",
+    "start": "electron .",
+    "dist": "pnpm build && electron-builder --config electron-builder.yml",
+    "dist:dir": "pnpm build && electron-builder --config electron-builder.yml --dir"
+  },
+  "devDependencies": {
+    "@hatch/account": "workspace:*",
+    "@hatch/ai": "workspace:*",
+    "@hatch/app": "workspace:*",
+    "@hatch/errors": "workspace:*",
+    "@hatch/mcp": "workspace:*",
+    "@hatch/platform": "workspace:*",
+    "@hatch/sessions": "workspace:*",
+    "@hatch/vault": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.20.0",
+    "@vitejs/plugin-react": "~6.3.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "electron-updater": "^6.8.11",
+    "esbuild": "^0.28.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "vite": "~8.4.0"
+  },
+  "description": "Hatch for macOS, Windows and Linux",
+  "productName": "Hatch"
+}

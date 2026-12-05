@@ -1,0 +1,545 @@
+/* -- chat ------------------------------------------------------------------- */
+/* The chat panel in the right sidebar, and Settings, AI. Buttons, fields, the
+   diff and menu rows are the shared ones. This file only lays them out. */
+
+/* The chat fills its panel and scrolls its own log, so the box to type in stays put */
+.h-rightpanel-body:has(.h-chat) {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.h-rightpanel-body:has(.h-chat) > .h-panel,
+.h-chat-host {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 1200px) {
+  .h-rightpanel:has(.h-chat) {
+    width: clamp(320px, 30vw, 420px);
+  }
+}
+.h-chat {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--h-text-base);
+}
+
+.h-chat-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--h-border);
+}
+.h-chat-bar .h-input {
+  /* As wide as the longest name needs, up to a limit, and narrower only when the panel is */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 220px;
+  width: auto;
+  text-overflow: ellipsis;
+}
+/* Each select is as wide as the choice it shows, not its longest choice. The provider keeps its whole
+   name; on a narrow panel the model's name is the one that truncates, before the chevron */
+.h-chat-bar .h-select {
+  padding-right: 28px;
+}
+.h-chat-bar .h-chat-provider {
+  flex-shrink: 0;
+}
+/* Nothing chosen (no key yet): still reads as a field to pick from */
+.h-chat-bar .h-select:has(> .is-empty) {
+  width: 120px;
+}
+.h-chat-bar-space {
+  flex: 1;
+}
+
+/* The log, and the Jump to latest button that floats over its foot */
+.h-chat-logwrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* Specific enough to stay floating on a touch screen, where small buttons are made relative */
+.h-chat-logwrap > .h-btn.h-chat-jump {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 1;
+  box-shadow: var(--h-shadow-md);
+}
+.h-chat-log {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+/* A short conversation sits at the bottom, by the box, like a long one scrolled to its end. New text
+   comes in at the bottom and moves what is above it up, so nothing at the end (Accept) moves */
+.h-chat-log > :first-child {
+  margin-top: auto;
+}
+.h-chat-empty {
+  margin: auto 0;
+  padding: 12px 8px;
+  color: var(--h-text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.h-chat-empty p {
+  margin: 0;
+  line-height: 20px;
+}
+/* Questions to ask in one press: one per line, so a long one never squeezes */
+.h-chat-starters {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-left: -8px;
+}
+.h-chat-starter {
+  max-width: 100%;
+  color: var(--h-text);
+}
+
+/* What the person said: a quiet tint, set to the right */
+.h-chat-user {
+  align-self: flex-end;
+  max-width: 92%;
+  padding: 7px 10px;
+  border-radius: var(--h-radius);
+  background: var(--h-surface-hover);
+}
+.h-chat-user p {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 20px;
+}
+.h-chat-sent-with {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 5px;
+}
+
+/* An answer: plain text on the page, drawn like a note */
+.h-chat-md {
+  line-height: 21px;
+  min-width: 0;
+}
+.h-chat-md > :first-child {
+  margin-top: 0;
+}
+.h-chat-md > :last-child {
+  margin-bottom: 0;
+}
+.h-chat-md :is(p, ul, ol, pre, blockquote, table) {
+  margin: 0 0 8px;
+}
+/* The heading links published pages show are no use in an answer */
+.h-chat-md .anchor {
+  display: none;
+}
+.h-chat-md :is(h1, h2, h3, h4, h5, h6) {
+  margin: 12px 0 6px;
+  font-size: var(--h-text-base);
+  font-weight: var(--h-weight-medium);
+  line-height: 21px;
+}
+.h-chat-md :is(ul, ol) {
+  padding-left: 20px;
+}
+.h-chat-md li + li {
+  margin-top: 2px;
+}
+.h-chat-md a {
+  color: var(--h-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.h-chat-md a:focus-visible {
+  outline: 2px solid var(--h-focus);
+  outline-offset: 2px;
+  border-radius: var(--h-radius-xs);
+}
+.h-chat-md code,
+.h-ai-settings code {
+  font-family: var(--h-font-mono);
+  font-size: var(--h-text-sm);
+  background: var(--h-code-bg);
+  padding: 1px 4px;
+  border-radius: var(--h-radius-xs);
+}
+.h-chat-md pre,
+.h-chat-cmd {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--h-radius-sm);
+  background: var(--h-code-bg);
+  font-family: var(--h-font-mono);
+  font-size: var(--h-text-sm);
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre;
+}
+.h-chat-md pre {
+  margin-bottom: 8px;
+}
+.h-chat-cmd {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 160px;
+  overflow-y: auto;
+}
+.h-chat-md pre code {
+  background: none;
+  padding: 0;
+}
+.h-chat-md blockquote {
+  padding-left: 10px;
+  border-left: 2px solid var(--h-border-strong);
+  color: var(--h-text-muted);
+}
+.h-chat-md table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: var(--h-text-ui);
+}
+.h-chat-md :is(th, td) {
+  padding: 4px 8px;
+  border: 1px solid var(--h-border);
+  text-align: left;
+}
+.h-chat-md th {
+  font-weight: var(--h-weight-medium);
+}
+.h-chat-md img {
+  max-width: 100%;
+}
+
+/* What it did: one compact line each */
+.h-chat-tool {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 20px;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+.h-chat-tool svg {
+  flex: none;
+  color: var(--h-text-faint);
+}
+.h-chat-tool-label {
+  min-width: 0;
+}
+.h-chat-tool-note {
+  color: var(--h-danger);
+}
+/* Steps folded into one line, and the steps inside it */
+.h-chat-steps .h-disclosure-body {
+  gap: 2px;
+}
+
+/* Under a finished answer: copy, try again, edit */
+.h-chat-turn-actions {
+  display: flex;
+  gap: 2px;
+  min-height: var(--h-control-sm);
+  margin: -4px 0 0 -4px;
+}
+/* Editing a message: a quiet line above the box */
+.h-chat-editing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--h-text-sm);
+  color: var(--h-text-muted);
+}
+.h-chat-editing svg {
+  flex: none;
+}
+.h-chat-editing span {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The notes an answer used: links in a list */
+.h-chat-source {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  font-size: var(--h-text-ui);
+}
+
+/* What the model thought: open while it thinks, folded to one line once it is done */
+.h-chat-thinking-text {
+  margin: 0;
+  font-size: var(--h-text-ui);
+  line-height: 19px;
+  color: var(--h-text-muted);
+  white-space: pre-wrap;
+}
+
+/* A proposed change, or a question from an agent: a heading line, the diff, the answer buttons */
+.h-chat-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.h-chat-edit-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--h-text-ui);
+  font-weight: var(--h-weight-medium);
+}
+.h-chat-edit-head svg {
+  flex: none;
+  color: var(--h-text-muted);
+}
+.h-chat-edit-path {
+  min-width: 0;
+  text-align: left;
+}
+.h-chat-edit .h-diff {
+  max-height: 260px;
+}
+.h-chat-actions,
+.h-chat-stale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.h-chat-status {
+  margin: 0;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+
+.h-chat-error {
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--h-radius-sm);
+  background: var(--h-danger-bg);
+  border: 1px solid var(--h-danger-border);
+}
+.h-chat-error > svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--h-danger);
+}
+.h-chat-error p {
+  margin: 0;
+  line-height: 20px;
+}
+.h-chat-error .h-btn {
+  margin-top: 6px;
+}
+
+.h-chat-all {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-top: 1px solid var(--h-border);
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+
+/* The box to type in */
+.h-chat-composer {
+  flex: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--h-border);
+}
+/* Pictures dragged over the message box: dropping attaches them */
+.h-chat-composer[data-dropping] .h-chat-input {
+  border-color: var(--h-accent);
+  box-shadow: 0 0 0 1px var(--h-accent);
+}
+.h-chat-input {
+  height: auto;
+  min-height: 60px;
+  max-height: 200px;
+  padding: 8px 10px;
+  resize: none;
+  line-height: 20px;
+  field-sizing: content;
+  font-family: var(--h-font-ui);
+}
+.h-chat-send {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.h-chat-hint {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+}
+@media (pointer: coarse) {
+  /* No Shift key to speak of on a phone */
+  .h-chat-hint {
+    visibility: hidden;
+  }
+}
+.h-chat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.h-chat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  height: 26px;
+  padding: 0 2px 0 8px;
+  border-radius: var(--h-radius-xs);
+  background: var(--h-surface);
+  border: 1px solid var(--h-border);
+  font-size: var(--h-text-sm);
+  color: var(--h-text-muted);
+}
+.h-chat-chip.sent {
+  height: 20px;
+  padding: 0 6px;
+  background: transparent;
+}
+.h-chat-chip svg {
+  flex: none;
+}
+.h-chat-chip-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Sits inside the chip's border, 2px clear of it, so its hover fill stays within the chip */
+.h-chat-chip-x.h-icon-btn.sm {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+/* Notes to pick after typing @: a menu that opens upward from the box */
+.h-chat-suggest {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(100% - 6px);
+  z-index: 2;
+  padding: 5px;
+  max-height: 240px;
+  overflow-y: auto;
+  border-radius: var(--h-radius-lg);
+  border: 1px solid var(--h-border);
+  background: var(--h-surface-elevated);
+  box-shadow: var(--h-shadow-md);
+}
+.h-chat-suggest .h-menu-item {
+  cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-chat-suggest .h-menu-item:hover {
+    background: transparent;
+  }
+}
+.h-chat-suggest .h-menu-item[aria-selected='true'] {
+  background: var(--h-surface-hover);
+}
+.h-chat-suggest .h-menu-hint {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* On a phone the chat takes the whole screen */
+@media (max-width: 759px) {
+  .h-rightpanel:has(.h-chat) {
+    inset: 0;
+    height: auto;
+    border-top: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding-top: env(safe-area-inset-top);
+  }
+  .h-chat {
+    font-size: var(--h-text-md);
+  }
+  .h-chat-bar .h-input {
+    max-width: none;
+  }
+  .h-chat-bar-space {
+    display: none;
+  }
+}
+
+/* -- Settings, AI ---------------------------------------------------------------- */
+.h-ai-agent {
+  align-items: flex-start;
+}
+.h-ai-command {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  min-width: 0;
+}
+.h-ai-command code {
+  min-width: 0;
+  padding: 4px 8px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.h-ai-key-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.h-ai-key-row .h-input {
+  flex: 1 1 220px;
+  width: auto;
+}
+.h-history-badge {
+  margin-right: 6px;
+}

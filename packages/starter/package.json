@@ -1,0 +1,9 @@
+{
+  "name": "@hatch/starter",
+  "version": "0.0.1",
+  "description": "The bundled starter vault (Vite builds only).",
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts" },
+  "license": "MIT"
+}

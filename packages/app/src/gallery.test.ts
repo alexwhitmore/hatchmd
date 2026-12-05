@@ -1,0 +1,67 @@
+import { parseBase, runView, vaultFiles, views, viewTemplate } from '@hatch/bases'
+import { claims, parseBlock } from '@hatch/blocks'
+import { MemoryFileSystem, Vault } from '@hatch/vault'
+import { describe, expect, it } from 'vitest'
+import { GALLERY, plan } from './gallery.ts'
+import { fillTemplate, splitTemplate } from './templates.ts'
+
+describe('template gallery', () => {
+  it('every item adds working files', async () => {
+    for (const item of GALLERY) {
+      const v = await Vault.open(new MemoryFileSystem({ '.obsidian/templates.json': '{"folder":"Meta/Templates"}' }))
+      const { files, open } = await plan(v, item)
+      expect(
+        files.map(([p]) => p),
+        item.id,
+      ).toContain(open)
+      for (const [p, text] of files) await v.write(p, text)
+      await v.syncFromDisk()
+      const paths = files.map(([f]) => f)
+      for (const [p, text] of files.filter(([f]) => f.startsWith('Meta/Templates/'))) {
+        const filled = fillTemplate(text, { title: 'X', now: new Date(2026, 10, 28) })
+        expect(filled, p).not.toMatch(/\{\{/)
+        expect(splitTemplate(filled).frontmatter ?? '---\n---\n', p).toMatch(/^---\n[\s\S]*---\n$/)
+      }
+      const ctx = { files: vaultFiles(v), self: null, resolve: () => null, backlinks: () => [], now: new Date(2026, 10, 28).getTime() }
+      for (const [p, text] of files.filter(([f]) => f.endsWith('.base'))) {
+        expect(text, p).not.toMatch(/\{\{/)
+        const doc = parseBase(text)
+        const templates = views(doc).flatMap((_, i) => viewTemplate(doc, i) || [])
+        for (const t of templates) expect(paths, `${p} template`).toContain(t)
+        views(doc).forEach((_, i) => {
+          const r = runView(doc, i, ctx)
+          expect(r.errors, `${item.id} view ${i}`).toEqual([])
+          expect(r.rows.length, `${item.id} view ${i} shows its notes`).toBeGreaterThan(0)
+          expect(
+            r.rows.every((row) => row.file.ext === 'md'),
+            `${item.id} shows only notes`,
+          ).toBe(true)
+        })
+      }
+      for (const [p, text] of files) {
+        const blocks = [...text.matchAll(/```(\w+)\n([\s\S]*?)```/g)].filter((m) => claims(m[1]!, m[2]!))
+        for (const m of blocks) expect(parseBlock(m[1]!, m[2]!).diagnostics, `${p} ${m[1]}`).toEqual([])
+      }
+    }
+  })
+
+  it('never writes over a file, and gives collections their own folder', async () => {
+    const v = await Vault.open(new MemoryFileSystem({ 'Templates/Meeting.md': 'mine', 'Reading list/x.md': 'x' }))
+    const meeting = await plan(
+      v,
+      GALLERY.find((g) => g.id === 'meeting')!,
+    )
+    expect(meeting.files.map(([p]) => p)).toEqual(['Templates/Meeting 2.md'])
+    const reading = await plan(
+      v,
+      GALLERY.find((g) => g.id === 'reading')!,
+    )
+    expect(reading.open).toBe('Reading list 2/Reading list.base')
+    expect(reading.files.find(([p]) => p.endsWith('.base'))![1]).toContain('file.inFolder("Reading list 2")')
+    const goals = await plan(
+      v,
+      GALLERY.find((g) => g.id === 'goals')!,
+    )
+    expect(goals.open).toBe('Goals.md')
+  })
+})

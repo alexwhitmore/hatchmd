@@ -1,0 +1,13 @@
+{
+  "name": "@hatch/errors",
+  "version": "0.0.1",
+  "description": "Crash reports without note content. Speaks the Sentry protocol, so Sentry, GlitchTip or Bugsink can receive them. No dependencies.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./browser": "./src/browser.ts",
+    "./node": "./src/node.ts"
+  },
+  "license": "MIT"
+}

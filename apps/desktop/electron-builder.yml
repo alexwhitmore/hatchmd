@@ -1,0 +1,49 @@
+# Desktop builds: pnpm --filter @hatch/desktop dist
+# Everything the app needs is bundled into out/ (main) and dist/ (window), so no node_modules ship.
+appId: app.hatch.desktop
+productName: Hatch
+executableName: hatch
+copyright: Copyright © Hatch contributors
+directories:
+  output: release
+files:
+  - out/**
+  - dist/**
+  - package.json
+  - '!node_modules/**'
+npmRebuild: false
+# hatch://open/<address> links open a note in the app (see main/links.ts)
+protocols:
+  - name: Hatch
+    schemes: [hatch]
+asar: true
+# Agents run Hatch's MCP server with plain Node, which can't read inside app.asar
+asarUnpack:
+  - out/mcp.cjs
+mac:
+  category: public.app-category.productivity
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+    - target: zip
+      arch: [arm64, x64]
+  hardenedRuntime: true
+  # Signing and notarizing read CSC_LINK, CSC_KEY_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD and APPLE_TEAM_ID
+  notarize: true
+win:
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+nsis:
+  oneClick: true
+  perMachine: false
+linux:
+  executableName: hatch
+  category: Office
+  target: [AppImage, deb]
+# Where releases and update info go. Auto-update reads latest.yml from here.
+publish:
+  provider: github
+  owner: alexwhitmore
+  repo: hatch-releases
+  releaseType: release

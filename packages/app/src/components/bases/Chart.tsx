@@ -1,0 +1,116 @@
+import { chartData, displayName } from '@hatch/bases'
+import { useMemo } from 'react'
+import { Icon } from '../Icon.tsx'
+import type { ResultsProps } from './cells.tsx'
+
+/** The chart view. Part of BasesView.tsx. */
+
+const fmt = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 2, useGrouping: false })
+
+export function Chart({ doc, result }: ResultsProps) {
+  const c = result.view.chart
+  const data = useMemo(() => chartData(result.rows, c), [result, c])
+  if (!c.x) {
+    return (
+      <div className="h-base-empty">
+        <Icon name="chart" size={20} />
+        <p>Pick what to chart in Edit view.</p>
+      </div>
+    )
+  }
+  const what = c.y ? `${{ sum: 'Total', average: 'Average', min: 'Smallest', max: 'Largest', count: 'Count of' }[c.aggregate]} ${displayName(doc, c.y)}` : 'Number of notes'
+  const title = `${what} by ${displayName(doc, c.x)}`
+  // Round the top of the scale up to a tidy number, so the lines fall on whole steps
+  const top = Math.max(1, ...data.map((d) => d.value))
+  const mag = 10 ** Math.floor(Math.log10(top))
+  const max = [1, 2, 2.5, 4, 5, 10].map((m) => m * mag).find((m) => m >= top && (Number.isInteger(m / 4) || m < 4 || !data.every((d) => Number.isInteger(d.value)))) ?? top
+  const table = (
+    <table className="h-visually-hidden">
+      <caption>{title}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{displayName(doc, c.x)}</th>
+          <th scope="col">{what}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {data.map((d) => (
+          <tr key={d.label}>
+            <th scope="row">{d.label}</th>
+            <td>{fmt(d.value)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+  if (c.kind === 'hbar') {
+    return (
+      <figure className="h-base-chart">
+        <figcaption>{title}</figcaption>
+        <div className="h-base-hbars" aria-hidden="true">
+          {data.map((d) => (
+            <div key={d.label} className="h-base-hbar">
+              <span className="h-base-hbar-label">{d.label}</span>
+              <span className="h-base-hbar-track">
+                <span className="h-base-hbar-fill" style={{ width: `${(Math.max(0, d.value) / max) * 100}%` }} />
+              </span>
+              <span className="h-base-hbar-value">{fmt(d.value)}</span>
+            </div>
+          ))}
+        </div>
+        {table}
+      </figure>
+    )
+  }
+  // Vertical bars or a line, drawn in a fixed box that scales to the width
+  const W = 720
+  const H = 300
+  const pad = { l: 44, r: 12, t: 16, b: 56 }
+  const iw = W - pad.l - pad.r
+  const ih = H - pad.t - pad.b
+  const step = iw / Math.max(1, data.length)
+  const barW = Math.min(step * 0.7, 56)
+  const y = (v: number) => pad.t + ih - (Math.max(0, v) / max) * ih
+  const whole = data.every((d) => Number.isInteger(d.value))
+  const ticks = whole && max < 4 ? Array.from({ length: max + 1 }, (_, i) => i) : [0, 0.25, 0.5, 0.75, 1].map((f) => max * f)
+  const every = Math.ceil(data.length / 12)
+  return (
+    <figure className="h-base-chart">
+      <figcaption>{title}</figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}. The table below has the numbers.`}>
+        {ticks.map((t) => (
+          <g key={t}>
+            <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} className="h-base-grid" />
+            <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" className="h-base-axis">
+              {fmt(t)}
+            </text>
+          </g>
+        ))}
+        {c.kind === 'line' ? (
+          <>
+            <polyline className="h-base-line" points={data.map((d, i) => `${pad.l + step * (i + 0.5)},${y(d.value)}`).join(' ')} />
+            {data.map((d, i) => (
+              <circle key={d.label} className="h-base-dot" cx={pad.l + step * (i + 0.5)} cy={y(d.value)} r={3.5}>
+                <title>{`${d.label}: ${fmt(d.value)}`}</title>
+              </circle>
+            ))}
+          </>
+        ) : (
+          data.map((d, i) => (
+            <rect key={d.label} className="h-base-chart-bar" x={pad.l + step * (i + 0.5) - barW / 2} width={barW} y={y(d.value)} height={pad.t + ih - y(d.value)} rx={3}>
+              <title>{`${d.label}: ${fmt(d.value)}`}</title>
+            </rect>
+          ))
+        )}
+        {data.map((d, i) =>
+          i % every ? null : (
+            <text key={d.label} x={pad.l + step * (i + 0.5)} y={H - pad.b + 18} textAnchor="middle" className="h-base-axis">
+              {d.label.length > 14 ? `${d.label.slice(0, 13)}…` : d.label}
+            </text>
+          ),
+        )}
+      </svg>
+      {table}
+    </figure>
+  )
+}

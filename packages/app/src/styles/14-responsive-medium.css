@@ -1,0 +1,14 @@
+/* Medium widths: panel overlays instead of docking --------------------------- */
+@media (max-width: 1199px) and (min-width: 760px) {
+  .h-rightpanel {
+    position: absolute;
+    right: 8px;
+    top: 48px;
+    bottom: 32px;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+    background: var(--h-surface-elevated);
+    box-shadow: var(--h-shadow-lg);
+    z-index: var(--h-z-popover);
+  }
+}

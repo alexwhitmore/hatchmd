@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 200,
+  "singleQuote": true,
+  "semi": false,
+  "ignorePatterns": [
+    "**/*.md",
+    "**/*.mdx",
+    "**/*.json",
+    "**/*.jsonc",
+    "**/*.yml",
+    "**/*.yaml",
+    "**/*.html",
+    "**/*.vue",
+    "**/*.toml",
+    "packages/publish/src/searchScript.ts",
+    "packages/publish/src/tocScript.ts",
+    "packages/blocks/src/videoScript.ts"
+  ]
+}

@@ -1,0 +1,67 @@
+/* Toasts */
+.h-toasts {
+  position: fixed;
+  left: 50%;
+  bottom: 40px;
+  transform: translateX(-50%);
+  z-index: var(--h-z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+.h-toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius);
+  background: var(--h-surface-elevated);
+  color: var(--h-text);
+  font-weight: var(--h-weight-medium);
+  box-shadow: var(--h-shadow-lg);
+  animation: h-pop var(--h-dur-2) var(--h-ease);
+}
+.h-toast.error {
+  border-color: transparent;
+  background: var(--h-danger);
+  color: var(--h-accent-fg);
+}
+/* The icon keeps its size when the text wraps */
+.h-toast > svg {
+  flex: none;
+}
+
+.h-panel-empty {
+  color: var(--h-text-faint);
+  font-size: var(--h-text-ui);
+  padding: 8px;
+  margin: 0;
+}
+
+/* The close button tints with the toast's own text color */
+.h-toast .h-icon-btn {
+  color: inherit;
+  opacity: 0.8;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-toast .h-icon-btn:hover:not(:disabled) {
+    background: color-mix(in srgb, currentColor 16%, transparent);
+    color: inherit;
+    opacity: 1;
+  }
+}
+
+/* Focus on a toast: a ring in the toast's own text color. The accent ring
+   fights the toast's color (orange on red), and its 1px gap is the page
+   color, not the toast's. The text color always reads against the toast */
+.h-toast {
+  --h-focus-ring: 0 0 0 2px currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-toast {
+    animation: none;
+  }
+}

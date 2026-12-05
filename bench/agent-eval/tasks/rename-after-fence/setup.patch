@@ -1,0 +1,13 @@
+diff --git a/packages/vault/src/vault.ts b/packages/vault/src/vault.ts
+index 3e3111b..cfae4af 100644
+--- a/packages/vault/src/vault.ts
++++ b/packages/vault/src/vault.ts
+@@ -1177,7 +1177,7 @@ export function mapOutsideCode(text: string, fn: (s: string) => string): string
+     const marker = /^ {0,3}(`{3,}|~{3,}|\$\$)/.exec(line)?.[1]
+     if (fence) {
+       out += line + nl
+-      if (marker && marker[0] === fence[0] && marker.length >= fence.length && (fence !== '$$' || marker === '$$')) fence = null
++      if (marker && marker[0] === fence[0] && marker.length === fence.length && (fence !== '$$' || marker === '$$')) fence = null
+       return
+     }
+     if (marker && !(marker === '$$' && line.trim().length > 2 && line.trim().endsWith('$$'))) {

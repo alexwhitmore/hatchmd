@@ -1,0 +1,76 @@
+/* -- design review 4 ------------------------------------------------------- */
+/* The selected tab already names the panel; the title shows only on phones */
+@media (min-width: 760px) {
+  .h-rightpanel-head .h-rightpanel-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .h-rightpanel-head {
+    padding-left: 8px;
+  }
+  .h-rightpanel-tools {
+    flex: 1;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 759px) {
+  .h-rightpanel-tools .h-icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+  .h-import .h-btn {
+    height: 44px;
+  }
+}
+.h-import > .h-dialog-close.h-icon-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  margin: 0;
+}
+.h-drop .h-form-error {
+  margin: 0;
+}
+@media (pointer: coarse) {
+  .h-drop-hint {
+    display: none;
+  }
+}
+.h-studio-title {
+  margin: 0;
+  font-size: var(--h-text-md);
+  font-weight: var(--h-weight-medium);
+}
+.h-studio-footer {
+  position: sticky;
+  /* Reach over the settings body's 32px bottom padding, so nothing scrolls by underneath */
+  bottom: -32px;
+  margin-bottom: -32px;
+  display: grid;
+  gap: var(--h-space-3);
+  padding: var(--h-space-3) 0 calc(var(--h-space-3) + 32px);
+  background: var(--h-surface-elevated);
+  border-top: 1px solid var(--h-border);
+}
+.h-studio-pick .h-input[aria-invalid='true'] {
+  border-color: var(--h-danger);
+}
+.h-studio-color small.invalid {
+  color: var(--h-danger);
+}
+label.h-studio-row {
+  cursor: pointer;
+}
+@media (max-width: 900px) {
+  .h-studio-preview {
+    position: sticky;
+    top: 0;
+    min-height: 0;
+    height: 168px;
+    z-index: 1;
+  }
+}

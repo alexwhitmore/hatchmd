@@ -1,0 +1,28 @@
+# The Cloudflare setup (infra/) has its own package and lockfile, outside the app's workspace.
+# Only when it changes: typecheck the stack against the Alchemy it pins, and audit its dependencies.
+# Deploying stays a person's step (docs/deploy.md), never CI's.
+name: Infra
+# Manual only, like Check: Actions minutes are capped, so run infra's typecheck locally
+on:
+  workflow_dispatch:
+concurrency:
+  group: infra-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 22
+      - run: pnpm install --ignore-workspace --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm audit --ignore-workspace --audit-level=high

@@ -1,0 +1,181 @@
+/* The temporary components page (?kit) */
+body:has(.h-kit) {
+  overflow: auto;
+}
+.h-kit {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 48px 24px 120px;
+  color: var(--h-text);
+}
+.h-kit-head {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-bottom: 40px;
+}
+.h-kit-head h1 {
+  margin: 0;
+  font-size: var(--h-text-xl);
+  font-weight: var(--h-weight-medium);
+}
+.h-kit-head p,
+.h-kit-note {
+  margin: 0;
+  color: var(--h-text-muted);
+  font-size: var(--h-text-ui);
+}
+.h-kit-section {
+  padding: 28px 0;
+  border-top: 1px solid var(--h-border);
+  display: grid;
+  gap: 14px;
+}
+.h-kit-title {
+  margin: 0;
+  font-size: var(--h-text-md);
+  font-weight: var(--h-weight-medium);
+}
+.h-kit-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  gap: 16px;
+}
+.h-kit-label {
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+}
+.h-kit-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.h-kit-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 4px;
+}
+.h-kit-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: var(--h-radius-sm);
+  color: var(--h-text-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-kit-icon:hover {
+    background: var(--h-surface-hover);
+    color: var(--h-text);
+  }
+}
+.h-kit-icon span {
+  font-size: var(--h-text-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.h-kit-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+}
+.h-kit-fields .h-field > span {
+  font-size: var(--h-text-ui);
+  font-weight: var(--h-weight-medium);
+}
+.h-kit-fields textarea.h-input {
+  height: auto;
+  padding: 7px 10px;
+}
+.h-kit-wide {
+  grid-column: 1 / -1;
+}
+.h-kit-box {
+  max-width: 520px;
+  padding: 4px 16px;
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius);
+}
+.h-kit-nav {
+  display: grid;
+  width: 220px;
+  gap: 1px;
+}
+.h-kit .h-kit-static {
+  position: static;
+  animation: none;
+  width: 240px;
+}
+.h-kit-toasts {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.h-kit-toasts .h-toast {
+  position: static;
+  animation: none;
+}
+.h-kit-tree {
+  width: 260px;
+  padding: 8px 12px;
+  background: var(--h-bg-subtle);
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius);
+}
+.h-kit-editor {
+  max-width: 720px;
+}
+.h-kit-pop {
+  display: grid;
+  gap: 10px;
+  width: 260px;
+  justify-items: end;
+}
+.h-kit-pop .h-field {
+  width: 100%;
+  margin: 0;
+}
+
+.h-kit-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 12px;
+  font-size: var(--h-text-base);
+}
+/* Sections are grids: without this a wide table in the sample note pushes the page sideways on a phone */
+.h-kit-section > * {
+  min-width: 0;
+}
+.h-kit-items {
+  min-width: 0;
+}
+.h-kit-items > .h-base-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+/* Controls made by @hatch/ui-dom sit in a row like their React twins */
+.h-kit-dom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Sidebar cards, at the sidebar's width, on the sidebar's background */
+.h-kit-cards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 12px 0;
+  border-radius: var(--h-radius);
+  background: var(--h-bg-subtle);
+}
+.h-kit-cards > .h-side-card {
+  width: 240px;
+  margin: 0 12px;
+}

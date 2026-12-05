@@ -1,0 +1,107 @@
+# Every pull request and every push to main: typecheck, lint and unit tests in one job, and a
+# dependency audit. These take a couple of minutes on one machine each.
+# The browser suites (split across four machines), the phone layout check and the suites that need
+# the server run only when asked: "Run workflow" on the Actions tab, or a `full-check` label on the
+# pull request (it applies from the next push). Before merging, run them with scripts/check.sh,
+# which runs the same things on your own machine without using Actions minutes.
+name: Check
+# The public repo runs unit and audit on every pull request and push to main (Actions minutes are
+# free there). Copies elsewhere run it only by hand, from the Actions tab.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+# The token each job gets can read the repo and nothing else
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    if: github.repository == 'alexwhitmore/hatchmd' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint --quiet
+      - run: pnpm test
+      - run: python3 scripts/affected.py --self-test && python3 scripts/peer-review.py --self-test
+
+  # Fails on any high or critical advisory in a dependency
+  audit:
+    if: github.repository == 'alexwhitmore/hatchmd' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 22
+      - run: pnpm audit --audit-level=high
+
+  browser:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-check')
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - run: pnpm install --frozen-lockfile
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - name: Browser suites, slice ${{ matrix.shard }} of 4
+        run: SHARD=${{ matrix.shard }}/4 SKIP_UNIT=1 JOBS=3 SHOTS= bash scripts/check.sh
+
+  phone:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-check')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - run: pnpm install --frozen-lockfile
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - name: Every screen at phone sizes
+        run: SKIP_UNIT=1 SHOTS= bash scripts/check.sh responsive-check
+
+  server:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-check')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - run: pnpm install --frozen-lockfile
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - name: Suites that need the server
+        run: SERVER_ONLY=1 SKIP_UNIT=1 SHOTS= bash scripts/check.sh

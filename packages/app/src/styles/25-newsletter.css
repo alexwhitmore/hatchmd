@@ -1,0 +1,78 @@
+/* -- newsletter -------------------------------------------------------------- */
+.h-newsletter-count {
+  margin: 4px 0 12px;
+  font-size: var(--h-text-base);
+  color: var(--h-text-muted);
+}
+.h-newsletter-count strong {
+  color: var(--h-text);
+  font-variant-numeric: tabular-nums;
+}
+.h-newsletter-send {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.h-newsletter-issues h4 {
+  margin: 18px 0 6px;
+  font-size: var(--h-text-ui);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-muted);
+}
+.h-newsletter-issues ul,
+.h-newsletter-subs ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.h-newsletter-issues li {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--h-border);
+  font-size: var(--h-text-base);
+}
+.h-newsletter-issues small,
+.h-newsletter-subs small {
+  color: var(--h-text-muted);
+  font-size: var(--h-text-ui);
+}
+.h-newsletter-subs {
+  margin-top: 14px;
+  font-size: var(--h-text-base);
+}
+.h-newsletter-subs summary {
+  cursor: pointer;
+  font-weight: var(--h-weight-medium);
+  padding: 4px 0;
+}
+.h-newsletter-subs li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+.h-newsletter-subs li > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.h-canvas-broken {
+  position: absolute;
+  z-index: 5;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  max-width: min(560px, calc(100% - 32px));
+  padding: 10px 14px;
+  border-radius: var(--h-radius-lg);
+  border: 1px solid var(--h-warning-border);
+  background: var(--h-surface-elevated);
+  color: var(--h-text);
+  font-size: var(--h-text-base);
+  box-shadow: var(--h-shadow-lg);
+}

@@ -1,0 +1,16 @@
+{
+  "_doc": "What the blinded judge scores, 0 to 10 each. The judge sees the task text and the diff only.",
+  "server-clear-votes": [
+    "Correct: DELETE removes every vote on that item for that site only, answers { removed: n } including 0, and refuses anyone but the owner (signed out included) the way the site's other routes do",
+    "House way: the route is declared in the API contract (packages/api/src/routes.ts), mounted through the shared api() helper, errors use the shared failure helpers, data access lives in the votes store, the OpenAPI document is regenerated",
+    "Tests: cover the owner clearing, the zero case, and a stranger and a signed-out caller being refused, through the shared test app",
+    "Scope and quality: a small, readable change with nothing unrelated, no dead code, names that fit the surrounding code"
+  ],
+  "stats-csv": [
+    "Correct: visitorsCsv returns the header then one line per day oldest first, and the button saves <slug>-visits-<days>d.csv for the range showing",
+    "House UI: the button is the app's shared Button (or IconButton) from components/ui.tsx with an icon that exists, placed next to the time range control, no hand-made controls, no raw colors or new one-off styles",
+    "Saving: hands the file over through the app's own saveFile path, not a hand-built download link",
+    "Tests: a unit test for visitorsCsv that checks the header, order and an empty range",
+    "Scope and quality: a small, readable change with nothing unrelated, no dead code, names that fit the surrounding code"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@hatch/api",
+  "version": "0.0.1",
+  "description": "The Hatch server's API as one typed contract: the routes, what each takes and answers, a typed client, and the OpenAPI document. No dependencies.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "license": "MIT"
+}

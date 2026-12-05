@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- The site preview's own page (packages/app/src/components/SitePreview.tsx). It loads sandboxed, gets
+         one built site page from the app, and writes it in place. Its policy, not the app's, applies to that
+         page: its own inline styles and scripts run, nothing reaches a network, forms never send. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; font-src data:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'" />
+  </head>
+  <body>
+    <script>
+      addEventListener('message', function take(e) {
+        if (e.source !== parent || !e.data || typeof e.data.hatchPreviewDoc !== 'string') return
+        removeEventListener('message', take)
+        var y = e.data.hatchScrollY
+        document.open()
+        document.write(e.data.hatchPreviewDoc)
+        document.close()
+        // A live preview puts the new version where the reader was, then says it's ready to show
+        if (typeof y === 'number') scrollTo(0, y)
+        parent.postMessage({ hatchPreview: 'shown' }, '*')
+      })
+      parent.postMessage({ hatchPreview: 'ready' }, '*')
+    </script>
+  </body>
+</html>

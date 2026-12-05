@@ -1,0 +1,27 @@
+{
+  "hidden": {
+    "eval-rename-fence.test.ts": "packages/vault/src/"
+  },
+  "checks": [
+    {
+      "name": "works (hidden tests)",
+      "weight": 4,
+      "cmd": "npx vitest run packages/vault/src/eval-rename-fence.test.ts"
+    },
+    {
+      "name": "suites that share the code still pass",
+      "weight": 1,
+      "cmd": "npx vitest run packages/vault packages/import packages/publish"
+    },
+    {
+      "name": "fixed at the cause (only mapOutsideCode changes in vault.ts)",
+      "weight": 1,
+      "cmd": "! git diff --cached -U0 $EVAL_BASE -- packages/vault/src/vault.ts | grep '^@@' | grep -v 'mapOutsideCode'"
+    },
+    {
+      "name": "added a regression test",
+      "weight": 1,
+      "cmd": "git diff --cached --name-only $EVAL_BASE -- 'packages/*/src/*.test.ts' | grep -v eval- | grep -q ."
+    }
+  ]
+}

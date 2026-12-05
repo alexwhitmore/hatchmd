@@ -1,0 +1,18 @@
+{
+  "name": "@hatch/vault",
+  "version": "0.0.1",
+  "description": "Vault access and indexing: notes, links, backlinks, search, attachments. Obsidian-compatible.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node-fs.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "dependencies": {
+    "@hatch/canvas": "workspace:*",
+    "@hatch/markdown": "workspace:*",
+    "@hatch/search": "workspace:*"
+  },
+  "license": "MIT"
+}

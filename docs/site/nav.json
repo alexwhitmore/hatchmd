@@ -1,0 +1,200 @@
+{
+  "folder": "Hatch docs",
+  "home": "site/home.md",
+  "homeHtml": "site/home.html",
+  "site": {
+    "title": "Hatch",
+    "url": "https://hatch-docs.pages.dev/",
+    "links": [
+      {
+        "label": "Examples",
+        "url": "https://hatch-example-quiet.pages.dev/"
+      }
+    ],
+    "landing": {
+      "width": 1600
+    }
+  },
+  "sections": [
+    {
+      "title": "Get started",
+      "pages": [
+        "introduction.md",
+        "quickstart.md",
+        "agents.md",
+        "obsidian.md",
+        "everything.md"
+      ]
+    },
+    {
+      "title": "Writing",
+      "pages": [
+        "tree.md",
+        "components.md",
+        "bases.md",
+        "spreadsheets.md",
+        "comments.md",
+        "history.md",
+        "live.md",
+        "slides.md",
+        "export.md",
+        "themes.md",
+        "features.md",
+        "navigation.md"
+      ]
+    },
+    {
+      "title": "Agents",
+      "pages": [
+        "mcp.md",
+        "ai.md",
+        "sessions.md",
+        "ai-sdk.md",
+        "webmcp.md"
+      ]
+    },
+    {
+      "title": "Publishing",
+      "pages": [
+        "site-templates.md",
+        "docs-sites.md",
+        "migrate-docs.md",
+        "site-announcements.md",
+        "view-counts.md",
+        "forms.md",
+        "careers.md"
+      ]
+    },
+    {
+      "title": "Building on Hatch",
+      "pages": [
+        "plugins.md",
+        "react.md",
+        "shadcn.md",
+        "npm.md",
+        "stability.md",
+        "changelog.md"
+      ]
+    },
+    {
+      "title": "Self-hosting",
+      "pages": [
+        "deploy.md",
+        "security.md",
+        "errors.md",
+        "tracing.md"
+      ]
+    },
+    {
+      "title": "Contributing",
+      "pages": [
+        "development.md",
+        "architecture.md"
+      ]
+    }
+  ],
+  "openapi": {
+    "spec": "apps/server/openapi.json",
+    "title": "Server API",
+    "servers": ["https://your-hatch-server"],
+    "tryIt": false
+  },
+  "internal": [
+    "README.md",
+    "design-rules.md",
+    "desktop-size.md",
+    "sidebar-cards.md",
+    "ui-map.md",
+    "url-state.md"
+  ],
+  "redirects": [
+    {
+      "from": "/using-hatch/addresses-and-the-sites-button/",
+      "to": "/writing/addresses-and-the-sites-button/"
+    },
+    {
+      "from": "/using-hatch/agent-memory-with-the-ai-sdk/",
+      "to": "/agents/agent-memory-with-the-ai-sdk/"
+    },
+    {
+      "from": "/using-hatch/collections-obsidian-bases/",
+      "to": "/writing/collections-obsidian-bases/"
+    },
+    {
+      "from": "/using-hatch/comments/",
+      "to": "/writing/comments/"
+    },
+    {
+      "from": "/using-hatch/components/",
+      "to": "/writing/components/"
+    },
+    {
+      "from": "/using-hatch/connect-an-agent/",
+      "to": "/agents/connect-an-agent/"
+    },
+    {
+      "from": "/using-hatch/export/",
+      "to": "/writing/export/"
+    },
+    {
+      "from": "/using-hatch/feature-switches/",
+      "to": "/writing/feature-switches/"
+    },
+    {
+      "from": "/using-hatch/live-editing/",
+      "to": "/writing/live-editing/"
+    },
+    {
+      "from": "/using-hatch/making-a-theme/",
+      "to": "/writing/making-a-theme/"
+    },
+    {
+      "from": "/using-hatch/slides/",
+      "to": "/writing/slides/"
+    },
+    {
+      "from": "/using-hatch/spreadsheets/",
+      "to": "/writing/spreadsheets/"
+    },
+    {
+      "from": "/using-hatch/the-chat/",
+      "to": "/agents/the-chat/"
+    },
+    {
+      "from": "/using-hatch/the-file-tree-and-tag-colors/",
+      "to": "/writing/the-file-tree-and-tag-colors/"
+    },
+    {
+      "from": "/using-hatch/version-history/",
+      "to": "/writing/version-history/"
+    },
+    {
+      "from": "/running-hatch/crash-reports/",
+      "to": "/self-hosting/crash-reports/"
+    },
+    {
+      "from": "/running-hatch/deploying-hatch/",
+      "to": "/self-hosting/deploying-hatch/"
+    },
+    {
+      "from": "/running-hatch/developing-hatch/",
+      "to": "/contributing/developing-hatch/"
+    },
+    {
+      "from": "/running-hatch/how-hatch-fits-together/",
+      "to": "/contributing/how-hatch-fits-together/"
+    },
+    {
+      "from": "/running-hatch/performance-traces/",
+      "to": "/self-hosting/performance-traces/"
+    },
+    {
+      "from": "/running-hatch/security-overview/",
+      "to": "/self-hosting/security-overview/"
+    },
+    {
+      "from": "/building-on-hatch/tools-for-the-ai-in-the-browser-webmcp/",
+      "to": "/agents/tools-for-the-ai-in-the-browser-webmcp/"
+    }
+  ]
+}

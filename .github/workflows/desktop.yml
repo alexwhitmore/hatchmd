@@ -1,0 +1,41 @@
+# Builds the desktop app for every platform when a version tag is pushed (v1.2.3),
+# and publishes it where auto-update looks (see apps/desktop/electron-builder.yml).
+name: Desktop release
+# Manual only: Actions minutes are capped, so a release build runs only when started by hand
+on:
+  workflow_dispatch:
+
+# Publishing the release needs to write to the repo
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build and publish
+        working-directory: apps/desktop
+        run: pnpm build && pnpm exec electron-builder --config electron-builder.yml --publish always
+        env:
+          # A token that can create releases in the releases repo
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          # Crash reports (docs/errors.md). Off when the secret isn't set
+          VITE_HATCH_ERROR_DSN: ${{ secrets.HATCH_ERROR_DSN }}
+          VITE_HATCH_RELEASE: ${{ github.ref_name }}
+          # macOS signing and notarizing. Without them the Mac build is unsigned and can't auto-update.
+          CSC_LINK: ${{ secrets.MAC_CERT_P12_BASE64 }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}

@@ -1,0 +1,27 @@
+{
+  "name": "@hatch/registry",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Hatch's shadcn registry: board, chat, search, editor and grid as components you own, on a Hatch vault. `npx shadcn add @hatchmd/board`.",
+  "type": "module",
+  "scripts": {
+    "build": "shadcn build registry.json -o ../web/public/r && node src/scope.ts"
+  },
+  "dependencies": {
+    "@hatch/app": "workspace:*",
+    "@hatch/editor": "workspace:*",
+    "@hatch/platform": "workspace:*",
+    "@hatch/react": "workspace:*",
+    "@hatch/team-model": "workspace:*",
+    "@hatch/vault": "workspace:*",
+    "@hatch/webmcp": "workspace:*",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "shadcn": "4.23.1"
+  },
+  "license": "MIT",
+  "exports": {
+    "./hatch/*": "./src/hatch/*.tsx"
+  }
+}

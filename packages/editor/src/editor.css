@@ -1,0 +1,1809 @@
+/* Hatch editor typography. Colors come from theme tokens (--h-*). */
+
+.h-editor {
+  outline: none;
+  font-family: var(--h-font-text);
+  font-size: var(--h-editor-size, 16px);
+  line-height: 1.65;
+  letter-spacing: -0.011em;
+  color: var(--h-text);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  caret-color: var(--h-accent);
+  padding-bottom: 80px;
+  font-feature-settings: 'cv11', 'ss03', 'calt';
+}
+.h-editor:focus-visible {
+  outline: none;
+}
+
+/*
+ * Rhythm: the space between blocks, the same in a note, an embedded note and a
+ * callout. Sizes follow the editor's text size, not each block's own font.
+ *
+ * - text after text: 0.75 line
+ * - lists and quotes: 1 line above and below
+ * - boxes (code, tables, callouts, components, math, embeds, images, rules):
+ *   1.5 lines. A table takes 8px more, so its add bar never touches what follows
+ * - right under a heading, anything sits close to it
+ *
+ * Margins between blocks collapse, so the bigger of two neighbors wins.
+ */
+.h-editor {
+  --h-gap: calc(var(--h-editor-size, 16px) * 0.75);
+  --h-gap-list: var(--h-editor-size, 16px);
+  --h-gap-block: calc(var(--h-editor-size, 16px) * 1.5);
+  --h-gap-heading: calc(var(--h-editor-size, 16px) * 0.35);
+}
+:is(.h-editor, .h-note-embed-body, .h-callout-body) > * + * {
+  margin-top: var(--h-gap);
+}
+:is(.h-editor, .h-note-embed-body, .h-callout-body) > :is(ul, ol, blockquote:not(.h-callout)) {
+  margin-bottom: var(--h-gap-list);
+}
+:is(.h-editor, .h-note-embed-body, .h-callout-body) > * + :is(ul, ol, blockquote:not(.h-callout)) {
+  margin-top: var(--h-gap-list);
+}
+:is(.h-editor, .h-note-embed-body, .h-callout-body) > :is(pre, .h-table-wrap, .h-callout, .h-hr, .h-rendered, p:has(> .h-image, > .h-embed-file, > .h-video, > .h-web-embed)) {
+  margin-bottom: var(--h-gap-block);
+}
+:is(.h-editor, .h-note-embed-body, .h-callout-body) > * + :is(pre, .h-table-wrap, .h-callout, .h-hr, .h-rendered, p:has(> .h-image, > .h-embed-file, > .h-video, > .h-web-embed)) {
+  margin-top: var(--h-gap-block);
+}
+/* A table keeps room under it for its add bar */
+:is(.h-editor, .h-note-embed-body, .h-callout-body) > .h-table-wrap:not(:last-child) {
+  margin-bottom: calc(var(--h-gap-block) + 8px);
+}
+:is(.h-editor, .h-note-embed-body, .h-callout-body) > :is(h1, h2, h3, h4, h5, h6) + * {
+  margin-top: var(--h-gap-heading);
+}
+:is(.h-editor, .h-note-embed-body, .h-callout-body)
+  > :is(h1, h2, h3, h4, h5, h6)
+  + :is(ul, ol, blockquote, pre, .h-table-wrap, .h-hr, .h-rendered, p:has(> .h-image, > .h-embed-file, > .h-video, > .h-web-embed)) {
+  margin-top: var(--h-gap);
+}
+:is(.h-editor, .h-note-embed-body, .h-callout-body) > :is(ul, ol, blockquote, pre, .h-table-wrap, .h-hr, .h-rendered, .h-web-embed, p):last-child {
+  margin-bottom: 0;
+}
+.h-editor p {
+  text-wrap: pretty;
+}
+/* No browser margins on paragraphs. Zero specificity, so the rhythm above sets the gaps */
+:where(.h-editor p) {
+  margin: 0;
+}
+
+.h-editor h1,
+.h-editor h2,
+.h-editor h3,
+.h-editor h4,
+.h-editor h5,
+.h-editor h6 {
+  color: var(--h-text);
+  text-wrap: balance;
+  scroll-margin-top: 64px;
+  margin-bottom: 0;
+}
+.h-editor h1 {
+  font-size: 1.75em;
+  line-height: 1.2;
+  font-weight: var(--h-weight-note-h1, 680);
+  letter-spacing: -0.02em;
+  margin-top: 1.6em;
+}
+.h-editor > h1:first-child,
+.h-inline-title-box > h1 {
+  font-size: 2em;
+  line-height: 1.15;
+  font-weight: var(--h-weight-note-title, 700);
+  letter-spacing: -0.022em;
+  margin-top: 0;
+}
+.h-editor h2 {
+  font-size: 1.375em;
+  line-height: 1.25;
+  font-weight: var(--h-weight-note-h2, 650);
+  letter-spacing: -0.017em;
+  margin-top: 1.5em;
+}
+.h-editor h3 {
+  font-size: 1.125em;
+  line-height: 1.35;
+  font-weight: var(--h-weight-note-heading, 600);
+  letter-spacing: -0.012em;
+  margin-top: 1.25em;
+}
+.h-editor h4,
+.h-editor h5,
+.h-editor h6 {
+  font-size: 1em;
+  line-height: 1.5;
+  font-weight: var(--h-weight-note-heading, 600);
+  margin-top: 1.25em;
+}
+.h-editor h5,
+.h-editor h6 {
+  color: var(--h-text-muted);
+}
+
+/* Folding: a chevron in the margin beside each heading hides its section (fold.ts) */
+.h-editor > :is(h1, h2, h3, h4, h5, h6) {
+  position: relative;
+}
+.h-editor > .h-folded {
+  display: none;
+}
+/* One line of the heading tall, so the chevron centers on its first line */
+.h-fold {
+  position: absolute;
+  right: 100%;
+  top: 0;
+  height: 1lh;
+  padding-right: 4px;
+  display: flex;
+  align-items: center;
+}
+.h-fold-toggle {
+  opacity: 0;
+}
+.h-fold-toggle svg {
+  transition: transform var(--h-dur-1) var(--h-ease);
+}
+.h-fold-closed .h-fold-toggle svg {
+  transform: rotate(-90deg);
+}
+.h-editor > :hover > .h-fold > .h-fold-toggle,
+.h-fold-closed .h-fold-toggle,
+.h-fold-toggle:focus-visible {
+  opacity: 1;
+}
+/* No margin to spare on a phone, and no hover on touch: the chevron sits at the
+   end of the heading's first line and always shows */
+@media (max-width: 759px), (hover: none) {
+  .h-fold {
+    position: static;
+    float: right;
+    padding: 0 0 0 8px;
+  }
+  .h-fold-toggle {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-fold-toggle svg {
+    transition: none;
+  }
+}
+
+.h-editor strong {
+  font-weight: var(--h-weight-note-strong, 620);
+}
+.h-editor mark {
+  background: var(--h-highlight);
+  color: inherit;
+  border-radius: var(--h-radius-xs);
+  padding: 0 2px;
+  margin: 0 -2px;
+}
+.h-editor s {
+  color: var(--h-text-muted);
+  text-decoration-color: var(--h-text-faint);
+}
+
+.h-editor .h-inline-code {
+  font-family: var(--h-font-mono);
+  font-size: 0.875em;
+  font-weight: var(--h-weight-note-soft, 450);
+  background: var(--h-code-bg);
+  color: var(--h-code-text);
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius-xs);
+  padding: 0.12em 0.35em;
+  letter-spacing: 0;
+}
+
+/* A link alone on its line, drawn as the page it opens. No gap: the editor's
+   zero-width caret helpers around the link are flex items too, and a gap
+   beside them drew the caret floating past the title. */
+.h-editor p.h-page-block {
+  display: flex;
+  align-items: center;
+  margin-left: -6px;
+  padding: 4px 6px;
+  border-radius: var(--h-radius-sm);
+  transition: background var(--h-dur-1) var(--h-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-editor p.h-page-block:hover {
+    background: var(--h-surface-hover);
+  }
+}
+.h-editor .h-page-block-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  margin-right: 16px;
+  flex: none;
+  color: var(--h-text-muted);
+}
+.h-editor p.h-page-block .h-wikilink {
+  color: var(--h-text);
+  font-weight: var(--h-weight-medium);
+  text-decoration-color: var(--h-border-strong);
+}
+.h-editor .h-block-id {
+  color: var(--h-text-faint);
+  font-size: var(--h-text-xs);
+}
+.h-editor .h-link,
+.h-editor .h-wikilink {
+  color: var(--h-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--h-link) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  border-radius: var(--h-radius-xs);
+  transition:
+    background var(--h-dur-1) var(--h-ease),
+    text-decoration-color var(--h-dur-1) var(--h-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-editor .h-link:hover,
+  .h-editor .h-wikilink:hover {
+    text-decoration-color: var(--h-link);
+    background: var(--h-accent-soft);
+  }
+}
+.h-editor .h-wikilink.unresolved {
+  color: var(--h-text-muted);
+  text-decoration-style: dashed;
+  text-decoration-color: var(--h-text-faint);
+}
+.h-editor .h-wikilink.ProseMirror-selectednode {
+  background: var(--h-selection);
+}
+
+.h-editor .h-tag {
+  color: var(--h-tag);
+  background: var(--h-tag-bg);
+  border-radius: 999px;
+  padding: 0.08em 0.5em;
+  font-size: 0.875em;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* Lists */
+.h-editor ul,
+.h-editor ol {
+  margin: 0;
+  padding-left: 1.5em;
+}
+.h-editor li > p {
+  margin: 0;
+}
+.h-editor li + li {
+  margin-top: 0.3em;
+}
+.h-editor ul.tight > li + li,
+.h-editor ol.tight > li + li {
+  margin-top: 0.15em;
+}
+.h-editor li > * + * {
+  margin-top: 0.3em;
+}
+.h-editor li::marker {
+  color: var(--h-text-faint);
+}
+.h-editor ol > li::marker {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.h-editor li.task {
+  list-style: none;
+  position: relative;
+  display: flex;
+  gap: 0.55em;
+  margin-left: -1.5em;
+}
+.h-editor .h-task-body {
+  flex: 1;
+  min-width: 0;
+}
+/* The body sits beside the checkbox, not below it: no gap from "li > * + *" */
+.h-editor li.task > .h-task-body {
+  margin-top: 0;
+}
+/* The box is the shared checkbox (.h-checkbox, from @hatch/theme): its look and
+   states are defined there, once. Here it is only placed on the first line */
+.h-editor .h-check {
+  margin-top: calc((1.65em - 16px) / 2);
+}
+/* Only animate when the user ticks it, not when a note opens */
+.h-editor li.task.just-done > .h-check::after {
+  transition: clip-path var(--h-dur-2) var(--h-ease) 40ms;
+}
+.h-editor li.task.just-done > .h-task-body > p {
+  animation: h-strike var(--h-dur-3) var(--h-ease);
+}
+@keyframes h-strike {
+  from {
+    text-decoration-color: transparent;
+  }
+}
+.h-editor li.task.done > .h-task-body > p {
+  color: var(--h-text-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--h-text-faint);
+  text-decoration-thickness: 1px;
+}
+
+/* Quotes and callouts */
+.h-editor blockquote {
+  margin: 0;
+  padding: 0.05em 0 0.05em 1em;
+  border-left: 3px solid var(--h-border-strong);
+  color: var(--h-text-muted);
+  line-height: 1.6;
+}
+.h-editor blockquote.h-callout {
+  --c-fg: var(--h-accent-text);
+  --c-bg: var(--h-accent-soft);
+  --c-bd: var(--h-accent-border);
+  border: 1px solid var(--c-bd);
+  background: var(--c-bg);
+  border-radius: var(--h-radius);
+  padding: 12px 16px;
+  color: var(--h-text);
+}
+.h-editor .h-callout:is([data-callout='note'], [data-callout='info'], [data-callout='abstract'], [data-callout='summary']) {
+  --c-fg: var(--h-info);
+  --c-bg: var(--h-info-bg);
+  --c-bd: var(--h-info-border);
+}
+.h-editor .h-callout:is([data-callout='warning'], [data-callout='caution'], [data-callout='attention'], [data-callout='question']) {
+  --c-fg: var(--h-warning);
+  --c-bg: var(--h-warning-bg);
+  --c-bd: var(--h-warning-border);
+}
+.h-editor .h-callout:is([data-callout='danger'], [data-callout='bug'], [data-callout='error'], [data-callout='failure']) {
+  --c-fg: var(--h-danger);
+  --c-bg: var(--h-danger-bg);
+  --c-bd: var(--h-danger-border);
+}
+.h-editor .h-callout:is([data-callout='success'], [data-callout='check'], [data-callout='done']) {
+  --c-fg: var(--h-success);
+  --c-bg: var(--h-success-bg);
+  --c-bd: var(--h-success-border);
+}
+.h-editor .h-callout-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875em;
+  font-weight: var(--h-weight-note-heading, 600);
+  letter-spacing: -0.003em;
+  color: var(--c-fg);
+  margin-bottom: 4px;
+  user-select: none;
+}
+/* Callouts inside a component (a tab, a step, a preview) are drawn as HTML (aside.callout): the same look */
+.h-editor .h-rendered-out aside.callout {
+  --c-fg: var(--h-accent-text);
+  --c-bg: var(--h-accent-soft);
+  --c-bd: var(--h-accent-border);
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--c-bd);
+  border-radius: var(--h-radius);
+  background: var(--c-bg);
+  color: var(--h-text);
+  text-align: left;
+}
+.h-editor .h-rendered-out aside.callout:is(.callout-note, .callout-info, .callout-abstract, .callout-summary) {
+  --c-fg: var(--h-info);
+  --c-bg: var(--h-info-bg);
+  --c-bd: var(--h-info-border);
+}
+.h-editor .h-rendered-out aside.callout:is(.callout-warning, .callout-caution, .callout-attention, .callout-question) {
+  --c-fg: var(--h-warning);
+  --c-bg: var(--h-warning-bg);
+  --c-bd: var(--h-warning-border);
+}
+.h-editor .h-rendered-out aside.callout:is(.callout-danger, .callout-bug, .callout-error, .callout-failure) {
+  --c-fg: var(--h-danger);
+  --c-bg: var(--h-danger-bg);
+  --c-bd: var(--h-danger-border);
+}
+.h-editor .h-rendered-out aside.callout:is(.callout-success, .callout-check, .callout-done) {
+  --c-fg: var(--h-success);
+  --c-bg: var(--h-success-bg);
+  --c-bd: var(--h-success-border);
+}
+.h-editor .h-rendered-out aside.callout > * {
+  margin: 0;
+}
+.h-editor .h-rendered-out aside.callout > .callout-title {
+  margin-bottom: 4px;
+  font-size: 0.875em;
+  font-weight: var(--h-weight-note-heading, 600);
+  letter-spacing: -0.003em;
+  color: var(--c-fg);
+}
+.h-editor .h-callout-foldable {
+  cursor: pointer;
+}
+/* The chevron sits at the end of the title, like Obsidian's (calloutFold.ts) */
+.h-editor .h-callout-fold {
+  /* Takes no more height than the title's line */
+  margin: -4px 0 -4px -2px;
+  color: inherit;
+}
+.h-editor .h-callout-fold svg {
+  transition: transform var(--h-dur-1) var(--h-ease);
+}
+.h-editor .h-callout-shut .h-callout-fold svg {
+  transform: rotate(-90deg);
+}
+.h-editor .h-callout-shut > .h-callout-title {
+  margin-bottom: 0;
+}
+.h-editor .h-callout-shut > .h-callout-body {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-editor .h-callout-fold svg {
+    transition: none;
+  }
+}
+.h-editor .h-callout-title::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--h-callout-icon) center / contain no-repeat;
+  mask: var(--h-callout-icon) center / contain no-repeat;
+  --h-callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4'/%3E%3C/svg%3E");
+}
+.h-editor .h-callout:is([data-callout='note'], [data-callout='info'], [data-callout='abstract'], [data-callout='summary']) .h-callout-title::before {
+  --h-callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
+}
+.h-editor .h-callout:is([data-callout='warning'], [data-callout='caution'], [data-callout='attention'], [data-callout='question']) .h-callout-title::before {
+  --h-callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
+}
+.h-editor .h-callout:is([data-callout='danger'], [data-callout='bug'], [data-callout='error'], [data-callout='failure']) .h-callout-title::before {
+  --h-callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16h.01'/%3E%3Cpath d='M12 8v4'/%3E%3Cpath d='M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z'/%3E%3C/svg%3E");
+}
+.h-editor .h-callout:is([data-callout='success'], [data-callout='check'], [data-callout='done']) .h-callout-title::before {
+  --h-callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m16 9-5.5 5.5L8 12'/%3E%3C/svg%3E");
+}
+.h-editor .h-callout-body > * + * {
+  margin-top: 0.5em;
+}
+
+/* Code */
+/* Syntax colors come from the theme, so every theme (and the theme studio) can change them */
+.h-editor .tok-comment {
+  color: var(--h-syntax-comment);
+}
+.h-editor .tok-keyword {
+  color: var(--h-syntax-keyword);
+}
+.h-editor .tok-string {
+  color: var(--h-syntax-string);
+}
+.h-editor .tok-number {
+  color: var(--h-syntax-number);
+}
+.h-editor .tok-function {
+  color: var(--h-syntax-function);
+}
+.h-editor .tok-type {
+  color: var(--h-syntax-type);
+}
+.h-editor .tok-property {
+  color: var(--h-syntax-property);
+}
+.h-editor pre {
+  font-family: var(--h-font-mono);
+  font-size: 13.5px;
+  line-height: 1.55;
+  letter-spacing: 0;
+  background: var(--h-code-bg);
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius);
+  padding: 0.9em 1.1em;
+  overflow-x: auto;
+  white-space: pre;
+  position: relative;
+  tab-size: 2;
+}
+/* The code scrolls inside its block, so the language name and Copy stay in the corner */
+.h-editor pre.h-code {
+  padding: 0;
+  overflow-x: visible;
+}
+.h-editor pre.h-code > code {
+  display: block;
+  padding: 0.9em 1.1em;
+  overflow-x: auto;
+}
+.h-editor pre.h-code[data-lang]::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: 0.9em;
+  right: 44px;
+  line-height: 1.55;
+  font-family: var(--h-font-ui);
+  font-size: var(--h-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--h-text-faint);
+  text-transform: lowercase;
+  user-select: none;
+  opacity: 0;
+  transition: opacity var(--h-dur-1) var(--h-ease);
+}
+.h-editor pre.h-code[data-lang]:focus-within::before {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-editor pre.h-code[data-lang]:hover::before {
+    opacity: 1;
+  }
+}
+/* Copy: top-right on hover, beside the language name. The button is the shared raised icon button */
+.h-editor .h-code-tools {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  opacity: 0;
+  transition: opacity var(--h-dur-1) var(--h-ease);
+}
+.h-editor pre:hover .h-code-tools,
+.h-editor .h-code-tools:focus-within {
+  opacity: 1;
+}
+@media (hover: none), (pointer: coarse) {
+  .h-editor .h-code-tools {
+    opacity: 1;
+  }
+  /* Always shown on touch, floating over the code: lines get room past their end so the first one clears it
+     when scrolled, and the code slides under the block's own color behind it */
+  .h-editor pre.h-code > code {
+    padding-right: 56px;
+  }
+  .h-editor .h-code-tools {
+    z-index: 1;
+  }
+  .h-editor .h-code-tools::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -7px -7px -7px -12px;
+    border-top-right-radius: var(--h-radius);
+    background: var(--h-code-bg);
+    pointer-events: none;
+  }
+}
+.h-editor pre.h-raw-html {
+  color: var(--h-text-muted);
+  border-style: dashed;
+  background: transparent;
+}
+.h-editor pre.h-math {
+  text-align: center;
+  color: var(--h-text-muted);
+}
+
+.h-editor .h-hr {
+  padding: 0.8em 0;
+}
+.h-editor hr {
+  border: 0;
+  border-top: 1px solid var(--h-border-strong);
+  margin: 0;
+}
+.h-editor .h-hr.ProseMirror-selectednode hr {
+  border-color: var(--h-accent);
+}
+
+/* Tables */
+.h-editor .h-table-wrap {
+  position: relative;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 1px;
+}
+.h-editor table {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 100%;
+  font-size: var(--h-text-md);
+  line-height: 1.5;
+  letter-spacing: -0.006em;
+  table-layout: auto;
+}
+.h-editor th,
+.h-editor td {
+  min-width: 96px;
+  padding: 7px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-right: 1px solid var(--h-border);
+  border-bottom: 1px solid var(--h-border);
+  position: relative;
+}
+.h-editor tr > :first-child {
+  border-left: 1px solid var(--h-border);
+}
+.h-editor tr:first-child > * {
+  border-top: 1px solid var(--h-border);
+}
+.h-editor th {
+  background: var(--h-bg-subtle);
+  font-weight: var(--h-weight-note-label, 550);
+  color: var(--h-text);
+}
+.h-editor tr:first-child > :first-child {
+  border-top-left-radius: var(--h-radius);
+}
+.h-editor tr:first-child > :last-child {
+  border-top-right-radius: var(--h-radius);
+}
+.h-editor tr:last-child > :first-child {
+  border-bottom-left-radius: var(--h-radius);
+}
+.h-editor tr:last-child > :last-child {
+  border-bottom-right-radius: var(--h-radius);
+}
+.h-editor td[style*='right'],
+.h-editor th[style*='right'] {
+  font-variant-numeric: tabular-nums;
+}
+.h-editor td p,
+.h-editor th p {
+  margin: 0;
+}
+.h-editor .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--h-selection);
+  pointer-events: none;
+}
+.h-editor td:focus-within,
+.h-editor th:focus-within {
+  box-shadow: inset 0 0 0 2px var(--h-focus);
+}
+.h-editor .ProseMirror-selectednode .h-table,
+.h-editor .h-table-wrap.ProseMirror-selectednode {
+  outline: 2px solid var(--h-focus);
+  border-radius: var(--h-radius);
+}
+
+.h-editor th > p:only-child:has(> br.ProseMirror-trailingBreak:only-child)::before {
+  content: 'Column';
+  color: var(--h-text-faint);
+  font-weight: var(--h-weight-note-soft, 450);
+  pointer-events: none;
+  position: absolute;
+}
+.h-editor td {
+  transition: background var(--h-dur-1) var(--h-ease);
+}
+/* A table with column widths: as wide as the page, split by the widths (its
+   min-width, set beside the widths, keeps every column readable) */
+.h-editor table.h-table-fixed {
+  table-layout: fixed;
+  width: 100%;
+}
+.h-editor .h-table-fixed :is(th, td) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Pinned columns stay put while a wide table scrolls sideways. The editor
+   marks them (h-pin, see tablePins.ts). Without that, as in a read-only copy,
+   the first column is pinned */
+.h-editor .h-table-wrap:not([data-pinned]) tr > :first-child,
+.h-editor .h-pin {
+  position: sticky;
+  z-index: 1;
+  background: var(--h-bg);
+}
+.h-editor .h-table-wrap:not([data-pinned]) tr > :first-child {
+  left: 0;
+}
+.h-editor .h-table-wrap:not([data-pinned]) tr > th:first-child,
+.h-editor th.h-pin {
+  background: var(--h-bg-subtle);
+}
+/* Too wide to pin them all here (a narrow window): only the first stays */
+.h-editor .h-table-wrap[data-pin-wide] .h-pin:not(:first-child) {
+  position: relative;
+  left: auto !important;
+  z-index: auto;
+}
+/* While the table is scrolled, a firmer line where the pinned columns end */
+.h-editor .h-table-scrolled:not([data-pin-wide]) .h-pin-edge,
+.h-editor .h-table-scrolled[data-pin-wide] .h-pin:first-child,
+.h-editor .h-table-scrolled:not([data-pinned]) tr > :first-child {
+  border-right-color: var(--h-border-strong);
+}
+
+/* Table controls: grips for the hovered column and row, + to add one more */
+.h-table-tools {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.h-table-tools > * {
+  pointer-events: auto;
+}
+.h-table-tools:not(.on) > button {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Grips and add bars are the shared icon button (slim grip and bar shapes).
+   Hovering a cell shows them. Here they are only placed: a grip by its middle,
+   so it grows from there */
+.h-tt-grip,
+.h-tt-add {
+  position: absolute;
+}
+.h-tt-grip {
+  translate: -50% -50%;
+}
+/* The border between two columns, dragged to resize them: a wider target than
+   the line it shows. Pointer only (the column menu has Wider and Narrower) */
+.h-tt-resize {
+  position: absolute;
+  width: 9px;
+  translate: -50% 0;
+  cursor: col-resize;
+  touch-action: none;
+}
+.h-tt-resize::after {
+  content: '';
+  position: absolute;
+  inset: 0 3px;
+  background: var(--h-accent);
+  opacity: 0;
+  transition: opacity var(--h-dur-1) var(--h-ease);
+}
+.h-tt-resize.on::after {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-tt-resize:hover::after {
+    opacity: 1;
+  }
+}
+.h-table-tools:not(.on) > .h-tt-resize {
+  display: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .h-tt-resize {
+    display: none;
+  }
+}
+/* The column or row a grip is about, tinted like selected cells */
+.h-tt-mark {
+  position: absolute;
+  background: var(--h-selection);
+  pointer-events: none;
+}
+.h-table-tools:not(.on) > .h-tt-mark {
+  display: none;
+}
+.h-tt-menu {
+  min-width: 180px;
+  /* Scrolls down when the window is short. Never sideways */
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-editor td:hover {
+    background: var(--h-bg-subtle);
+  }
+}
+
+/* Images */
+.h-editor .h-image {
+  display: block;
+  margin: 0;
+  border-radius: var(--h-radius);
+  border: 1px solid var(--h-border);
+  background: var(--h-surface);
+  line-height: 0;
+  width: fit-content;
+  max-width: 100%;
+}
+.h-editor > p:has(> .h-image:only-child) {
+  line-height: 0;
+}
+.h-editor p > .h-image:not(:first-child) {
+  margin-top: 0.75em;
+}
+.h-editor p > .h-image:not(:last-child) {
+  margin-bottom: 0.75em;
+}
+/* Pictures on one line, and nothing else: side by side. Each keeps its width and
+   shape, and they shrink together when the line is too short. A phone stacks them */
+.h-editor p.h-image-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--h-space-3);
+  line-height: 0;
+}
+.h-editor p.h-image-row > .h-image {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+@media (max-width: 480px) {
+  .h-editor p.h-image-row {
+    flex-direction: column;
+  }
+}
+.h-editor .h-image img {
+  display: block;
+  max-width: 100%;
+  /* The picture rounds its own corners: the frame doesn't clip, so a small picture's toolbar can sit outside it */
+  border-radius: inherit;
+  height: auto;
+  opacity: 0;
+  transition: opacity var(--h-dur-2) var(--h-ease);
+}
+.h-editor .h-image.ready img {
+  opacity: 1;
+}
+/* Shown before: it already has its size, and appears without a fade */
+.h-editor .h-image.sized img {
+  transition: none;
+}
+.h-editor .h-image.loading,
+.h-editor .h-image.missing {
+  overflow: hidden;
+}
+.h-editor .h-image.loading {
+  width: 100%;
+  aspect-ratio: var(--h-img-ratio, 16 / 9);
+}
+.h-editor .h-image.loading img {
+  position: absolute;
+}
+.h-editor .h-image.missing {
+  line-height: 1.5;
+  padding: 0.6em 0.9em;
+  color: var(--h-text-faint);
+  font-size: 0.85em;
+  width: auto;
+  aspect-ratio: auto;
+}
+.h-editor .h-image.missing::before {
+  content: 'Missing image · ' attr(data-missing);
+}
+.h-editor .h-image.ProseMirror-selectednode {
+  outline: 2px solid var(--h-focus);
+  outline-offset: 2px;
+}
+.h-editor p:has(> .h-image) > br.ProseMirror-trailingBreak,
+.h-editor p:has(> .h-image) > img.ProseMirror-separator,
+.h-editor p:has(> .h-video) > br.ProseMirror-trailingBreak,
+.h-editor p:has(> .h-video) > img.ProseMirror-separator,
+.h-editor p:has(> .h-web-embed) > br.ProseMirror-trailingBreak,
+.h-editor p:has(> .h-web-embed) > img.ProseMirror-separator {
+  display: none;
+}
+/* Videos in the vault: the player (hb-video in @hatch/blocks), at the column's width */
+.h-editor .h-video {
+  margin: 0;
+  border-radius: var(--h-radius-lg);
+}
+.h-editor .h-video.ProseMirror-selectednode {
+  outline: 2px solid var(--h-focus);
+  outline-offset: 2px;
+}
+.h-editor .h-video.missing {
+  aspect-ratio: auto;
+  padding: 0.6em 0.9em;
+  background: var(--h-bg-subtle);
+  color: var(--h-text-faint);
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+.h-editor .h-video.missing video {
+  display: none;
+}
+.h-editor .h-video.missing::before {
+  content: 'Missing video · ' attr(data-missing);
+}
+
+/* Placeholder */
+.h-editor .h-empty::before {
+  content: attr(data-placeholder);
+  color: var(--h-text-decorative);
+  pointer-events: none;
+  position: absolute;
+}
+
+.h-editor .ProseMirror-gapcursor {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+}
+.h-editor .ProseMirror-gapcursor::after {
+  content: '';
+  display: block;
+  position: absolute;
+  top: -2px;
+  width: 20px;
+  border-top: 1px solid var(--h-text);
+  animation: ProseMirror-cursor-blink 1.1s steps(2, start) infinite;
+}
+@keyframes ProseMirror-cursor-blink {
+  to {
+    visibility: hidden;
+  }
+}
+.h-editor.ProseMirror-focused .ProseMirror-gapcursor {
+  display: block;
+}
+.ProseMirror-hideselection *::selection {
+  background: transparent;
+}
+/* While the gap caret (the line below a table or picture) shows, hide the text caret: otherwise both blink */
+.h-editor.ProseMirror-hideselection {
+  caret-color: transparent;
+}
+
+@media (max-width: 759px) {
+  .h-editor {
+    font-size: max(17px, var(--h-editor-size, 16px));
+    line-height: 1.6;
+  }
+  .h-editor > h1:first-child {
+    font-size: 1.75em;
+  }
+  .h-editor h1 {
+    font-size: 1.6em;
+  }
+  .h-editor h2 {
+    font-size: 1.3em;
+  }
+  .h-editor ul,
+  .h-editor ol {
+    padding-left: 1.35em;
+  }
+  .h-editor li.task {
+    margin-left: -1.35em;
+  }
+  .h-editor th,
+  .h-editor td {
+    min-width: 120px;
+    padding: 10px 12px;
+    font-size: 16px;
+  }
+  .h-editor tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--h-bg);
+  }
+  .h-editor tr > th:first-child {
+    background: var(--h-bg-subtle);
+  }
+}
+
+/* Inline HTML, math, footnote refs and reference links: shown as written */
+.h-editor .h-raw-inline {
+  font-family: var(--h-font-mono);
+  font-size: 0.86em;
+  color: var(--h-text-muted);
+  letter-spacing: 0;
+}
+
+/* Image sizing and full-size view */
+.h-editor .h-image {
+  position: relative;
+}
+.h-editor .h-image[style*='width'] img {
+  width: 100%;
+}
+/* Centered or on the right, from the picture's toolbar (`|center` or `|right` in its text) */
+.h-editor .h-image[data-align='center'] {
+  margin-inline: auto;
+}
+.h-editor .h-image[data-align='right'] {
+  margin-inline-start: auto;
+}
+/* The picture's toolbar: left, center and right, in the top-right corner.
+   Like the grip, hidden until the picture is hovered or selected */
+.h-image-tools {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--h-radius-sm);
+  background: var(--h-surface-elevated);
+  border: 1px solid var(--h-border-strong);
+  box-shadow: var(--h-shadow-button);
+  line-height: normal;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--h-dur-1) var(--h-ease);
+}
+/* A small picture: the toolbar sits just outside it, beside it where the line has room, else above */
+.h-editor .h-image[data-tools='end'] .h-image-tools {
+  top: 0;
+  right: auto;
+  left: calc(100% + 6px);
+}
+.h-editor .h-image[data-tools='start'] .h-image-tools {
+  top: 0;
+  right: calc(100% + 6px);
+}
+.h-editor .h-image[data-tools='above'] .h-image-tools {
+  top: auto;
+  right: 0;
+  bottom: calc(100% + 6px);
+}
+/* Outside, the pointer crosses a gap to reach it: this bridge keeps the picture hovered on the way */
+.h-editor .h-image[data-tools] .h-image-tools {
+  isolation: isolate;
+}
+.h-editor .h-image[data-tools] .h-image-tools::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  z-index: -1;
+}
+.h-editor .h-image:hover .h-image-tools,
+.h-editor .h-image.ProseMirror-selectednode .h-image-tools,
+.h-image-tools:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+.h-editor .h-image.missing .h-image-tools,
+.h-editor .h-image.loading .h-image-tools,
+.h-editor .h-image.h-link-card .h-image-tools {
+  display: none;
+}
+/* A finger needs bigger buttons. On a touch screen the toolbar shows once the picture is tapped (selected) */
+@media (pointer: coarse) {
+  .h-image-tools .h-icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+}
+/* The resize grip: a small round handle in the image's bottom-right corner,
+   with two diagonal lines. Hidden until the image is hovered or selected */
+.h-image-handle {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--h-surface-elevated);
+  border: 1px solid var(--h-border-strong);
+  color: var(--h-text-muted);
+  cursor: nwse-resize;
+  opacity: 0;
+  transition:
+    opacity var(--h-dur-1) var(--h-ease),
+    color var(--h-dur-1) var(--h-ease),
+    border-color var(--h-dur-1) var(--h-ease);
+  touch-action: none;
+}
+.h-image-handle svg {
+  display: block;
+  pointer-events: none;
+}
+.h-editor .h-image:hover .h-image-handle,
+.h-editor .h-image.ProseMirror-selectednode .h-image-handle,
+.h-image-handle.dragging {
+  opacity: 1;
+}
+.h-image-handle.dragging {
+  color: var(--h-accent);
+  border-color: var(--h-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-image-handle:hover {
+    color: var(--h-accent);
+    border-color: var(--h-accent);
+  }
+}
+.h-editor .h-image.missing .h-image-handle,
+.h-editor .h-image.loading .h-image-handle {
+  display: none;
+}
+@media (pointer: coarse) {
+  .h-image-handle {
+    width: 28px;
+    height: 28px;
+  }
+  .h-image-handle svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+.h-lightbox {
+  box-sizing: border-box;
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  padding: calc(56px + env(safe-area-inset-top)) 24px calc(48px + env(safe-area-inset-bottom));
+  border: 0;
+  background: transparent;
+  display: none;
+  place-items: center;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  /* Pinch zoom still works, but a drag never scrolls the note behind, and a sideways swipe steps */
+  touch-action: pinch-zoom;
+  cursor: zoom-out;
+}
+/* The picture always fits the screen inside the padding: the grid track can't grow past the dialog, and the picture can't grow past the track */
+.h-lightbox[open] {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+@supports not (view-transition-name: none) {
+  .h-lightbox[open] {
+    animation: h-lightbox-in var(--h-dur-3) var(--h-ease);
+  }
+}
+.h-lightbox::backdrop {
+  background: rgb(0 0 0 / 0.9);
+}
+/* The part that takes the press is bigger than the part that shows: 36px, and 44px for a finger */
+.h-image-handle::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.h-lightbox img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: var(--h-radius);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.4);
+}
+.h-lightbox-bar {
+  position: fixed;
+  top: calc(16px + env(safe-area-inset-top));
+  right: calc(16px + env(safe-area-inset-right));
+}
+/* Arrows sit in the flow of a screen-wide strip, so the buttons' own focus styles can't move them. The strip lets clicks through to close */
+.h-lightbox-steps {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));
+  pointer-events: none;
+}
+.h-lightbox-steps[hidden] {
+  display: none;
+}
+.h-lightbox-step {
+  pointer-events: auto;
+}
+.h-lightbox-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.h-lightbox-count {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  margin: 0;
+  text-align: center;
+  font-size: var(--h-text-sm);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--h-on-image) 80%, transparent);
+}
+@media (pointer: coarse) {
+  .h-lightbox-steps {
+    align-items: flex-end;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+  .h-lightbox-count {
+    bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+}
+::view-transition-group(h-lightbox-picture) {
+  animation-duration: var(--h-dur-3);
+  animation-timing-function: var(--h-ease);
+}
+::view-transition-old(h-lightbox-picture),
+::view-transition-new(h-lightbox-picture) {
+  height: 100%;
+  object-fit: contain;
+}
+@keyframes h-lightbox-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+/* Math and diagrams */
+.h-editor .h-rendered {
+  margin: 0.75em 0;
+  border-radius: var(--h-radius);
+}
+.h-editor .h-rendered-out {
+  padding: 0.75em 1em;
+  overflow-x: auto;
+  cursor: text;
+  border-radius: var(--h-radius);
+  transition: background var(--h-dur-1) var(--h-ease);
+}
+.h-editor .h-rendered-math .h-rendered-out {
+  text-align: center;
+}
+.h-editor .h-rendered-mermaid .h-rendered-out {
+  display: flex;
+  justify-content: center;
+}
+.h-editor .h-rendered-mermaid .h-rendered-out svg {
+  max-width: 100%;
+  height: auto;
+}
+/* A diagram's box from its last drawing, held empty until Mermaid draws it again (rendered.ts) */
+.h-editor .h-rendered-hold {
+  width: 100%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-editor .h-rendered-out:hover {
+    background: var(--h-surface);
+  }
+}
+.h-editor .h-rendered > pre {
+  display: none;
+  margin: 0;
+}
+.h-editor .h-rendered.editing > pre {
+  display: block;
+  margin-top: 0.5em;
+}
+.h-editor .h-rendered.editing .h-rendered-out {
+  background: var(--h-surface);
+}
+.h-editor .h-render-error {
+  font-family: var(--h-font-mono);
+  font-size: 0.8em;
+  color: var(--h-danger);
+  text-align: left;
+}
+.h-editor .h-render-empty {
+  color: var(--h-text-faint);
+  font-size: 0.85em;
+}
+.h-editor .h-math-src {
+  display: none;
+}
+.h-editor .h-math-inline {
+  cursor: text;
+}
+.h-editor .h-math-inline .katex {
+  font-size: 1.05em;
+}
+
+/* Components (```chart, ```tabs…) */
+/* No fill on hover: a component often has its own box, and a fill behind it reads as a second one */
+@media (hover: hover) and (pointer: fine) {
+  .h-editor .h-rendered-block > .h-rendered-out:hover {
+    background: none;
+  }
+}
+.h-editor .h-rendered-block > .h-rendered-out {
+  /* Wide content scrolls sideways. Nothing scrolls up and down inside a component */
+  overflow: auto hidden;
+  /* The component lines up with the text around it. Its frame while editing reaches into the margin */
+  padding: 8px;
+  margin: -8px;
+  cursor: default;
+}
+.h-editor .h-rendered-block.editing > .h-rendered-out {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--h-border);
+}
+/* Its source lines up with the frame above it */
+.h-editor .h-rendered-block.editing > pre {
+  margin-inline: -8px;
+}
+.h-editor .h-rendered.h-rendered-block.editing > .h-block-actions {
+  right: 0;
+}
+/* While the source shows, a Done button sits in its bottom-right corner (the app's small button).
+   Components, equations and diagrams all have it. The source keeps a clear strip at the bottom,
+   so the last line never runs under it */
+.h-editor .h-rendered:has(> .h-block-actions) {
+  position: relative;
+}
+.h-editor .h-block-actions {
+  display: none;
+}
+.h-editor .h-rendered.editing > .h-block-actions {
+  display: flex;
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  font-family: var(--h-font-ui);
+  line-height: 20px;
+  letter-spacing: -0.003em;
+}
+.h-editor .h-rendered.editing:has(> .h-block-actions) > pre {
+  padding-bottom: 42px;
+}
+
+.h-editor .hb-diag {
+  text-decoration: underline wavy;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+}
+.h-editor .hb-diag-error {
+  text-decoration-color: var(--h-danger);
+}
+.h-editor .hb-diag-warning {
+  text-decoration-color: var(--h-warning);
+}
+.h-editor .hb-diags {
+  display: block;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--h-border);
+  font-family: var(--h-font-ui);
+  font-size: var(--h-text-sm);
+  white-space: normal;
+  user-select: none;
+}
+.h-editor .hb-diag-msg {
+  display: block;
+  text-decoration: none;
+}
+.h-editor .hb-diag-msg.hb-diag-error {
+  color: var(--h-danger);
+}
+.h-editor .hb-diag-msg.hb-diag-warning {
+  color: var(--h-text-muted);
+}
+.h-editor .h-rendered-block:not(.editing) .hb-diags {
+  display: none;
+}
+
+/* Videos, maps and designs from the web (![](https://youtu.be/…)) */
+.h-editor .h-web-embed {
+  display: block;
+  position: relative;
+  width: 100%;
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius-lg);
+  background: var(--h-bg-subtle);
+  overflow: hidden;
+}
+.h-editor .h-web-embed iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.h-editor .h-web-embed iframe.h-web-loading {
+  opacity: 0;
+}
+.h-editor .h-web-play:disabled {
+  cursor: progress;
+}
+.h-editor .h-web-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px;
+  font: inherit;
+  color: var(--h-text);
+  background: none;
+  cursor: pointer;
+}
+.h-editor .h-web-play:hover .h-web-icon {
+  transform: scale(1.06);
+}
+.h-editor .h-web-play:focus-visible {
+  outline: 2px solid var(--h-focus);
+  outline-offset: -4px;
+}
+.h-editor .h-web-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--h-text);
+  color: var(--h-bg);
+  font-size: var(--h-text-lg);
+  padding-left: 3px;
+  transition: transform var(--h-dur-1) var(--h-ease);
+}
+.h-editor .h-web-label {
+  font-weight: var(--h-weight-medium);
+  font-size: var(--h-text-md);
+  text-align: center;
+}
+.h-editor .h-web-from {
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+}
+.h-editor .h-image.h-link-card {
+  display: block;
+  width: auto !important;
+  margin: 0.5em 0;
+}
+.h-editor .h-link-card-a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius);
+  color: var(--h-text);
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-editor .h-link-card-a:hover {
+    background: var(--h-bg-subtle);
+    border-color: var(--h-border-strong);
+  }
+}
+.h-editor .h-link-card-title {
+  font-weight: var(--h-weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-editor .h-link-card-host {
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+}
+
+/* ![[Other note]] drawn in place */
+.h-editor .h-note-embed {
+  display: block;
+  margin: 0.4em 0;
+  padding: 2px 0 2px 16px;
+  border-left: 2px solid var(--h-border-strong, var(--h-border));
+  white-space: normal;
+  cursor: default;
+}
+.h-editor .h-note-embed-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 2px -4px;
+  padding: 2px 4px;
+  border-radius: var(--h-radius-sm);
+  font: inherit;
+  font-size: var(--h-text-sm);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-editor .h-note-embed-title:hover {
+    background: var(--h-surface-hover);
+    color: var(--h-text);
+  }
+}
+.h-editor .h-note-embed-body {
+  display: block;
+}
+.h-editor .h-note-embed-body > :first-child {
+  margin-top: 0.2em;
+}
+.h-editor .h-note-embed-body > :last-child {
+  margin-bottom: 0;
+}
+.h-editor .h-note-embed-body .anchor {
+  display: none;
+}
+.h-editor .h-note-embed-empty {
+  display: block;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-faint);
+}
+.h-editor .h-note-embed-body a {
+  color: var(--h-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--h-link) 40%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+/* Selected with the keyboard: say so */
+.h-editor .h-web-embed.ProseMirror-selectednode,
+.h-editor .h-embed-file.ProseMirror-selectednode,
+.h-editor .h-image.ProseMirror-selectednode {
+  outline: 2px solid var(--h-focus);
+  outline-offset: 2px;
+}
+
+/* The toolbar over selected text: the shared toolbar with small icon buttons. Here it is placed, and the link field laid out */
+.h-bubble {
+  position: fixed;
+  z-index: 60;
+  animation: h-bubble-in var(--h-dur-1) var(--h-ease);
+}
+.h-bubble[hidden] {
+  display: none;
+}
+@keyframes h-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+.h-bubble-link {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0;
+  width: 320px;
+  max-width: 100%;
+}
+.h-bubble-input {
+  flex: 1;
+  min-width: 0;
+}
+/* /video: room for the whole hint, and never wider than a phone */
+.h-video-ask {
+  max-width: calc(100vw - 16px);
+}
+.h-video-ask .h-bubble-link {
+  width: 440px;
+}
+/* Why a link wasn't taken, on its own line under the field */
+.h-bubble-note {
+  /* Takes the form's width, never widens it */
+  width: 0;
+  min-width: 100%;
+  box-sizing: border-box;
+  padding: 4px 8px 2px;
+  font-size: var(--h-text-sm);
+  color: var(--h-danger);
+}
+.h-bubble-note[hidden] {
+  display: none;
+}
+.h-bubble-note.is-hint {
+  color: var(--h-text-muted);
+}
+/* Where a link goes: a link button, or plain text when it can't be opened */
+.h-bubble-href {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--h-text-ui);
+}
+.h-bubble-href.is-plain {
+  padding: 0 8px;
+  color: var(--h-text-muted);
+}
+/* Ask AI: the field, the answer as it arrives, then Replace. One column, as wide as a short paragraph */
+.h-bubble.is-ai {
+  padding: 4px;
+  border-radius: var(--h-radius-lg);
+}
+.h-bubble-ai {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 380px;
+  max-width: calc(100vw - 24px);
+}
+.h-bubble-ai-ask {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+}
+.h-bubble-ai-mark {
+  flex: none;
+  margin: 0 4px 0 6px;
+  color: var(--h-accent);
+}
+.h-bubble-ai-out {
+  max-height: min(240px, 40vh);
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: var(--h-radius-sm);
+  background: var(--h-surface);
+  border: 1px solid var(--h-border);
+  font-size: var(--h-text-base);
+  line-height: 1.5;
+  color: var(--h-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.h-bubble-ai-out[hidden],
+.h-bubble-ai-actions[hidden],
+.h-bubble-ai-picks[hidden] {
+  display: none;
+}
+.h-bubble-ai .h-bubble-note {
+  margin: 0;
+  padding: 0 8px 2px;
+}
+.h-bubble-ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+/* Discard sits at the far end, away from Replace */
+.h-bubble-ai-actions > :last-child {
+  margin-left: auto;
+}
+.h-bubble-ai-picks {
+  display: flex;
+  flex-direction: column;
+  padding-top: 2px;
+  border-top: 1px solid var(--h-border);
+}
+.h-bubble-ai-picks .h-menu-pad {
+  display: none;
+}
+/* The text Ask AI is about, still marked while the field has the focus */
+.h-editor .h-ai-picked {
+  background: var(--h-selection);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-bubble,
+  .h-lightbox[open] {
+    animation: none;
+  }
+}
+
+/* Spoken, never seen: "Copied" and the like */
+.h-editor-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* -- Comments ----------------------------------------------------------------
+   Text someone has commented on. The host sets the ranges (setCommentRanges).
+   The thread being looked at is stronger. */
+.h-editor .h-comment-mark {
+  background: color-mix(in srgb, var(--h-warning) 14%, transparent);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--h-warning) 55%, transparent);
+  border-radius: var(--h-radius-xs);
+  cursor: pointer;
+}
+.h-editor .h-comment-mark.is-active {
+  background: color-mix(in srgb, var(--h-warning) 34%, transparent);
+  box-shadow: inset 0 -2px 0 var(--h-warning);
+}
+
+/* Block handles: a grip (drag to move, click for options) and a + beside the
+   hovered block's first line, in the margin. See blockHandles.ts */
+.h-block-handles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+.h-block-handles > :is(.h-bh-grip, .h-bh-add) {
+  position: absolute;
+  pointer-events: auto;
+}
+.h-bh-grip {
+  cursor: grab;
+}
+/* A quiet hover: a soft tint, and the icon only a step darker, never full text color */
+@media (hover: hover) and (pointer: fine) {
+  .h-block-handles > .h-icon-btn:hover:not(:disabled, [aria-expanded='true']) {
+    color: var(--h-text-muted);
+  }
+}
+.h-block-handles.dragging .h-bh-grip {
+  cursor: grabbing;
+}
+.h-block-handles:not(.on) > :is(.h-bh-grip, .h-bh-add),
+.h-block-handles.dragging > .h-bh-add,
+.h-block-handles > .h-bh-add.no-room {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Where a dragged block will land */
+.h-bh-drop {
+  position: absolute;
+  height: 2px;
+  background: var(--h-accent);
+  pointer-events: none;
+}
+.h-bh-menu {
+  pointer-events: auto;
+}
+.h-editor .h-block-dragging {
+  opacity: 0.4;
+}
+/* The block whose menu is open */
+.h-editor .h-block-picked {
+  /* Quieter than selected text: the whole block is tinted, not a few words */
+  background: color-mix(in srgb, var(--h-selection) 55%, transparent);
+  border-radius: var(--h-radius-xs);
+}
+/* No hover on touch screens, and no margin to spare in a narrow window: the
+   command list and the shortcuts move blocks there */
+@media (hover: none), (max-width: 759px) {
+  .h-block-handles {
+    display: none;
+  }
+}
+
+/* Pictures dragged over a component that takes them (a carousel): dropping adds them */
+.h-editor .h-block-drop {
+  border-radius: var(--h-radius);
+  box-shadow: 0 0 0 2px var(--h-accent);
+}
+
+/* The note's name as its title, sized like the first heading it stands in for */
+.h-inline-title-box {
+  font-size: var(--h-editor-size, 16px);
+  margin-bottom: 8px;
+}
+.h-inline-title-box > h1 {
+  margin: 0;
+}
+/* A note that starts with its own heading has its title already */
+.h-page:has(.h-editor > h1:first-child) .h-inline-title-box {
+  display: none;
+}
+.h-inline-title {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  field-sizing: content;
+  background: transparent;
+  color: var(--h-text);
+  font: inherit;
+  letter-spacing: inherit;
+}
+.h-inline-title::placeholder {
+  color: var(--h-text-faint);
+}

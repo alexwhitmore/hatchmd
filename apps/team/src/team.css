@@ -1,0 +1,532 @@
+/*
+ * Team's own screens: boards, chat, task fields. The shell (sidebar, pages,
+ * rows, search, phone) is @hatch/app/shell.css.
+ */
+@import '@hatch/app/shell.css';
+
+@layer hatch.app {
+  /* Resets for the app's own parts only: the editor and chat messages keep their headings, paragraphs and lists */
+  :is(.t-sidebar, .t-head, .t-related, .t-list, .t-column, .t-thread-head, .t-chat-head) :is(h1, h2),
+  .t-quiet {
+    margin: 0;
+  }
+  :is(.t-sidebar ul, ul.t-cards, .t-list ul, .t-related ul, .t-messages > ol) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  :is(.t-sidebar, .t-main) a:not(.t-md a, .t-editor a) {
+    text-decoration: none;
+  }
+  :is(.t-sidebar, .t-main) a:not(.t-md a, .t-editor a, .h-tree-row) {
+    color: inherit;
+  }
+  /* Task fields: Hatch's properties grid, a little more room under the title */
+  .h-props.t-props {
+    margin: var(--h-space-3) 0 var(--h-space-6);
+  }
+  .t-prop-link {
+    display: inline-flex;
+    gap: var(--h-space-2);
+  }
+  .t-overdue-note {
+    margin-inline-start: var(--h-space-2);
+    color: var(--h-danger);
+    font-size: var(--h-text-sm);
+  }
+  .t-when {
+    min-width: 7em;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-id,
+  .t-status {
+    color: var(--h-text-muted);
+    font-size: var(--h-text-sm);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .t-label {
+    padding: 0 var(--h-space-2);
+    border-radius: var(--h-radius-xs);
+    background: var(--h-tag-bg);
+    color: var(--h-tag);
+  }
+  .t-priority[data-priority='urgent'] {
+    color: var(--h-danger);
+  }
+  .t-priority[data-priority='high'] {
+    color: var(--h-warning);
+  }
+  .t-overdue {
+    color: var(--h-danger);
+  }
+  .t-list section {
+    margin-bottom: var(--h-space-6);
+    max-width: 960px;
+  }
+  .t-list-head {
+    font-size: var(--h-text-ui);
+    font-weight: 500;
+    padding: 0 var(--h-space-2) var(--h-space-1);
+    border-bottom: 1px solid var(--h-border);
+    margin-bottom: var(--h-space-1);
+  }
+  .t-list .t-id {
+    width: 56px;
+  }
+  /* -- board -------------------------------------------------------------- */
+  .t-board {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 272px;
+    gap: var(--h-space-3);
+    overflow-x: auto;
+    padding-bottom: var(--h-space-4);
+    align-items: start;
+  }
+  .t-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--h-space-2);
+    background: var(--h-bg-subtle);
+    border: 1px solid transparent;
+    border-radius: var(--h-radius-lg);
+    padding: var(--h-space-2);
+  }
+  .t-column[data-over] {
+    border-color: var(--h-accent-border);
+    background: var(--h-accent-soft);
+  }
+  /* Like a collection's board: name, then the count as a badge */
+  .t-column-head {
+    display: flex;
+    align-items: center;
+    gap: var(--h-space-2);
+    padding: var(--h-space-1) var(--h-space-1) var(--h-space-1);
+  }
+  .t-column-head h2 {
+    font-size: var(--h-text-base);
+    font-weight: 500;
+  }
+  .t-assignee {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--h-space-1);
+  }
+  .t-card .t-assignee {
+    margin-inline-start: auto;
+  }
+  .t-avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: var(--h-text-xs);
+    font-weight: 500;
+    line-height: 1;
+    color: var(--h-text);
+    background: color-mix(in srgb, var(--avatar, var(--h-text-faint)) 22%, var(--h-surface));
+  }
+  .t-avatar[data-hue='0'] {
+    --avatar: var(--h-peer-1);
+  }
+  .t-avatar[data-hue='1'] {
+    --avatar: var(--h-peer-2);
+  }
+  .t-avatar[data-hue='2'] {
+    --avatar: var(--h-peer-3);
+  }
+  .t-avatar[data-hue='3'] {
+    --avatar: var(--h-peer-4);
+  }
+  .t-avatar[data-hue='4'] {
+    --avatar: var(--h-peer-5);
+  }
+  .t-avatar[data-hue='5'] {
+    --avatar: var(--h-peer-6);
+  }
+  .t-avatar[data-hue='6'] {
+    --avatar: var(--h-peer-7);
+  }
+  .t-avatar[data-hue='7'] {
+    --avatar: var(--h-peer-8);
+  }
+  .t-cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--h-space-2);
+  }
+  .t-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--h-space-2);
+    padding: var(--h-space-3);
+    background: var(--h-surface-elevated);
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius);
+    font-size: var(--h-text-ui);
+    cursor: pointer;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .t-card:hover {
+      border-color: var(--h-border-strong);
+    }
+  }
+  .t-card:focus-visible,
+  .t-row:focus-visible {
+    outline: 2px solid var(--h-focus);
+    outline-offset: -2px;
+  }
+  /* Where a long list asks for its next page: the height keeps it from touching the last item */
+  .t-grow-edge {
+    height: 1px;
+  }
+  .t-column-add {
+    align-self: flex-start;
+  }
+  /* -- chat --------------------------------------------------------------- */
+  .t-chat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: 100%;
+  }
+  .t-chat-split {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  }
+  .t-chat-main,
+  .t-thread {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+  }
+  .t-chat-head {
+    padding: var(--h-space-4) var(--h-space-6) var(--h-space-2);
+    margin: 0;
+    border-bottom: 1px solid var(--h-border);
+  }
+  .t-messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--h-space-2) var(--h-space-6);
+  }
+  .t-thread .t-messages {
+    flex: none;
+    overflow: visible;
+    padding: var(--h-space-2) var(--h-space-4);
+  }
+  .t-thread .t-messages:last-of-type {
+    flex: 1;
+    overflow-y: auto;
+  }
+  .t-older {
+    margin: var(--h-space-2) auto;
+    display: flex;
+  }
+  .t-day {
+    margin: var(--h-space-4) 0 var(--h-space-2);
+    color: var(--h-text-muted);
+    font-size: var(--h-text-sm);
+    font-weight: 500;
+  }
+  .t-message {
+    padding: var(--h-space-1) 0;
+  }
+  .t-message-head {
+    display: flex;
+    align-items: center;
+    gap: var(--h-space-2);
+    min-height: 26px;
+  }
+  .t-author {
+    font-weight: 500;
+  }
+  .t-message-actions {
+    margin-inline-start: auto;
+    display: flex;
+    opacity: 0;
+  }
+  .t-message:hover .t-message-actions,
+  .t-message:focus-within .t-message-actions {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .t-message-actions {
+      opacity: 1;
+    }
+  }
+  .t-md p {
+    margin: 0 0 var(--h-space-1);
+  }
+  .t-md a {
+    color: var(--h-link);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .t-md a:hover {
+      text-decoration: underline;
+    }
+  }
+  .t-md pre,
+  .t-md code {
+    font-family: var(--h-font-mono);
+    font-size: var(--h-text-sm);
+    background: var(--h-code-bg);
+    border-radius: var(--h-radius-xs);
+  }
+  .t-md pre {
+    padding: var(--h-space-2) var(--h-space-3);
+    overflow-x: auto;
+  }
+  .t-md ul,
+  .t-md ol {
+    padding-inline-start: var(--h-space-6);
+  }
+  .t-md ul {
+    list-style: disc;
+  }
+  .t-md ol {
+    list-style: decimal;
+  }
+  .t-mention {
+    color: var(--h-accent-text);
+    font-weight: 500;
+  }
+  .t-replies {
+    margin-inline-start: calc(var(--h-space-2) * -1);
+    color: var(--h-link);
+  }
+  /* The message box: Hatch's editor in a field's frame, the send row under it (like the notes app's AI chat) */
+  .t-composer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: var(--h-space-3) var(--h-space-6);
+    padding-bottom: max(var(--h-space-3), env(safe-area-inset-bottom));
+    border-top: 1px solid var(--h-border);
+  }
+  .t-message .t-composer {
+    padding: var(--h-space-1) 0;
+    border: 0;
+  }
+  .t-composer-box {
+    min-height: 38px;
+    max-height: 40vh;
+    overflow-y: auto;
+    border: 1px solid var(--h-border-strong);
+    border-radius: var(--h-radius);
+    background: var(--h-bg);
+    transition:
+      border-color var(--h-dur-1) var(--h-ease),
+      box-shadow var(--h-dur-1) var(--h-ease);
+  }
+  /* A box that's typed in all day: focus shows in its border, quieter than the keyboard focus ring */
+  .t-composer-box:focus-within {
+    border-color: var(--h-focus);
+  }
+  /* A message, not a page: the editor at the UI's size, tight to the frame, no room left under it for typing on */
+  .t-composer-box .h-editor {
+    --h-editor-size: var(--h-text-base);
+    padding: 8px 10px;
+    font-family: var(--h-font-ui);
+    line-height: 1.5;
+    min-height: 20px;
+  }
+  .t-composer-box .h-editor > :first-child {
+    margin-top: 0;
+  }
+  .t-composer-box .h-editor > :last-child {
+    margin-bottom: 0;
+  }
+  .t-composer-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--h-space-2);
+    min-height: 26px;
+  }
+  .t-composer-hint {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--h-text-sm);
+    color: var(--h-text-faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (pointer: coarse) {
+    /* No Shift key to speak of on a phone */
+    .t-composer-hint {
+      visibility: hidden;
+    }
+  }
+  .t-thread {
+    border-inline-start: 1px solid var(--h-border);
+    background: var(--h-bg);
+  }
+  .t-thread-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--h-space-3) var(--h-space-4);
+    border-bottom: 1px solid var(--h-border);
+  }
+  .t-thread-head h2 {
+    font-size: var(--h-text-base);
+    font-weight: 500;
+  }
+  .t-thread .t-composer {
+    padding-inline: var(--h-space-4);
+  }
+  /* Who else is typing: drawn over the foot of the messages, so nothing moves when someone starts or stops */
+  .t-typing {
+    position: relative;
+    height: 0;
+  }
+  .t-typing > span {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 2px var(--h-space-6);
+    overflow: hidden;
+    background: var(--h-bg);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .t-typing > span:empty {
+    padding: 0;
+  }
+  .t-thread .t-typing > span {
+    padding-inline: var(--h-space-4);
+  }
+  @media (max-width: 720px) {
+    .t-chat {
+      height: calc(100% - 41px);
+    }
+    .t-chat-split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .t-chat-split .t-chat-main {
+      display: none;
+    }
+    .t-chat-head,
+    .t-messages,
+    .t-composer {
+      padding-inline: var(--h-space-4);
+    }
+  }
+  @media (pointer: coarse) {
+    /* Values are 44px presses: the names beside them line up with their text */
+    .t-props .h-prop-key {
+      line-height: var(--h-tap);
+    }
+  }
+}
+
+/* Account, sync and page history */
+@layer hatch.app {
+  .t-page-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--h-space-2);
+    margin-bottom: var(--h-space-2);
+  }
+  .t-page-bar .t-crumbs {
+    margin-bottom: 0;
+  }
+  .t-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--h-space-2);
+  }
+  .t-note {
+    margin: 0;
+    font-size: var(--h-text-ui);
+    color: var(--h-text-muted);
+  }
+  .t-form > label {
+    margin-top: var(--h-space-1);
+    font-size: var(--h-text-ui);
+    color: var(--h-text-muted);
+  }
+  .t-form-switch {
+    margin-inline-end: auto;
+  }
+  .t-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .t-choices {
+    display: flex;
+    flex-direction: column;
+    gap: var(--h-space-1);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    max-height: 280px;
+    overflow-y: auto;
+    /* Room for the cards' borders and focus rings, which the scroll box would otherwise clip */
+    padding: 3px;
+    margin-inline: -3px;
+  }
+  .t-choice {
+    display: flex;
+    align-items: center;
+    gap: var(--h-space-2);
+    padding: var(--h-space-2);
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius);
+    cursor: pointer;
+  }
+  /* The card is the control: its radio is there for keyboards and screen readers only */
+  .t-choice > input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .t-choice:has(input:checked) {
+    border-color: var(--h-accent);
+    background: var(--h-surface-hover);
+  }
+  .t-choice:has(input:focus-visible) {
+    box-shadow: var(--h-focus-ring);
+  }
+  .t-choice {
+    position: relative;
+    flex: none;
+  }
+  .t-choice > svg {
+    flex: none;
+    color: var(--h-text-faint);
+  }
+  .t-held {
+    margin: 0;
+    padding-inline-start: var(--h-space-5);
+    max-height: 240px;
+    overflow-y: auto;
+    font-size: var(--h-text-ui);
+  }
+  .h-dialog.t-history {
+    width: min(640px, calc(100vw - 2 * var(--h-space-4)));
+  }
+  .t-history .h-dialog-body {
+    max-height: min(70vh, 640px);
+    overflow-y: auto;
+  }
+}
+@layer hatch.app {
+  .t-switch-row {
+    display: flex;
+    align-items: center;
+    gap: var(--h-space-3);
+    margin-top: var(--h-space-1);
+  }
+}

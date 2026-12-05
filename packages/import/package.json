@@ -1,0 +1,10 @@
+{
+  "name": "@hatch/import",
+  "version": "0.0.1",
+  "sideEffects": false,
+  "description": "Bring notes into a Hatch vault from Notion, Evernote, Apple Notes and OneNote (HTML), Markdown folders and spreadsheets (Excel, CSV, Google Sheets). Own HTML, zip and .xlsx readers, no dependencies.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./zip": "./src/zip.ts" },
+  "dependencies": { "@hatch/markdown": "workspace:*", "@hatch/openapi": "workspace:*", "@hatch/vault": "workspace:*", "@hatch/yaml": "workspace:*" },
+  "license": "MIT"
+}

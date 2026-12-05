@@ -1,0 +1,57 @@
+/* -- version history -------------------------------------------------------- */
+/* The History panel: versions on this device, GitHub backups, deleted notes.
+   Rows and the diff use .h-history-* and .h-diff from 24-git-backup.css. */
+.h-history-group {
+  margin-bottom: 14px;
+}
+.h-history-temporary {
+  margin: 0;
+  padding: 6px 10px 10px;
+}
+.h-history-label {
+  margin: 0;
+  padding: 6px 10px 4px;
+  font-size: var(--h-text-sm);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-muted);
+}
+.h-history-group > .h-panel-empty {
+  padding: 4px 10px 8px;
+}
+.h-history-group > .h-panel-empty p {
+  margin: 0 0 8px;
+}
+.h-history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.h-history-item > span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* A version opens in place: the chevron on the right says so, and turns down when it's open */
+.h-history-item {
+  position: relative;
+  padding-right: 30px;
+}
+.h-history-chevron {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  margin-top: -7px;
+  color: var(--h-text-faint);
+  transition: transform var(--h-dur-1) var(--h-ease);
+}
+.h-history-item:hover .h-history-chevron {
+  color: var(--h-text-muted);
+}
+.h-history-item[aria-expanded='true'] .h-history-chevron {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-history-chevron {
+    transition: none;
+  }
+}

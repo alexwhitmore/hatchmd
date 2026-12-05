@@ -1,0 +1,13 @@
+{
+  "name": "@hatch/live",
+  "version": "0.0.1",
+  "description": "Editing a note together: the connection to a Hatch server and the link between a room and an editor.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@hatch/editor": "workspace:*",
+    "@hatch/sync": "workspace:*"
+  },
+  "license": "MIT"
+}

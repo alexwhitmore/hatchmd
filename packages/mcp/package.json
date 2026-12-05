@@ -1,0 +1,30 @@
+{
+  "name": "@hatch/mcp",
+  "version": "0.0.1",
+  "description": "MCP server that lets agents search, read, and file notes in a Hatch or Obsidian vault.",
+  "type": "module",
+  "sideEffects": false,
+  "bin": {
+    "hatch-mcp": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/server.ts",
+    "./sessions": "./src/sessions.ts"
+  },
+  "scripts": {
+    "start": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@hatch/blocks": "workspace:*",
+    "@hatch/content": "workspace:*",
+    "@hatch/markdown": "workspace:*",
+    "@hatch/publish": "workspace:*",
+    "@hatch/sessions": "workspace:*",
+    "@hatch/vault": "workspace:*",
+    "@hatch/wiki-model": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.20.0",
+    "tsx": "^4.19.0",
+    "zod": "^4.6.7"
+  },
+  "license": "MIT"
+}

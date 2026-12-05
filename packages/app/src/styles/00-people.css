@@ -1,0 +1,13 @@
+/* A color per person: live cursors, avatars. Defined once for the app and for apps that take only the controls */
+:root {
+  --h-peer-1: #c4402a;
+  --h-peer-2: #23795a;
+  --h-peer-3: #2f62c9;
+  --h-peer-4: #a23d8f;
+  --h-peer-5: #93650c;
+  --h-peer-6: #16728a;
+  --h-peer-7: #6d48c9;
+  --h-peer-8: #55702a;
+  /* Text on a peer color: every peer color is dark enough for it */
+  --h-peer-fg: var(--h-on-image);
+}

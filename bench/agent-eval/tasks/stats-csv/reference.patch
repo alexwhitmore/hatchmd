@@ -1,0 +1,50 @@
+diff --git a/packages/app/src/components/SiteStats.tsx b/packages/app/src/components/SiteStats.tsx
+index ece6344..71d569d 100644
+--- a/packages/app/src/components/SiteStats.tsx
++++ b/packages/app/src/components/SiteStats.tsx
+@@ -1,6 +1,7 @@
+ import { type httpSites, RemoteError, type RemoteSite, type SiteStats } from '@hatch/publish'
+ import { useEffect, useId, useState } from 'react'
+ import { useAppState, useStore } from '../store.ts'
++import { saveFile } from '../saveFile.ts'
+ import { Button, Segmented } from './ui.tsx'
+ 
+ type Sites = ReturnType<typeof httpSites>
+@@ -14,6 +15,11 @@ const CACHE_KEY = 'sites:stats'
+ const CACHE_SIZE = 12
+ 
+ const fmt = new Intl.NumberFormat()
++
++/** Visits per day as CSV, for a spreadsheet: a header, then one line per day, oldest first */
++export function visitorsCsv(days: SiteStats['days']): string {
++  return ['day,visitors,views', ...days.map((d) => `${d.day},${d.visitors},${d.views}`)].join('\n') + '\n'
++}
+ const dayLabel = (day: string, opts: Intl.DateTimeFormatOptions) => new Date(`${day}T12:00:00Z`).toLocaleDateString(undefined, { ...opts, timeZone: 'UTC' })
+ 
+ /**
+@@ -63,6 +69,11 @@ export function SiteStatsSettings({ sites, site }: { sites: Sites; site: RemoteS
+     <section className="h-publish-section" id="h-publish-stats" aria-labelledby={ids.h}>
+       <div className="h-publish-row">
+         <h3 id={ids.h}>Visitors</h3>
++        {!offer && s && (
++          <Button onClick={() => void saveFile(store, `${site.slug}-visits-${range}d.csv`, new TextEncoder().encode(visitorsCsv(s.days)), 'text/csv')}>
++            Download CSV
++          </Button>
++        )}
+         {!offer && (
+           <Segmented<Range>
+             label="Time range"
+diff --git a/packages/app/src/components/siteStats.test.ts b/packages/app/src/components/siteStats.test.ts
+new file mode 100644
+index 0000000..fea08ca
+--- /dev/null
++++ b/packages/app/src/components/siteStats.test.ts
+@@ -0,0 +1,8 @@
++import { describe, expect, it } from 'vitest'
++import { visitorsCsv } from './SiteStats.tsx'
++
++describe('visitorsCsv', () => {
++  it('writes a header and one line per day', () => {
++    expect(visitorsCsv([{ day: '2026-11-01', views: 12, visitors: 5 }])).toBe('day,visitors,views\n2026-11-01,5,12\n')
++  })
++})

@@ -1,0 +1,58 @@
+title: Carousel
+description: Pictures you scroll through, one at a time.
+icon: ⇆
+keywords: slideshow gallery slider photos images
+keys:
+  slides:
+    type: items
+    required: true
+    doc: One picture per item
+    keys:
+      image:
+        type: image
+        required: true
+        doc: A picture in your vault, like "[[beach.jpg]]"
+      caption:
+        type: text
+        doc: Shown under the picture, and read out in its place
+  label:
+    type: text
+    default: Pictures
+    doc: What screen readers call the carousel
+example: |
+  label: The cabin
+  slides:
+    - image: "[[site-sketch.png]]"
+      caption: The first sketch of the site
+    - image: "[[porch-plan.png]]"
+      caption: Where the porch will go
+template: |
+  <section class="carousel" aria-roledescription="carousel" aria-label="{{label}}">
+    <div class="track" data-hb-track tabindex="0">
+      {{#each slides}}
+      <figure class="slide" role="group" aria-roledescription="slide" aria-label="{{@number}} of {{@count}}">
+        <img src="{{image}}" alt="{{caption}}" loading="lazy">
+        {{#if caption}}<figcaption>{{caption}}</figcaption>{{/if}}
+      </figure>
+      {{/each}}
+    </div>
+    <div class="controls">
+      <button class="arrow prev" data-hb-scroll="prev" aria-label="Previous picture"></button>
+      <button class="arrow next" data-hb-scroll="next" aria-label="Next picture"></button>
+    </div>
+  </section>
+style: |
+  .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--h-radius-xl); }
+  .track:focus-visible { outline: 2px solid var(--h-focus); outline-offset: -2px; }
+  .slide { flex: 0 0 100%; margin: 0; scroll-snap-align: start; }
+  .slide img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--h-radius-xl); background: var(--h-surface); }
+  figcaption { margin-top: 8px; font-size: var(--h-text-sm); color: var(--h-text-muted); }
+  .controls { display: flex; justify-content: flex-end; gap: 4px; margin-top: 8px; }
+  .track:has(.slide:only-child) + .controls { display: none; }
+  .arrow { display: grid; place-items: center; width: var(--h-control); height: var(--h-control); padding: 0; border: 0; border-radius: var(--h-radius-sm); background: var(--h-surface-elevated); box-shadow: var(--h-shadow-button); color: var(--h-text); cursor: pointer; transition: background var(--h-dur-1); }
+  .arrow:hover { background: var(--h-surface-hover); }
+  .arrow:focus-visible { outline: none; box-shadow: var(--h-focus-ring); }
+  .arrow::before { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 0 1.5px 1.5px; }
+  .prev::before { transform: translateX(1px) rotate(45deg); }
+  .next::before { transform: translateX(-1px) rotate(-135deg); }
+  @media (pointer: coarse) { .arrow { width: 44px; height: 44px; } }

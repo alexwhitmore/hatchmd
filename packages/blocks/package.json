@@ -1,0 +1,14 @@
+{
+  "name": "@hatch/blocks",
+  "version": "0.0.1",
+  "description": "Markdown components: fenced blocks like chart, progress, tabs and form, with checking, autocomplete and HTML.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@hatch/yaml": "workspace:*",
+    "@hatch/theme": "workspace:*",
+    "@hatch/highlight": "workspace:*"
+  },
+  "license": "MIT"
+}

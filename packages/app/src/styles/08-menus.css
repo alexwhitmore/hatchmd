@@ -1,0 +1,492 @@
+/* Popovers, menus --------------------------------------------------------------- */
+.h-menu,
+.h-popover {
+  position: fixed;
+  z-index: var(--h-z-popover);
+  background: var(--h-surface-elevated);
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius-lg);
+  /* Menus and popovers sit close to the page: a smaller lift than dialogs get */
+  box-shadow: var(--h-shadow-md);
+  animation: h-pop var(--h-dur-2) var(--h-ease);
+}
+@keyframes h-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+/* Placed above its button for lack of room: it grows up from the button, not down onto it */
+.h-menu[data-side='above'],
+.h-popover[data-side='above'] {
+  animation-name: h-pop-up;
+}
+@keyframes h-pop-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+/* Opened from the keyboard (a shortcut, Enter on a button, Shift+F10): it is
+   simply there. An entrance after a key press reads as delay. Durations, not
+   animation: none, so a mouse move afterwards doesn't replay it (modality.ts) */
+:root[data-input='keyboard'] :is(.h-menu, .h-popover, .h-link-preview, .h-dialog, .h-rightpanel, .h-peek, .h-bubble, .h-lightbox) {
+  animation-duration: 0s;
+}
+:root[data-input='keyboard'] .h-sidebar {
+  transition-duration: 0s;
+}
+.h-popover {
+  padding: 12px;
+}
+.h-menu {
+  min-width: 200px;
+  padding: 5px;
+  border-radius: var(--h-radius-lg);
+  /* A long menu on a short window scrolls inside itself, never sideways */
+  max-height: calc(var(--h-visible-h, 100dvh) - 16px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+/* A sliver between rows, so a focused row and a hovered one next to it never merge */
+.h-menu-item + .h-menu-item {
+  margin-top: 2px;
+}
+.h-menu-item {
+  height: var(--h-menu-item);
+  font-size: var(--h-text-base);
+  font-weight: var(--h-weight-medium);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  border-radius: var(--h-radius-sm);
+  color: var(--h-text);
+  outline: none;
+  white-space: nowrap;
+}
+.h-menu-item svg {
+  color: var(--h-text-muted);
+}
+.h-menu-item:focus {
+  background: var(--h-menu-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-menu-item:hover {
+    background: var(--h-menu-hover);
+  }
+}
+.h-menu-item[aria-disabled='true'] {
+  opacity: 0.5;
+}
+.h-menu-item.danger,
+.h-menu-item.danger svg {
+  color: var(--h-danger);
+}
+.h-menu-pad {
+  width: 15px;
+}
+/* The space lines labels up with icons beside them. A menu with no icons at all (a table's) needs none */
+.h-menu:not(:has(.h-menu-item > svg)) .h-menu-pad {
+  display: none;
+}
+.h-menu-label {
+  flex: 1;
+}
+.h-menu-hint {
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+}
+.h-menu-item:is(:hover, :focus) .h-menu-hint {
+  color: var(--h-text-muted);
+}
+/* A quiet heading over a group of rows */
+.h-menu-group {
+  padding: 6px 8px 4px;
+  font-size: var(--h-text-sm);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-faint);
+}
+.h-menu-sep {
+  height: 1px;
+  background: var(--h-border);
+  /* Edge to edge: as wide as the menu's padding, no further, so nothing scrolls sideways */
+  margin: 5px -5px;
+}
+
+/* A Select's open list (Select.tsx). The highlight follows the keys and the pointer as one, so two rows never light up */
+.h-select-list {
+  min-width: 0;
+  max-height: min(320px, calc(var(--h-visible-h, 100dvh) - 16px));
+}
+.h-select-list .h-menu-item {
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-select-list .h-menu-item:hover {
+    background: none;
+  }
+}
+.h-select-list .h-menu-item[data-active] {
+  background: var(--h-menu-hover);
+}
+.h-select-list .h-menu-item[aria-disabled='true'] {
+  cursor: default;
+}
+.h-select-check {
+  flex: none;
+  width: 14px;
+}
+
+.h-popover-title {
+  margin: 4px 4px 6px;
+  font-size: var(--h-text-sm);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-faint);
+}
+
+.h-icon-picker {
+  width: 352px;
+  padding: 8px;
+}
+.h-icon-picker-head {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.h-icon-grid {
+  display: grid;
+  /* Columns share the width left after the scrollbar, so nothing scrolls sideways */
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 1px;
+  /* Shorter on a short window (400% zoom, a phone on its side), so the picker fits on screen */
+  max-height: min(290px, calc(var(--h-visible-h, 100dvh) - 96px));
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+.h-icon-cell {
+  width: 100%;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-family: var(--h-font-emoji);
+  font-size: var(--h-text-xl);
+  border-radius: var(--h-radius-sm);
+}
+.h-icon-cell[aria-selected='true'] {
+  background: var(--h-surface-active);
+  box-shadow: inset 0 0 0 2px var(--h-focus);
+}
+
+.h-cover-picker {
+  width: 352px;
+  padding: 10px;
+}
+.h-cover-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.h-cover-swatch,
+.h-cover-upload {
+  height: 48px;
+  border-radius: var(--h-radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--h-border);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-cover-swatch:hover {
+    box-shadow: 0 0 0 2px var(--h-border-strong);
+  }
+}
+.h-cover-swatch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.h-cover-upload {
+  display: grid;
+  place-items: center;
+  font-size: var(--h-text-ui);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-muted);
+  border-style: dashed;
+  border-color: var(--h-border-control);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-cover-upload:hover {
+    background: var(--h-surface-hover);
+  }
+}
+.h-cover-upload:focus-within {
+  outline: 2px solid var(--h-focus);
+}
+
+/* Tooltips (@hatch/ui-dom tooltip.ts): what an icon button does, and its shortcut.
+   One for the page, placed with transform. It never takes the pointer */
+.h-tooltip {
+  position: fixed;
+  inset: 0 auto auto 0;
+  margin: 0;
+  z-index: var(--h-z-toast);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 4px 8px;
+  background: var(--h-surface-elevated);
+  color: var(--h-text);
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius-sm);
+  box-shadow: var(--h-shadow-md);
+  font-family: var(--h-font-ui);
+  font-size: var(--h-text-sm);
+  font-weight: var(--h-weight-regular);
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  overflow: visible;
+  animation: h-tooltip-in var(--h-dur-1) var(--h-ease);
+}
+.h-tooltip[hidden] {
+  display: none;
+}
+.h-tooltip > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The full text of a cut-off name wraps, so the tooltip shows all of it */
+.h-tooltip.wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Moving along a row of buttons: it follows at once */
+.h-tooltip.instant {
+  animation: none;
+}
+@keyframes h-tooltip-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (pointer: coarse) and (hover: none) {
+  .h-tooltip {
+    display: none;
+  }
+}
+
+/* Tag menus (the picker itself is in plugins.css) */
+/* "Show notes with #tag" at the top of a tag's menu, then its colors */
+.h-tag-show {
+  justify-content: flex-start;
+  margin: -4px -4px 0;
+}
+.h-tag-picker-sep {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--h-border);
+}
+
+/* A menu you can search: a field on top, the first match lit so Enter is predictable */
+.h-menu.has-search {
+  min-width: 264px;
+}
+.h-menu-search {
+  position: relative;
+  margin-bottom: 5px;
+}
+.h-menu-search svg {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--h-text-faint);
+  pointer-events: none;
+}
+.h-menu-search .h-input {
+  padding-left: 28px;
+}
+.h-menu-item.first-match:not(:focus) {
+  background: var(--h-surface-hover);
+}
+/* A switch inside a row: drawn only, the row itself is what you press */
+.h-menu-switch {
+  flex: none;
+  pointer-events: none;
+}
+.h-menu-item[aria-checked='true'] .h-menu-switch {
+  background: var(--h-accent);
+}
+.h-menu-item[aria-checked='true'] .h-menu-switch .h-switch-thumb {
+  transform: translateX(14px);
+}
+.h-menu-footer {
+  border-top: 1px solid var(--h-border);
+  margin: 5px -5px -5px;
+  padding: 8px 13px 9px;
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.h-menu-empty {
+  padding: 6px 8px;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-faint);
+}
+
+/* A note's preview, on resting the pointer on a link to it */
+.h-link-preview {
+  position: fixed;
+  z-index: var(--h-z-popover);
+  width: min(380px, calc(100vw - 16px));
+  max-height: 300px;
+  display: flex;
+  flex-direction: column;
+  background: var(--h-surface-elevated);
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius-lg);
+  box-shadow: var(--h-shadow-md);
+  animation: h-pop var(--h-dur-2) var(--h-ease);
+  overflow: hidden;
+}
+.h-link-preview-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 6px 6px 12px;
+  border-bottom: 1px solid var(--h-border);
+  color: var(--h-text-muted);
+}
+.h-link-preview-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--h-text-ui);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text);
+}
+.h-link-preview-body.h-editor {
+  --h-editor-size: 13px;
+  padding: 10px 14px 14px;
+  overflow: hidden;
+  /* Fades out where the note goes on, so it reads as the start of something longer */
+  mask-image: linear-gradient(to bottom, black calc(100% - 40px), transparent);
+}
+.h-link-preview-body .anchor {
+  display: none;
+}
+.h-link-preview-empty {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-faint);
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-menu,
+  .h-popover,
+  .h-link-preview {
+    animation: none;
+  }
+}
+.h-link-preview-body > :first-child {
+  margin-top: 0;
+}
+.h-link-preview-body :is(ul, ol) {
+  margin-block: 0;
+  padding-left: 1.4em;
+}
+.h-link-preview-body :is(h1, h2, h3, h4, h5, h6) {
+  margin-block: 0;
+}
+.h-link-preview-body a {
+  color: var(--h-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--h-link) 40%, transparent);
+  text-underline-offset: 3px;
+}
+/* The button above a tag in a note, while the pointer rests on it. More specific than the touch rules that make small buttons relative. */
+.h-btn.sm.h-tag-handle {
+  position: fixed;
+  z-index: var(--h-z-popover);
+  box-shadow: var(--h-shadow-md);
+}
+
+/* Date picker: a month in a popover (DatePicker.tsx) */
+.h-popover.h-datepicker {
+  padding: 8px;
+  width: 260px;
+}
+.h-datepicker-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 0 6px 6px;
+}
+.h-datepicker-title {
+  flex: 1;
+  font-size: var(--h-text-base);
+  font-weight: var(--h-weight-medium);
+}
+.h-datepicker-prev svg {
+  transform: scaleX(-1);
+}
+.h-datepicker-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.h-datepicker-row + .h-datepicker-row {
+  margin-top: 2px;
+}
+.h-datepicker-weekday {
+  text-align: center;
+  font-size: var(--h-text-xs);
+  line-height: 24px;
+  color: var(--h-text-faint);
+}
+.h-datepicker-day {
+  width: 100%;
+  height: 32px;
+  border: 0;
+  border-radius: var(--h-radius-sm);
+  background: none;
+  color: var(--h-text);
+  font: inherit;
+  font-size: var(--h-text-ui);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background var(--h-dur-1) var(--h-ease);
+}
+.h-datepicker-day[data-outside] {
+  color: var(--h-text-faint);
+}
+.h-datepicker-day[data-today] {
+  box-shadow: inset 0 0 0 1px var(--h-border-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-datepicker-day:hover {
+    background: var(--h-surface-hover);
+  }
+}
+.h-datepicker-day[aria-pressed='true'] {
+  background: var(--h-accent-soft);
+  color: var(--h-accent-text);
+}
+.h-datepicker-day:focus-visible {
+  outline: none;
+  box-shadow: var(--h-focus-ring);
+}
+.h-datepicker-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--h-border);
+}

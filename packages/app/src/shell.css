@@ -1,0 +1,446 @@
+/*
+ * The shell apps on Hatch share (Team, Wiki, yours): a sidebar like the notes
+ * app's, the main column, page heads, breadcrumbs, the title field, the
+ * editor's frame, rows, search results and the phone layout. Classes start
+ * with t-. Controls come from @hatch/app/controls.css; everything reads
+ * Hatch's theme tokens. Import it with the editor's styles:
+ *
+ *   import '@hatch/app/controls.css'
+ *   import '@hatch/app/shell.css'
+ */
+@import '@hatch/editor/editor.css' layer(hatch.editor);
+/* The editor's menus (/, [[ and @), the card beside them and note headings, as the notes app draws them */
+@import '@hatch/plugins/plugins.css' layer(hatch.plugins);
+
+@layer hatch.app {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+  body {
+    background: var(--h-bg);
+    color: var(--h-text);
+    font: var(--h-text-base) / 1.5 var(--h-font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Resets for the shell's own parts only: the editor keeps its headings, paragraphs and lists */
+  :is(.t-sidebar, .t-head, .t-related) :is(h1, h2),
+  .t-quiet {
+    margin: 0;
+  }
+  :is(.t-sidebar ul, .t-related ul) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  :is(.t-sidebar, .t-main) a:not(.t-md a, .t-editor a) {
+    text-decoration: none;
+  }
+  :is(.t-sidebar, .t-main) a:not(.t-md a, .t-editor a, .h-tree-row) {
+    color: inherit;
+  }
+  .t-app {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    height: 100%;
+  }
+  .t-skip {
+    position: absolute;
+    left: var(--h-space-2);
+    top: var(--h-space-2);
+    transform: translateY(calc(-100% - 16px));
+    z-index: 10;
+    background: var(--h-surface-elevated);
+    padding: var(--h-space-2) var(--h-space-3);
+    border-radius: var(--h-radius);
+  }
+  .t-skip:focus-visible {
+    transform: none;
+  }
+  .t-quiet {
+    color: var(--h-text-muted);
+    font-size: var(--h-text-sm);
+  }
+  /* -- sidebar: the notes app's rows, headings and Search (02-sidebar.css) -- */
+  .t-sidebar {
+    --topbar-h: 52px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--h-bg);
+    border-inline-end: 1px solid var(--h-border);
+    padding-top: env(safe-area-inset-top);
+    user-select: none;
+  }
+  .t-sidebar .h-vault {
+    border: 0;
+    background: none;
+    color: var(--h-text);
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .t-sidebar .h-vault svg {
+    flex: none;
+    color: var(--h-text-faint);
+  }
+  .t-sidebar .h-search-btn {
+    width: calc(100% - 24px);
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .t-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: var(--h-space-4);
+  }
+  /* The lists scroll together here, not each on its own */
+  .t-sidebar .h-side-list {
+    max-height: none;
+    overflow: visible;
+  }
+  .t-side-head {
+    display: flex;
+    align-items: center;
+  }
+  /* A heading for screen readers' heading list; it looks like the notes app's list headings */
+  .t-side-title {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font: inherit;
+  }
+  .t-side-head .h-side-head {
+    flex: 1;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  /* Add shows on the heading's hover, as the notes app's row buttons do; always on touch */
+  .t-side-head .h-icon-btn {
+    color: var(--h-text-faint);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .t-side-head .h-icon-btn {
+      opacity: 0;
+    }
+    .t-side-head:hover .h-icon-btn,
+    .t-side-head .h-icon-btn:focus-visible {
+      opacity: 1;
+    }
+  }
+  .t-sidebar .h-tree-row {
+    cursor: pointer;
+  }
+  .t-sidebar-foot {
+    border-top: 1px solid var(--h-border);
+    padding: var(--h-space-2) 0;
+    padding-bottom: max(var(--h-space-2), env(safe-area-inset-bottom));
+  }
+  .t-me {
+    display: flex;
+    align-items: center;
+    gap: var(--h-space-2);
+    width: 100%;
+    padding: var(--h-space-1) var(--h-space-2);
+    border: 0;
+    background: none;
+    color: var(--h-text-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+  .t-me > svg {
+    flex: none;
+    color: var(--h-text-faint);
+  }
+  .t-me-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .t-me-name {
+    color: var(--h-text);
+    font-size: var(--h-text-ui);
+  }
+  .t-where {
+    font-size: var(--h-text-sm);
+    color: var(--h-text-faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* -- pages -------------------------------------------------------------- */
+  .t-main {
+    min-width: 0;
+    overflow-y: auto;
+    outline: none;
+  }
+  .t-phone-bar,
+  .t-scrim,
+  .t-phone-only {
+    display: none;
+  }
+  .t-page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--h-space-8) var(--h-space-6) var(--h-space-12);
+  }
+  .t-page-wide {
+    max-width: none;
+  }
+  .t-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--h-space-3);
+    flex-wrap: wrap;
+    margin-bottom: var(--h-space-4);
+  }
+  .t-head h1 {
+    font-size: var(--h-text-xl);
+    font-weight: 500;
+  }
+  .t-head-actions {
+    display: flex;
+    gap: var(--h-space-2);
+    align-items: center;
+  }
+  .t-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--h-space-2);
+    color: var(--h-text-muted);
+    font-size: var(--h-text-ui);
+    margin-bottom: var(--h-space-2);
+  }
+  .t-crumb {
+    display: inline-flex;
+    gap: var(--h-space-2);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .t-crumbs a:hover {
+      color: var(--h-text);
+    }
+  }
+  /* The page's name, as Hatch shows a note's title above its text */
+  .t-title {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 var(--h-space-2);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--h-text);
+    font: inherit;
+    /* The editor's title size: twice its text */
+    font-size: var(--h-editor-size-title, calc(var(--h-editor-size, 16px) * 2));
+    line-height: 1.15;
+    font-weight: var(--h-weight-note-title);
+    letter-spacing: -0.022em;
+    resize: none;
+    overflow: hidden;
+    field-sizing: content;
+  }
+  .t-title:focus-visible {
+    outline: 2px solid var(--h-focus);
+    outline-offset: 2px;
+  }
+  .t-editor {
+    min-height: 72px;
+  }
+  /* The notes app leaves room to click under the last line; here the related lists follow, close */
+  .t-editor .h-editor {
+    padding-bottom: var(--h-space-4);
+  }
+  .t-save-failed {
+    margin: 0 0 var(--h-space-2);
+    color: var(--h-danger);
+    font-size: var(--h-text-ui);
+  }
+  .t-about {
+    margin-bottom: var(--h-space-4);
+    max-width: 760px;
+  }
+  .t-related {
+    margin-top: var(--h-space-8);
+  }
+  .t-related h2 {
+    font-size: var(--h-text-base);
+    font-weight: 500;
+    margin-bottom: var(--h-space-2);
+  }
+  .t-related-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .t-related-head h2 {
+    margin: 0;
+  }
+  /* -- rows and meta ------------------------------------------------------ */
+  .t-row {
+    display: flex;
+    align-items: center;
+    gap: var(--h-space-3);
+    min-height: 36px;
+    padding: var(--h-space-1) var(--h-space-2);
+    border-radius: var(--h-radius-sm);
+    font-size: var(--h-text-ui);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .t-row:hover {
+      background: var(--h-surface-hover);
+    }
+  }
+  .t-row:focus-visible {
+    outline: 2px solid var(--h-focus);
+    outline-offset: -2px;
+  }
+  .t-row-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .t-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--h-space-1) var(--h-space-2);
+    font-size: var(--h-text-sm);
+    color: var(--h-text-muted);
+  }
+  /* -- search and dialogs ------------------------------------------------- */
+  .t-search-dialog .h-input,
+  .h-dialog-body > .h-input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  /* A palette near the top of the screen, as search is everywhere else in Hatch */
+  .h-dialog.t-search-dialog {
+    margin: 12vh auto auto;
+    width: min(560px, calc(100vw - 32px));
+  }
+  .t-hits-head {
+    margin: var(--h-space-3) var(--h-space-2) 0;
+    font-size: var(--h-text-sm);
+    color: var(--h-text-muted);
+  }
+  .t-hits {
+    margin-top: var(--h-space-2);
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+  .t-hit {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--h-space-3);
+    padding: var(--h-space-2);
+    border-radius: var(--h-radius-sm);
+    cursor: pointer;
+    font-size: var(--h-text-ui);
+  }
+  .t-hit[aria-selected='true'] {
+    background: var(--h-surface-active);
+  }
+  .t-hit-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .t-hit-snippet {
+    grid-column: 1 / -1;
+    color: var(--h-text-muted);
+    font-size: var(--h-text-sm);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .t-hit-none {
+    padding: var(--h-space-2);
+  }
+  /* -- phone -------------------------------------------------------------- */
+  @media (max-width: 720px) {
+    .t-app {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .t-sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: min(300px, 85vw);
+      z-index: 20;
+      transform: translateX(-100%);
+      /* Closed, it's out of the tab order and hidden from screen readers too */
+      visibility: hidden;
+      transition:
+        transform var(--h-dur-3) ease-out,
+        visibility 0s linear var(--h-dur-3);
+    }
+    .t-app[data-menu] .t-sidebar {
+      transform: none;
+      visibility: visible;
+      transition: transform var(--h-dur-3) ease-out;
+    }
+    .t-app[data-menu] .t-scrim {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 19;
+      background: var(--h-overlay);
+    }
+    .t-phone-only {
+      display: contents;
+    }
+    .t-phone-name {
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .t-phone-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--h-space-2);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      padding: var(--h-space-1) var(--h-space-2);
+      padding-top: max(var(--h-space-1), env(safe-area-inset-top));
+      background: var(--h-bg);
+      border-bottom: 1px solid var(--h-border);
+    }
+    .t-page {
+      padding: var(--h-space-4) var(--h-space-4) var(--h-space-10);
+    }
+    /* A row's details go under its title, so the title isn't cut short */
+    .t-related .t-row {
+      flex-wrap: wrap;
+      row-gap: 0;
+    }
+    .t-related .t-row-title {
+      flex: 1 0 100%;
+    }
+  }
+  /* Touch: rows and links are full-size targets */
+  @media (pointer: coarse) {
+    .t-row {
+      min-height: 44px;
+    }
+  }
+  .t-who {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--h-space-2);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .t-sidebar {
+      transition: none;
+    }
+  }
+}

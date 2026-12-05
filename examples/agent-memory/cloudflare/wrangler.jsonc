@@ -1,0 +1,14 @@
+// An AI SDK agent whose memory is a Hatch vault. Before the first deploy:
+//   npx wrangler r2 bucket create hatch-vault
+//   npx wrangler d1 create hatch-agent   (put the id it prints below)
+//   npx wrangler secret put ANTHROPIC_API_KEY
+//   npx wrangler secret put AGENT_TOKEN   (any long random string; callers send it as a Bearer token)
+{
+  "name": "hatch-agent-memory",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-08-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "r2_buckets": [{ "binding": "VAULT", "bucket_name": "hatch-vault" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "hatch-agent", "database_id": "<from wrangler d1 create>", "migrations_dir": "migrations" }],
+  "vars": { "VAULT_NAME": "Team", "MODEL": "claude-sonnet-5-5" }
+}

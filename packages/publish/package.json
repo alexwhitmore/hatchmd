@@ -1,0 +1,32 @@
+{
+  "name": "@hatch/publish",
+  "version": "0.0.1",
+  "description": "Turn a Hatch vault into a website: docs, blog or portfolio. Static output you can host anywhere, or publish on a Hatch server.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./style": "./src/style.ts"
+  },
+  "dependencies": {
+    "@hatch/api": "workspace:*",
+    "@hatch/markdown": "workspace:*",
+    "@hatch/media": "workspace:*",
+    "@hatch/openapi": "workspace:*",
+    "@hatch/theme": "workspace:*",
+    "@hatch/vault": "workspace:*",
+    "katex": "^0.19.1",
+    "@hatch/blocks": "workspace:*",
+    "@hatch/bases": "workspace:*",
+    "@hatch/highlight": "workspace:*",
+    "@hatch/search": "workspace:*",
+    "@hatch/text": "workspace:*",
+    "@hatch/toc": "workspace:*",
+    "@hatch/import": "workspace:*"
+  },
+  "license": "MIT",
+  "bin": {
+    "hatch-migrate": "./src/migrate-cli.ts",
+    "hatch-site": "./src/site-cli.ts"
+  }
+}

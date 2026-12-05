@@ -1,0 +1,15 @@
+{
+  "name": "@hatch/sessions",
+  "version": "0.0.1",
+  "description": "Reads the sessions coding agents leave on disk (Claude Code, Codex, Grok Build) into one shape, and works out the board, collisions, hand-offs and repeated corrections from them. No UI.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node/index.ts"
+  },
+  "dependencies": {
+    "@hatch/text": "workspace:*"
+  },
+  "license": "MIT"
+}

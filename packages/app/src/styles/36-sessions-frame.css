@@ -1,0 +1,8 @@
+/* The sessions screen's frame, which its loading placeholder draws too. The rest loads with the screen (styles/views/sessions.css) */
+.h-sessions {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 0 0;
+}

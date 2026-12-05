@@ -1,0 +1,20 @@
+{
+  "name": "hatch-agent-memory-cloudflare",
+  "private": true,
+  "type": "module",
+  "description": "An AI SDK agent on Cloudflare Workers: memory in a Hatch vault on R2, conversations in D1",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler d1 migrations apply hatch-agent --remote && wrangler deploy"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.0",
+    "@hatchmd/ai-sdk": "^0.1.0",
+    "ai": "^7.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20261201.0",
+    "typescript": "^5.9.0",
+    "wrangler": "^4.50.0"
+  }
+}

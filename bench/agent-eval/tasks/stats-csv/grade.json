@@ -1,0 +1,9 @@
+{
+  "hidden": { "eval-stats-csv.test.ts": "packages/app/src/" },
+  "checks": [
+    { "name": "works (hidden tests)", "weight": 4, "cmd": "npx vitest run packages/app/src/eval-stats-csv.test.ts" },
+    { "name": "controls come from ui.tsx (controls.test)", "weight": 1, "cmd": "npx vitest run packages/app/src/controls.test.ts" },
+    { "name": "added a test", "weight": 1, "cmd": "git diff --cached --name-only $EVAL_BASE -- 'packages/app/src/*.test.ts' 'packages/app/src/**/*.test.ts' | grep -v eval- | grep -q ." },
+    { "name": "app suites still pass", "weight": 1, "cmd": "npx vitest run packages/app" }
+  ]
+}

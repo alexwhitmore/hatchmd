@@ -1,0 +1,22 @@
+{
+  "name": "@hatch/infra",
+  "private": true,
+  "type": "module",
+  "description": "Hatch's Cloudflare setup as code (Alchemy). Not part of the app's workspace: install with pnpm install --ignore-workspace here.",
+  "scripts": {
+    "web": "sh build-web.sh",
+    "plan": "DO_NOT_TRACK=1 alchemy plan alchemy.run.ts --stage prod",
+    "apply": "sh build-web.sh && DO_NOT_TRACK=1 alchemy deploy alchemy.run.ts --stage prod",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.87",
+    "@effect/platform-node": "4.1.7",
+    "alchemy": "2.0.0-beta.87",
+    "effect": "4.1.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3"
+  }
+}

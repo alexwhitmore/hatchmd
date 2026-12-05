@@ -1,0 +1,57 @@
+/*
+ * The spreadsheet grid's styles (`@hatch/app/grid`), with the menus and
+ * buttons it draws, without the rest of the app or its page reset, so the
+ * host page keeps its own look. Restyle it with the --h-* tokens.
+ */
+@import '@hatch/theme/tokens.css' layer(hatch.base);
+/* Not in a layer, unlike app.css: a host page's reset (Tailwind's preflight, say) sits in a layer and would
+   otherwise take the padding off the grid's buttons. These rules name a .h- class, except the keycap rule below */
+@import './styles/01-buttons.css';
+@import './styles/08-menus.css';
+@import './styles/38-csv.css';
+
+/* 01-buttons.css styles every <kbd>, for the app's own keycaps. Outside the grid and its menus, the host's own
+   (layered) styles come back, so a shadcn Kbd keeps its look */
+kbd:not(:where(.h-csv, .h-csv-bar, .h-menu, .h-popover) kbd) {
+  all: revert-layer;
+}
+
+/* The grid's share of 34-touch.css, kept to its own boxes: the app's version sets page-wide tokens and sizes every field */
+.h-menu,
+.h-popover {
+  max-width: calc(100vw - 16px);
+}
+@media (pointer: coarse) {
+  :where(.h-csv, .h-csv-bar, .h-menu, .h-popover) {
+    --h-menu-item: var(--h-tap);
+    --h-field: var(--h-tap);
+  }
+  :where(.h-csv-bar, .h-menu, .h-popover) :is(.h-btn:not(.sm), .h-input, .h-select) {
+    min-height: var(--h-tap);
+  }
+}
+
+/* What the grid borrows from base.css (screen-reader text) and collections (27-bases.css: the column head buttons) */
+.h-base-th {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 7px 10px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+:where(.h-csv, .h-csv-bar) .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

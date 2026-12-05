@@ -1,0 +1,724 @@
+/* Buttons ------------------------------------------------------------------- */
+.h-icon-btn {
+  width: var(--h-control);
+  height: var(--h-control);
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--h-radius-sm);
+  color: var(--h-text-muted);
+  transition:
+    background var(--h-dur-1) var(--h-ease),
+    color var(--h-dur-1) var(--h-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-icon-btn:hover:not(:disabled) {
+    background: var(--h-surface-hover);
+    color: var(--h-text);
+  }
+}
+.h-icon-btn:active:not(:disabled),
+.h-icon-btn[aria-expanded='true'],
+.h-icon-btn[aria-pressed='true'],
+.h-icon-btn.on {
+  background: var(--h-surface-active);
+  color: var(--h-text);
+}
+.h-icon-btn:disabled {
+  opacity: 0.4;
+}
+.h-icon-btn.sm {
+  width: var(--h-control-sm);
+  height: var(--h-control-sm);
+  border-radius: var(--h-radius-xs);
+}
+/* Inside a row (a file in the tree): smaller than the row, so the row's hover shows all around it */
+.h-icon-btn.sm.xs {
+  width: 22px;
+  height: 22px;
+}
+/* Quiet until hovered, and fades in and out: a handle in the margin that shows only beside what it acts on */
+.h-icon-btn.faint {
+  color: var(--h-text-faint);
+  transition:
+    background var(--h-dur-1) var(--h-ease),
+    color var(--h-dur-1) var(--h-ease),
+    opacity var(--h-dur-1) var(--h-ease);
+}
+/* Lit like a button, for one that floats over content: copy on a code block, the handles on a table */
+.h-icon-btn.raised {
+  background: var(--h-surface-elevated);
+  box-shadow: var(--h-shadow-button);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-icon-btn.raised:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--h-surface-elevated) 94%, var(--h-text));
+  }
+}
+/* Inside something that has its own fill or hover (a chip, a hovered row): a tint of the
+   text over whatever is under it, so its hover always reads a step darker than its parent */
+@media (hover: hover) and (pointer: fine) {
+  .h-icon-btn.nested:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--h-text) 9%, transparent);
+  }
+}
+.h-icon-btn.nested:active:not(:disabled),
+.h-icon-btn.nested[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--h-text) 13%, transparent);
+}
+/* On a photo or a scrim */
+.h-icon-btn.on-image {
+  color: var(--h-on-image);
+  background: color-mix(in srgb, var(--h-on-image) 14%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-icon-btn.on-image:hover:not(:disabled) {
+    color: var(--h-on-image);
+    background: color-mix(in srgb, var(--h-on-image) 24%, transparent);
+  }
+}
+.h-icon-btn.on-image:focus-visible {
+  outline: 2px solid var(--h-on-image);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+/* Handles on content: a grip (tall beside a row, wide above a column) and a thin bar its owner stretches */
+.h-icon-btn.grip,
+.h-icon-btn.grip-wide,
+.h-icon-btn.bar {
+  width: 18px;
+  height: 24px;
+  border-radius: var(--h-radius-xs);
+  color: var(--h-text-faint);
+}
+.h-icon-btn.grip-wide {
+  width: 24px;
+  height: 18px;
+}
+.h-icon-btn.bar {
+  height: 18px;
+  background: var(--h-surface);
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-icon-btn.bar:hover:not(:disabled) {
+    background: var(--h-surface-hover);
+  }
+}
+/* A slim grip: at rest a thin pill with no icon, so it marks the spot without
+   crowding the content. It grows to its full grip size, icon and all, under the
+   pointer, while focused, or while its menu is open */
+@media (hover: hover) {
+  .h-icon-btn.slim {
+    transition:
+      width var(--h-dur-1) var(--h-ease),
+      height var(--h-dur-1) var(--h-ease),
+      border-radius var(--h-dur-1) var(--h-ease),
+      background var(--h-dur-1) var(--h-ease),
+      color var(--h-dur-1) var(--h-ease);
+  }
+  .h-icon-btn.slim svg {
+    transition: opacity var(--h-dur-1) var(--h-ease);
+  }
+  /* At rest: a pill with a clear edge, so it shows on any background */
+  .h-icon-btn.slim:not(:hover, :focus-visible, [aria-expanded='true']) {
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--h-text-faint) 60%, transparent);
+    box-shadow: none;
+  }
+  .h-icon-btn.slim:not(:hover, :focus-visible, [aria-expanded='true']) svg {
+    opacity: 0;
+  }
+  .h-icon-btn.grip-wide.slim:not(:hover, :focus-visible, [aria-expanded='true']) {
+    width: 22px;
+    height: 8px;
+  }
+  .h-icon-btn.grip.slim:not(:hover, :focus-visible, [aria-expanded='true']) {
+    width: 8px;
+    height: 22px;
+  }
+  /* The pointer finds it before it grows */
+  .h-icon-btn.slim::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+}
+
+/*
+ * Buttons. One base look (a lit white button), plus primary (dark), flat
+ * (a light tint), ghost (no fill until hovered) and danger. Sizes: sm, the
+ * default and lg.
+ */
+.h-btn {
+  position: relative;
+  height: var(--h-control);
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--h-radius-sm);
+  box-shadow: var(--h-shadow-button);
+  background: var(--h-surface-elevated);
+  color: var(--h-text);
+  font-size: var(--h-text-base);
+  font-weight: var(--h-weight-medium);
+  white-space: nowrap;
+  /* A link drawn as a button (opening the mail app) looks like the others */
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition:
+    background var(--h-dur-1) var(--h-ease),
+    box-shadow var(--h-dur-1) var(--h-ease),
+    transform var(--h-dur-1) var(--h-ease);
+}
+.h-btn > svg:first-child:not(:only-child) {
+  margin-left: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-btn:hover:not(:disabled, [aria-disabled='true']) {
+    background: color-mix(in srgb, var(--h-surface-elevated) 94%, var(--h-text));
+  }
+}
+.h-btn:active:not(:disabled, [aria-disabled='true']) {
+  transform: scale(0.97);
+}
+.h-btn.sm {
+  height: var(--h-control-sm);
+  padding: 0 8px;
+  gap: 4px;
+  border-radius: var(--h-radius-xs);
+  font-size: var(--h-text-ui);
+}
+.h-btn.lg {
+  height: var(--h-control-lg);
+  padding: 0 18px;
+  gap: 8px;
+  border-radius: var(--h-radius);
+  font-size: var(--h-text-md);
+}
+.h-btn.primary {
+  background: color-mix(in srgb, var(--h-text) 92%, var(--h-bg));
+  color: var(--h-bg);
+  box-shadow: var(--h-shadow-button-primary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-btn.primary:hover:not(:disabled, [aria-disabled='true']) {
+    background: color-mix(in srgb, var(--h-text) 80%, var(--h-bg));
+  }
+}
+.h-btn.accent {
+  background: var(--h-accent);
+  color: var(--h-accent-fg);
+  box-shadow: var(--h-shadow-button-primary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-btn.accent:hover:not(:disabled, [aria-disabled='true']) {
+    background: color-mix(in srgb, var(--h-accent) 88%, var(--h-text));
+  }
+}
+.h-btn.danger {
+  background: var(--h-danger);
+  color: var(--h-bg);
+  box-shadow: var(--h-shadow-button-primary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-btn.danger:hover:not(:disabled, [aria-disabled='true']) {
+    background: color-mix(in srgb, var(--h-danger) 88%, var(--h-text));
+  }
+}
+.h-btn.flat {
+  box-shadow: none;
+  background: color-mix(in srgb, var(--h-text) 6%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-btn.flat:hover:not(:disabled, [aria-disabled='true']) {
+    background: color-mix(in srgb, var(--h-text) 9%, transparent);
+  }
+}
+.h-btn.ghost {
+  box-shadow: none;
+  background: none;
+  color: var(--h-text-muted);
+}
+.h-btn.ghost[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--h-text) 6%, transparent);
+  color: var(--h-text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-btn.ghost:hover:not(:disabled, [aria-disabled='true']) {
+    background: color-mix(in srgb, var(--h-text) 6%, transparent);
+    color: var(--h-text);
+  }
+}
+/* On a photo: a dark scrim, with text that reads on any picture */
+.h-btn.on-image {
+  box-shadow: none;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--h-on-image);
+  backdrop-filter: blur(6px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-btn.on-image:hover:not(:disabled, [aria-disabled='true']) {
+    background: rgba(0, 0, 0, 0.75);
+  }
+}
+.h-btn.on-image:focus-visible {
+  outline: 2px solid var(--h-on-image);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.h-btn:disabled,
+.h-btn[aria-disabled='true'] {
+  opacity: 0.5;
+}
+/* A busy button keeps its label and gains a spinner after it */
+.h-spinner {
+  flex: none;
+  vertical-align: -2px;
+  animation: h-spin 0.8s linear infinite;
+}
+.h-btn > .h-spinner {
+  margin-right: -2px;
+}
+@keyframes h-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-spinner {
+    animation: none;
+  }
+}
+/* A wait that is usually too short to see (reading the vault, loading a part of
+   the app): its spinner shows only if it is still there after 300ms, so a
+   quick load never flashes one. It keeps its space the whole time */
+.h-wait {
+  animation: h-wait 0s 300ms backwards;
+}
+@keyframes h-wait {
+  from {
+    visibility: hidden;
+  }
+}
+/* Keyboard focus on controls: ring with a gap and a soft halo, kept with the button's own shadow */
+/* Switches, tabs and segments share the button ring. The focused one draws above its neighbours */
+:is(.h-btn, .h-icon-btn, .h-ghost-btn, .h-switch, .h-base-tab, .h-settings-tab, .h-segmented button, .h-rightpanel-tab, .h-linkbtn, .h-toast-action):focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: none;
+  box-shadow: var(--h-focus-ring);
+}
+.h-btn:not(.ghost, .flat):focus-visible,
+.h-icon-btn.raised:focus-visible {
+  box-shadow: var(--h-shadow-button), var(--h-focus-ring);
+}
+/* Cards you can press (a linked mention, a theme, a template) take the same ring,
+   not the plain outline, which left a wide gap around their border */
+:is(.h-backlink, .h-theme-card, .h-gallery-card, .h-sync-choice, .h-base-choice):focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: none;
+  box-shadow: var(--h-focus-ring);
+}
+
+/* A control's label is one line. When space runs short, the text beside it wraps instead.
+   scripts/fit-check.py and scripts/responsive-check.py fail on a label that breaks */
+:is(.h-btn, .h-ghost-btn, .h-badge, .h-segmented button, .h-toast-action, .h-base-tab) {
+  white-space: nowrap;
+}
+
+.h-ghost-btn {
+  height: var(--h-control-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: var(--h-radius-xs);
+  font-size: var(--h-text-ui);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-faint);
+  transition:
+    background var(--h-dur-1) var(--h-ease),
+    color var(--h-dur-1) var(--h-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-ghost-btn:hover {
+    background: color-mix(in srgb, var(--h-text) 6%, transparent);
+    color: var(--h-text);
+  }
+}
+/* About to delete: the second press of a two-step delete */
+.h-ghost-btn.danger {
+  color: var(--h-danger);
+  background: var(--h-danger-bg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-ghost-btn.danger:hover {
+    color: var(--h-danger);
+    background: var(--h-danger-bg);
+  }
+}
+
+/* Fields: same height family as buttons, a quiet border, and the focus halo */
+.h-input {
+  height: var(--h-field);
+  width: 100%;
+  padding: 0 10px;
+  border-radius: var(--h-radius-sm);
+  border: 1px solid var(--h-border-field);
+  background: var(--h-bg);
+  outline: none;
+  transition:
+    border-color var(--h-dur-1) var(--h-ease),
+    box-shadow var(--h-dur-1) var(--h-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-input:hover:not(:focus) {
+    border-color: var(--h-border-control);
+  }
+}
+.h-input:focus-visible,
+.h-input:focus {
+  border-color: var(--h-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--h-focus) 18%, transparent);
+}
+/* A small field, for a toolbar */
+.h-input.sm {
+  height: var(--h-control-sm);
+  padding: 0 8px;
+  border-radius: var(--h-radius-xs);
+  font-size: var(--h-text-ui);
+}
+.h-input[aria-invalid='true'] {
+  border-color: var(--h-danger);
+}
+/* A color well: the field's frame around the platform's color picker */
+.h-input[type='color'] {
+  width: 40px;
+  flex: none;
+  padding: 2px;
+  cursor: pointer;
+}
+.h-input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.h-input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: var(--h-radius-xs);
+}
+.h-input[type='color']::-moz-color-swatch {
+  border: 0;
+  border-radius: var(--h-radius-xs);
+}
+
+/* Selects (Select.tsx): the field look, with the icon set's chevron in the theme's muted text color.
+   The theme supplies it (--h-select-chevron), as it does every color. The open list is a menu (08-menus.css) */
+.h-select {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-right: 28px;
+  font: inherit;
+  font-size: var(--h-text-base);
+  color: var(--h-text);
+  text-align: start;
+  cursor: pointer;
+  background-image: var(--h-select-chevron);
+  background-size: 12px 12px;
+  background-repeat: no-repeat;
+  background-position: calc(100% - 10px) 50%;
+}
+.h-select:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.h-select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-select-value.is-empty {
+  color: var(--h-text-faint);
+}
+
+/* Badges: small labels and counts */
+.h-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: var(--h-radius-xs);
+  background: color-mix(in srgb, var(--h-text) 6%, transparent);
+  color: var(--h-text-muted);
+  font-size: var(--h-text-xs);
+  font-weight: var(--h-weight-medium);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: none;
+}
+.h-badge.caps {
+  font-size: var(--h-text-xs);
+}
+.h-badge.accent {
+  background: var(--h-accent-soft);
+  color: var(--h-accent-text);
+}
+.h-badge.success {
+  background: var(--h-success-bg);
+  color: var(--h-success);
+}
+.h-badge.warning {
+  background: var(--h-warning-bg);
+  color: var(--h-warning);
+}
+.h-badge.danger {
+  background: var(--h-danger-bg);
+  color: var(--h-danger);
+}
+
+kbd {
+  font-family: var(--h-font-ui);
+  font-size: var(--h-text-xs);
+  font-weight: var(--h-weight-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--h-text-faint);
+  border: 1px solid var(--h-border-strong);
+  border-bottom-width: 1.5px;
+  border-radius: var(--h-radius-xs);
+  padding: 0 5px;
+  line-height: 16px;
+  background: var(--h-bg);
+  white-space: nowrap;
+}
+/* A shortcut: one keycap per key (Keys in ui.tsx, keysElement in @hatch/ui-dom), a quiet "+" between them off a Mac */
+.h-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.h-keys kbd {
+  min-width: 18px;
+  text-align: center;
+}
+.h-keys-plus {
+  font-size: var(--h-text-xs);
+  line-height: 16px;
+  color: var(--h-text-faint);
+}
+.h-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/*
+ * Toolbars: a floating bar of buttons (the canvas tools, the toolbar over
+ * selected text, zoom on the graph). Whoever shows one places it. sm is the
+ * tight one, for small icon buttons.
+ */
+.h-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--h-radius-lg);
+  background: var(--h-surface-elevated);
+  border: 1px solid var(--h-border);
+  box-shadow: var(--h-shadow-md);
+}
+.h-toolbar[hidden] {
+  display: none;
+}
+.h-toolbar.sm {
+  padding: 2px;
+  border-radius: var(--h-radius-sm);
+}
+.h-toolbar-sep {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: var(--h-border);
+}
+/* Text in a toolbar keeps clear of its edge */
+.h-toolbar .h-linkbtn {
+  margin: 0 6px;
+}
+
+/* Rows that do something when pressed: a heading in the outline, a tag, a linked note. Each list lays out its own */
+.h-row {
+  text-align: left;
+  border-radius: var(--h-radius-sm);
+  transition:
+    background var(--h-dur-1) var(--h-ease),
+    color var(--h-dur-1) var(--h-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-row:hover {
+    background: var(--h-surface-hover);
+  }
+}
+.h-row:focus-visible {
+  outline: 2px solid var(--h-focus);
+  outline-offset: -2px;
+}
+
+/* A row that opens in place (Disclosure): a quiet line with a chevron that turns, the rest under it */
+.h-disclosure {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.h-disclosure-head {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  min-height: 24px;
+  margin-left: -4px;
+  padding: 2px 6px 2px 4px;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+.h-disclosure-head > svg {
+  flex: none;
+  color: var(--h-text-faint);
+}
+.h-disclosure-summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-disclosure-head .h-disclosure-chevron {
+  transition: transform var(--h-dur-1) var(--h-ease);
+}
+.h-disclosure-head[aria-expanded='true'] .h-disclosure-chevron {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-disclosure-head .h-disclosure-chevron {
+    transition: none;
+  }
+}
+.h-disclosure-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 2px 0 2px 6px;
+  padding-left: 13px;
+  border-left: 1px solid var(--h-border);
+  min-width: 0;
+}
+
+/* Color swatches: a round color to pick. --sw is the color */
+.h-swatch {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0 2px;
+  border-radius: 50%;
+  border: 2px solid var(--h-surface-elevated);
+  box-shadow: 0 0 0 1px var(--h-border-strong);
+  background: var(--sw);
+  transition: box-shadow var(--h-dur-1) var(--h-ease);
+}
+.h-swatch[aria-pressed='true'] {
+  box-shadow: 0 0 0 1.5px var(--h-text-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-swatch:hover {
+    box-shadow: 0 0 0 1.5px var(--h-text-muted);
+  }
+}
+.h-swatch[data-color='none'] {
+  background: linear-gradient(135deg, transparent 45%, var(--h-danger) 45% 55%, transparent 55%), var(--h-surface-elevated);
+}
+.h-swatch:focus-visible {
+  outline: none;
+  box-shadow: var(--h-focus-ring);
+}
+
+/* The chosen segment is the one that takes focus: its ring wins over its own lit edge */
+.h-segmented button[aria-checked='true']:focus-visible {
+  box-shadow: var(--h-focus-ring);
+}
+
+/* Switch and segmented control: shared controls, here with the others so apps built on Hatch get them from controls.css */
+.h-switch {
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--h-border-control);
+  position: relative;
+  transition: background var(--h-dur-2) var(--h-ease);
+}
+.h-switch-thumb {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--h-bg);
+  transition: transform var(--h-dur-2) var(--h-ease);
+}
+.h-switch[aria-checked='true'] {
+  background: var(--h-accent);
+}
+.h-switch[aria-checked='true'] .h-switch-thumb {
+  transform: translateX(14px);
+}
+
+.h-segmented {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--h-radius-sm);
+  background: var(--h-surface);
+  border: 1px solid var(--h-border);
+}
+.h-segmented button {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--h-radius-xs);
+  font-size: var(--h-text-ui);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-segmented button:hover {
+    color: var(--h-text);
+  }
+}
+.h-segmented button {
+  transition:
+    color var(--h-dur-1) var(--h-ease),
+    background var(--h-dur-1) var(--h-ease);
+}
+.h-segmented button:active {
+  transform: scale(0.97);
+}
+.h-segmented button[aria-checked='true'] {
+  --h-segmented-edge: var(--h-border-strong);
+  background: var(--h-surface-elevated);
+  color: var(--h-text);
+  box-shadow:
+    var(--h-shadow),
+    inset 0 0 0 1px var(--h-segmented-edge);
+}
+/* In dark themes the raised surface is nearly the track's color, so the chosen part takes the active fill and a clearer edge.
+   Keyed on the theme's appearance like the button shadows in base.css, not light-dark(), which Safari before 17.5 drops */
+[data-appearance='dark'] .h-segmented button[aria-checked='true'] {
+  --h-segmented-edge: var(--h-border-strong-hc);
+  background: var(--h-surface-active);
+}

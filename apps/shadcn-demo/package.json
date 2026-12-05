@@ -1,0 +1,32 @@
+{
+  "name": "@hatch/shadcn-demo",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "tsx ../../scripts/build-editor-package.ts",
+    "dev": "vite --port 5185",
+    "prebuild": "tsx ../../scripts/build-editor-package.ts",
+    "build": "vite build",
+    "preview": "vite preview",
+    "agent-demo": "tsx src/agent/server.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "4.0.113",
+    "@hatch/ai-sdk": "workspace:*",
+    "@hatch/react": "workspace:*",
+    "@hatch/registry": "workspace:*",
+    "@hatch/team-model": "workspace:*",
+    "@hatch/vault": "workspace:*",
+    "ai": "7.0.188",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@vitejs/plugin-react": "~6.3.0",
+    "tailwindcss": "^4.1.0",
+    "vite": "~8.4.0"
+  },
+  "description": "A shadcn app with Hatch's registry items installed: board, chat, search, editor and grid on one vault."
+}

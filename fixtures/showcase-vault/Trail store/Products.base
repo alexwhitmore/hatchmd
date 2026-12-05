@@ -1,0 +1,18 @@
+filters:
+  and:
+    - file.inFolder("Trail store")
+    - file.ext == "md"
+properties:
+  file.name:
+    displayName: Product
+views:
+  - type: table
+    name: Table
+    order:
+      - file.name
+      - note.Category
+      - note.Price
+      - note.In stock
+      - note.Rating
+      - note.Launched
+      - note.Supplier

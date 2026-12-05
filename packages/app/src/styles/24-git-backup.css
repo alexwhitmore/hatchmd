@@ -1,0 +1,149 @@
+/* -- git backup ------------------------------------------------------------- */
+.h-gitbackup {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.h-gitbackup-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.h-gitbackup-status {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--h-radius);
+  border: 1px solid var(--h-border);
+  background: var(--h-bg-subtle);
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+.h-gitbackup-status strong {
+  color: var(--h-text);
+  font-size: var(--h-text-base);
+}
+.h-gitbackup-status.is-error {
+  border-color: color-mix(in srgb, var(--h-danger) 40%, var(--h-border));
+}
+.h-gitbackup-status.is-error strong {
+  color: var(--h-danger);
+}
+.h-history {
+  padding: 4px 8px 16px;
+}
+.h-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.h-history-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--h-radius-sm);
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--h-text);
+  cursor: pointer;
+}
+.h-history-item[aria-expanded='true'] {
+  background: var(--h-surface-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-history-item:hover {
+    background: var(--h-surface-hover);
+  }
+}
+.h-history-item:focus-visible {
+  outline: 2px solid var(--h-focus);
+  outline-offset: -2px;
+}
+.h-history-when {
+  font-size: var(--h-text-ui);
+  font-weight: var(--h-weight-medium);
+}
+.h-history-what {
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+.h-history-open {
+  padding: 6px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+/* Read by screen readers only (the diff's "Added: " labels). Here, so apps on controls.css get it too */
+.h-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Positioned, so the screen reader labels in it ("Added: ") stay inside its scroll box. Without it they
+   hang below it at full length and stretch whatever scrolls around it (the chat ran on into empty room) */
+.h-diff {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  max-height: 340px;
+  overflow: auto;
+  padding: 8px 0;
+  border-radius: var(--h-radius-sm);
+  border: 1px solid var(--h-border);
+  background: var(--h-bg-subtle);
+  font: var(--h-text-sm)/1.55 var(--h-font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.h-diff > span {
+  display: block;
+  /* Hanging indent: wrapped lines line up with the text after the sign */
+  padding: 0 10px 0 20px;
+  text-indent: -14px;
+}
+.h-diff-sign {
+  display: inline-block;
+  width: 14px;
+  text-indent: 0;
+  color: var(--h-text-faint);
+  user-select: none;
+}
+.h-diff-add {
+  background: color-mix(in srgb, var(--h-success) 14%, transparent);
+}
+.h-diff-del {
+  background: color-mix(in srgb, var(--h-danger) 12%, transparent);
+}
+.h-diff-fold {
+  color: var(--h-text-faint);
+  font-style: italic;
+  padding-left: 20px !important;
+  text-indent: 0;
+}
+@media (max-width: 760px) {
+  .h-gitbackup-row {
+    grid-template-columns: 1fr;
+  }
+}
+.h-diff-word {
+  color: inherit;
+  border-radius: var(--h-radius-xs);
+}
+.h-diff-add .h-diff-word {
+  background: color-mix(in srgb, var(--h-success) 35%, transparent);
+}
+.h-diff-del .h-diff-word {
+  background: color-mix(in srgb, var(--h-danger) 32%, transparent);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--h-danger) 60%, transparent);
+}

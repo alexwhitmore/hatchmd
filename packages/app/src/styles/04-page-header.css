@@ -1,0 +1,142 @@
+/* Page header: icon, cover and controls */
+.h-page-header {
+  position: relative;
+  min-height: 28px;
+  margin-bottom: 12px;
+}
+.h-page-header.has-icon {
+  min-height: 0;
+}
+.h-page-icon {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  font-size: 60px;
+  border-radius: var(--h-radius-lg);
+  margin: 0 0 8px -6px;
+  transition: background var(--h-dur-1) var(--h-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-page-icon:hover {
+    background: var(--h-surface-hover);
+  }
+}
+.h-page-header.has-cover .h-page-icon {
+  margin-top: -40px;
+  position: relative;
+}
+.h-page-header.has-cover:not(.has-icon) {
+  padding-top: 16px;
+}
+.h-page-header.has-icon .h-header-controls {
+  position: absolute;
+  left: 80px;
+  bottom: 20px;
+  margin-left: 0;
+}
+.h-page-header.has-cover.has-icon .h-header-controls {
+  bottom: 12px;
+}
+.h-header-controls {
+  display: flex;
+  gap: 4px;
+  margin-left: -8px;
+  opacity: 0;
+  transition: opacity var(--h-dur-2) var(--h-ease);
+}
+.h-page-header:hover .h-header-controls,
+.h-header-controls:focus-within,
+.h-page:has(.h-editor-host:hover) .h-header-controls {
+  opacity: 1;
+}
+.h-page:has(.h-editor:focus) .h-header-controls:not(:focus-within) {
+  opacity: 0;
+}
+/* A touch screen has no hover to reveal them (a tablet is wider than the phone layout), so they
+   stay in sight, like Add a property, and still step aside while writing. The cover's own
+   buttons (Change, Reposition, Remove) too */
+@media (hover: none), (pointer: coarse) {
+  .h-header-controls,
+  .h-cover-actions {
+    opacity: 1;
+  }
+}
+
+.h-cover {
+  position: relative;
+  height: clamp(160px, 28vh, 280px);
+  background: var(--h-surface);
+  overflow: hidden;
+}
+.h-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+}
+.h-cover.repositioning {
+  cursor: ns-resize;
+}
+.h-cover-actions,
+.h-cover-hint {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  opacity: 0;
+  transition: opacity var(--h-dur-2) var(--h-ease);
+}
+.h-cover:hover .h-cover-actions,
+.h-cover-actions:focus-within,
+.h-cover-hint {
+  opacity: 1;
+}
+.h-cover-hint {
+  left: 50%;
+  right: auto;
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--h-on-image);
+  padding: 6px 6px 6px 14px;
+  border-radius: var(--h-radius);
+  font-size: var(--h-text-ui);
+  gap: 8px;
+}
+.h-cover-hint .h-btn.on-image {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* A locked note: a quiet "Locked" in the top bar unlocks it, and nothing in the note offers to change it */
+.h-locked {
+  color: var(--h-text-muted);
+  gap: 5px;
+}
+/* Typing into a locked note: the button answers with one blink */
+.h-locked.nudge {
+  animation: h-locked-nudge var(--h-dur-3) var(--h-ease);
+}
+@keyframes h-locked-nudge {
+  40% {
+    background: var(--h-surface-active);
+    color: var(--h-text);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-locked.nudge {
+    animation: none;
+    background: var(--h-surface-active);
+    color: var(--h-text);
+  }
+}
+.h-note.is-locked :is(.h-image-handle, .h-image-tools, .h-table-tools) {
+  display: none;
+}
+.h-note.is-locked .h-check {
+  cursor: default;
+}

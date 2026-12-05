@@ -1,0 +1,527 @@
+/* -- agent sessions (desktop) ------------------------------------------------------------
+ * The board reuses the folder board's columns and cards (26-board.css), so the
+ * two look like one thing. What's here is what sessions add to them.
+ */
+/* A quiet line above the board: a choice to make, or something to know */
+.h-sessions-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 24px 12px;
+  padding: 8px 12px;
+  border-radius: var(--h-radius);
+  background: var(--h-bg-subtle);
+  border: 1px solid var(--h-border);
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+.h-sessions-note > svg {
+  flex: none;
+  color: var(--h-text-faint);
+}
+.h-sessions-note > span {
+  flex: 1;
+  min-width: 200px;
+}
+.h-session-head .h-sessions-note {
+  margin: 12px 0 0;
+}
+
+/* -- board cards -- */
+.h-board-card.h-sessions-card {
+  width: 100%;
+  padding-right: 12px;
+  text-align: left;
+  gap: 3px;
+}
+.h-sessions-reason {
+  font-size: var(--h-text-ui);
+  color: var(--h-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.h-sessions-reason.is-needs {
+  color: var(--h-warning);
+  font-weight: var(--h-weight-medium);
+}
+.h-sessions-clash {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: var(--h-text-ui);
+  color: var(--h-warning);
+  overflow-wrap: anywhere;
+}
+.h-sessions-clash > svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* -- every session, and corrections -- */
+.h-sessions-all {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 24px 32px;
+}
+.h-sessions-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.h-board-filter.h-sessions-search {
+  flex: 1;
+  min-width: 200px;
+  max-width: 420px;
+}
+.h-sessions-filters .h-input {
+  height: var(--h-control);
+  font-size: var(--h-text-ui);
+}
+.h-sessions-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.h-sessions-row {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--h-radius-sm);
+  text-align: left;
+  transition: background var(--h-dur-1) var(--h-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-sessions-row:hover {
+    background: var(--h-surface-hover);
+  }
+}
+.h-sessions-row:focus-visible {
+  outline: none;
+  box-shadow: var(--h-focus-ring);
+}
+.h-sessions-row-title {
+  font-size: var(--h-text-base);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text);
+  overflow-wrap: anywhere;
+}
+.h-sessions-row-meta,
+.h-session-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.h-sessions-row-meta > span,
+.h-session-meta > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.h-sessions-added {
+  color: var(--h-success);
+}
+.h-sessions-removed {
+  color: var(--h-danger);
+}
+.h-sessions-elsewhere {
+  display: grid;
+  gap: 12px;
+  margin: 8px 24px 0;
+  max-width: 60ch;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+.h-sessions-elsewhere p {
+  margin: 0;
+}
+.h-sessions-empty {
+  margin: 24px 0;
+  max-width: 52ch;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-faint);
+}
+.h-sessions-more {
+  align-self: flex-start;
+  margin: 12px 0;
+}
+
+/* -- one session -- */
+.h-session {
+  overflow-y: auto;
+  padding: 24px 24px 48px;
+}
+.h-session-head {
+  max-width: 1040px;
+  width: 100%;
+  margin: 0 auto 20px;
+}
+.h-session-head h1 {
+  margin: 0 0 6px;
+  font-size: var(--h-text-xl);
+  font-weight: var(--h-weight-medium);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.h-session-head .h-row-actions {
+  margin-top: 14px;
+}
+.h-session-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 32px;
+  max-width: 1040px;
+  width: 100%;
+  margin: 0 auto;
+}
+.h-session-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  font-size: var(--h-text-base);
+}
+.h-session-user {
+  max-width: 100%;
+}
+.h-session-stopped {
+  margin: 0;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-faint);
+}
+.h-session-step .h-chat-tool-label {
+  font-family: var(--h-font-mono);
+  font-size: var(--h-text-sm);
+  overflow-wrap: anywhere;
+}
+.h-session-side {
+  min-width: 0;
+}
+.h-session-side .h-settings-section:first-child {
+  margin-top: 0;
+}
+.h-session-files {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--h-text-ui);
+  font-variant-numeric: tabular-nums;
+}
+.h-session-files li {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.h-session-file {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--h-font-mono);
+  font-size: var(--h-text-sm);
+  color: var(--h-text-muted);
+}
+
+/* -- corrections -- */
+.h-sessions-rules {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 0 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--h-border);
+}
+.h-sessions-rules h2 {
+  margin: 0 0 2px;
+  font-size: var(--h-text-base);
+  font-weight: var(--h-weight-medium);
+}
+.h-sessions-rules p {
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+.h-sessions-add {
+  margin: 12px 0 4px;
+}
+.h-sessions-look {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  max-width: 760px;
+}
+.h-sessions-look p {
+  margin: 0;
+  max-width: 52ch;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+.h-corrections {
+  gap: 12px;
+  max-width: 760px;
+}
+.h-correction {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--h-radius);
+  border: 1px solid var(--h-border);
+  background: var(--h-surface-elevated);
+}
+.h-correction-said {
+  margin: 0;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-faint);
+}
+.h-input.h-correction-rule {
+  min-height: 0;
+  resize: vertical;
+  font-family: inherit;
+  line-height: 1.5;
+}
+.h-correction-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 6px;
+  margin-left: -6px;
+  border-radius: var(--h-radius-sm);
+  text-align: left;
+  font-size: var(--h-text-ui);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-correction-quote:hover {
+    background: var(--h-surface-hover);
+  }
+}
+.h-correction-text {
+  color: var(--h-text);
+  overflow-wrap: anywhere;
+}
+.h-correction-from {
+  color: var(--h-text-faint);
+}
+.h-correction-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.h-correction-buttons {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* -- setup, and previews of what changes outside Hatch --
+ * Title and buttons stay put while the middle scrolls */
+.h-dialog.h-sessions-dialog {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+}
+.h-dialog.h-sessions-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.h-sessions-dialog .h-dialog-title {
+  padding-bottom: 12px;
+}
+.h-sessions-dialog-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 20px;
+}
+.h-sessions-dialog-body:focus-visible {
+  outline-offset: -2px;
+}
+.h-sessions-dialog-body > .h-settings-section:first-child {
+  margin-top: 16px;
+}
+.h-sessions-dialog .h-confirm-actions {
+  margin-top: 0;
+}
+.h-sessions-preview-file {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.h-sessions-preview-file h3 {
+  margin: 0;
+  font-family: var(--h-font-mono);
+  font-size: var(--h-text-sm);
+  font-weight: var(--h-weight-regular);
+  color: var(--h-text-muted);
+  overflow-wrap: anywhere;
+}
+.h-sessions-preview-file .h-diff {
+  max-height: 280px;
+  overflow: auto;
+}
+
+@media (max-width: 760px) {
+  .h-sessions-note {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+  .h-sessions-all,
+  .h-session {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .h-session-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .h-board-filter.h-sessions-search {
+    max-width: none;
+  }
+}
+/* Corrections: the Claude Code check, and how added rules are doing */
+.h-sessions-check {
+  max-width: 760px;
+  margin-bottom: 16px;
+}
+.h-correction-check {
+  margin: 0;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+.h-corrections-doubted {
+  max-width: 760px;
+  margin-top: 16px;
+}
+.h-sessions-followups {
+  max-width: 760px;
+  margin-top: 24px;
+}
+.h-followup {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--h-border);
+}
+.h-followup-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.h-followup-rule {
+  font-size: var(--h-text-base);
+  overflow-wrap: anywhere;
+}
+.h-followup-meta {
+  font-size: var(--h-text-ui);
+  color: var(--h-text-faint);
+}
+.h-followup.is-again .h-followup-meta {
+  color: var(--h-text-muted);
+}
+
+/* Usage: the week in numbers, then by tool, then files changed again */
+.h-usage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--h-space-4);
+  max-width: 960px;
+}
+.h-usage-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--h-space-3);
+  margin: 0;
+}
+.h-usage-totals .h-usage-note {
+  font-size: var(--h-text-sm);
+  font-weight: var(--h-weight-regular);
+  color: var(--h-text-muted);
+}
+.h-usage-table th:first-child {
+  width: 24%;
+}
+/* On a phone the table scrolls inside its box, never the page */
+.h-usage-scroll {
+  overflow-x: auto;
+}
+.h-usage-table {
+  min-width: 720px;
+}
+.h-usage-context {
+  table-layout: auto;
+}
+.h-stats-forms .h-usage-fix {
+  text-align: left;
+  white-space: normal;
+  padding-block: 6px;
+  height: auto;
+}
+.h-usage-long .h-followup {
+  align-items: center;
+}
+.h-usage-table th,
+.h-usage-table td {
+  white-space: nowrap;
+}
+
+/* From peer reviews: like corrections, but the findings aren't links */
+.h-sessions-reviews {
+  max-width: 760px;
+  margin-top: 24px;
+}
+.h-sessions-reviews .h-help {
+  margin: 0 0 8px;
+}
+.h-review-finding {
+  cursor: default;
+}
+
+/* The strongest fix for a correction: block it, a check, or a rule */
+.h-correction-level {
+  margin: 0;
+  font-size: var(--h-text-sm);
+  color: var(--h-text-muted);
+}
+.h-correction-level strong {
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text);
+}
+.h-correction-level {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.h-correction-level p {
+  margin: 0;
+  flex: 1 1 260px;
+}
+code.h-followup-rule {
+  font-family: var(--h-font-mono);
+  font-size: var(--h-text-sm);
+}

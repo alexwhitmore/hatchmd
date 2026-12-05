@@ -1,0 +1,181 @@
+# @hatchmd/editor
+
+A rich text editor whose content is Markdown. You give it Markdown, people write in it like a notes app, and you get Markdown back. Blocks nobody changed come back byte for byte.
+
+It comes with its interface: a toolbar over selected text, a `/` menu for inserting blocks, block handles to drag and duplicate, table tools, task lists, callouts, math, diagrams and code highlighting. It's built on ProseMirror.
+
+> For agents setting this up: pick one of the three setups below, copy it, and you're done. No CSS import is needed. The editor puts its own styles in the page. Content is always a Markdown **string**. There's no JSON or HTML step.
+
+## Install
+
+```sh
+npm install @hatchmd/editor
+```
+
+## Setup 1: React (Vite, Next.js, Remix)
+
+```tsx
+'use client' // Next.js App Router only
+import { useState } from 'react'
+import { HatchEditor } from '@hatchmd/editor/react'
+
+export function NoteEditor() {
+  const [markdown, setMarkdown] = useState('# Hello\n\nStart writing.\n')
+  return <HatchEditor value={markdown} onChange={setMarkdown} placeholder="Write something…" />
+}
+```
+
+- `value` + `onChange` keeps it in your state. Use `defaultValue` instead if you only need to read changes.
+- It renders an empty `<div>` on the server and starts in the browser, so server rendering is safe.
+- `editorRef` gives you the running `Editor` for commands: `editorRef.current?.commands.toggleBold()`.
+- `editable`, `placeholder` and every callback can change at any time. `extensions` is read once, when the editor starts.
+
+## Setup 2: any page, one HTML tag
+
+```html
+<script type="module">
+  import '@hatchmd/editor/element'
+</script>
+
+<form method="post" action="/save">
+  <hatch-editor name="body" placeholder="Write something…">
+    <script type="text/markdown">
+      # Hello
+
+      Start writing.
+    </script>
+  </hatch-editor>
+  <button>Save</button>
+</form>
+```
+
+- It's a form field: the form posts the Markdown under `name`. A form reset puts back the starting text.
+- `el.value` reads or sets the Markdown. It fires `input` on every change and `change` when it loses focus after one, like a `<textarea>`.
+- The starting text is the `value` attribute, or a `<script type="text/markdown">` inside the tag (use this when the text has `<` or `&`), or the tag's own text. The common indent is removed.
+- Attributes: `name`, `placeholder`, `readonly`, `core` (core blocks only: no components, math, diagrams or `/` menu), `unstyled` (bring your own CSS). Changing `placeholder` or `readonly` keeps the caret and undo. A disabled `<fieldset>` around it makes it read-only.
+- Works the same in Vue, Svelte, Angular and Astro. With Vue, tell the compiler it's a custom element (`compilerOptions.isCustomElement: (tag) => tag === 'hatch-editor'`).
+
+## Setup 3: plain JavaScript
+
+```ts
+import { createEditor, hatchKit } from '@hatchmd/editor'
+
+const editor = createEditor({
+  mount: document.querySelector('#editor')!,
+  content: '# Hello\n',
+  extensions: hatchKit(), // components, math, diagrams and the / menu. Leave out for the core set
+  placeholder: 'Write something…',
+  onChange: (ed) => save(ed.getMarkdown()),
+})
+```
+
+## Saving
+
+The editor never saves on its own. Recipes:
+
+```ts
+// To the browser, as you type
+onChange: (ed) => localStorage.setItem('note', ed.getMarkdown())
+
+// To your server, at most once a second
+let timer: ReturnType<typeof setTimeout> | undefined
+onChange: (ed) => {
+  clearTimeout(timer)
+  timer = setTimeout(() => fetch('/api/note', { method: 'PUT', body: ed.getMarkdown() }), 1000)
+}
+```
+
+Store the string as is, for example in a `.md` file or a `text` column. Reading it back and saving it again without edits gives the same bytes.
+
+## Pictures and files
+
+Pasted or dropped files go to `onFiles`. Upload them and return the Markdown link for each. Without `onFiles`, pasted files are ignored.
+
+```ts
+onFiles: async (files) =>
+  Promise.all(files.map(async (file) => {
+    const res = await fetch('/api/upload', { method: 'POST', body: file })
+    const { url } = await res.json()
+    return { src: url, alt: file.name }
+  })),
+```
+
+`resolveAsset(src)` turns a stored `src` into a URL to show, for files kept somewhere private.
+
+## The Editor
+
+`createEditor` (and `editorRef` / `el.editor`) gives an `Editor`:
+
+| Member | What it does |
+|---|---|
+| `getMarkdown()` | The note as Markdown, frontmatter included |
+| `setMarkdown(md, { keepHistory? })` | Replace the note. Undo history resets unless `keepHistory` |
+| `insertMarkdown(md)` | Insert Markdown at the caret, as blocks |
+| `getFrontmatter()` / `setFrontmatter(raw)` | The `---` block at the top, kept as written |
+| `commands.*` | `toggleBold`, `toggleItalic`, `toggleCode`, `toggleStrike`, `toggleHighlight`, `setLink(href)`, `setHeading(level)`, `setParagraph`, `toggleBulletList`, `toggleOrderedList`, `toggleTask`, `addRowAfter`, `addColumnAfter`, `deleteRow`, `deleteColumn`, `deleteTable`, `moveBlock(-1 | 1)`, `duplicateBlock`, `deleteBlock`, `foldAll`, `unfoldAll`. Each returns whether it applied |
+| `isActive(name, attrs?)` | Whether a mark or block is active at the caret, for your own toolbar |
+| `focus('start' \| 'end')` | Move focus into the editor |
+| `destroy()` | Remove it and free its listeners |
+| `view`, `schema` | The ProseMirror view and schema, for anything else |
+
+Options besides `mount` and `content`: `extensions`, `editable`, `placeholder`, `onChange`, `onSelectionChange`, `onFiles`, `resolveAsset`, `styles` (set `false` to bring your own CSS), and the link options below.
+
+## Links between notes
+
+`[[Note name]]` links work when you pass `linkCandidates` (what `[[` suggests), `linkExists` (unknown links show dimmed) and `onOpenLink(target)`.
+
+Typing `@` suggests dates, then the same candidates. Mark a candidate `person: true` and it's listed first after `@` (with a person icon) and after the notes after `[[`. The menus stay inside the scroll area around the editor; for a small editor that scrolls in its own box (a message box), put `data-menus-over` on that box and they open over the page instead.
+
+## Ask AI on selected text
+
+Pass `ai` and the toolbar over selected text gets an Ask AI button. The person picks or types what to change, `rewrite` streams the new text back as Markdown, and it waits under the field until they press Replace or Insert below (one Undo step). Throw an `Error` with a plain sentence to show why it failed. `enabled` is checked each time the toolbar shows.
+
+```ts
+ai: {
+  async *rewrite({ instruction, text, before, after }, signal) {
+    const res = await fetch('/api/rewrite', { method: 'POST', body: JSON.stringify({ instruction, text, before, after }), signal })
+    if (!res.ok) throw new Error('Could not reach the AI. Try again.')
+    yield await res.text()
+  },
+},
+```
+
+## Markdown it reads and writes
+
+CommonMark and GitHub Flavored Markdown (tables, task lists, strikethrough), plus Obsidian's syntax: `[[links]]`, `![[embeds]]`, `> [!note]` callouts, `==highlights==`, `^block-ids`, `$math$` and `$$math$$`, ```` ```mermaid ```` diagrams and YAML frontmatter. Anything it doesn't know is kept as written.
+
+## Styling
+
+Everything is drawn from CSS variables named `--h-*`. Every rule is scoped to the editor's own classes, so nothing else on your page changes, and a reset like Tailwind's preflight doesn't flatten the note. It's light by default. Put `class="dark"` or `data-theme="dark"` on an ancestor for dark, or `data-theme="system"` to follow the system setting. Restyle by overriding variables, or with rules that name `.h-editor`:
+
+```css
+.my-editor {
+  --h-font-text: Georgia, serif;
+  --h-accent: #0a7;
+}
+```
+
+To ship the CSS yourself (no flash before scripts run, or a strict Content Security Policy), pass `styles: false` (or `unstyled` on the tag) and link `@hatchmd/editor/style.css`. It's also split into `theme.css`, `ui.css` and `editor.css`.
+
+## Your own extensions
+
+```ts
+import { defineExtension } from '@hatchmd/editor'
+import { toggleMark } from 'prosemirror-commands'
+
+const Underline = defineExtension({
+  name: 'underline',
+  marks: { underline: { parseDOM: [{ tag: 'u' }], toDOM: () => ['u', 0] } },
+  keymap: ({ schema }) => ({ 'Mod-u': toggleMark(schema.marks.underline!) }),
+  commands: ({ schema }) => ({ toggleUnderline: () => toggleMark(schema.marks.underline!) }),
+})
+
+const editor = createEditor({ mount, content, extensions: [...hatchKit(), Underline] })
+editor.commands.toggleUnderline() // typed
+```
+
+An extension can add nodes, marks, input rules, keymaps, ProseMirror plugins, node views and commands. The built-in blocks use the same API.
+
+## Editing together
+
+`startCollab`, `sendable`, `receive` and `setRemoteCursors` connect the editor to a server that puts steps in order (ProseMirror's collab protocol). You bring the transport.

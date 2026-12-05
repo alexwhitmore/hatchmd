@@ -1,0 +1,245 @@
+/*
+ * Presenting a note as slides. The slide itself is drawn by SLIDES_CSS in
+ * @hatch/publish, shared with published sites. This is the room around it:
+ * the whole window, the slide as large as fits, speaker notes under it when
+ * they're open, and the controls floating at the bottom.
+ */
+.h-dialog.h-present {
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--h-bg);
+  box-shadow: none;
+  outline: none;
+}
+.h-dialog.h-present[open] {
+  animation: h-present-in var(--h-dur-2) var(--h-ease);
+}
+@keyframes h-present-in {
+  from {
+    opacity: 0;
+  }
+}
+.h-dialog.h-present::backdrop {
+  background: var(--h-bg);
+}
+.h-present-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+/* The slide is as large as the room allows, at 16:9 */
+.h-present-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px 24px 72px;
+  container-type: size;
+}
+.h-present-stage .hs-slide {
+  width: min(100cqw, 100cqh * 16 / 9);
+  user-select: text;
+}
+.h-present-frame.with-notes .h-present-stage {
+  padding-bottom: 16px;
+}
+.h-present-frame.with-notes .h-present-stage .hs-slide {
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius-lg);
+}
+.h-present-notes {
+  flex: 0 0 auto;
+  max-height: 30vh;
+  overflow-y: auto;
+  margin: 0 auto;
+  width: min(880px, 100% - 48px);
+  padding: 12px 16px 72px;
+  border-top: 1px solid var(--h-border);
+  color: var(--h-text);
+  font-size: var(--h-text-md);
+  line-height: 1.55;
+}
+.h-present-notes-body > :first-child {
+  margin-top: 0;
+}
+.h-present-notes-body > :last-child {
+  margin-bottom: 0;
+}
+.h-present-notes-body :is(ul, ol) {
+  padding-left: 1.3em;
+}
+.h-present-notes-empty {
+  margin: 0;
+  color: var(--h-text-muted);
+}
+.h-present-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  transform: translateX(-50%);
+  transition: opacity var(--h-dur-2) var(--h-ease);
+}
+/* The controls step back while the pointer rests, and come back when it moves or focus is on them */
+.h-present-frame.is-idle .h-present-bar:not(:focus-within) {
+  opacity: 0;
+}
+.h-btn.h-present-count {
+  min-width: 56px;
+  justify-content: center;
+  color: var(--h-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* Every slide at once, to jump to one. It covers the slide and leaves the controls on top */
+.h-present-overview {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 32px 24px 88px;
+  background: var(--h-bg);
+  animation: h-present-in var(--h-dur-1) var(--h-ease);
+}
+
+/*
+ * Slide thumbnails, in the overview and the Slides panel. The picture is a
+ * real slide drawn small (its sizes follow its width), with a button over it.
+ */
+.h-slide-thumbs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.h-slide-thumbs.is-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+.h-slide-thumbs-pic {
+  position: relative;
+}
+.h-slide-thumbs-item .hs-slide {
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius-md);
+  pointer-events: none;
+}
+.h-slide-thumb {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--h-radius-md);
+  background: none;
+  cursor: pointer;
+}
+.h-slide-thumbs-item .hs-slide {
+  transition: border-color var(--h-dur-1) var(--h-ease);
+}
+.h-slide-thumbs-pic:hover .hs-slide {
+  border-color: var(--h-border-strong);
+}
+.h-slide-thumbs-item:has(.h-slide-thumb[aria-current='true']) .hs-slide {
+  outline: 2px solid var(--h-accent);
+  outline-offset: -1px;
+}
+.h-slide-thumb:focus-visible {
+  outline: 2px solid var(--h-focus);
+  outline-offset: 3px;
+}
+/* The number goes under the picture, so it never covers what's on the slide */
+.h-slide-thumb-n {
+  display: block;
+  padding-top: 4px;
+  color: var(--h-text-muted);
+  font-size: var(--h-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.h-slide-thumbs-item:has(.h-slide-thumb[aria-current='true']) .h-slide-thumb-n {
+  color: var(--h-text);
+}
+@media (max-width: 640px) {
+  .h-present-stage {
+    padding: 12px 12px 72px;
+  }
+  .h-present-overview {
+    padding: 16px 12px 80px;
+  }
+  .h-slide-thumbs.is-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+  }
+  .h-present-notes {
+    width: 100%;
+    max-height: 40vh;
+  }
+}
+.h-present-turn {
+  display: none;
+}
+/* A phone held upright: the slide stays 16:9 (it's what the audience sees), with a nudge to turn the phone */
+@media (max-width: 640px) and (orientation: portrait) {
+  .h-present-stage {
+    align-content: center;
+    gap: 16px;
+  }
+  .h-present-turn {
+    display: block;
+    margin: 0;
+    color: var(--h-text-muted);
+    font-size: var(--h-text-ui);
+    text-align: center;
+  }
+  .h-present-frame.with-notes .h-present-turn {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-dialog.h-present[open] {
+    animation: none;
+  }
+  .h-present-bar,
+  .h-slide-thumbs-item .hs-slide {
+    transition: none;
+  }
+  .h-present-overview {
+    animation: none;
+  }
+}
+
+/* The Slides panel beside a note */
+.h-slides-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.h-slides-panel-count {
+  color: var(--h-text-muted);
+  font-size: var(--h-text-ui);
+}
+.h-panel-empty > p {
+  margin: 0 0 4px;
+}
+
+/* A slide that holds more than fits, even with its text as small as it goes */
+.h-slide-overfull {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  color: var(--h-warning);
+  font-size: var(--h-text-xs);
+}

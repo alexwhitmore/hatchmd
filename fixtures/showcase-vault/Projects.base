@@ -1,0 +1,42 @@
+filters:
+  and:
+    - file.inFolder("Projects")
+    - file.hasProperty("status")
+properties:
+  note.status:
+    displayName: Status
+  note.priority:
+    displayName: Priority
+  note.owner:
+    displayName: Owner
+  note.due:
+    displayName: Due
+  formula.days_left:
+    displayName: Days left
+formulas:
+  days_left: if(status == "done", "", (date(due) - today()).days)
+views:
+  - type: table
+    name: All projects
+    order:
+      - file.name
+      - status
+      - priority
+      - owner
+      - due
+      - formula.days_left
+    sort:
+      - property: due
+        direction: ASC
+  - type: board
+    name: Board
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - file.name
+      - owner
+      - due
+  - type: calendar
+    name: Due dates
+    date: note.due

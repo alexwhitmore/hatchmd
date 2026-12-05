@@ -1,0 +1,82 @@
+# Hatch on one machine: the server and Caddy in front of it.
+# Copy deploy/.env.example to deploy/.env, fill it in, then from the repo root:
+#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+services:
+  server:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: server
+    restart: unless-stopped
+    environment:
+      HATCH_URL: https://${API_DOMAIN}
+      HATCH_ORIGINS: https://${APP_DOMAIN}
+      HATCH_SITES_HOST: ${SITES_DOMAIN}
+      HATCH_DOMAINS_TARGET: ${HATCH_DOMAINS_TARGET:-}
+      HATCH_AUTH_SECRET: ${HATCH_AUTH_SECRET:?set HATCH_AUTH_SECRET in .env}
+      HATCH_SIGNUPS: ${HATCH_SIGNUPS:-open}
+      HATCH_MAIL: ${HATCH_MAIL:-}
+      HATCH_MAIL_KEY: ${HATCH_MAIL_KEY:-}
+      HATCH_MAIL_FROM: ${HATCH_MAIL_FROM:-}
+      HATCH_ABUSE_EMAIL: ${HATCH_ABUSE_EMAIL:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      HATCH_R2_BUCKET: ${HATCH_R2_BUCKET:-}
+      HATCH_R2_ACCOUNT: ${HATCH_R2_ACCOUNT:-}
+      HATCH_R2_KEY_ID: ${HATCH_R2_KEY_ID:-}
+      HATCH_R2_SECRET: ${HATCH_R2_SECRET:-}
+      HATCH_BACKUP_BUCKET: ${HATCH_BACKUP_BUCKET:-}
+      HATCH_BACKUP_ACCOUNT: ${HATCH_BACKUP_ACCOUNT:-}
+      HATCH_BACKUP_KEY_ID: ${HATCH_BACKUP_KEY_ID:-}
+      HATCH_BACKUP_SECRET: ${HATCH_BACKUP_SECRET:-}
+      HATCH_BACKUP_PATH: ${HATCH_BACKUP_PATH:-}
+      HATCH_BACKUP_HEARTBEAT_URL: ${HATCH_BACKUP_HEARTBEAT_URL:-}
+      HATCH_ERROR_DSN: ${HATCH_ERROR_DSN:-}
+      HATCH_OTEL_ENDPOINT: ${HATCH_OTEL_ENDPOINT:-}
+      HATCH_OTEL_HEADERS: ${HATCH_OTEL_HEADERS:-}
+      HATCH_TURNSTILE_SITE_KEY: ${HATCH_TURNSTILE_SITE_KEY:-}
+      HATCH_TURNSTILE_SECRET: ${HATCH_TURNSTILE_SECRET:-}
+      HATCH_RELEASE: ${HATCH_RELEASE:-}
+    # Time for the last changes to reach the backup bucket on shutdown
+    stop_grace_period: 40s
+    volumes:
+      - hatch-data:/data
+    expose:
+      - '8787'
+
+  caddy:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: web
+      args:
+        HATCH_API_URL: https://${API_DOMAIN}
+        HATCH_ERROR_DSN: ${HATCH_ERROR_DSN:-}
+        HATCH_RELEASE: ${HATCH_RELEASE:-}
+        HATCH_STARTER: ${HATCH_STARTER:-}
+    restart: unless-stopped
+    depends_on:
+      - server
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN}
+      SITES_DOMAIN: ${SITES_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+      # Cloudflare's IP ranges when it's in front (docs/deploy.md), so the visitor's real address reaches the server.
+      # Unset, no proxy is trusted.
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-192.0.2.0/32}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+      # Earlier builds' code, so tabs opened before a deploy keep working (deploy/web-start.sh)
+      - hatch-assets:/srv/assets
+
+volumes:
+  hatch-data:
+  caddy-data:
+  caddy-config:
+  hatch-assets:

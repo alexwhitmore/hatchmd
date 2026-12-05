@@ -1,0 +1,95 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/*.{ts,mjs}",
+        "bench/*.ts",
+        "bench/webmcp/*.mjs",
+        ".claude/hooks/*.mjs"
+      ]
+    },
+    "apps/desktop": {
+      "entry": [
+        "main/main.ts",
+        "main/preload.ts",
+        "main/mcp.ts"
+      ],
+      "ignoreDependencies": [
+        "react",
+        "react-dom"
+      ]
+    },
+    "apps/team": {
+      "ignoreDependencies": [
+        "@hatch/plugins"
+      ]
+    },
+    "apps/server": {
+      "entry": [
+        "src/cli-auth.ts"
+      ]
+    },
+    "apps/web": {
+      "entry": [
+        "public/sw.js"
+      ]
+    },
+    "packages/ai": {
+      "entry": [
+        "src/acp/fake-agent.ts"
+      ]
+    },
+    "packages/app": {
+      "entry": [
+        "src/boot.ts"
+      ]
+    },
+    "packages/blocks": {
+      "entry": [
+        "src/videoSite.ts"
+      ]
+    },
+    "packages/git-backup": {
+      "entry": [
+        "src/fake-github.d.ts"
+      ]
+    },
+    "packages/plugin-api": {
+      "entry": [
+        "src/frame/runtime.ts"
+      ]
+    },
+    "apps/mobile": {
+      "ignoreDependencies": [
+        "@capacitor/android",
+        "@capacitor/ios"
+      ]
+    },
+    "packages/theme": {
+      "ignoreDependencies": [
+        "@fontsource-variable/.+"
+      ]
+    },
+    "packages/publish": {
+      "entry": [
+        "src/searchSite.ts",
+        "src/tocSite.ts"
+      ]
+    },
+    "packages/vault": {
+      "entry": [
+        "vitest.oracle.config.ts"
+      ]
+    }
+  },
+  "ignore": [
+    "scripts/build-video-js.d.mts",
+    "scripts/build-site-search.d.mts",
+    "fixtures/**",
+    "examples/**",
+    "bench/agent-eval/tasks/**",
+    "bench/editor-setup/template/**",
+    "infra/**"
+  ]
+}

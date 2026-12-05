@@ -1,0 +1,2 @@
+/* Loads with its view's code (screens.ts, deferred.ts), into the layer app.css set aside for it */
+@import '../23-canvas.css' layer(hatch.app.canvas);

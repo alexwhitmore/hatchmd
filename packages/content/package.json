@@ -1,0 +1,17 @@
+{
+  "name": "@hatch/content",
+  "version": "0.0.1",
+  "description": "Typed queries over a vault's notes and collections: filter by folder, tag and property, sort, page, and read each note's body or HTML. Properties come back as their declared types.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@hatch/bases": "workspace:*",
+    "@hatch/markdown": "workspace:*",
+    "@hatch/text": "workspace:*",
+    "@hatch/vault": "workspace:*"
+  },
+  "license": "MIT"
+}

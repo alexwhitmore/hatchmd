@@ -1,0 +1,108 @@
+/* Sign in */
+.h-signin {
+  width: min(360px, 100%);
+  margin: 0 auto;
+  padding: 8px 0 24px;
+  display: flex;
+  flex-direction: column;
+}
+.h-signin-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--h-radius-lg);
+  background: var(--h-accent);
+  color: var(--h-accent-fg);
+  display: grid;
+  place-items: center;
+  font-weight: var(--h-weight-medium);
+  font-size: var(--h-text-lg);
+  margin-bottom: 20px;
+}
+.h-signin-title {
+  margin: 0;
+  font-size: var(--h-text-xl);
+  font-weight: var(--h-weight-medium);
+  letter-spacing: -0.02em;
+}
+.h-signin-sub {
+  margin: 6px 0 24px;
+  color: var(--h-text-muted);
+  font-size: var(--h-text-base);
+  line-height: 20px;
+}
+.h-signin .h-input {
+  height: 40px;
+  font-size: var(--h-text-base);
+}
+.h-signin .h-btn {
+  height: 40px;
+  font-size: var(--h-text-base);
+  margin-top: 4px;
+}
+.h-signin-submit {
+  margin-bottom: 8px;
+}
+.h-gate {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  padding-top: 15vh;
+  overflow-y: auto;
+}
+/* Delete account and the Security dialogs: the fields line up with the text, with room between them */
+.h-delete-account,
+.h-security-dialog {
+  width: min(440px, calc(100vw - 32px));
+}
+.h-delete-account form,
+.h-security-dialog form {
+  display: grid;
+  gap: var(--h-space-3);
+}
+.h-delete-account .h-confirm-body,
+.h-security-dialog .h-confirm-body {
+  margin-bottom: var(--h-space-1);
+}
+.h-delete-account .h-field,
+.h-delete-account .h-form-error,
+.h-security-dialog .h-field,
+.h-security-dialog .h-form-error {
+  margin: 0 20px;
+}
+.h-delete-account .h-confirm-actions,
+.h-security-dialog .h-confirm-actions {
+  margin-top: var(--h-space-2);
+}
+/* Two-step sign-in setup: the QR code always black on white, so phones read it in dark mode too */
+.h-twostep-qr {
+  display: block;
+  width: 168px;
+  height: 168px;
+  margin: 0 auto;
+  border-radius: var(--h-radius-sm);
+}
+.h-twostep-secret {
+  margin: 0 20px;
+  text-align: center;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+  user-select: all;
+}
+.h-twostep-secret code,
+.h-twostep-codes code {
+  font-family: var(--h-font-mono);
+}
+.h-twostep-codes-wrap {
+  display: grid;
+  gap: var(--h-space-3);
+}
+.h-twostep-codes {
+  margin: 0 20px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--h-space-1) var(--h-space-4);
+  font-size: var(--h-text-base);
+  user-select: all;
+}

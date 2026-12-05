@@ -1,0 +1,2001 @@
+Order,Date,Customer,City,Product,Qty,Total,Status
+TS-10400,2026-01-01,Hazel Rivera,Austin,Ember Fire Starter,4,1078.77,Delivered
+TS-10401,2026-01-01,Iris Chen,Boulder,Trail Runner GTX,2,297.52,Delivered
+TS-10402,2026-01-01,Noah Haddad,Flagstaff,Ridge 2P Tent,2,38.96,Processing
+TS-10403,2026-01-01,Zoe Kim,Salt Lake City,Ranger Pocket Knife,4,1606.79,Delivered
+TS-10404,2026-01-01,Noah Silva,Austin,Tundra Mittens,1,206.44,Delivered
+TS-10405,2026-01-01,Ruby Moreau,Salt Lake City,Alpine Trekking Poles,1,205.71,Delivered
+TS-10406,2026-01-02,Ivy Novak,Bend,Sierra Trail Map Set,1,69.25,Delivered
+TS-10407,2026-01-02,Maya Moreau,Salt Lake City,Ridge 2P Tent,3,666.18,Processing
+TS-10408,2026-01-02,Ruby Kim,Portland,Cascade Water Filter,2,522.07,Shipped
+TS-10409,2026-01-02,Hazel Moreau,Portland,Basecamp Stove,2,182.33,Delivered
+TS-10410,2026-01-02,Ava Larsen,Austin,Coyote Gaiters,1,115.52,Delivered
+TS-10411,2026-01-02,Finn Haddad,Boulder,Cascade Water Filter,4,398.44,Delivered
+TS-10412,2026-01-03,Ivy Silva,Flagstaff,Basecamp Stove,3,1241.81,Delivered
+TS-10413,2026-01-03,Finn Kim,Boulder,Ridge 2P Tent,4,1408.16,Delivered
+TS-10414,2026-01-03,Cole Chen,Asheville,Ember Fire Starter,2,666.67,Delivered
+TS-10415,2026-01-03,Iris Nakamura,Boulder,Coyote Gaiters,4,1227.57,Delivered
+TS-10416,2026-01-03,Zoe Brooks,Austin,Alpine Trekking Poles,1,340.47,Delivered
+TS-10417,2026-01-03,Finn Chen,Missoula,Ranger Pocket Knife,4,937.38,Delivered
+TS-10418,2026-01-04,Zoe Nakamura,Portland,Coyote Gaiters,1,348.55,Delivered
+TS-10419,2026-01-04,Leo Novak,Portland,Granite Climbing Rope,2,645.74,Delivered
+TS-10420,2026-01-04,Zoe Park,Bend,Pinecrest Mug,4,1511.83,Delivered
+TS-10421,2026-01-04,Zoe Novak,Seattle,Sierra Trail Map Set,4,896.64,Delivered
+TS-10422,2026-01-04,Ava Chen,Seattle,Boulder Chalk Bag,2,134.36,Delivered
+TS-10423,2026-01-04,Ruby Kim,Missoula,Canyon Daypack 24L,1,227.13,Delivered
+TS-10424,2026-01-05,Owen Okafor,Salt Lake City,Canyon Daypack 24L,1,26.34,Delivered
+TS-10425,2026-01-05,Maya Silva,Bend,Boulder Chalk Bag,1,260.75,Delivered
+TS-10426,2026-01-05,Nora Silva,Missoula,Sierra Trail Map Set,2,456.36,Delivered
+TS-10427,2026-01-05,Ivy Silva,Seattle,Firefly Headlamp,3,540.71,Delivered
+TS-10428,2026-01-05,Owen Nakamura,Boulder,Drift Hammock,1,96.42,Delivered
+TS-10429,2026-01-05,Finn Chen,Salt Lake City,Canyon Daypack 24L,2,743.69,Returned
+TS-10430,2026-01-06,Hazel Silva,Seattle,Firefly Headlamp,1,415.84,Shipped
+TS-10431,2026-01-06,Hazel Haddad,Asheville,Lakeside Camp Chair,4,357.8,Delivered
+TS-10432,2026-01-06,Ava Haddad,Missoula,Coyote Gaiters,3,592.54,Shipped
+TS-10433,2026-01-06,Leo Novak,Boulder,Ember Fire Starter,3,166.14,Processing
+TS-10434,2026-01-06,Maya Larsen,Salt Lake City,Firefly Headlamp,1,25.27,Shipped
+TS-10435,2026-01-06,Jude Kim,Salt Lake City,Granite Climbing Rope,2,351.69,Delivered
+TS-10436,2026-01-07,Ruby Rivera,Salt Lake City,Sierra Trail Map Set,4,130.57,Delivered
+TS-10437,2026-01-07,Nora Park,Boulder,Juniper Rain Shell,1,338.47,Delivered
+TS-10438,2026-01-07,Nora Rivera,Austin,Firefly Headlamp,1,13.75,Returned
+TS-10439,2026-01-07,Zoe Park,Missoula,Juniper Rain Shell,3,901.86,Processing
+TS-10440,2026-01-07,Liam Chen,Portland,Lakeside Camp Chair,3,1176.46,Delivered
+TS-10441,2026-01-07,Leo Silva,Missoula,Sierra Trail Map Set,2,570.51,Delivered
+TS-10442,2026-01-08,Liam Park,Denver,Ridge 2P Tent,3,930.89,Delivered
+TS-10443,2026-01-08,Owen Silva,Boulder,Basecamp Stove,4,1118.28,Delivered
+TS-10444,2026-01-08,Hazel Novak,Salt Lake City,Glacier Sunglasses,4,1166.65,Returned
+TS-10445,2026-01-08,Zoe Nakamura,Bend,Drift Hammock,2,825.11,Shipped
+TS-10446,2026-01-08,Nora Nakamura,Seattle,Ridge 2P Tent,1,31.77,Delivered
+TS-10447,2026-01-08,Owen Moreau,Salt Lake City,Ember Fire Starter,3,82.78,Delivered
+TS-10448,2026-01-09,Ava Larsen,Bend,Granite Climbing Rope,4,1617.18,Returned
+TS-10449,2026-01-09,Owen Park,Salt Lake City,Pinecrest Mug,3,295.63,Delivered
+TS-10450,2026-01-09,Maya Silva,Salt Lake City,Drift Hammock,4,862.54,Delivered
+TS-10451,2026-01-09,Maya Larsen,Boulder,Sierra Trail Map Set,1,68.13,Delivered
+TS-10452,2026-01-09,Leo Larsen,Portland,Ember Fire Starter,1,43.72,Returned
+TS-10453,2026-01-09,Ruby Moreau,Austin,Alpine Trekking Poles,4,281.72,Shipped
+TS-10454,2026-01-10,Liam Moreau,Missoula,Aspen Fleece,2,533.67,Shipped
+TS-10455,2026-01-10,Ava Kim,Flagstaff,Sierra Trail Map Set,2,673.93,Shipped
+TS-10456,2026-01-10,Maya Park,Denver,Redwood Camp Table,2,127.4,Delivered
+TS-10457,2026-01-10,Iris Novak,Denver,Canyon Daypack 24L,4,1068.05,Delivered
+TS-10458,2026-01-10,Cole Larsen,Denver,Glacier Sunglasses,2,393.61,Delivered
+TS-10459,2026-01-10,Maya Moreau,Austin,Sierra Trail Map Set,1,112.65,Delivered
+TS-10460,2026-01-11,Ivy Okafor,Austin,Granite Climbing Rope,2,424.03,Delivered
+TS-10461,2026-01-11,Liam Brooks,Portland,Tundra Mittens,3,122.52,Delivered
+TS-10462,2026-01-11,Zoe Park,Austin,Granite Climbing Rope,3,101.8,Delivered
+TS-10463,2026-01-11,Ivy Kim,Austin,Glacier Sunglasses,1,128.54,Delivered
+TS-10464,2026-01-11,Iris Rivera,Missoula,Boulder Chalk Bag,4,363.57,Returned
+TS-10465,2026-01-11,Leo Silva,Boulder,Tundra Mittens,1,345.98,Returned
+TS-10466,2026-01-12,Hazel Okafor,Portland,Boulder Chalk Bag,3,119,Delivered
+TS-10467,2026-01-12,Finn Chen,Flagstaff,Coyote Gaiters,3,1038.33,Delivered
+TS-10468,2026-01-12,Owen Silva,Austin,Canyon Daypack 24L,3,512.9,Delivered
+TS-10469,2026-01-12,Hazel Larsen,Seattle,Tundra Mittens,4,720.2,Delivered
+TS-10470,2026-01-12,Ava Haddad,Bend,Canyon Daypack 24L,3,1061.62,Delivered
+TS-10471,2026-01-12,Leo Larsen,Bend,Basecamp Stove,1,35.71,Delivered
+TS-10472,2026-01-13,Finn Nakamura,Salt Lake City,Harbor Dry Bag 20L,1,360.1,Delivered
+TS-10473,2026-01-13,Zoe Okafor,Salt Lake City,Summit Down Jacket,3,564.88,Delivered
+TS-10474,2026-01-13,Ava Kim,Asheville,Cascade Water Filter,4,1537.67,Processing
+TS-10475,2026-01-13,Maya Park,Asheville,Pinecrest Mug,2,388.61,Shipped
+TS-10476,2026-01-13,Cole Park,Missoula,Aspen Fleece,3,183.97,Delivered
+TS-10477,2026-01-13,Leo Larsen,Salt Lake City,Drift Hammock,3,527.86,Delivered
+TS-10478,2026-01-14,Noah Chen,Seattle,Tundra Mittens,4,159.58,Delivered
+TS-10479,2026-01-14,Iris Haddad,Austin,Tundra Mittens,2,369.34,Delivered
+TS-10480,2026-01-14,Eli Haddad,Missoula,Firefly Headlamp,1,46.44,Delivered
+TS-10481,2026-01-14,Ava Moreau,Asheville,Granite Climbing Rope,2,332.69,Shipped
+TS-10482,2026-01-14,Nora Haddad,Denver,Basecamp Stove,4,854.95,Delivered
+TS-10483,2026-01-14,Ivy Rivera,Salt Lake City,Cascade Water Filter,2,755.16,Delivered
+TS-10484,2026-01-15,Jude Larsen,Denver,Aspen Fleece,4,245.19,Delivered
+TS-10485,2026-01-15,Ava Rivera,Asheville,Tundra Mittens,4,1565.31,Processing
+TS-10486,2026-01-15,Iris Okafor,Boulder,Sierra Trail Map Set,4,403.93,Delivered
+TS-10487,2026-01-15,Iris Rivera,Missoula,Glacier Sunglasses,1,328.29,Delivered
+TS-10488,2026-01-15,Liam Kim,Salt Lake City,Alpine Trekking Poles,2,809.12,Delivered
+TS-10489,2026-01-15,Noah Rivera,Boulder,Sierra Trail Map Set,4,529.77,Processing
+TS-10490,2026-01-16,Nora Okafor,Flagstaff,Basecamp Stove,4,37.89,Delivered
+TS-10491,2026-01-16,Ruby Kim,Portland,Boulder Chalk Bag,3,613.05,Delivered
+TS-10492,2026-01-16,Jude Moreau,Salt Lake City,Firefly Headlamp,1,31.73,Delivered
+TS-10493,2026-01-16,Maya Larsen,Portland,Glacier Sunglasses,4,1133.13,Processing
+TS-10494,2026-01-16,Liam Moreau,Bend,Firefly Headlamp,4,1216.94,Delivered
+TS-10495,2026-01-17,Ava Larsen,Missoula,Ember Fire Starter,2,73.43,Delivered
+TS-10496,2026-01-17,Ivy Okafor,Austin,Basecamp Stove,3,300.04,Shipped
+TS-10497,2026-01-17,Cole Brooks,Seattle,Meadow Sleeping Bag,1,377.45,Delivered
+TS-10498,2026-01-17,Zoe Nakamura,Denver,Glacier Sunglasses,1,96.52,Returned
+TS-10499,2026-01-17,Liam Moreau,Denver,Alpine Trekking Poles,4,338.67,Delivered
+TS-10500,2026-01-17,Noah Rivera,Seattle,Redwood Camp Table,3,432.96,Delivered
+TS-10501,2026-01-18,Liam Larsen,Asheville,Sierra Trail Map Set,4,1415.52,Returned
+TS-10502,2026-01-18,Noah Park,Boulder,Boulder Chalk Bag,2,248,Delivered
+TS-10503,2026-01-18,Hazel Haddad,Salt Lake City,Canyon Daypack 24L,2,693.69,Delivered
+TS-10504,2026-01-18,Ivy Haddad,Missoula,Summit Down Jacket,4,1547.67,Delivered
+TS-10505,2026-01-18,Ava Kim,Asheville,Cascade Water Filter,4,443.73,Delivered
+TS-10506,2026-01-18,Hazel Park,Austin,Ember Fire Starter,1,34.72,Processing
+TS-10507,2026-01-19,Maya Brooks,Bend,Granite Climbing Rope,2,316.36,Delivered
+TS-10508,2026-01-19,Nora Moreau,Bend,Ranger Pocket Knife,1,388.86,Delivered
+TS-10509,2026-01-19,Ava Okafor,Boulder,Coyote Gaiters,1,204.3,Returned
+TS-10510,2026-01-19,Jude Silva,Seattle,Ember Fire Starter,3,1171.35,Delivered
+TS-10511,2026-01-19,Zoe Brooks,Portland,Coyote Gaiters,3,431.18,Delivered
+TS-10512,2026-01-19,Ivy Nakamura,Seattle,Cascade Water Filter,1,110.64,Delivered
+TS-10513,2026-01-20,Ruby Chen,Asheville,Summit Down Jacket,4,1488.43,Returned
+TS-10514,2026-01-20,Ivy Rivera,Asheville,Granite Climbing Rope,1,213.87,Shipped
+TS-10515,2026-01-20,Owen Chen,Asheville,Boulder Chalk Bag,2,396.88,Processing
+TS-10516,2026-01-20,Leo Larsen,Salt Lake City,Firefly Headlamp,1,241.99,Delivered
+TS-10517,2026-01-20,Ivy Silva,Portland,Coyote Gaiters,3,256.01,Delivered
+TS-10518,2026-01-20,Ruby Rivera,Asheville,Meadow Sleeping Bag,2,224.86,Delivered
+TS-10519,2026-01-21,Noah Kim,Austin,Sierra Trail Map Set,2,832.57,Delivered
+TS-10520,2026-01-21,Iris Haddad,Denver,Tundra Mittens,2,738.8,Delivered
+TS-10521,2026-01-21,Ivy Rivera,Bend,Summit Down Jacket,2,439.41,Delivered
+TS-10522,2026-01-21,Ava Rivera,Flagstaff,Ranger Pocket Knife,3,902.07,Delivered
+TS-10523,2026-01-21,Ruby Chen,Denver,Summit Down Jacket,3,278.5,Delivered
+TS-10524,2026-01-21,Ava Haddad,Asheville,Ranger Pocket Knife,2,575.58,Delivered
+TS-10525,2026-01-22,Ivy Park,Austin,Meadow Sleeping Bag,1,234.25,Delivered
+TS-10526,2026-01-22,Zoe Kim,Missoula,Canyon Daypack 24L,4,185.85,Delivered
+TS-10527,2026-01-22,Jude Larsen,Salt Lake City,Redwood Camp Table,3,542.2,Delivered
+TS-10528,2026-01-22,Jude Nakamura,Denver,Coyote Gaiters,3,1092.62,Returned
+TS-10529,2026-01-22,Hazel Moreau,Asheville,Cascade Water Filter,2,185.41,Delivered
+TS-10530,2026-01-22,Noah Rivera,Asheville,Lakeside Camp Chair,4,985.9,Delivered
+TS-10531,2026-01-23,Ava Park,Missoula,Lakeside Camp Chair,2,135.13,Shipped
+TS-10532,2026-01-23,Finn Moreau,Missoula,Ember Fire Starter,1,79.56,Delivered
+TS-10533,2026-01-23,Maya Rivera,Asheville,Lakeside Camp Chair,2,421.2,Shipped
+TS-10534,2026-01-23,Zoe Park,Austin,Basecamp Stove,3,414.81,Delivered
+TS-10535,2026-01-23,Maya Moreau,Flagstaff,Aspen Fleece,4,1167.43,Processing
+TS-10536,2026-01-23,Hazel Brooks,Portland,Aspen Fleece,2,699.59,Delivered
+TS-10537,2026-01-24,Hazel Novak,Seattle,Basecamp Stove,1,166.65,Delivered
+TS-10538,2026-01-24,Liam Novak,Denver,Firefly Headlamp,2,567.01,Delivered
+TS-10539,2026-01-24,Leo Kim,Asheville,Ember Fire Starter,4,542.7,Delivered
+TS-10540,2026-01-24,Iris Novak,Austin,Ember Fire Starter,3,247.42,Delivered
+TS-10541,2026-01-24,Owen Silva,Flagstaff,Tundra Mittens,4,1318.28,Delivered
+TS-10542,2026-01-24,Hazel Rivera,Boulder,Lakeside Camp Chair,4,247.18,Delivered
+TS-10543,2026-01-25,Liam Park,Seattle,Trail Runner GTX,4,171.2,Shipped
+TS-10544,2026-01-25,Liam Novak,Asheville,Coyote Gaiters,1,277.28,Shipped
+TS-10545,2026-01-25,Noah Okafor,Seattle,Ridge 2P Tent,1,412.49,Delivered
+TS-10546,2026-01-25,Maya Haddad,Flagstaff,Lakeside Camp Chair,2,639.58,Delivered
+TS-10547,2026-01-25,Iris Chen,Salt Lake City,Ranger Pocket Knife,3,646.23,Processing
+TS-10548,2026-01-25,Owen Haddad,Bend,Basecamp Stove,3,72.42,Delivered
+TS-10549,2026-01-26,Ruby Nakamura,Seattle,Lakeside Camp Chair,3,1003.69,Delivered
+TS-10550,2026-01-26,Finn Silva,Missoula,Sierra Trail Map Set,1,223.32,Delivered
+TS-10551,2026-01-26,Hazel Moreau,Bend,Canyon Daypack 24L,3,353.44,Returned
+TS-10552,2026-01-26,Finn Haddad,Boulder,Harbor Dry Bag 20L,2,381.56,Delivered
+TS-10553,2026-01-26,Leo Novak,Salt Lake City,Coyote Gaiters,1,136.44,Returned
+TS-10554,2026-01-26,Ava Moreau,Denver,Harbor Dry Bag 20L,3,300.28,Delivered
+TS-10555,2026-01-27,Jude Novak,Bend,Aspen Fleece,4,1508.27,Delivered
+TS-10556,2026-01-27,Ava Park,Denver,Firefly Headlamp,1,242.09,Delivered
+TS-10557,2026-01-27,Owen Nakamura,Flagstaff,Sierra Trail Map Set,3,398.32,Delivered
+TS-10558,2026-01-27,Eli Chen,Denver,Cascade Water Filter,4,1575.76,Delivered
+TS-10559,2026-01-27,Noah Rivera,Seattle,Alpine Trekking Poles,4,1468.39,Shipped
+TS-10560,2026-01-27,Ava Park,Missoula,Ember Fire Starter,3,1127.67,Delivered
+TS-10561,2026-01-28,Cole Okafor,Seattle,Harbor Dry Bag 20L,4,1521.36,Delivered
+TS-10562,2026-01-28,Hazel Chen,Portland,Pinecrest Mug,1,74.44,Processing
+TS-10563,2026-01-28,Ivy Chen,Asheville,Canyon Daypack 24L,1,91,Delivered
+TS-10564,2026-01-28,Eli Novak,Salt Lake City,Sierra Trail Map Set,4,140.83,Delivered
+TS-10565,2026-01-28,Ava Nakamura,Asheville,Coyote Gaiters,4,1261.09,Delivered
+TS-10566,2026-01-28,Eli Okafor,Boulder,Coyote Gaiters,4,465.79,Delivered
+TS-10567,2026-01-29,Nora Moreau,Denver,Canyon Daypack 24L,3,354.96,Delivered
+TS-10568,2026-01-29,Leo Kim,Portland,Juniper Rain Shell,3,132.32,Delivered
+TS-10569,2026-01-29,Owen Moreau,Portland,Lakeside Camp Chair,3,1191.81,Shipped
+TS-10570,2026-01-29,Hazel Haddad,Flagstaff,Drift Hammock,2,214.6,Processing
+TS-10571,2026-01-29,Cole Novak,Denver,Aspen Fleece,4,1445.77,Delivered
+TS-10572,2026-01-29,Leo Okafor,Asheville,Coyote Gaiters,2,529.8,Delivered
+TS-10573,2026-01-30,Liam Park,Boulder,Lakeside Camp Chair,2,105.69,Processing
+TS-10574,2026-01-30,Ava Park,Denver,Cascade Water Filter,2,131.77,Delivered
+TS-10575,2026-01-30,Liam Rivera,Flagstaff,Summit Down Jacket,1,322.09,Delivered
+TS-10576,2026-01-30,Hazel Rivera,Portland,Pinecrest Mug,1,93.55,Delivered
+TS-10577,2026-01-30,Leo Silva,Boulder,Summit Down Jacket,1,63.52,Shipped
+TS-10578,2026-01-30,Leo Haddad,Bend,Aspen Fleece,2,366.34,Delivered
+TS-10579,2026-01-31,Liam Moreau,Bend,Granite Climbing Rope,3,1149.44,Shipped
+TS-10580,2026-01-31,Leo Brooks,Denver,Ranger Pocket Knife,4,1333.21,Delivered
+TS-10581,2026-01-31,Finn Silva,Denver,Sierra Trail Map Set,1,230.07,Delivered
+TS-10582,2026-01-31,Eli Nakamura,Denver,Trail Runner GTX,3,672.54,Delivered
+TS-10583,2026-01-31,Finn Silva,Boulder,Summit Down Jacket,1,211,Shipped
+TS-10584,2026-02-01,Finn Novak,Salt Lake City,Lakeside Camp Chair,4,986.24,Delivered
+TS-10585,2026-02-01,Cole Chen,Boulder,Basecamp Stove,2,789.62,Shipped
+TS-10586,2026-02-01,Ruby Haddad,Boulder,Tundra Mittens,1,173.92,Delivered
+TS-10587,2026-02-01,Jude Kim,Denver,Coyote Gaiters,1,161.87,Delivered
+TS-10588,2026-02-01,Hazel Kim,Portland,Juniper Rain Shell,2,793.9,Delivered
+TS-10589,2026-02-01,Finn Brooks,Bend,Ranger Pocket Knife,1,223.43,Processing
+TS-10590,2026-02-02,Eli Silva,Austin,Boulder Chalk Bag,3,876.61,Delivered
+TS-10591,2026-02-02,Ruby Silva,Portland,Firefly Headlamp,2,435.33,Delivered
+TS-10592,2026-02-02,Zoe Okafor,Bend,Redwood Camp Table,2,513.58,Delivered
+TS-10593,2026-02-02,Ivy Larsen,Boulder,Firefly Headlamp,3,229.95,Delivered
+TS-10594,2026-02-02,Zoe Chen,Salt Lake City,Basecamp Stove,4,1241.53,Delivered
+TS-10595,2026-02-02,Noah Larsen,Portland,Basecamp Stove,1,372.84,Delivered
+TS-10596,2026-02-03,Jude Moreau,Portland,Ridge 2P Tent,4,858.8,Delivered
+TS-10597,2026-02-03,Zoe Larsen,Flagstaff,Boulder Chalk Bag,1,312.42,Delivered
+TS-10598,2026-02-03,Jude Okafor,Flagstaff,Firefly Headlamp,4,1437.42,Delivered
+TS-10599,2026-02-03,Iris Nakamura,Bend,Aspen Fleece,1,115.78,Shipped
+TS-10600,2026-02-03,Hazel Moreau,Seattle,Juniper Rain Shell,2,223.55,Delivered
+TS-10601,2026-02-03,Jude Novak,Seattle,Boulder Chalk Bag,1,376.64,Delivered
+TS-10602,2026-02-04,Cole Rivera,Denver,Ridge 2P Tent,4,449.01,Delivered
+TS-10603,2026-02-04,Finn Rivera,Flagstaff,Redwood Camp Table,2,393.48,Delivered
+TS-10604,2026-02-04,Finn Novak,Bend,Tundra Mittens,1,177.65,Processing
+TS-10605,2026-02-04,Hazel Novak,Boulder,Basecamp Stove,2,617.33,Delivered
+TS-10606,2026-02-04,Nora Larsen,Asheville,Aspen Fleece,1,173.27,Delivered
+TS-10607,2026-02-04,Finn Brooks,Salt Lake City,Juniper Rain Shell,4,215.62,Delivered
+TS-10608,2026-02-05,Hazel Silva,Portland,Ember Fire Starter,2,153.25,Processing
+TS-10609,2026-02-05,Cole Kim,Missoula,Trail Runner GTX,2,610.42,Shipped
+TS-10610,2026-02-05,Jude Silva,Salt Lake City,Alpine Trekking Poles,3,963.94,Delivered
+TS-10611,2026-02-05,Owen Larsen,Asheville,Tundra Mittens,3,874.63,Returned
+TS-10612,2026-02-05,Cole Park,Salt Lake City,Glacier Sunglasses,2,312.26,Delivered
+TS-10613,2026-02-05,Cole Nakamura,Flagstaff,Drift Hammock,4,1083.72,Delivered
+TS-10614,2026-02-06,Leo Nakamura,Denver,Cascade Water Filter,2,88.1,Delivered
+TS-10615,2026-02-06,Finn Kim,Flagstaff,Drift Hammock,2,30.32,Delivered
+TS-10616,2026-02-06,Nora Brooks,Boulder,Trail Runner GTX,3,740.27,Processing
+TS-10617,2026-02-06,Finn Chen,Portland,Lakeside Camp Chair,4,1522.32,Shipped
+TS-10618,2026-02-06,Leo Okafor,Austin,Lakeside Camp Chair,1,293.74,Delivered
+TS-10619,2026-02-06,Noah Novak,Boulder,Coyote Gaiters,4,470.83,Delivered
+TS-10620,2026-02-07,Cole Novak,Denver,Alpine Trekking Poles,4,832.31,Processing
+TS-10621,2026-02-07,Owen Silva,Seattle,Redwood Camp Table,4,923.01,Processing
+TS-10622,2026-02-07,Ruby Silva,Flagstaff,Ridge 2P Tent,2,427.03,Delivered
+TS-10623,2026-02-07,Jude Nakamura,Boulder,Boulder Chalk Bag,3,249.58,Delivered
+TS-10624,2026-02-07,Ava Brooks,Denver,Aspen Fleece,1,289.54,Processing
+TS-10625,2026-02-07,Cole Silva,Seattle,Drift Hammock,1,22.93,Shipped
+TS-10626,2026-02-08,Ruby Rivera,Bend,Aspen Fleece,2,298.56,Shipped
+TS-10627,2026-02-08,Leo Nakamura,Bend,Pinecrest Mug,2,365.2,Delivered
+TS-10628,2026-02-08,Finn Silva,Asheville,Meadow Sleeping Bag,3,438.48,Returned
+TS-10629,2026-02-08,Ivy Kim,Austin,Sierra Trail Map Set,3,1003.48,Delivered
+TS-10630,2026-02-08,Zoe Brooks,Boulder,Drift Hammock,3,993.94,Delivered
+TS-10631,2026-02-08,Liam Nakamura,Salt Lake City,Coyote Gaiters,4,214.37,Delivered
+TS-10632,2026-02-09,Hazel Brooks,Seattle,Tundra Mittens,1,266.62,Delivered
+TS-10633,2026-02-09,Ivy Park,Austin,Ranger Pocket Knife,1,265.99,Delivered
+TS-10634,2026-02-09,Liam Nakamura,Boulder,Glacier Sunglasses,2,769.38,Delivered
+TS-10635,2026-02-09,Leo Novak,Salt Lake City,Cascade Water Filter,2,726.93,Delivered
+TS-10636,2026-02-09,Ava Nakamura,Flagstaff,Summit Down Jacket,3,818.3,Processing
+TS-10637,2026-02-09,Liam Rivera,Asheville,Summit Down Jacket,4,981.83,Processing
+TS-10638,2026-02-10,Ava Kim,Asheville,Boulder Chalk Bag,1,253.08,Returned
+TS-10639,2026-02-10,Cole Nakamura,Missoula,Glacier Sunglasses,2,101.88,Delivered
+TS-10640,2026-02-10,Ava Nakamura,Denver,Basecamp Stove,2,25.67,Delivered
+TS-10641,2026-02-10,Noah Chen,Austin,Trail Runner GTX,2,32.61,Shipped
+TS-10642,2026-02-10,Eli Park,Bend,Firefly Headlamp,4,1308.49,Shipped
+TS-10643,2026-02-10,Leo Kim,Missoula,Alpine Trekking Poles,1,300.5,Delivered
+TS-10644,2026-02-11,Liam Park,Denver,Granite Climbing Rope,1,15.05,Delivered
+TS-10645,2026-02-11,Hazel Larsen,Salt Lake City,Ranger Pocket Knife,1,308.8,Delivered
+TS-10646,2026-02-11,Ruby Haddad,Flagstaff,Tundra Mittens,1,308.11,Delivered
+TS-10647,2026-02-11,Noah Haddad,Seattle,Lakeside Camp Chair,2,535.62,Delivered
+TS-10648,2026-02-11,Nora Brooks,Bend,Ember Fire Starter,4,516.69,Delivered
+TS-10649,2026-02-11,Ava Chen,Flagstaff,Aspen Fleece,3,1053.63,Delivered
+TS-10650,2026-02-12,Hazel Kim,Asheville,Firefly Headlamp,4,1025.33,Processing
+TS-10651,2026-02-12,Ava Haddad,Salt Lake City,Boulder Chalk Bag,3,357.47,Delivered
+TS-10652,2026-02-12,Zoe Brooks,Seattle,Summit Down Jacket,3,364.66,Processing
+TS-10653,2026-02-12,Finn Novak,Boulder,Pinecrest Mug,4,923.73,Delivered
+TS-10654,2026-02-12,Owen Larsen,Flagstaff,Ember Fire Starter,2,65.31,Delivered
+TS-10655,2026-02-12,Nora Brooks,Denver,Redwood Camp Table,2,668.75,Delivered
+TS-10656,2026-02-13,Maya Okafor,Asheville,Trail Runner GTX,3,741.63,Processing
+TS-10657,2026-02-13,Cole Novak,Flagstaff,Sierra Trail Map Set,3,275.91,Delivered
+TS-10658,2026-02-13,Leo Haddad,Flagstaff,Trail Runner GTX,2,481.96,Delivered
+TS-10659,2026-02-13,Owen Park,Austin,Sierra Trail Map Set,2,325.46,Delivered
+TS-10660,2026-02-13,Maya Chen,Bend,Aspen Fleece,4,1017.82,Delivered
+TS-10661,2026-02-13,Noah Park,Portland,Sierra Trail Map Set,1,416.06,Processing
+TS-10662,2026-02-14,Nora Larsen,Asheville,Tundra Mittens,2,97.82,Delivered
+TS-10663,2026-02-14,Nora Park,Bend,Harbor Dry Bag 20L,2,183.21,Delivered
+TS-10664,2026-02-14,Liam Park,Missoula,Trail Runner GTX,1,160.92,Shipped
+TS-10665,2026-02-14,Hazel Rivera,Boulder,Tundra Mittens,1,114.71,Delivered
+TS-10666,2026-02-14,Hazel Chen,Austin,Aspen Fleece,1,358.22,Delivered
+TS-10667,2026-02-14,Eli Park,Salt Lake City,Firefly Headlamp,2,791.64,Delivered
+TS-10668,2026-02-15,Liam Larsen,Missoula,Pinecrest Mug,1,300.65,Delivered
+TS-10669,2026-02-15,Noah Chen,Bend,Tundra Mittens,1,319.28,Processing
+TS-10670,2026-02-15,Iris Kim,Boulder,Glacier Sunglasses,3,607.4,Delivered
+TS-10671,2026-02-15,Finn Silva,Asheville,Ember Fire Starter,1,78.29,Delivered
+TS-10672,2026-02-15,Iris Moreau,Portland,Alpine Trekking Poles,1,337.33,Delivered
+TS-10673,2026-02-16,Finn Moreau,Seattle,Firefly Headlamp,1,328.89,Returned
+TS-10674,2026-02-16,Maya Silva,Bend,Ember Fire Starter,1,141.57,Delivered
+TS-10675,2026-02-16,Zoe Haddad,Portland,Canyon Daypack 24L,3,934.57,Delivered
+TS-10676,2026-02-16,Iris Chen,Salt Lake City,Boulder Chalk Bag,2,361.81,Delivered
+TS-10677,2026-02-16,Leo Haddad,Seattle,Ridge 2P Tent,3,348.41,Delivered
+TS-10678,2026-02-16,Noah Chen,Missoula,Boulder Chalk Bag,4,129.47,Processing
+TS-10679,2026-02-17,Cole Larsen,Boulder,Glacier Sunglasses,2,229.91,Delivered
+TS-10680,2026-02-17,Nora Okafor,Portland,Cascade Water Filter,4,196.4,Delivered
+TS-10681,2026-02-17,Leo Chen,Denver,Lakeside Camp Chair,1,190.71,Delivered
+TS-10682,2026-02-17,Iris Park,Missoula,Sierra Trail Map Set,2,253.42,Delivered
+TS-10683,2026-02-17,Ivy Larsen,Flagstaff,Summit Down Jacket,4,333.05,Shipped
+TS-10684,2026-02-17,Eli Okafor,Flagstaff,Sierra Trail Map Set,2,83.16,Delivered
+TS-10685,2026-02-18,Nora Chen,Portland,Ranger Pocket Knife,4,261.3,Delivered
+TS-10686,2026-02-18,Leo Okafor,Denver,Aspen Fleece,2,72,Shipped
+TS-10687,2026-02-18,Finn Haddad,Salt Lake City,Juniper Rain Shell,1,355.02,Processing
+TS-10688,2026-02-18,Ava Nakamura,Austin,Tundra Mittens,1,63.78,Delivered
+TS-10689,2026-02-18,Finn Park,Seattle,Firefly Headlamp,2,595.26,Delivered
+TS-10690,2026-02-18,Iris Novak,Boulder,Ridge 2P Tent,3,175.91,Shipped
+TS-10691,2026-02-19,Liam Larsen,Boulder,Drift Hammock,4,1604.46,Delivered
+TS-10692,2026-02-19,Zoe Park,Portland,Sierra Trail Map Set,1,406.61,Delivered
+TS-10693,2026-02-19,Noah Larsen,Salt Lake City,Lakeside Camp Chair,2,474.51,Returned
+TS-10694,2026-02-19,Ivy Larsen,Denver,Ridge 2P Tent,1,353.14,Delivered
+TS-10695,2026-02-19,Iris Rivera,Bend,Boulder Chalk Bag,2,732.75,Shipped
+TS-10696,2026-02-19,Noah Silva,Austin,Summit Down Jacket,3,749.42,Shipped
+TS-10697,2026-02-20,Noah Nakamura,Seattle,Canyon Daypack 24L,1,231.6,Delivered
+TS-10698,2026-02-20,Iris Moreau,Asheville,Firefly Headlamp,2,153.07,Shipped
+TS-10699,2026-02-20,Jude Brooks,Flagstaff,Aspen Fleece,4,900.11,Delivered
+TS-10700,2026-02-20,Ruby Nakamura,Portland,Summit Down Jacket,3,1060.95,Shipped
+TS-10701,2026-02-20,Hazel Novak,Denver,Harbor Dry Bag 20L,3,427.58,Delivered
+TS-10702,2026-02-20,Owen Nakamura,Denver,Glacier Sunglasses,3,476.34,Delivered
+TS-10703,2026-02-21,Jude Okafor,Missoula,Trail Runner GTX,3,852.05,Delivered
+TS-10704,2026-02-21,Iris Kim,Denver,Juniper Rain Shell,4,1366.44,Processing
+TS-10705,2026-02-21,Nora Kim,Flagstaff,Summit Down Jacket,1,121.38,Delivered
+TS-10706,2026-02-21,Nora Rivera,Missoula,Summit Down Jacket,1,14.62,Delivered
+TS-10707,2026-02-21,Noah Larsen,Bend,Summit Down Jacket,3,825.39,Delivered
+TS-10708,2026-02-21,Maya Silva,Flagstaff,Ranger Pocket Knife,3,685.21,Delivered
+TS-10709,2026-02-22,Leo Nakamura,Flagstaff,Canyon Daypack 24L,2,254.99,Delivered
+TS-10710,2026-02-22,Iris Brooks,Flagstaff,Trail Runner GTX,3,300.25,Delivered
+TS-10711,2026-02-22,Iris Novak,Salt Lake City,Pinecrest Mug,3,782.58,Delivered
+TS-10712,2026-02-22,Owen Haddad,Portland,Meadow Sleeping Bag,1,86.6,Delivered
+TS-10713,2026-02-22,Ava Haddad,Seattle,Harbor Dry Bag 20L,4,1452.91,Delivered
+TS-10714,2026-02-22,Cole Larsen,Salt Lake City,Pinecrest Mug,3,1110.03,Delivered
+TS-10715,2026-02-23,Eli Novak,Boulder,Summit Down Jacket,1,258.03,Delivered
+TS-10716,2026-02-23,Hazel Silva,Bend,Glacier Sunglasses,1,311.25,Delivered
+TS-10717,2026-02-23,Jude Haddad,Bend,Firefly Headlamp,2,133.35,Delivered
+TS-10718,2026-02-23,Noah Moreau,Austin,Ranger Pocket Knife,3,358.29,Delivered
+TS-10719,2026-02-23,Jude Rivera,Denver,Aspen Fleece,2,355.36,Delivered
+TS-10720,2026-02-23,Hazel Brooks,Seattle,Canyon Daypack 24L,4,723.04,Shipped
+TS-10721,2026-02-24,Hazel Silva,Austin,Ranger Pocket Knife,1,127.39,Delivered
+TS-10722,2026-02-24,Hazel Kim,Bend,Cascade Water Filter,4,47.12,Shipped
+TS-10723,2026-02-24,Iris Larsen,Seattle,Tundra Mittens,4,918.62,Shipped
+TS-10724,2026-02-24,Owen Rivera,Bend,Juniper Rain Shell,4,568.44,Shipped
+TS-10725,2026-02-24,Ivy Nakamura,Denver,Firefly Headlamp,3,58.53,Delivered
+TS-10726,2026-02-24,Leo Novak,Flagstaff,Tundra Mittens,3,1257.94,Delivered
+TS-10727,2026-02-25,Hazel Silva,Bend,Sierra Trail Map Set,4,102.93,Delivered
+TS-10728,2026-02-25,Maya Novak,Portland,Boulder Chalk Bag,1,49.68,Delivered
+TS-10729,2026-02-25,Ivy Nakamura,Austin,Ember Fire Starter,2,348.15,Shipped
+TS-10730,2026-02-25,Maya Chen,Bend,Harbor Dry Bag 20L,3,419.19,Returned
+TS-10731,2026-02-25,Noah Kim,Salt Lake City,Meadow Sleeping Bag,2,585.09,Shipped
+TS-10732,2026-02-25,Eli Novak,Salt Lake City,Sierra Trail Map Set,4,1377.77,Delivered
+TS-10733,2026-02-26,Eli Park,Flagstaff,Basecamp Stove,4,1027.54,Delivered
+TS-10734,2026-02-26,Jude Park,Denver,Aspen Fleece,1,135.07,Delivered
+TS-10735,2026-02-26,Hazel Rivera,Flagstaff,Ridge 2P Tent,3,46.04,Delivered
+TS-10736,2026-02-26,Nora Kim,Missoula,Lakeside Camp Chair,4,881.57,Delivered
+TS-10737,2026-02-26,Noah Chen,Seattle,Basecamp Stove,4,888.29,Delivered
+TS-10738,2026-02-26,Maya Chen,Missoula,Ridge 2P Tent,1,210.57,Delivered
+TS-10739,2026-02-27,Ava Kim,Flagstaff,Juniper Rain Shell,1,141.68,Shipped
+TS-10740,2026-02-27,Eli Park,Salt Lake City,Cascade Water Filter,3,802.18,Processing
+TS-10741,2026-02-27,Finn Okafor,Austin,Harbor Dry Bag 20L,1,265.47,Delivered
+TS-10742,2026-02-27,Liam Silva,Denver,Firefly Headlamp,4,1055.57,Delivered
+TS-10743,2026-02-27,Eli Haddad,Denver,Summit Down Jacket,2,756.87,Shipped
+TS-10744,2026-02-27,Nora Silva,Boulder,Meadow Sleeping Bag,4,435.37,Delivered
+TS-10745,2026-02-28,Jude Larsen,Asheville,Redwood Camp Table,2,737.5,Delivered
+TS-10746,2026-02-28,Eli Chen,Bend,Firefly Headlamp,1,164.77,Delivered
+TS-10747,2026-02-28,Finn Rivera,Bend,Meadow Sleeping Bag,4,913.49,Delivered
+TS-10748,2026-02-28,Noah Nakamura,Bend,Ember Fire Starter,1,236.63,Delivered
+TS-10749,2026-02-28,Finn Okafor,Asheville,Boulder Chalk Bag,3,70.05,Delivered
+TS-10750,2026-02-28,Owen Moreau,Seattle,Drift Hammock,2,94.14,Delivered
+TS-10751,2026-03-01,Iris Okafor,Seattle,Alpine Trekking Poles,4,640.86,Delivered
+TS-10752,2026-03-01,Ivy Larsen,Austin,Ember Fire Starter,4,865.94,Delivered
+TS-10753,2026-03-01,Nora Brooks,Austin,Boulder Chalk Bag,2,500.98,Delivered
+TS-10754,2026-03-01,Ivy Chen,Boulder,Firefly Headlamp,4,1150.39,Delivered
+TS-10755,2026-03-01,Ava Kim,Flagstaff,Granite Climbing Rope,4,274.49,Delivered
+TS-10756,2026-03-01,Eli Okafor,Bend,Redwood Camp Table,1,86.4,Processing
+TS-10757,2026-03-02,Leo Okafor,Boulder,Trail Runner GTX,3,913.18,Delivered
+TS-10758,2026-03-02,Hazel Larsen,Bend,Meadow Sleeping Bag,2,349.58,Processing
+TS-10759,2026-03-02,Nora Chen,Denver,Aspen Fleece,2,319.33,Shipped
+TS-10760,2026-03-02,Jude Park,Austin,Redwood Camp Table,3,333.3,Shipped
+TS-10761,2026-03-02,Eli Larsen,Boulder,Cascade Water Filter,1,120.34,Delivered
+TS-10762,2026-03-02,Hazel Park,Flagstaff,Firefly Headlamp,1,75.59,Delivered
+TS-10763,2026-03-03,Hazel Moreau,Denver,Meadow Sleeping Bag,2,472.03,Delivered
+TS-10764,2026-03-03,Cole Moreau,Missoula,Lakeside Camp Chair,2,227.37,Delivered
+TS-10765,2026-03-03,Ava Rivera,Salt Lake City,Glacier Sunglasses,3,1138.02,Processing
+TS-10766,2026-03-03,Owen Kim,Boulder,Harbor Dry Bag 20L,1,24.26,Delivered
+TS-10767,2026-03-03,Jude Moreau,Asheville,Cascade Water Filter,1,419.22,Delivered
+TS-10768,2026-03-04,Maya Haddad,Asheville,Firefly Headlamp,3,572.67,Delivered
+TS-10769,2026-03-04,Liam Kim,Portland,Sierra Trail Map Set,4,740.21,Delivered
+TS-10770,2026-03-04,Ivy Park,Missoula,Alpine Trekking Poles,4,465.41,Delivered
+TS-10771,2026-03-04,Nora Okafor,Denver,Aspen Fleece,2,156.14,Delivered
+TS-10772,2026-03-04,Leo Chen,Seattle,Trail Runner GTX,2,582.08,Delivered
+TS-10773,2026-03-04,Owen Park,Missoula,Tundra Mittens,2,586.43,Delivered
+TS-10774,2026-03-05,Leo Chen,Seattle,Aspen Fleece,3,751.45,Delivered
+TS-10775,2026-03-05,Jude Chen,Seattle,Aspen Fleece,1,255.06,Delivered
+TS-10776,2026-03-05,Noah Moreau,Salt Lake City,Ember Fire Starter,2,28.17,Delivered
+TS-10777,2026-03-05,Nora Larsen,Portland,Summit Down Jacket,1,54.45,Delivered
+TS-10778,2026-03-05,Ruby Silva,Austin,Canyon Daypack 24L,2,485.87,Delivered
+TS-10779,2026-03-05,Liam Park,Austin,Pinecrest Mug,1,416.76,Shipped
+TS-10780,2026-03-06,Nora Rivera,Austin,Trail Runner GTX,3,1206.65,Delivered
+TS-10781,2026-03-06,Ava Haddad,Boulder,Pinecrest Mug,3,821.68,Delivered
+TS-10782,2026-03-06,Owen Rivera,Seattle,Coyote Gaiters,3,948.6,Delivered
+TS-10783,2026-03-06,Leo Haddad,Seattle,Ember Fire Starter,2,808.78,Delivered
+TS-10784,2026-03-06,Noah Moreau,Salt Lake City,Glacier Sunglasses,2,628.19,Delivered
+TS-10785,2026-03-06,Ruby Okafor,Bend,Lakeside Camp Chair,3,195.11,Processing
+TS-10786,2026-03-07,Liam Park,Boulder,Granite Climbing Rope,2,483.97,Delivered
+TS-10787,2026-03-07,Liam Okafor,Austin,Redwood Camp Table,4,731.38,Shipped
+TS-10788,2026-03-07,Zoe Moreau,Portland,Meadow Sleeping Bag,1,76.26,Delivered
+TS-10789,2026-03-07,Liam Silva,Austin,Ember Fire Starter,1,87.42,Shipped
+TS-10790,2026-03-07,Jude Chen,Salt Lake City,Ridge 2P Tent,1,38.59,Delivered
+TS-10791,2026-03-07,Ruby Rivera,Austin,Redwood Camp Table,4,50.46,Returned
+TS-10792,2026-03-08,Hazel Larsen,Denver,Lakeside Camp Chair,2,382.27,Delivered
+TS-10793,2026-03-08,Cole Rivera,Missoula,Cascade Water Filter,2,284.08,Delivered
+TS-10794,2026-03-08,Hazel Brooks,Flagstaff,Pinecrest Mug,2,84.94,Shipped
+TS-10795,2026-03-08,Leo Brooks,Flagstaff,Coyote Gaiters,3,546.27,Delivered
+TS-10796,2026-03-08,Leo Haddad,Missoula,Glacier Sunglasses,2,745.56,Delivered
+TS-10797,2026-03-08,Iris Moreau,Boulder,Basecamp Stove,2,138.77,Delivered
+TS-10798,2026-03-09,Finn Novak,Portland,Pinecrest Mug,4,964.56,Delivered
+TS-10799,2026-03-09,Eli Okafor,Missoula,Canyon Daypack 24L,2,634.37,Delivered
+TS-10800,2026-03-09,Ivy Novak,Salt Lake City,Granite Climbing Rope,1,300.44,Delivered
+TS-10801,2026-03-09,Noah Moreau,Missoula,Boulder Chalk Bag,2,765.41,Delivered
+TS-10802,2026-03-09,Iris Chen,Missoula,Juniper Rain Shell,1,235.28,Shipped
+TS-10803,2026-03-09,Iris Kim,Asheville,Canyon Daypack 24L,1,232.71,Returned
+TS-10804,2026-03-10,Maya Chen,Bend,Basecamp Stove,4,1312.01,Delivered
+TS-10805,2026-03-10,Finn Park,Denver,Firefly Headlamp,1,297.49,Returned
+TS-10806,2026-03-10,Noah Moreau,Seattle,Boulder Chalk Bag,3,552.23,Processing
+TS-10807,2026-03-10,Noah Moreau,Bend,Ranger Pocket Knife,2,156.1,Shipped
+TS-10808,2026-03-10,Nora Rivera,Portland,Drift Hammock,1,162.31,Shipped
+TS-10809,2026-03-10,Liam Brooks,Bend,Cascade Water Filter,4,199.82,Delivered
+TS-10810,2026-03-11,Liam Kim,Portland,Ranger Pocket Knife,1,113.64,Delivered
+TS-10811,2026-03-11,Iris Rivera,Denver,Boulder Chalk Bag,1,209.59,Delivered
+TS-10812,2026-03-11,Zoe Novak,Salt Lake City,Granite Climbing Rope,2,736.22,Delivered
+TS-10813,2026-03-11,Nora Silva,Denver,Alpine Trekking Poles,3,57.53,Returned
+TS-10814,2026-03-11,Liam Park,Boulder,Tundra Mittens,4,335.68,Shipped
+TS-10815,2026-03-11,Cole Chen,Austin,Glacier Sunglasses,4,682.78,Processing
+TS-10816,2026-03-12,Finn Haddad,Missoula,Ranger Pocket Knife,1,97.91,Processing
+TS-10817,2026-03-12,Ivy Chen,Bend,Harbor Dry Bag 20L,1,307.9,Delivered
+TS-10818,2026-03-12,Finn Haddad,Denver,Boulder Chalk Bag,4,587.57,Delivered
+TS-10819,2026-03-12,Owen Silva,Flagstaff,Firefly Headlamp,1,27.65,Delivered
+TS-10820,2026-03-12,Nora Nakamura,Salt Lake City,Glacier Sunglasses,2,70.18,Returned
+TS-10821,2026-03-12,Liam Novak,Boulder,Cascade Water Filter,2,735.1,Shipped
+TS-10822,2026-03-13,Finn Larsen,Portland,Aspen Fleece,1,367.73,Processing
+TS-10823,2026-03-13,Leo Haddad,Bend,Glacier Sunglasses,1,218.16,Delivered
+TS-10824,2026-03-13,Ruby Park,Bend,Cascade Water Filter,4,1140.36,Processing
+TS-10825,2026-03-13,Owen Okafor,Bend,Tundra Mittens,3,212.95,Delivered
+TS-10826,2026-03-13,Hazel Silva,Asheville,Glacier Sunglasses,4,970.99,Delivered
+TS-10827,2026-03-13,Zoe Larsen,Salt Lake City,Lakeside Camp Chair,1,112.62,Delivered
+TS-10828,2026-03-14,Maya Okafor,Flagstaff,Glacier Sunglasses,3,1167.25,Delivered
+TS-10829,2026-03-14,Iris Haddad,Asheville,Meadow Sleeping Bag,3,916.25,Processing
+TS-10830,2026-03-14,Eli Larsen,Salt Lake City,Tundra Mittens,3,700.82,Shipped
+TS-10831,2026-03-14,Owen Moreau,Denver,Aspen Fleece,3,296.18,Delivered
+TS-10832,2026-03-14,Noah Okafor,Portland,Basecamp Stove,3,931.89,Returned
+TS-10833,2026-03-14,Maya Rivera,Flagstaff,Ranger Pocket Knife,1,149.22,Delivered
+TS-10834,2026-03-15,Ava Kim,Bend,Basecamp Stove,3,1164.92,Delivered
+TS-10835,2026-03-15,Cole Nakamura,Flagstaff,Drift Hammock,1,288.05,Delivered
+TS-10836,2026-03-15,Liam Rivera,Flagstaff,Summit Down Jacket,4,585.95,Delivered
+TS-10837,2026-03-15,Nora Silva,Denver,Ranger Pocket Knife,4,78.32,Delivered
+TS-10838,2026-03-15,Liam Nakamura,Flagstaff,Aspen Fleece,3,902.61,Shipped
+TS-10839,2026-03-15,Ava Chen,Portland,Lakeside Camp Chair,1,67.63,Shipped
+TS-10840,2026-03-16,Finn Nakamura,Bend,Trail Runner GTX,3,691.17,Delivered
+TS-10841,2026-03-16,Ruby Okafor,Flagstaff,Pinecrest Mug,2,229.94,Shipped
+TS-10842,2026-03-16,Iris Novak,Salt Lake City,Summit Down Jacket,3,472.55,Delivered
+TS-10843,2026-03-16,Nora Park,Missoula,Granite Climbing Rope,2,409.08,Delivered
+TS-10844,2026-03-16,Owen Nakamura,Boulder,Cascade Water Filter,2,788.17,Delivered
+TS-10845,2026-03-16,Ivy Novak,Seattle,Canyon Daypack 24L,1,115.5,Delivered
+TS-10846,2026-03-17,Eli Moreau,Seattle,Coyote Gaiters,2,452.43,Delivered
+TS-10847,2026-03-17,Iris Silva,Portland,Redwood Camp Table,2,540.9,Delivered
+TS-10848,2026-03-17,Ivy Haddad,Denver,Ember Fire Starter,4,213.23,Shipped
+TS-10849,2026-03-17,Finn Park,Portland,Trail Runner GTX,4,963.55,Delivered
+TS-10850,2026-03-17,Ava Larsen,Denver,Ember Fire Starter,2,233.63,Delivered
+TS-10851,2026-03-17,Ivy Haddad,Asheville,Firefly Headlamp,3,819.46,Delivered
+TS-10852,2026-03-18,Eli Silva,Salt Lake City,Tundra Mittens,2,802.41,Delivered
+TS-10853,2026-03-18,Maya Haddad,Denver,Meadow Sleeping Bag,3,625.68,Processing
+TS-10854,2026-03-18,Iris Okafor,Flagstaff,Lakeside Camp Chair,3,91.27,Shipped
+TS-10855,2026-03-18,Liam Silva,Seattle,Coyote Gaiters,3,563.12,Delivered
+TS-10856,2026-03-18,Noah Chen,Denver,Meadow Sleeping Bag,1,63.82,Delivered
+TS-10857,2026-03-19,Noah Chen,Austin,Sierra Trail Map Set,3,868.85,Delivered
+TS-10858,2026-03-19,Ruby Park,Flagstaff,Drift Hammock,4,421.7,Shipped
+TS-10859,2026-03-19,Liam Chen,Missoula,Redwood Camp Table,1,253.62,Delivered
+TS-10860,2026-03-19,Ava Park,Bend,Redwood Camp Table,1,35.53,Delivered
+TS-10861,2026-03-19,Jude Park,Seattle,Tundra Mittens,2,202.06,Delivered
+TS-10862,2026-03-19,Finn Silva,Boulder,Aspen Fleece,1,152.62,Delivered
+TS-10863,2026-03-20,Nora Moreau,Seattle,Firefly Headlamp,1,15.25,Delivered
+TS-10864,2026-03-20,Liam Nakamura,Missoula,Summit Down Jacket,2,800.48,Delivered
+TS-10865,2026-03-20,Iris Novak,Salt Lake City,Drift Hammock,1,234.56,Delivered
+TS-10866,2026-03-20,Hazel Nakamura,Bend,Coyote Gaiters,3,692.82,Delivered
+TS-10867,2026-03-20,Hazel Nakamura,Seattle,Alpine Trekking Poles,4,1512.47,Delivered
+TS-10868,2026-03-20,Hazel Okafor,Portland,Firefly Headlamp,3,845.01,Delivered
+TS-10869,2026-03-21,Liam Nakamura,Missoula,Ranger Pocket Knife,1,142.32,Delivered
+TS-10870,2026-03-21,Iris Brooks,Denver,Pinecrest Mug,3,610.79,Delivered
+TS-10871,2026-03-21,Hazel Okafor,Asheville,Tundra Mittens,3,464.97,Delivered
+TS-10872,2026-03-21,Ruby Rivera,Missoula,Sierra Trail Map Set,3,846.01,Processing
+TS-10873,2026-03-21,Cole Moreau,Bend,Granite Climbing Rope,3,670.68,Delivered
+TS-10874,2026-03-21,Maya Novak,Bend,Firefly Headlamp,2,448.67,Delivered
+TS-10875,2026-03-22,Eli Chen,Austin,Cascade Water Filter,2,164.08,Processing
+TS-10876,2026-03-22,Ruby Nakamura,Bend,Aspen Fleece,1,351,Shipped
+TS-10877,2026-03-22,Zoe Moreau,Salt Lake City,Canyon Daypack 24L,4,652.74,Delivered
+TS-10878,2026-03-22,Iris Kim,Boulder,Glacier Sunglasses,3,366.09,Delivered
+TS-10879,2026-03-22,Iris Kim,Austin,Boulder Chalk Bag,1,309.31,Delivered
+TS-10880,2026-03-22,Ava Kim,Seattle,Sierra Trail Map Set,2,319.61,Delivered
+TS-10881,2026-03-23,Ruby Nakamura,Salt Lake City,Firefly Headlamp,3,48.91,Delivered
+TS-10882,2026-03-23,Liam Brooks,Seattle,Harbor Dry Bag 20L,3,404.96,Delivered
+TS-10883,2026-03-23,Owen Larsen,Austin,Drift Hammock,3,139.61,Delivered
+TS-10884,2026-03-23,Zoe Nakamura,Salt Lake City,Trail Runner GTX,2,525.88,Delivered
+TS-10885,2026-03-23,Hazel Haddad,Denver,Summit Down Jacket,4,1207.41,Delivered
+TS-10886,2026-03-23,Nora Haddad,Portland,Juniper Rain Shell,4,669.53,Delivered
+TS-10887,2026-03-24,Finn Rivera,Portland,Ranger Pocket Knife,2,288.81,Delivered
+TS-10888,2026-03-24,Hazel Novak,Asheville,Boulder Chalk Bag,4,852.41,Processing
+TS-10889,2026-03-24,Iris Silva,Asheville,Ridge 2P Tent,1,179.52,Delivered
+TS-10890,2026-03-24,Hazel Silva,Seattle,Trail Runner GTX,4,877.39,Shipped
+TS-10891,2026-03-24,Ivy Nakamura,Missoula,Glacier Sunglasses,2,51.36,Delivered
+TS-10892,2026-03-24,Hazel Silva,Boulder,Pinecrest Mug,3,138.03,Shipped
+TS-10893,2026-03-25,Noah Silva,Boulder,Harbor Dry Bag 20L,1,357.59,Delivered
+TS-10894,2026-03-25,Ivy Moreau,Bend,Boulder Chalk Bag,1,207.43,Delivered
+TS-10895,2026-03-25,Zoe Nakamura,Denver,Redwood Camp Table,4,1469.46,Delivered
+TS-10896,2026-03-25,Ava Chen,Missoula,Drift Hammock,2,243.78,Delivered
+TS-10897,2026-03-25,Nora Kim,Salt Lake City,Drift Hammock,4,949.56,Delivered
+TS-10898,2026-03-25,Leo Larsen,Portland,Juniper Rain Shell,1,365.24,Shipped
+TS-10899,2026-03-26,Leo Okafor,Seattle,Pinecrest Mug,3,91.25,Delivered
+TS-10900,2026-03-26,Cole Moreau,Flagstaff,Cascade Water Filter,4,268.27,Processing
+TS-10901,2026-03-26,Iris Moreau,Missoula,Drift Hammock,2,563.72,Shipped
+TS-10902,2026-03-26,Jude Brooks,Bend,Ridge 2P Tent,1,23.51,Delivered
+TS-10903,2026-03-26,Ivy Moreau,Portland,Boulder Chalk Bag,3,1016.44,Delivered
+TS-10904,2026-03-26,Iris Okafor,Portland,Boulder Chalk Bag,4,130.89,Delivered
+TS-10905,2026-03-27,Liam Chen,Boulder,Aspen Fleece,1,343.68,Delivered
+TS-10906,2026-03-27,Cole Okafor,Salt Lake City,Ridge 2P Tent,2,677.19,Delivered
+TS-10907,2026-03-27,Ivy Novak,Boulder,Lakeside Camp Chair,2,400.78,Delivered
+TS-10908,2026-03-27,Jude Okafor,Salt Lake City,Trail Runner GTX,1,299.25,Delivered
+TS-10909,2026-03-27,Liam Moreau,Seattle,Juniper Rain Shell,2,52.32,Shipped
+TS-10910,2026-03-27,Ruby Moreau,Missoula,Meadow Sleeping Bag,2,609.31,Delivered
+TS-10911,2026-03-28,Ivy Chen,Portland,Granite Climbing Rope,3,509.72,Delivered
+TS-10912,2026-03-28,Leo Okafor,Missoula,Ember Fire Starter,2,588.63,Delivered
+TS-10913,2026-03-28,Jude Haddad,Asheville,Alpine Trekking Poles,2,112.01,Shipped
+TS-10914,2026-03-28,Maya Larsen,Austin,Canyon Daypack 24L,2,304.01,Shipped
+TS-10915,2026-03-28,Ivy Silva,Salt Lake City,Tundra Mittens,1,364.1,Delivered
+TS-10916,2026-03-28,Ivy Chen,Austin,Pinecrest Mug,1,120.45,Processing
+TS-10917,2026-03-29,Liam Brooks,Flagstaff,Firefly Headlamp,3,151.12,Delivered
+TS-10918,2026-03-29,Leo Park,Seattle,Basecamp Stove,2,291.84,Delivered
+TS-10919,2026-03-29,Finn Chen,Boulder,Firefly Headlamp,3,998.27,Delivered
+TS-10920,2026-03-29,Noah Moreau,Missoula,Trail Runner GTX,4,221.69,Delivered
+TS-10921,2026-03-29,Liam Park,Denver,Ember Fire Starter,4,879.97,Delivered
+TS-10922,2026-03-29,Jude Brooks,Bend,Aspen Fleece,2,80.66,Shipped
+TS-10923,2026-03-30,Finn Chen,Boulder,Coyote Gaiters,2,290.6,Shipped
+TS-10924,2026-03-30,Zoe Larsen,Boulder,Tundra Mittens,3,158.36,Delivered
+TS-10925,2026-03-30,Nora Novak,Missoula,Alpine Trekking Poles,4,229.31,Delivered
+TS-10926,2026-03-30,Nora Haddad,Portland,Lakeside Camp Chair,1,125.51,Delivered
+TS-10927,2026-03-30,Owen Rivera,Denver,Alpine Trekking Poles,2,104.93,Delivered
+TS-10928,2026-03-30,Owen Rivera,Seattle,Redwood Camp Table,2,144.31,Delivered
+TS-10929,2026-03-31,Hazel Brooks,Missoula,Ridge 2P Tent,4,216.2,Delivered
+TS-10930,2026-03-31,Ivy Okafor,Portland,Canyon Daypack 24L,1,253.67,Shipped
+TS-10931,2026-03-31,Owen Rivera,Flagstaff,Redwood Camp Table,1,147.63,Delivered
+TS-10932,2026-03-31,Leo Haddad,Boulder,Basecamp Stove,2,684.27,Delivered
+TS-10933,2026-03-31,Ruby Nakamura,Asheville,Lakeside Camp Chair,1,22.25,Shipped
+TS-10934,2026-03-31,Zoe Haddad,Seattle,Alpine Trekking Poles,2,185.47,Processing
+TS-10935,2026-04-01,Maya Park,Austin,Glacier Sunglasses,3,73.52,Delivered
+TS-10936,2026-04-01,Maya Okafor,Denver,Drift Hammock,1,356.59,Shipped
+TS-10937,2026-04-01,Eli Silva,Austin,Trail Runner GTX,3,193.38,Shipped
+TS-10938,2026-04-01,Iris Kim,Flagstaff,Meadow Sleeping Bag,1,76.7,Delivered
+TS-10939,2026-04-01,Noah Rivera,Salt Lake City,Aspen Fleece,3,952.63,Shipped
+TS-10940,2026-04-01,Iris Novak,Portland,Firefly Headlamp,2,739.35,Delivered
+TS-10941,2026-04-02,Hazel Kim,Asheville,Glacier Sunglasses,1,335.19,Delivered
+TS-10942,2026-04-02,Hazel Rivera,Portland,Drift Hammock,4,1108.67,Shipped
+TS-10943,2026-04-02,Leo Park,Salt Lake City,Drift Hammock,4,840,Delivered
+TS-10944,2026-04-02,Jude Nakamura,Flagstaff,Canyon Daypack 24L,4,528.31,Delivered
+TS-10945,2026-04-02,Maya Haddad,Asheville,Pinecrest Mug,2,712.21,Delivered
+TS-10946,2026-04-03,Maya Larsen,Seattle,Meadow Sleeping Bag,3,891.55,Delivered
+TS-10947,2026-04-03,Noah Okafor,Denver,Glacier Sunglasses,2,326.78,Processing
+TS-10948,2026-04-03,Ruby Chen,Bend,Ember Fire Starter,3,233.42,Delivered
+TS-10949,2026-04-03,Leo Silva,Bend,Ranger Pocket Knife,4,1607.31,Delivered
+TS-10950,2026-04-03,Eli Nakamura,Missoula,Ranger Pocket Knife,2,25.45,Processing
+TS-10951,2026-04-03,Iris Brooks,Salt Lake City,Canyon Daypack 24L,2,623.47,Delivered
+TS-10952,2026-04-04,Zoe Larsen,Asheville,Pinecrest Mug,4,160.78,Delivered
+TS-10953,2026-04-04,Leo Haddad,Salt Lake City,Boulder Chalk Bag,3,842.22,Delivered
+TS-10954,2026-04-04,Cole Silva,Bend,Ember Fire Starter,1,293.24,Delivered
+TS-10955,2026-04-04,Hazel Silva,Salt Lake City,Glacier Sunglasses,1,317.69,Processing
+TS-10956,2026-04-04,Liam Haddad,Austin,Coyote Gaiters,4,261.22,Returned
+TS-10957,2026-04-04,Ivy Brooks,Flagstaff,Granite Climbing Rope,2,435.57,Returned
+TS-10958,2026-04-05,Owen Larsen,Missoula,Lakeside Camp Chair,3,58.82,Delivered
+TS-10959,2026-04-05,Hazel Silva,Bend,Juniper Rain Shell,1,292.94,Delivered
+TS-10960,2026-04-05,Liam Novak,Bend,Lakeside Camp Chair,4,1505.28,Delivered
+TS-10961,2026-04-05,Leo Moreau,Missoula,Summit Down Jacket,2,158.3,Delivered
+TS-10962,2026-04-05,Hazel Haddad,Seattle,Summit Down Jacket,3,362.81,Processing
+TS-10963,2026-04-05,Ruby Silva,Asheville,Tundra Mittens,2,107.13,Delivered
+TS-10964,2026-04-06,Hazel Silva,Salt Lake City,Ember Fire Starter,3,165.67,Processing
+TS-10965,2026-04-06,Jude Kim,Seattle,Ranger Pocket Knife,4,1316.09,Delivered
+TS-10966,2026-04-06,Cole Kim,Missoula,Alpine Trekking Poles,3,1072.71,Delivered
+TS-10967,2026-04-06,Hazel Haddad,Asheville,Trail Runner GTX,3,679.68,Delivered
+TS-10968,2026-04-06,Nora Silva,Denver,Aspen Fleece,1,25.99,Shipped
+TS-10969,2026-04-06,Finn Brooks,Bend,Harbor Dry Bag 20L,3,354.39,Delivered
+TS-10970,2026-04-07,Jude Moreau,Boulder,Trail Runner GTX,1,391.24,Delivered
+TS-10971,2026-04-07,Hazel Nakamura,Bend,Lakeside Camp Chair,1,173.39,Delivered
+TS-10972,2026-04-07,Eli Moreau,Seattle,Drift Hammock,3,682.7,Delivered
+TS-10973,2026-04-07,Zoe Okafor,Bend,Glacier Sunglasses,3,867.79,Processing
+TS-10974,2026-04-07,Owen Brooks,Asheville,Trail Runner GTX,1,174.91,Delivered
+TS-10975,2026-04-07,Zoe Okafor,Portland,Granite Climbing Rope,2,429.47,Processing
+TS-10976,2026-04-08,Leo Chen,Asheville,Summit Down Jacket,4,1042.71,Delivered
+TS-10977,2026-04-08,Ivy Okafor,Salt Lake City,Trail Runner GTX,3,142.7,Delivered
+TS-10978,2026-04-08,Ava Moreau,Missoula,Trail Runner GTX,3,116,Shipped
+TS-10979,2026-04-08,Ava Silva,Seattle,Drift Hammock,2,385.33,Delivered
+TS-10980,2026-04-08,Liam Novak,Austin,Boulder Chalk Bag,1,54.43,Delivered
+TS-10981,2026-04-08,Ruby Novak,Flagstaff,Aspen Fleece,3,310.95,Delivered
+TS-10982,2026-04-09,Ava Okafor,Seattle,Basecamp Stove,3,61.98,Delivered
+TS-10983,2026-04-09,Maya Kim,Salt Lake City,Juniper Rain Shell,3,920.35,Delivered
+TS-10984,2026-04-09,Jude Okafor,Denver,Ember Fire Starter,4,1358.06,Returned
+TS-10985,2026-04-09,Maya Kim,Austin,Drift Hammock,3,736.72,Delivered
+TS-10986,2026-04-09,Ivy Haddad,Flagstaff,Glacier Sunglasses,4,348.22,Delivered
+TS-10987,2026-04-09,Maya Moreau,Missoula,Meadow Sleeping Bag,2,31.59,Shipped
+TS-10988,2026-04-10,Nora Okafor,Missoula,Redwood Camp Table,2,639.06,Shipped
+TS-10989,2026-04-10,Ava Rivera,Bend,Meadow Sleeping Bag,1,93.52,Delivered
+TS-10990,2026-04-10,Finn Kim,Seattle,Aspen Fleece,3,724.11,Delivered
+TS-10991,2026-04-10,Noah Park,Seattle,Cascade Water Filter,3,879.4,Delivered
+TS-10992,2026-04-10,Noah Haddad,Boulder,Ridge 2P Tent,4,1446.76,Delivered
+TS-10993,2026-04-10,Maya Haddad,Bend,Tundra Mittens,4,818.94,Shipped
+TS-10994,2026-04-11,Nora Novak,Asheville,Alpine Trekking Poles,1,95.02,Delivered
+TS-10995,2026-04-11,Nora Novak,Asheville,Ridge 2P Tent,2,654.57,Shipped
+TS-10996,2026-04-11,Zoe Chen,Denver,Lakeside Camp Chair,4,218.7,Shipped
+TS-10997,2026-04-11,Ava Park,Boulder,Pinecrest Mug,4,798.34,Delivered
+TS-10998,2026-04-11,Ruby Haddad,Flagstaff,Harbor Dry Bag 20L,1,238.99,Delivered
+TS-10999,2026-04-11,Ava Okafor,Portland,Aspen Fleece,2,762.56,Delivered
+TS-11000,2026-04-12,Zoe Okafor,Austin,Canyon Daypack 24L,1,196.58,Delivered
+TS-11001,2026-04-12,Maya Brooks,Denver,Aspen Fleece,4,1452.63,Delivered
+TS-11002,2026-04-12,Cole Moreau,Austin,Aspen Fleece,2,516.05,Delivered
+TS-11003,2026-04-12,Maya Moreau,Portland,Tundra Mittens,4,1351.17,Processing
+TS-11004,2026-04-12,Owen Kim,Denver,Ridge 2P Tent,4,434.87,Processing
+TS-11005,2026-04-12,Liam Silva,Denver,Basecamp Stove,1,174.21,Processing
+TS-11006,2026-04-13,Jude Larsen,Denver,Firefly Headlamp,1,72.05,Delivered
+TS-11007,2026-04-13,Eli Chen,Missoula,Canyon Daypack 24L,1,75.92,Delivered
+TS-11008,2026-04-13,Ava Rivera,Denver,Canyon Daypack 24L,4,949.89,Shipped
+TS-11009,2026-04-13,Liam Kim,Missoula,Sierra Trail Map Set,1,261.8,Delivered
+TS-11010,2026-04-13,Ivy Park,Seattle,Glacier Sunglasses,1,349.99,Shipped
+TS-11011,2026-04-13,Noah Moreau,Portland,Boulder Chalk Bag,2,570.16,Returned
+TS-11012,2026-04-14,Finn Kim,Boulder,Ranger Pocket Knife,1,45.1,Delivered
+TS-11013,2026-04-14,Finn Larsen,Salt Lake City,Canyon Daypack 24L,1,136.09,Delivered
+TS-11014,2026-04-14,Ivy Park,Boulder,Tundra Mittens,3,119.47,Delivered
+TS-11015,2026-04-14,Hazel Silva,Asheville,Redwood Camp Table,2,777.36,Delivered
+TS-11016,2026-04-14,Ava Park,Denver,Basecamp Stove,1,284.42,Delivered
+TS-11017,2026-04-14,Eli Brooks,Salt Lake City,Juniper Rain Shell,1,190.55,Shipped
+TS-11018,2026-04-15,Finn Park,Bend,Granite Climbing Rope,3,498.37,Delivered
+TS-11019,2026-04-15,Ruby Larsen,Portland,Lakeside Camp Chair,4,57.64,Delivered
+TS-11020,2026-04-15,Finn Haddad,Denver,Drift Hammock,2,651.28,Shipped
+TS-11021,2026-04-15,Eli Rivera,Denver,Drift Hammock,1,348.26,Delivered
+TS-11022,2026-04-15,Finn Rivera,Missoula,Aspen Fleece,3,177.25,Delivered
+TS-11023,2026-04-15,Owen Nakamura,Missoula,Basecamp Stove,1,292.51,Returned
+TS-11024,2026-04-16,Ivy Larsen,Denver,Trail Runner GTX,2,605.15,Delivered
+TS-11025,2026-04-16,Iris Brooks,Seattle,Canyon Daypack 24L,2,585.7,Shipped
+TS-11026,2026-04-16,Ruby Larsen,Denver,Ember Fire Starter,2,93.43,Processing
+TS-11027,2026-04-16,Zoe Kim,Boulder,Aspen Fleece,3,764.16,Delivered
+TS-11028,2026-04-16,Maya Moreau,Boulder,Meadow Sleeping Bag,1,229.16,Delivered
+TS-11029,2026-04-16,Noah Moreau,Austin,Trail Runner GTX,2,550.98,Delivered
+TS-11030,2026-04-17,Eli Rivera,Salt Lake City,Granite Climbing Rope,4,534.4,Delivered
+TS-11031,2026-04-17,Iris Moreau,Boulder,Redwood Camp Table,2,725.99,Delivered
+TS-11032,2026-04-17,Ava Nakamura,Portland,Drift Hammock,2,105.6,Delivered
+TS-11033,2026-04-17,Nora Brooks,Denver,Cascade Water Filter,3,1069.69,Delivered
+TS-11034,2026-04-17,Leo Kim,Salt Lake City,Trail Runner GTX,2,166.46,Delivered
+TS-11035,2026-04-17,Hazel Larsen,Boulder,Canyon Daypack 24L,1,243.11,Delivered
+TS-11036,2026-04-18,Ava Larsen,Seattle,Trail Runner GTX,3,1181.15,Delivered
+TS-11037,2026-04-18,Zoe Haddad,Salt Lake City,Pinecrest Mug,2,322.54,Delivered
+TS-11038,2026-04-18,Owen Chen,Salt Lake City,Glacier Sunglasses,1,321.69,Processing
+TS-11039,2026-04-18,Ivy Okafor,Asheville,Ridge 2P Tent,2,719.28,Delivered
+TS-11040,2026-04-18,Ava Park,Boulder,Tundra Mittens,3,845.26,Shipped
+TS-11041,2026-04-19,Ava Silva,Austin,Firefly Headlamp,3,628,Delivered
+TS-11042,2026-04-19,Maya Nakamura,Boulder,Pinecrest Mug,4,833.28,Processing
+TS-11043,2026-04-19,Iris Park,Boulder,Firefly Headlamp,4,349.66,Delivered
+TS-11044,2026-04-19,Owen Haddad,Missoula,Boulder Chalk Bag,4,130.18,Delivered
+TS-11045,2026-04-19,Hazel Rivera,Denver,Tundra Mittens,2,793.72,Delivered
+TS-11046,2026-04-19,Ruby Okafor,Boulder,Firefly Headlamp,2,86.29,Delivered
+TS-11047,2026-04-20,Maya Silva,Bend,Boulder Chalk Bag,2,98.5,Delivered
+TS-11048,2026-04-20,Noah Moreau,Austin,Cascade Water Filter,1,206.93,Delivered
+TS-11049,2026-04-20,Cole Kim,Denver,Ridge 2P Tent,1,229.76,Delivered
+TS-11050,2026-04-20,Finn Chen,Asheville,Tundra Mittens,2,678.59,Processing
+TS-11051,2026-04-20,Finn Kim,Seattle,Coyote Gaiters,1,296.6,Delivered
+TS-11052,2026-04-20,Iris Okafor,Denver,Boulder Chalk Bag,1,126.21,Returned
+TS-11053,2026-04-21,Ruby Brooks,Portland,Basecamp Stove,3,1185.33,Delivered
+TS-11054,2026-04-21,Ava Haddad,Austin,Glacier Sunglasses,2,209.61,Delivered
+TS-11055,2026-04-21,Ivy Brooks,Portland,Sierra Trail Map Set,4,352.31,Delivered
+TS-11056,2026-04-21,Nora Okafor,Bend,Meadow Sleeping Bag,4,88.23,Delivered
+TS-11057,2026-04-21,Finn Chen,Portland,Juniper Rain Shell,1,349.32,Delivered
+TS-11058,2026-04-21,Iris Silva,Missoula,Ranger Pocket Knife,3,702.51,Delivered
+TS-11059,2026-04-22,Noah Larsen,Asheville,Granite Climbing Rope,2,140.6,Delivered
+TS-11060,2026-04-22,Ruby Park,Seattle,Sierra Trail Map Set,2,210.6,Delivered
+TS-11061,2026-04-22,Jude Larsen,Flagstaff,Harbor Dry Bag 20L,4,1123.84,Processing
+TS-11062,2026-04-22,Jude Rivera,Denver,Coyote Gaiters,3,564.07,Shipped
+TS-11063,2026-04-22,Maya Larsen,Seattle,Ridge 2P Tent,3,1100.27,Delivered
+TS-11064,2026-04-22,Leo Kim,Missoula,Sierra Trail Map Set,4,994.59,Delivered
+TS-11065,2026-04-23,Ivy Nakamura,Boulder,Tundra Mittens,3,757.17,Delivered
+TS-11066,2026-04-23,Nora Kim,Portland,Ember Fire Starter,2,356.7,Returned
+TS-11067,2026-04-23,Liam Brooks,Austin,Granite Climbing Rope,1,96.27,Delivered
+TS-11068,2026-04-23,Cole Haddad,Seattle,Ridge 2P Tent,4,801.29,Delivered
+TS-11069,2026-04-23,Maya Okafor,Missoula,Firefly Headlamp,4,708.59,Returned
+TS-11070,2026-04-23,Finn Moreau,Bend,Coyote Gaiters,2,330.43,Delivered
+TS-11071,2026-04-24,Owen Kim,Portland,Cascade Water Filter,2,740.47,Delivered
+TS-11072,2026-04-24,Hazel Brooks,Asheville,Sierra Trail Map Set,2,549.31,Delivered
+TS-11073,2026-04-24,Finn Haddad,Asheville,Boulder Chalk Bag,3,414.77,Shipped
+TS-11074,2026-04-24,Eli Nakamura,Bend,Redwood Camp Table,1,57.15,Delivered
+TS-11075,2026-04-24,Owen Moreau,Flagstaff,Meadow Sleeping Bag,2,812.32,Delivered
+TS-11076,2026-04-24,Eli Rivera,Flagstaff,Meadow Sleeping Bag,3,587.92,Delivered
+TS-11077,2026-04-25,Ivy Park,Flagstaff,Harbor Dry Bag 20L,1,228.82,Shipped
+TS-11078,2026-04-25,Maya Park,Seattle,Granite Climbing Rope,1,44.26,Delivered
+TS-11079,2026-04-25,Eli Larsen,Portland,Lakeside Camp Chair,2,33.88,Delivered
+TS-11080,2026-04-25,Zoe Silva,Bend,Trail Runner GTX,2,78.29,Delivered
+TS-11081,2026-04-25,Cole Larsen,Bend,Meadow Sleeping Bag,4,126.39,Delivered
+TS-11082,2026-04-25,Maya Rivera,Flagstaff,Lakeside Camp Chair,3,91.52,Returned
+TS-11083,2026-04-26,Ruby Novak,Austin,Alpine Trekking Poles,3,200.93,Delivered
+TS-11084,2026-04-26,Zoe Moreau,Asheville,Pinecrest Mug,1,167.33,Shipped
+TS-11085,2026-04-26,Maya Silva,Boulder,Firefly Headlamp,3,107.93,Delivered
+TS-11086,2026-04-26,Iris Okafor,Flagstaff,Redwood Camp Table,4,189.42,Delivered
+TS-11087,2026-04-26,Zoe Park,Portland,Harbor Dry Bag 20L,4,1570.82,Delivered
+TS-11088,2026-04-26,Owen Larsen,Missoula,Aspen Fleece,4,732.19,Delivered
+TS-11089,2026-04-27,Ava Okafor,Denver,Coyote Gaiters,1,99.82,Delivered
+TS-11090,2026-04-27,Ivy Chen,Portland,Aspen Fleece,4,1657.39,Returned
+TS-11091,2026-04-27,Eli Park,Portland,Granite Climbing Rope,2,398.53,Delivered
+TS-11092,2026-04-27,Hazel Haddad,Missoula,Redwood Camp Table,3,916.23,Delivered
+TS-11093,2026-04-27,Maya Larsen,Denver,Ranger Pocket Knife,3,427.76,Delivered
+TS-11094,2026-04-27,Iris Park,Portland,Lakeside Camp Chair,2,281.52,Shipped
+TS-11095,2026-04-28,Cole Novak,Salt Lake City,Redwood Camp Table,3,983.1,Delivered
+TS-11096,2026-04-28,Jude Silva,Boulder,Trail Runner GTX,4,451.28,Delivered
+TS-11097,2026-04-28,Ruby Silva,Asheville,Firefly Headlamp,4,1302.41,Delivered
+TS-11098,2026-04-28,Liam Rivera,Austin,Boulder Chalk Bag,3,135.33,Processing
+TS-11099,2026-04-28,Zoe Rivera,Austin,Alpine Trekking Poles,1,290.15,Delivered
+TS-11100,2026-04-28,Ruby Nakamura,Missoula,Glacier Sunglasses,1,44.22,Delivered
+TS-11101,2026-04-29,Liam Larsen,Seattle,Canyon Daypack 24L,1,226.84,Shipped
+TS-11102,2026-04-29,Jude Chen,Portland,Drift Hammock,2,160.77,Shipped
+TS-11103,2026-04-29,Finn Rivera,Portland,Juniper Rain Shell,3,591.81,Delivered
+TS-11104,2026-04-29,Hazel Silva,Portland,Trail Runner GTX,3,1206.24,Delivered
+TS-11105,2026-04-29,Hazel Moreau,Portland,Meadow Sleeping Bag,4,1242.68,Delivered
+TS-11106,2026-04-29,Noah Novak,Bend,Basecamp Stove,4,1354.75,Delivered
+TS-11107,2026-04-30,Zoe Brooks,Bend,Sierra Trail Map Set,4,551.3,Shipped
+TS-11108,2026-04-30,Jude Park,Denver,Drift Hammock,2,727.43,Delivered
+TS-11109,2026-04-30,Liam Park,Bend,Ridge 2P Tent,3,308.03,Delivered
+TS-11110,2026-04-30,Leo Haddad,Flagstaff,Granite Climbing Rope,3,462.1,Delivered
+TS-11111,2026-04-30,Ava Kim,Asheville,Canyon Daypack 24L,2,639.67,Shipped
+TS-11112,2026-04-30,Liam Moreau,Seattle,Harbor Dry Bag 20L,2,638.48,Shipped
+TS-11113,2026-05-01,Hazel Nakamura,Salt Lake City,Granite Climbing Rope,3,191.72,Delivered
+TS-11114,2026-05-01,Finn Chen,Bend,Drift Hammock,1,370.2,Delivered
+TS-11115,2026-05-01,Iris Haddad,Austin,Coyote Gaiters,1,330.78,Shipped
+TS-11116,2026-05-01,Finn Okafor,Boulder,Basecamp Stove,3,150.79,Delivered
+TS-11117,2026-05-01,Owen Haddad,Boulder,Ridge 2P Tent,1,261.79,Delivered
+TS-11118,2026-05-01,Iris Kim,Asheville,Summit Down Jacket,2,273.76,Delivered
+TS-11119,2026-05-02,Cole Haddad,Bend,Ember Fire Starter,3,931.7,Delivered
+TS-11120,2026-05-02,Maya Silva,Austin,Cascade Water Filter,1,180.15,Processing
+TS-11121,2026-05-02,Ivy Okafor,Bend,Glacier Sunglasses,2,464.16,Processing
+TS-11122,2026-05-02,Liam Silva,Flagstaff,Glacier Sunglasses,1,242.96,Delivered
+TS-11123,2026-05-02,Maya Chen,Missoula,Alpine Trekking Poles,4,514.39,Delivered
+TS-11124,2026-05-02,Noah Okafor,Flagstaff,Coyote Gaiters,3,1015.53,Delivered
+TS-11125,2026-05-03,Eli Nakamura,Boulder,Coyote Gaiters,4,1564.54,Delivered
+TS-11126,2026-05-03,Eli Silva,Missoula,Meadow Sleeping Bag,3,954.44,Delivered
+TS-11127,2026-05-03,Eli Chen,Denver,Alpine Trekking Poles,4,1532.36,Delivered
+TS-11128,2026-05-03,Liam Park,Portland,Canyon Daypack 24L,3,649.55,Processing
+TS-11129,2026-05-03,Iris Chen,Missoula,Redwood Camp Table,2,193.4,Delivered
+TS-11130,2026-05-04,Jude Chen,Flagstaff,Boulder Chalk Bag,1,291.59,Delivered
+TS-11131,2026-05-04,Ivy Novak,Austin,Firefly Headlamp,4,125.04,Shipped
+TS-11132,2026-05-04,Owen Novak,Salt Lake City,Drift Hammock,2,208.77,Shipped
+TS-11133,2026-05-04,Ivy Brooks,Boulder,Firefly Headlamp,2,633.86,Shipped
+TS-11134,2026-05-04,Nora Nakamura,Missoula,Redwood Camp Table,2,61.2,Processing
+TS-11135,2026-05-04,Maya Novak,Asheville,Boulder Chalk Bag,1,67.41,Delivered
+TS-11136,2026-05-05,Ruby Nakamura,Portland,Aspen Fleece,2,837.14,Delivered
+TS-11137,2026-05-05,Jude Larsen,Salt Lake City,Juniper Rain Shell,3,226.66,Delivered
+TS-11138,2026-05-05,Ivy Brooks,Bend,Trail Runner GTX,2,120.31,Delivered
+TS-11139,2026-05-05,Iris Brooks,Austin,Juniper Rain Shell,4,813.72,Delivered
+TS-11140,2026-05-05,Cole Brooks,Missoula,Sierra Trail Map Set,2,136.9,Delivered
+TS-11141,2026-05-05,Hazel Rivera,Asheville,Trail Runner GTX,3,150.84,Shipped
+TS-11142,2026-05-06,Hazel Kim,Seattle,Drift Hammock,3,600.7,Shipped
+TS-11143,2026-05-06,Liam Moreau,Austin,Pinecrest Mug,1,154.69,Delivered
+TS-11144,2026-05-06,Jude Brooks,Salt Lake City,Glacier Sunglasses,4,293.24,Delivered
+TS-11145,2026-05-06,Zoe Kim,Bend,Coyote Gaiters,1,287.6,Delivered
+TS-11146,2026-05-06,Ruby Chen,Missoula,Drift Hammock,2,471.67,Delivered
+TS-11147,2026-05-06,Zoe Park,Flagstaff,Meadow Sleeping Bag,1,141.84,Delivered
+TS-11148,2026-05-07,Finn Novak,Denver,Tundra Mittens,3,458.35,Delivered
+TS-11149,2026-05-07,Noah Haddad,Salt Lake City,Drift Hammock,4,672.42,Delivered
+TS-11150,2026-05-07,Finn Nakamura,Boulder,Granite Climbing Rope,1,158.14,Processing
+TS-11151,2026-05-07,Nora Haddad,Salt Lake City,Pinecrest Mug,1,346.62,Delivered
+TS-11152,2026-05-07,Ava Rivera,Portland,Redwood Camp Table,4,380.75,Shipped
+TS-11153,2026-05-07,Leo Okafor,Portland,Alpine Trekking Poles,2,65.34,Delivered
+TS-11154,2026-05-08,Zoe Novak,Missoula,Coyote Gaiters,1,387.92,Delivered
+TS-11155,2026-05-08,Ivy Park,Austin,Alpine Trekking Poles,4,1447.55,Delivered
+TS-11156,2026-05-08,Zoe Larsen,Denver,Trail Runner GTX,2,87.14,Delivered
+TS-11157,2026-05-08,Ruby Moreau,Seattle,Summit Down Jacket,1,55.17,Delivered
+TS-11158,2026-05-08,Finn Kim,Portland,Lakeside Camp Chair,2,314.45,Returned
+TS-11159,2026-05-08,Hazel Nakamura,Salt Lake City,Juniper Rain Shell,3,577.11,Delivered
+TS-11160,2026-05-09,Eli Chen,Seattle,Ridge 2P Tent,2,670.42,Delivered
+TS-11161,2026-05-09,Iris Novak,Flagstaff,Aspen Fleece,1,288.77,Delivered
+TS-11162,2026-05-09,Iris Silva,Denver,Boulder Chalk Bag,1,256.02,Delivered
+TS-11163,2026-05-09,Liam Novak,Missoula,Ember Fire Starter,2,135.11,Delivered
+TS-11164,2026-05-09,Ava Novak,Missoula,Ember Fire Starter,2,789.62,Shipped
+TS-11165,2026-05-09,Ivy Brooks,Asheville,Cascade Water Filter,4,1233.46,Delivered
+TS-11166,2026-05-10,Ruby Nakamura,Portland,Tundra Mittens,2,239.08,Processing
+TS-11167,2026-05-10,Ruby Haddad,Missoula,Glacier Sunglasses,1,116.8,Delivered
+TS-11168,2026-05-10,Nora Rivera,Austin,Lakeside Camp Chair,4,1565.27,Shipped
+TS-11169,2026-05-10,Maya Brooks,Asheville,Alpine Trekking Poles,4,1527.46,Delivered
+TS-11170,2026-05-10,Maya Brooks,Seattle,Juniper Rain Shell,1,51.29,Delivered
+TS-11171,2026-05-10,Iris Moreau,Salt Lake City,Canyon Daypack 24L,4,169.75,Delivered
+TS-11172,2026-05-11,Liam Silva,Salt Lake City,Cascade Water Filter,1,97.16,Delivered
+TS-11173,2026-05-11,Ivy Novak,Missoula,Granite Climbing Rope,3,1257.41,Delivered
+TS-11174,2026-05-11,Iris Kim,Bend,Harbor Dry Bag 20L,3,521.75,Returned
+TS-11175,2026-05-11,Liam Moreau,Seattle,Tundra Mittens,1,342.45,Delivered
+TS-11176,2026-05-11,Finn Kim,Asheville,Ranger Pocket Knife,2,723.2,Delivered
+TS-11177,2026-05-11,Iris Silva,Denver,Sierra Trail Map Set,1,44.71,Processing
+TS-11178,2026-05-12,Iris Brooks,Austin,Summit Down Jacket,2,738.13,Delivered
+TS-11179,2026-05-12,Eli Chen,Boulder,Meadow Sleeping Bag,3,822.38,Shipped
+TS-11180,2026-05-12,Eli Chen,Portland,Granite Climbing Rope,3,611.31,Shipped
+TS-11181,2026-05-12,Liam Okafor,Seattle,Granite Climbing Rope,3,1144.64,Delivered
+TS-11182,2026-05-12,Iris Okafor,Boulder,Trail Runner GTX,4,720.44,Delivered
+TS-11183,2026-05-12,Hazel Okafor,Austin,Drift Hammock,1,206.64,Delivered
+TS-11184,2026-05-13,Eli Novak,Boulder,Basecamp Stove,3,710.22,Delivered
+TS-11185,2026-05-13,Cole Silva,Austin,Lakeside Camp Chair,2,785.11,Delivered
+TS-11186,2026-05-13,Ruby Chen,Bend,Canyon Daypack 24L,4,1492.71,Delivered
+TS-11187,2026-05-13,Cole Brooks,Salt Lake City,Canyon Daypack 24L,2,812.72,Delivered
+TS-11188,2026-05-13,Ruby Park,Bend,Pinecrest Mug,2,186.16,Delivered
+TS-11189,2026-05-13,Finn Brooks,Bend,Meadow Sleeping Bag,4,826.29,Processing
+TS-11190,2026-05-14,Finn Okafor,Flagstaff,Basecamp Stove,2,174.53,Delivered
+TS-11191,2026-05-14,Maya Nakamura,Denver,Redwood Camp Table,2,190.32,Delivered
+TS-11192,2026-05-14,Owen Kim,Boulder,Sierra Trail Map Set,1,290.22,Processing
+TS-11193,2026-05-14,Nora Park,Asheville,Basecamp Stove,1,44.98,Delivered
+TS-11194,2026-05-14,Jude Haddad,Flagstaff,Harbor Dry Bag 20L,1,227.97,Delivered
+TS-11195,2026-05-14,Eli Okafor,Boulder,Harbor Dry Bag 20L,2,191.09,Delivered
+TS-11196,2026-05-15,Hazel Nakamura,Denver,Harbor Dry Bag 20L,3,109.96,Shipped
+TS-11197,2026-05-15,Nora Novak,Seattle,Juniper Rain Shell,1,184.83,Processing
+TS-11198,2026-05-15,Liam Nakamura,Flagstaff,Ridge 2P Tent,1,227.38,Delivered
+TS-11199,2026-05-15,Zoe Haddad,Bend,Cascade Water Filter,3,341.5,Delivered
+TS-11200,2026-05-15,Zoe Rivera,Flagstaff,Lakeside Camp Chair,2,673.01,Delivered
+TS-11201,2026-05-15,Cole Nakamura,Austin,Meadow Sleeping Bag,1,232.41,Delivered
+TS-11202,2026-05-16,Jude Chen,Portland,Summit Down Jacket,2,778.95,Delivered
+TS-11203,2026-05-16,Maya Silva,Flagstaff,Cascade Water Filter,2,336.54,Delivered
+TS-11204,2026-05-16,Liam Silva,Missoula,Summit Down Jacket,2,214.33,Delivered
+TS-11205,2026-05-16,Maya Larsen,Boulder,Lakeside Camp Chair,2,654.21,Shipped
+TS-11206,2026-05-16,Jude Larsen,Boulder,Drift Hammock,1,219.5,Processing
+TS-11207,2026-05-16,Eli Larsen,Asheville,Firefly Headlamp,2,284.57,Processing
+TS-11208,2026-05-17,Eli Brooks,Denver,Redwood Camp Table,4,854.32,Returned
+TS-11209,2026-05-17,Liam Larsen,Missoula,Coyote Gaiters,2,50.57,Delivered
+TS-11210,2026-05-17,Hazel Chen,Portland,Sierra Trail Map Set,2,568.41,Delivered
+TS-11211,2026-05-17,Maya Okafor,Austin,Glacier Sunglasses,4,41.87,Delivered
+TS-11212,2026-05-17,Ivy Nakamura,Boulder,Ember Fire Starter,1,229.37,Delivered
+TS-11213,2026-05-17,Owen Larsen,Bend,Cascade Water Filter,3,301.45,Delivered
+TS-11214,2026-05-18,Maya Chen,Boulder,Redwood Camp Table,4,151.83,Delivered
+TS-11215,2026-05-18,Hazel Novak,Austin,Granite Climbing Rope,1,112.98,Delivered
+TS-11216,2026-05-18,Leo Rivera,Flagstaff,Tundra Mittens,4,1375.09,Delivered
+TS-11217,2026-05-18,Cole Nakamura,Seattle,Alpine Trekking Poles,1,280.25,Delivered
+TS-11218,2026-05-18,Maya Rivera,Bend,Lakeside Camp Chair,1,107.65,Delivered
+TS-11219,2026-05-19,Finn Chen,Bend,Coyote Gaiters,3,528.4,Shipped
+TS-11220,2026-05-19,Iris Chen,Denver,Lakeside Camp Chair,4,253.05,Delivered
+TS-11221,2026-05-19,Zoe Kim,Salt Lake City,Juniper Rain Shell,2,607.25,Delivered
+TS-11222,2026-05-19,Owen Park,Seattle,Ember Fire Starter,1,26.39,Delivered
+TS-11223,2026-05-19,Iris Kim,Flagstaff,Meadow Sleeping Bag,3,684.41,Delivered
+TS-11224,2026-05-19,Ruby Chen,Bend,Basecamp Stove,4,619.18,Delivered
+TS-11225,2026-05-20,Zoe Novak,Denver,Firefly Headlamp,3,543.36,Delivered
+TS-11226,2026-05-20,Leo Larsen,Boulder,Lakeside Camp Chair,1,325.49,Shipped
+TS-11227,2026-05-20,Owen Moreau,Missoula,Cascade Water Filter,4,927.93,Delivered
+TS-11228,2026-05-20,Liam Larsen,Austin,Meadow Sleeping Bag,4,563.2,Delivered
+TS-11229,2026-05-20,Finn Moreau,Salt Lake City,Coyote Gaiters,4,784.04,Delivered
+TS-11230,2026-05-20,Owen Nakamura,Salt Lake City,Cascade Water Filter,2,540.16,Delivered
+TS-11231,2026-05-21,Ruby Haddad,Asheville,Granite Climbing Rope,1,22.3,Returned
+TS-11232,2026-05-21,Owen Haddad,Bend,Sierra Trail Map Set,3,609.26,Shipped
+TS-11233,2026-05-21,Cole Rivera,Bend,Coyote Gaiters,2,179.96,Processing
+TS-11234,2026-05-21,Ruby Nakamura,Austin,Summit Down Jacket,2,255.21,Delivered
+TS-11235,2026-05-21,Eli Haddad,Salt Lake City,Alpine Trekking Poles,2,67.87,Delivered
+TS-11236,2026-05-21,Liam Chen,Denver,Firefly Headlamp,3,553.77,Delivered
+TS-11237,2026-05-22,Noah Larsen,Austin,Cascade Water Filter,1,218.82,Returned
+TS-11238,2026-05-22,Hazel Nakamura,Seattle,Granite Climbing Rope,1,164.89,Delivered
+TS-11239,2026-05-22,Ruby Haddad,Seattle,Cascade Water Filter,1,288.31,Delivered
+TS-11240,2026-05-22,Ava Brooks,Flagstaff,Basecamp Stove,2,520.23,Delivered
+TS-11241,2026-05-22,Owen Silva,Flagstaff,Basecamp Stove,2,652.8,Processing
+TS-11242,2026-05-22,Ruby Novak,Flagstaff,Canyon Daypack 24L,1,45.99,Delivered
+TS-11243,2026-05-23,Iris Larsen,Asheville,Firefly Headlamp,2,770.25,Delivered
+TS-11244,2026-05-23,Ruby Nakamura,Portland,Firefly Headlamp,1,277.74,Delivered
+TS-11245,2026-05-23,Hazel Kim,Denver,Drift Hammock,2,445.18,Delivered
+TS-11246,2026-05-23,Cole Moreau,Austin,Meadow Sleeping Bag,3,603.8,Delivered
+TS-11247,2026-05-23,Iris Okafor,Flagstaff,Glacier Sunglasses,4,1063.4,Shipped
+TS-11248,2026-05-23,Eli Rivera,Salt Lake City,Tundra Mittens,4,1283.39,Shipped
+TS-11249,2026-05-24,Iris Okafor,Denver,Trail Runner GTX,3,110.2,Processing
+TS-11250,2026-05-24,Ava Nakamura,Asheville,Lakeside Camp Chair,3,653.1,Delivered
+TS-11251,2026-05-24,Finn Moreau,Seattle,Redwood Camp Table,3,150.56,Delivered
+TS-11252,2026-05-24,Leo Novak,Portland,Canyon Daypack 24L,3,298.85,Delivered
+TS-11253,2026-05-24,Leo Rivera,Flagstaff,Drift Hammock,3,1204.79,Delivered
+TS-11254,2026-05-24,Ruby Chen,Bend,Canyon Daypack 24L,3,858.04,Delivered
+TS-11255,2026-05-25,Ava Haddad,Portland,Lakeside Camp Chair,4,696.93,Delivered
+TS-11256,2026-05-25,Iris Haddad,Asheville,Glacier Sunglasses,2,230.38,Delivered
+TS-11257,2026-05-25,Eli Haddad,Denver,Redwood Camp Table,4,83.28,Delivered
+TS-11258,2026-05-25,Liam Silva,Missoula,Drift Hammock,4,812.53,Delivered
+TS-11259,2026-05-25,Eli Moreau,Seattle,Lakeside Camp Chair,1,115.33,Delivered
+TS-11260,2026-05-25,Ruby Larsen,Missoula,Alpine Trekking Poles,2,457.12,Shipped
+TS-11261,2026-05-26,Zoe Larsen,Salt Lake City,Coyote Gaiters,1,132.72,Delivered
+TS-11262,2026-05-26,Iris Moreau,Bend,Ranger Pocket Knife,2,483.82,Shipped
+TS-11263,2026-05-26,Iris Novak,Seattle,Cascade Water Filter,4,1387.62,Delivered
+TS-11264,2026-05-26,Liam Brooks,Missoula,Canyon Daypack 24L,1,308.25,Delivered
+TS-11265,2026-05-26,Ava Park,Flagstaff,Trail Runner GTX,2,749.8,Delivered
+TS-11266,2026-05-26,Owen Chen,Portland,Redwood Camp Table,4,552.26,Delivered
+TS-11267,2026-05-27,Zoe Haddad,Bend,Ranger Pocket Knife,1,36.16,Delivered
+TS-11268,2026-05-27,Liam Chen,Salt Lake City,Ranger Pocket Knife,1,285.02,Delivered
+TS-11269,2026-05-27,Ivy Silva,Flagstaff,Coyote Gaiters,1,336.08,Delivered
+TS-11270,2026-05-27,Leo Okafor,Salt Lake City,Ridge 2P Tent,1,46.6,Processing
+TS-11271,2026-05-27,Zoe Nakamura,Missoula,Pinecrest Mug,4,798.81,Shipped
+TS-11272,2026-05-27,Owen Larsen,Salt Lake City,Boulder Chalk Bag,2,630.27,Shipped
+TS-11273,2026-05-28,Leo Nakamura,Denver,Firefly Headlamp,2,202.19,Delivered
+TS-11274,2026-05-28,Finn Novak,Austin,Cascade Water Filter,4,79.68,Shipped
+TS-11275,2026-05-28,Hazel Okafor,Seattle,Coyote Gaiters,3,455.39,Shipped
+TS-11276,2026-05-28,Eli Novak,Seattle,Glacier Sunglasses,4,734.81,Delivered
+TS-11277,2026-05-28,Ivy Kim,Portland,Sierra Trail Map Set,2,308.41,Shipped
+TS-11278,2026-05-28,Nora Haddad,Boulder,Canyon Daypack 24L,3,621.8,Delivered
+TS-11279,2026-05-29,Ruby Nakamura,Denver,Harbor Dry Bag 20L,2,735.05,Delivered
+TS-11280,2026-05-29,Eli Larsen,Boulder,Alpine Trekking Poles,2,664.39,Delivered
+TS-11281,2026-05-29,Jude Okafor,Boulder,Boulder Chalk Bag,4,292.68,Delivered
+TS-11282,2026-05-29,Owen Kim,Asheville,Alpine Trekking Poles,3,505.39,Delivered
+TS-11283,2026-05-29,Eli Silva,Flagstaff,Lakeside Camp Chair,2,460,Delivered
+TS-11284,2026-05-29,Noah Park,Portland,Sierra Trail Map Set,4,766.44,Processing
+TS-11285,2026-05-30,Jude Okafor,Salt Lake City,Aspen Fleece,1,268.1,Delivered
+TS-11286,2026-05-30,Finn Haddad,Boulder,Harbor Dry Bag 20L,2,412.51,Delivered
+TS-11287,2026-05-30,Leo Chen,Salt Lake City,Aspen Fleece,2,470.66,Shipped
+TS-11288,2026-05-30,Liam Okafor,Portland,Canyon Daypack 24L,1,93.59,Delivered
+TS-11289,2026-05-30,Cole Chen,Salt Lake City,Trail Runner GTX,3,27.22,Processing
+TS-11290,2026-05-30,Owen Moreau,Asheville,Firefly Headlamp,3,167.66,Delivered
+TS-11291,2026-05-31,Ruby Moreau,Boulder,Ridge 2P Tent,1,194.87,Delivered
+TS-11292,2026-05-31,Ivy Haddad,Denver,Ridge 2P Tent,2,275.62,Delivered
+TS-11293,2026-05-31,Owen Larsen,Asheville,Aspen Fleece,4,155.5,Processing
+TS-11294,2026-05-31,Jude Brooks,Missoula,Sierra Trail Map Set,4,1401.87,Delivered
+TS-11295,2026-05-31,Jude Okafor,Denver,Lakeside Camp Chair,4,956.16,Delivered
+TS-11296,2026-05-31,Noah Rivera,Bend,Harbor Dry Bag 20L,2,757.14,Delivered
+TS-11297,2026-06-01,Nora Kim,Austin,Ridge 2P Tent,1,268.77,Shipped
+TS-11298,2026-06-01,Leo Nakamura,Portland,Tundra Mittens,2,135.32,Delivered
+TS-11299,2026-06-01,Ava Nakamura,Austin,Ridge 2P Tent,3,914.97,Delivered
+TS-11300,2026-06-01,Maya Chen,Denver,Firefly Headlamp,3,853.54,Delivered
+TS-11301,2026-06-01,Eli Rivera,Boulder,Meadow Sleeping Bag,3,928.49,Delivered
+TS-11302,2026-06-01,Finn Moreau,Seattle,Meadow Sleeping Bag,1,262.25,Delivered
+TS-11303,2026-06-02,Noah Rivera,Missoula,Coyote Gaiters,4,798.78,Delivered
+TS-11304,2026-06-02,Noah Nakamura,Portland,Boulder Chalk Bag,4,660.84,Delivered
+TS-11305,2026-06-02,Hazel Novak,Missoula,Tundra Mittens,4,494.32,Delivered
+TS-11306,2026-06-02,Nora Okafor,Seattle,Summit Down Jacket,4,760.15,Shipped
+TS-11307,2026-06-02,Zoe Brooks,Missoula,Granite Climbing Rope,3,238.22,Delivered
+TS-11308,2026-06-02,Noah Novak,Denver,Granite Climbing Rope,2,360.14,Delivered
+TS-11309,2026-06-03,Iris Moreau,Boulder,Boulder Chalk Bag,3,153.18,Shipped
+TS-11310,2026-06-03,Ava Nakamura,Bend,Ember Fire Starter,3,183.15,Delivered
+TS-11311,2026-06-03,Zoe Novak,Portland,Ridge 2P Tent,1,271.35,Shipped
+TS-11312,2026-06-03,Maya Chen,Salt Lake City,Pinecrest Mug,2,692.97,Delivered
+TS-11313,2026-06-03,Ruby Park,Flagstaff,Granite Climbing Rope,2,628.08,Delivered
+TS-11314,2026-06-04,Leo Brooks,Denver,Glacier Sunglasses,4,1455.22,Delivered
+TS-11315,2026-06-04,Nora Kim,Austin,Trail Runner GTX,2,255.89,Delivered
+TS-11316,2026-06-04,Iris Brooks,Bend,Ridge 2P Tent,3,395.76,Delivered
+TS-11317,2026-06-04,Noah Novak,Austin,Aspen Fleece,1,148.91,Delivered
+TS-11318,2026-06-04,Leo Haddad,Portland,Drift Hammock,3,535.29,Processing
+TS-11319,2026-06-04,Jude Silva,Salt Lake City,Granite Climbing Rope,2,795.72,Processing
+TS-11320,2026-06-05,Zoe Novak,Denver,Basecamp Stove,2,83.37,Processing
+TS-11321,2026-06-05,Nora Moreau,Flagstaff,Lakeside Camp Chair,3,1173.14,Delivered
+TS-11322,2026-06-05,Leo Kim,Boulder,Lakeside Camp Chair,1,84.81,Delivered
+TS-11323,2026-06-05,Liam Okafor,Asheville,Sierra Trail Map Set,4,678.87,Delivered
+TS-11324,2026-06-05,Hazel Kim,Flagstaff,Cascade Water Filter,3,519.98,Delivered
+TS-11325,2026-06-05,Ruby Novak,Austin,Ember Fire Starter,2,48.11,Delivered
+TS-11326,2026-06-06,Eli Haddad,Salt Lake City,Glacier Sunglasses,1,375.66,Delivered
+TS-11327,2026-06-06,Finn Chen,Missoula,Drift Hammock,3,852.45,Delivered
+TS-11328,2026-06-06,Cole Haddad,Boulder,Alpine Trekking Poles,2,449.23,Delivered
+TS-11329,2026-06-06,Ruby Larsen,Salt Lake City,Pinecrest Mug,2,85.52,Delivered
+TS-11330,2026-06-06,Owen Nakamura,Austin,Ridge 2P Tent,4,56.78,Processing
+TS-11331,2026-06-06,Noah Okafor,Asheville,Ember Fire Starter,1,112.98,Delivered
+TS-11332,2026-06-07,Jude Brooks,Missoula,Canyon Daypack 24L,4,184.39,Delivered
+TS-11333,2026-06-07,Finn Brooks,Denver,Basecamp Stove,1,373.43,Delivered
+TS-11334,2026-06-07,Cole Novak,Seattle,Harbor Dry Bag 20L,1,343.08,Delivered
+TS-11335,2026-06-07,Nora Haddad,Asheville,Pinecrest Mug,4,300.26,Delivered
+TS-11336,2026-06-07,Jude Okafor,Salt Lake City,Harbor Dry Bag 20L,3,725.81,Delivered
+TS-11337,2026-06-07,Noah Park,Bend,Sierra Trail Map Set,3,340.42,Shipped
+TS-11338,2026-06-08,Nora Nakamura,Missoula,Aspen Fleece,3,576.23,Delivered
+TS-11339,2026-06-08,Noah Moreau,Flagstaff,Harbor Dry Bag 20L,3,243.1,Delivered
+TS-11340,2026-06-08,Ivy Chen,Portland,Coyote Gaiters,2,423.25,Delivered
+TS-11341,2026-06-08,Cole Park,Seattle,Drift Hammock,4,1373.53,Delivered
+TS-11342,2026-06-08,Maya Silva,Denver,Boulder Chalk Bag,1,16.33,Delivered
+TS-11343,2026-06-08,Jude Okafor,Seattle,Juniper Rain Shell,1,329.49,Delivered
+TS-11344,2026-06-09,Leo Kim,Austin,Firefly Headlamp,3,539.61,Delivered
+TS-11345,2026-06-09,Ruby Park,Flagstaff,Sierra Trail Map Set,1,332.82,Delivered
+TS-11346,2026-06-09,Ava Park,Boulder,Firefly Headlamp,3,1065.53,Processing
+TS-11347,2026-06-09,Finn Rivera,Flagstaff,Tundra Mittens,4,658.28,Delivered
+TS-11348,2026-06-09,Jude Brooks,Boulder,Ember Fire Starter,3,643.12,Delivered
+TS-11349,2026-06-09,Noah Nakamura,Boulder,Canyon Daypack 24L,4,854.77,Delivered
+TS-11350,2026-06-10,Noah Moreau,Flagstaff,Sierra Trail Map Set,1,202.02,Shipped
+TS-11351,2026-06-10,Jude Kim,Flagstaff,Meadow Sleeping Bag,1,122.66,Processing
+TS-11352,2026-06-10,Finn Brooks,Austin,Tundra Mittens,2,329.45,Delivered
+TS-11353,2026-06-10,Ruby Larsen,Missoula,Ranger Pocket Knife,1,105.52,Shipped
+TS-11354,2026-06-10,Jude Silva,Missoula,Ember Fire Starter,1,269.78,Delivered
+TS-11355,2026-06-10,Leo Kim,Missoula,Alpine Trekking Poles,4,110.19,Delivered
+TS-11356,2026-06-11,Zoe Haddad,Denver,Glacier Sunglasses,1,323.49,Delivered
+TS-11357,2026-06-11,Nora Okafor,Asheville,Aspen Fleece,2,706.22,Shipped
+TS-11358,2026-06-11,Zoe Rivera,Portland,Redwood Camp Table,3,568.71,Processing
+TS-11359,2026-06-11,Iris Chen,Missoula,Cascade Water Filter,2,808.83,Delivered
+TS-11360,2026-06-11,Nora Silva,Denver,Cascade Water Filter,1,393.85,Delivered
+TS-11361,2026-06-11,Maya Haddad,Bend,Ridge 2P Tent,4,152.9,Delivered
+TS-11362,2026-06-12,Noah Silva,Missoula,Meadow Sleeping Bag,1,317.62,Delivered
+TS-11363,2026-06-12,Zoe Larsen,Portland,Canyon Daypack 24L,2,759.76,Delivered
+TS-11364,2026-06-12,Eli Silva,Missoula,Granite Climbing Rope,1,351.16,Returned
+TS-11365,2026-06-12,Eli Haddad,Asheville,Drift Hammock,2,580.55,Shipped
+TS-11366,2026-06-12,Nora Larsen,Flagstaff,Harbor Dry Bag 20L,4,928.34,Delivered
+TS-11367,2026-06-12,Owen Moreau,Denver,Cascade Water Filter,2,571.37,Delivered
+TS-11368,2026-06-13,Leo Haddad,Boulder,Meadow Sleeping Bag,1,313.45,Processing
+TS-11369,2026-06-13,Eli Silva,Boulder,Glacier Sunglasses,4,188.68,Delivered
+TS-11370,2026-06-13,Ivy Rivera,Denver,Lakeside Camp Chair,2,93.06,Delivered
+TS-11371,2026-06-13,Owen Silva,Denver,Trail Runner GTX,2,736.08,Delivered
+TS-11372,2026-06-13,Ava Nakamura,Bend,Boulder Chalk Bag,1,91.66,Delivered
+TS-11373,2026-06-13,Iris Novak,Bend,Juniper Rain Shell,3,889.35,Delivered
+TS-11374,2026-06-14,Leo Nakamura,Salt Lake City,Ember Fire Starter,1,129,Delivered
+TS-11375,2026-06-14,Iris Larsen,Portland,Juniper Rain Shell,3,1092.34,Delivered
+TS-11376,2026-06-14,Hazel Brooks,Boulder,Tundra Mittens,3,1185.27,Delivered
+TS-11377,2026-06-14,Jude Larsen,Austin,Harbor Dry Bag 20L,4,461.19,Delivered
+TS-11378,2026-06-14,Jude Okafor,Denver,Sierra Trail Map Set,2,413.53,Delivered
+TS-11379,2026-06-14,Noah Novak,Boulder,Drift Hammock,4,1553.78,Delivered
+TS-11380,2026-06-15,Zoe Larsen,Bend,Meadow Sleeping Bag,4,769.23,Delivered
+TS-11381,2026-06-15,Zoe Chen,Salt Lake City,Harbor Dry Bag 20L,4,1088.61,Processing
+TS-11382,2026-06-15,Nora Novak,Austin,Juniper Rain Shell,1,162.8,Shipped
+TS-11383,2026-06-15,Ava Silva,Asheville,Basecamp Stove,4,1233.56,Delivered
+TS-11384,2026-06-15,Maya Kim,Portland,Glacier Sunglasses,1,136.48,Delivered
+TS-11385,2026-06-15,Jude Haddad,Asheville,Cascade Water Filter,4,212.62,Delivered
+TS-11386,2026-06-16,Iris Nakamura,Bend,Sierra Trail Map Set,1,243.43,Delivered
+TS-11387,2026-06-16,Ruby Larsen,Asheville,Firefly Headlamp,4,554.53,Delivered
+TS-11388,2026-06-16,Cole Brooks,Missoula,Boulder Chalk Bag,1,94.07,Delivered
+TS-11389,2026-06-16,Finn Larsen,Boulder,Lakeside Camp Chair,1,374.47,Delivered
+TS-11390,2026-06-16,Jude Novak,Boulder,Meadow Sleeping Bag,4,105.96,Delivered
+TS-11391,2026-06-16,Maya Nakamura,Seattle,Glacier Sunglasses,2,773.46,Shipped
+TS-11392,2026-06-17,Maya Chen,Missoula,Meadow Sleeping Bag,3,427.36,Delivered
+TS-11393,2026-06-17,Maya Silva,Bend,Canyon Daypack 24L,1,23.05,Shipped
+TS-11394,2026-06-17,Finn Silva,Portland,Aspen Fleece,3,356.2,Delivered
+TS-11395,2026-06-17,Finn Chen,Flagstaff,Lakeside Camp Chair,4,1211.11,Shipped
+TS-11396,2026-06-17,Ivy Larsen,Bend,Pinecrest Mug,1,285.27,Delivered
+TS-11397,2026-06-17,Ruby Nakamura,Portland,Aspen Fleece,1,263.6,Delivered
+TS-11398,2026-06-18,Jude Kim,Bend,Ridge 2P Tent,4,531.69,Delivered
+TS-11399,2026-06-18,Leo Okafor,Bend,Redwood Camp Table,2,479.18,Delivered
+TS-11400,2026-06-18,Maya Park,Flagstaff,Cascade Water Filter,4,1478.27,Delivered
+TS-11401,2026-06-18,Ruby Silva,Portland,Pinecrest Mug,4,751.61,Delivered
+TS-11402,2026-06-18,Cole Park,Austin,Ranger Pocket Knife,2,651.92,Delivered
+TS-11403,2026-06-19,Nora Larsen,Seattle,Tundra Mittens,1,270.58,Delivered
+TS-11404,2026-06-19,Leo Novak,Austin,Coyote Gaiters,2,509.44,Shipped
+TS-11405,2026-06-19,Hazel Haddad,Denver,Basecamp Stove,3,145.28,Delivered
+TS-11406,2026-06-19,Zoe Chen,Asheville,Coyote Gaiters,2,619.42,Delivered
+TS-11407,2026-06-19,Noah Larsen,Salt Lake City,Harbor Dry Bag 20L,2,642.8,Delivered
+TS-11408,2026-06-19,Leo Moreau,Missoula,Aspen Fleece,4,600.89,Delivered
+TS-11409,2026-06-20,Owen Haddad,Portland,Coyote Gaiters,1,140.94,Delivered
+TS-11410,2026-06-20,Ruby Park,Salt Lake City,Juniper Rain Shell,3,374.61,Delivered
+TS-11411,2026-06-20,Ivy Haddad,Boulder,Granite Climbing Rope,2,542.38,Delivered
+TS-11412,2026-06-20,Jude Larsen,Boulder,Sierra Trail Map Set,2,493.39,Delivered
+TS-11413,2026-06-20,Liam Haddad,Asheville,Meadow Sleeping Bag,3,1158.89,Shipped
+TS-11414,2026-06-20,Cole Silva,Bend,Pinecrest Mug,2,767.82,Delivered
+TS-11415,2026-06-21,Owen Okafor,Portland,Granite Climbing Rope,1,22.81,Shipped
+TS-11416,2026-06-21,Cole Haddad,Austin,Firefly Headlamp,2,324.99,Delivered
+TS-11417,2026-06-21,Jude Novak,Austin,Glacier Sunglasses,2,172.27,Shipped
+TS-11418,2026-06-21,Nora Haddad,Boulder,Summit Down Jacket,1,208.5,Delivered
+TS-11419,2026-06-21,Zoe Nakamura,Seattle,Lakeside Camp Chair,1,133.7,Delivered
+TS-11420,2026-06-21,Maya Silva,Bend,Drift Hammock,4,1326.98,Delivered
+TS-11421,2026-06-22,Cole Silva,Portland,Cascade Water Filter,1,90.8,Delivered
+TS-11422,2026-06-22,Owen Brooks,Boulder,Canyon Daypack 24L,4,590.06,Delivered
+TS-11423,2026-06-22,Finn Kim,Boulder,Basecamp Stove,3,533.26,Shipped
+TS-11424,2026-06-22,Hazel Silva,Austin,Summit Down Jacket,3,360.12,Delivered
+TS-11425,2026-06-22,Ivy Silva,Seattle,Pinecrest Mug,1,41.54,Processing
+TS-11426,2026-06-22,Ivy Moreau,Boulder,Glacier Sunglasses,4,1608.86,Delivered
+TS-11427,2026-06-23,Zoe Park,Missoula,Redwood Camp Table,1,388.71,Delivered
+TS-11428,2026-06-23,Nora Park,Asheville,Ranger Pocket Knife,3,1165.53,Delivered
+TS-11429,2026-06-23,Zoe Silva,Portland,Summit Down Jacket,3,939.13,Delivered
+TS-11430,2026-06-23,Nora Chen,Austin,Alpine Trekking Poles,1,178.87,Processing
+TS-11431,2026-06-23,Jude Moreau,Denver,Ridge 2P Tent,4,867.93,Returned
+TS-11432,2026-06-23,Hazel Moreau,Seattle,Tundra Mittens,1,211.61,Delivered
+TS-11433,2026-06-24,Zoe Novak,Asheville,Alpine Trekking Poles,4,493.05,Delivered
+TS-11434,2026-06-24,Finn Brooks,Boulder,Canyon Daypack 24L,4,1499.22,Delivered
+TS-11435,2026-06-24,Ivy Chen,Denver,Sierra Trail Map Set,2,93.85,Delivered
+TS-11436,2026-06-24,Liam Nakamura,Seattle,Firefly Headlamp,1,23.24,Processing
+TS-11437,2026-06-24,Jude Larsen,Portland,Tundra Mittens,2,135.74,Delivered
+TS-11438,2026-06-24,Eli Park,Bend,Boulder Chalk Bag,4,949.38,Delivered
+TS-11439,2026-06-25,Ivy Silva,Boulder,Drift Hammock,1,57.21,Shipped
+TS-11440,2026-06-25,Liam Kim,Salt Lake City,Drift Hammock,2,501.98,Delivered
+TS-11441,2026-06-25,Zoe Haddad,Asheville,Juniper Rain Shell,1,267.22,Delivered
+TS-11442,2026-06-25,Hazel Chen,Asheville,Firefly Headlamp,3,349.1,Delivered
+TS-11443,2026-06-25,Iris Park,Bend,Ranger Pocket Knife,1,305.53,Delivered
+TS-11444,2026-06-25,Noah Haddad,Denver,Boulder Chalk Bag,2,214.61,Delivered
+TS-11445,2026-06-26,Iris Kim,Bend,Summit Down Jacket,3,1148.78,Processing
+TS-11446,2026-06-26,Iris Larsen,Austin,Firefly Headlamp,2,383.24,Delivered
+TS-11447,2026-06-26,Noah Haddad,Flagstaff,Lakeside Camp Chair,3,1034.91,Shipped
+TS-11448,2026-06-26,Liam Nakamura,Portland,Boulder Chalk Bag,2,74.39,Shipped
+TS-11449,2026-06-26,Zoe Rivera,Flagstaff,Glacier Sunglasses,4,48.91,Delivered
+TS-11450,2026-06-26,Owen Silva,Bend,Sierra Trail Map Set,1,98.34,Processing
+TS-11451,2026-06-27,Eli Moreau,Missoula,Trail Runner GTX,4,579.58,Processing
+TS-11452,2026-06-27,Ava Rivera,Salt Lake City,Trail Runner GTX,3,533.06,Delivered
+TS-11453,2026-06-27,Liam Silva,Boulder,Aspen Fleece,3,424.07,Delivered
+TS-11454,2026-06-27,Nora Larsen,Flagstaff,Meadow Sleeping Bag,2,580.11,Delivered
+TS-11455,2026-06-27,Leo Larsen,Austin,Coyote Gaiters,2,192.84,Delivered
+TS-11456,2026-06-27,Iris Chen,Portland,Harbor Dry Bag 20L,2,614.09,Delivered
+TS-11457,2026-06-28,Cole Nakamura,Seattle,Meadow Sleeping Bag,4,1308.81,Processing
+TS-11458,2026-06-28,Eli Novak,Bend,Juniper Rain Shell,3,867.85,Delivered
+TS-11459,2026-06-28,Zoe Haddad,Austin,Granite Climbing Rope,2,439.56,Delivered
+TS-11460,2026-06-28,Ruby Kim,Missoula,Alpine Trekking Poles,2,235.98,Delivered
+TS-11461,2026-06-28,Eli Rivera,Salt Lake City,Coyote Gaiters,4,186.3,Delivered
+TS-11462,2026-06-28,Ruby Brooks,Portland,Meadow Sleeping Bag,4,1656.55,Shipped
+TS-11463,2026-06-29,Noah Brooks,Denver,Cascade Water Filter,1,18.39,Delivered
+TS-11464,2026-06-29,Jude Okafor,Portland,Sierra Trail Map Set,1,209.89,Delivered
+TS-11465,2026-06-29,Liam Larsen,Salt Lake City,Drift Hammock,4,1665.39,Shipped
+TS-11466,2026-06-29,Leo Moreau,Boulder,Ember Fire Starter,3,947.36,Returned
+TS-11467,2026-06-29,Leo Larsen,Salt Lake City,Ranger Pocket Knife,3,779.23,Delivered
+TS-11468,2026-06-29,Hazel Haddad,Flagstaff,Summit Down Jacket,1,85.74,Delivered
+TS-11469,2026-06-30,Eli Kim,Missoula,Granite Climbing Rope,2,437.75,Delivered
+TS-11470,2026-06-30,Ava Okafor,Bend,Canyon Daypack 24L,2,440.35,Delivered
+TS-11471,2026-06-30,Iris Chen,Denver,Pinecrest Mug,4,648.19,Delivered
+TS-11472,2026-06-30,Zoe Park,Flagstaff,Aspen Fleece,3,100.99,Delivered
+TS-11473,2026-06-30,Noah Novak,Seattle,Meadow Sleeping Bag,3,1006.05,Delivered
+TS-11474,2026-06-30,Ruby Chen,Seattle,Alpine Trekking Poles,3,580.71,Delivered
+TS-11475,2026-07-01,Leo Nakamura,Seattle,Lakeside Camp Chair,2,471.26,Delivered
+TS-11476,2026-07-01,Maya Novak,Bend,Ember Fire Starter,3,774.29,Delivered
+TS-11477,2026-07-01,Noah Brooks,Salt Lake City,Coyote Gaiters,1,259.5,Delivered
+TS-11478,2026-07-01,Jude Park,Missoula,Drift Hammock,3,147.71,Delivered
+TS-11479,2026-07-01,Ruby Park,Seattle,Juniper Rain Shell,3,949.62,Delivered
+TS-11480,2026-07-01,Finn Haddad,Seattle,Canyon Daypack 24L,3,1166.25,Delivered
+TS-11481,2026-07-02,Ruby Larsen,Bend,Aspen Fleece,1,300.4,Delivered
+TS-11482,2026-07-02,Finn Moreau,Missoula,Drift Hammock,1,174.92,Processing
+TS-11483,2026-07-02,Iris Larsen,Seattle,Pinecrest Mug,3,1118.16,Shipped
+TS-11484,2026-07-02,Ivy Kim,Asheville,Meadow Sleeping Bag,1,25.11,Shipped
+TS-11485,2026-07-02,Eli Nakamura,Missoula,Sierra Trail Map Set,3,690.93,Delivered
+TS-11486,2026-07-02,Zoe Kim,Austin,Firefly Headlamp,1,272.37,Shipped
+TS-11487,2026-07-03,Owen Park,Portland,Redwood Camp Table,1,13.38,Delivered
+TS-11488,2026-07-03,Zoe Chen,Missoula,Alpine Trekking Poles,4,1446.6,Shipped
+TS-11489,2026-07-03,Cole Larsen,Denver,Harbor Dry Bag 20L,4,1615.19,Shipped
+TS-11490,2026-07-03,Leo Novak,Austin,Glacier Sunglasses,3,1166.55,Delivered
+TS-11491,2026-07-03,Iris Chen,Flagstaff,Juniper Rain Shell,2,510.81,Delivered
+TS-11492,2026-07-04,Cole Novak,Missoula,Drift Hammock,1,70.16,Delivered
+TS-11493,2026-07-04,Finn Brooks,Denver,Redwood Camp Table,4,1102.34,Delivered
+TS-11494,2026-07-04,Maya Rivera,Flagstaff,Canyon Daypack 24L,4,693.97,Delivered
+TS-11495,2026-07-04,Maya Silva,Missoula,Aspen Fleece,4,1414.04,Delivered
+TS-11496,2026-07-04,Finn Silva,Portland,Boulder Chalk Bag,3,1045.44,Delivered
+TS-11497,2026-07-04,Zoe Novak,Asheville,Canyon Daypack 24L,3,1160.71,Delivered
+TS-11498,2026-07-05,Owen Okafor,Portland,Basecamp Stove,2,298.54,Delivered
+TS-11499,2026-07-05,Ava Novak,Asheville,Meadow Sleeping Bag,1,132.54,Delivered
+TS-11500,2026-07-05,Leo Moreau,Flagstaff,Pinecrest Mug,4,1169.01,Shipped
+TS-11501,2026-07-05,Iris Larsen,Asheville,Tundra Mittens,4,101.91,Delivered
+TS-11502,2026-07-05,Eli Kim,Missoula,Ranger Pocket Knife,3,1110.82,Processing
+TS-11503,2026-07-05,Owen Larsen,Bend,Tundra Mittens,2,624.32,Returned
+TS-11504,2026-07-06,Ava Brooks,Bend,Canyon Daypack 24L,3,1155.2,Delivered
+TS-11505,2026-07-06,Ruby Moreau,Bend,Canyon Daypack 24L,3,1033.07,Delivered
+TS-11506,2026-07-06,Iris Novak,Bend,Ridge 2P Tent,1,413.36,Processing
+TS-11507,2026-07-06,Finn Okafor,Asheville,Canyon Daypack 24L,1,228.83,Returned
+TS-11508,2026-07-06,Maya Novak,Salt Lake City,Granite Climbing Rope,1,295.15,Delivered
+TS-11509,2026-07-06,Nora Park,Bend,Trail Runner GTX,4,720.53,Processing
+TS-11510,2026-07-07,Finn Park,Flagstaff,Granite Climbing Rope,1,33.14,Delivered
+TS-11511,2026-07-07,Noah Brooks,Bend,Sierra Trail Map Set,4,153.55,Delivered
+TS-11512,2026-07-07,Zoe Rivera,Austin,Cascade Water Filter,1,193.68,Delivered
+TS-11513,2026-07-07,Ruby Moreau,Austin,Lakeside Camp Chair,3,852.83,Shipped
+TS-11514,2026-07-07,Maya Park,Missoula,Juniper Rain Shell,2,459.46,Delivered
+TS-11515,2026-07-07,Ruby Chen,Asheville,Alpine Trekking Poles,4,712.64,Delivered
+TS-11516,2026-07-08,Ava Kim,Boulder,Juniper Rain Shell,2,695.52,Delivered
+TS-11517,2026-07-08,Iris Brooks,Seattle,Alpine Trekking Poles,3,908.06,Returned
+TS-11518,2026-07-08,Ruby Park,Denver,Ridge 2P Tent,3,559.04,Delivered
+TS-11519,2026-07-08,Iris Okafor,Boulder,Harbor Dry Bag 20L,1,271.81,Delivered
+TS-11520,2026-07-08,Noah Silva,Flagstaff,Firefly Headlamp,2,828.55,Delivered
+TS-11521,2026-07-08,Eli Nakamura,Austin,Drift Hammock,4,1187.27,Delivered
+TS-11522,2026-07-09,Noah Kim,Boulder,Boulder Chalk Bag,2,390.3,Processing
+TS-11523,2026-07-09,Owen Kim,Bend,Canyon Daypack 24L,1,359.53,Delivered
+TS-11524,2026-07-09,Cole Silva,Asheville,Glacier Sunglasses,4,1163.3,Delivered
+TS-11525,2026-07-09,Eli Silva,Salt Lake City,Juniper Rain Shell,4,939.91,Processing
+TS-11526,2026-07-09,Ruby Haddad,Portland,Pinecrest Mug,2,507.98,Shipped
+TS-11527,2026-07-09,Iris Moreau,Asheville,Firefly Headlamp,2,431.93,Delivered
+TS-11528,2026-07-10,Ivy Okafor,Bend,Pinecrest Mug,2,703.72,Delivered
+TS-11529,2026-07-10,Noah Silva,Seattle,Trail Runner GTX,3,945.4,Delivered
+TS-11530,2026-07-10,Ava Nakamura,Boulder,Glacier Sunglasses,4,988.94,Delivered
+TS-11531,2026-07-10,Zoe Okafor,Bend,Basecamp Stove,1,178.99,Returned
+TS-11532,2026-07-10,Nora Okafor,Denver,Cascade Water Filter,2,791.88,Returned
+TS-11533,2026-07-10,Liam Kim,Salt Lake City,Coyote Gaiters,1,14.65,Shipped
+TS-11534,2026-07-11,Hazel Novak,Asheville,Canyon Daypack 24L,1,315.65,Delivered
+TS-11535,2026-07-11,Zoe Brooks,Denver,Ridge 2P Tent,4,295.25,Shipped
+TS-11536,2026-07-11,Ruby Brooks,Salt Lake City,Redwood Camp Table,4,1295.57,Processing
+TS-11537,2026-07-11,Leo Haddad,Bend,Boulder Chalk Bag,1,16.41,Shipped
+TS-11538,2026-07-11,Ava Novak,Asheville,Trail Runner GTX,4,1444.63,Shipped
+TS-11539,2026-07-11,Noah Larsen,Denver,Tundra Mittens,1,169.07,Processing
+TS-11540,2026-07-12,Hazel Okafor,Boulder,Pinecrest Mug,2,582.12,Delivered
+TS-11541,2026-07-12,Eli Novak,Denver,Redwood Camp Table,4,170.96,Shipped
+TS-11542,2026-07-12,Ruby Haddad,Asheville,Firefly Headlamp,2,830.56,Delivered
+TS-11543,2026-07-12,Cole Okafor,Salt Lake City,Juniper Rain Shell,2,445.54,Shipped
+TS-11544,2026-07-12,Ivy Moreau,Austin,Drift Hammock,4,1191.15,Processing
+TS-11545,2026-07-12,Ruby Moreau,Asheville,Meadow Sleeping Bag,1,244.6,Delivered
+TS-11546,2026-07-13,Maya Rivera,Boulder,Harbor Dry Bag 20L,4,209.8,Delivered
+TS-11547,2026-07-13,Maya Moreau,Flagstaff,Tundra Mittens,1,22.18,Delivered
+TS-11548,2026-07-13,Jude Nakamura,Portland,Alpine Trekking Poles,2,239.1,Delivered
+TS-11549,2026-07-13,Eli Silva,Salt Lake City,Drift Hammock,4,1618.19,Delivered
+TS-11550,2026-07-13,Owen Silva,Salt Lake City,Meadow Sleeping Bag,2,765.7,Delivered
+TS-11551,2026-07-13,Ava Moreau,Missoula,Aspen Fleece,3,1004.05,Delivered
+TS-11552,2026-07-14,Zoe Park,Seattle,Canyon Daypack 24L,2,424.19,Delivered
+TS-11553,2026-07-14,Hazel Okafor,Austin,Granite Climbing Rope,3,30.05,Delivered
+TS-11554,2026-07-14,Zoe Nakamura,Salt Lake City,Firefly Headlamp,3,470.72,Delivered
+TS-11555,2026-07-14,Cole Kim,Denver,Ridge 2P Tent,3,828.91,Delivered
+TS-11556,2026-07-14,Ivy Silva,Seattle,Tundra Mittens,4,236.88,Delivered
+TS-11557,2026-07-14,Ava Haddad,Seattle,Pinecrest Mug,1,263.1,Delivered
+TS-11558,2026-07-15,Maya Kim,Denver,Aspen Fleece,4,357.73,Delivered
+TS-11559,2026-07-15,Noah Chen,Austin,Meadow Sleeping Bag,1,151.31,Delivered
+TS-11560,2026-07-15,Ivy Larsen,Asheville,Ember Fire Starter,3,734.95,Delivered
+TS-11561,2026-07-15,Hazel Nakamura,Boulder,Firefly Headlamp,3,550.68,Delivered
+TS-11562,2026-07-15,Nora Chen,Seattle,Lakeside Camp Chair,2,449.29,Processing
+TS-11563,2026-07-15,Eli Okafor,Portland,Basecamp Stove,4,339.92,Delivered
+TS-11564,2026-07-16,Ruby Kim,Boulder,Tundra Mittens,3,1232.21,Delivered
+TS-11565,2026-07-16,Ava Kim,Boulder,Sierra Trail Map Set,1,245.15,Returned
+TS-11566,2026-07-16,Finn Okafor,Flagstaff,Trail Runner GTX,1,182.06,Returned
+TS-11567,2026-07-16,Jude Novak,Missoula,Cascade Water Filter,4,1675.84,Delivered
+TS-11568,2026-07-16,Leo Okafor,Portland,Lakeside Camp Chair,1,76.59,Delivered
+TS-11569,2026-07-16,Cole Okafor,Boulder,Firefly Headlamp,4,840.44,Delivered
+TS-11570,2026-07-17,Leo Nakamura,Salt Lake City,Redwood Camp Table,3,902.62,Processing
+TS-11571,2026-07-17,Iris Silva,Bend,Redwood Camp Table,1,214.71,Delivered
+TS-11572,2026-07-17,Leo Rivera,Austin,Lakeside Camp Chair,3,623.78,Delivered
+TS-11573,2026-07-17,Iris Haddad,Austin,Lakeside Camp Chair,4,858.14,Delivered
+TS-11574,2026-07-17,Iris Park,Missoula,Ember Fire Starter,2,88.73,Delivered
+TS-11575,2026-07-17,Ruby Haddad,Asheville,Alpine Trekking Poles,3,635.14,Shipped
+TS-11576,2026-07-18,Zoe Okafor,Bend,Ridge 2P Tent,2,202.85,Delivered
+TS-11577,2026-07-18,Liam Kim,Flagstaff,Alpine Trekking Poles,4,1013.65,Shipped
+TS-11578,2026-07-18,Zoe Novak,Flagstaff,Drift Hammock,1,241.04,Processing
+TS-11579,2026-07-18,Jude Kim,Austin,Meadow Sleeping Bag,3,376.72,Processing
+TS-11580,2026-07-18,Nora Novak,Portland,Cascade Water Filter,2,201.02,Delivered
+TS-11581,2026-07-18,Ivy Silva,Boulder,Tundra Mittens,1,416.12,Delivered
+TS-11582,2026-07-19,Maya Rivera,Boulder,Redwood Camp Table,3,467.19,Shipped
+TS-11583,2026-07-19,Cole Haddad,Salt Lake City,Tundra Mittens,1,359.15,Processing
+TS-11584,2026-07-19,Eli Moreau,Portland,Alpine Trekking Poles,1,244.84,Processing
+TS-11585,2026-07-19,Cole Larsen,Austin,Alpine Trekking Poles,2,23.01,Delivered
+TS-11586,2026-07-19,Leo Rivera,Salt Lake City,Coyote Gaiters,2,506.77,Delivered
+TS-11587,2026-07-20,Owen Kim,Seattle,Aspen Fleece,2,524.49,Processing
+TS-11588,2026-07-20,Cole Park,Seattle,Boulder Chalk Bag,2,190.19,Shipped
+TS-11589,2026-07-20,Leo Park,Bend,Cascade Water Filter,3,1241.39,Delivered
+TS-11590,2026-07-20,Iris Chen,Salt Lake City,Ember Fire Starter,3,988.17,Processing
+TS-11591,2026-07-20,Owen Novak,Portland,Canyon Daypack 24L,2,748.55,Delivered
+TS-11592,2026-07-20,Iris Haddad,Missoula,Canyon Daypack 24L,3,494.08,Delivered
+TS-11593,2026-07-21,Hazel Park,Flagstaff,Alpine Trekking Poles,3,622.72,Delivered
+TS-11594,2026-07-21,Eli Okafor,Boulder,Trail Runner GTX,4,410.12,Delivered
+TS-11595,2026-07-21,Hazel Novak,Bend,Trail Runner GTX,1,49.23,Delivered
+TS-11596,2026-07-21,Noah Silva,Flagstaff,Sierra Trail Map Set,2,631.48,Shipped
+TS-11597,2026-07-21,Maya Rivera,Asheville,Trail Runner GTX,3,157.85,Delivered
+TS-11598,2026-07-21,Ruby Haddad,Boulder,Granite Climbing Rope,1,266.37,Shipped
+TS-11599,2026-07-22,Cole Rivera,Portland,Tundra Mittens,2,195.47,Delivered
+TS-11600,2026-07-22,Ava Park,Boulder,Ranger Pocket Knife,2,817.57,Delivered
+TS-11601,2026-07-22,Noah Rivera,Bend,Granite Climbing Rope,2,755.11,Delivered
+TS-11602,2026-07-22,Eli Brooks,Portland,Ranger Pocket Knife,1,261.26,Shipped
+TS-11603,2026-07-22,Noah Rivera,Portland,Sierra Trail Map Set,1,82.35,Delivered
+TS-11604,2026-07-22,Leo Larsen,Asheville,Coyote Gaiters,1,233.61,Delivered
+TS-11605,2026-07-23,Maya Brooks,Austin,Summit Down Jacket,2,721.18,Delivered
+TS-11606,2026-07-23,Hazel Brooks,Asheville,Juniper Rain Shell,4,333.85,Delivered
+TS-11607,2026-07-23,Ava Moreau,Seattle,Drift Hammock,4,69.25,Delivered
+TS-11608,2026-07-23,Iris Kim,Boulder,Drift Hammock,4,510.66,Delivered
+TS-11609,2026-07-23,Owen Nakamura,Austin,Sierra Trail Map Set,1,107.5,Delivered
+TS-11610,2026-07-23,Finn Okafor,Salt Lake City,Alpine Trekking Poles,3,114.79,Delivered
+TS-11611,2026-07-24,Leo Haddad,Flagstaff,Ridge 2P Tent,1,190.43,Delivered
+TS-11612,2026-07-24,Finn Okafor,Boulder,Lakeside Camp Chair,4,1155.1,Delivered
+TS-11613,2026-07-24,Ivy Novak,Salt Lake City,Canyon Daypack 24L,1,361.76,Delivered
+TS-11614,2026-07-24,Cole Novak,Asheville,Aspen Fleece,4,806.83,Delivered
+TS-11615,2026-07-24,Iris Park,Austin,Meadow Sleeping Bag,1,170.58,Delivered
+TS-11616,2026-07-24,Ava Novak,Missoula,Basecamp Stove,1,204.51,Processing
+TS-11617,2026-07-25,Hazel Park,Bend,Lakeside Camp Chair,1,297,Delivered
+TS-11618,2026-07-25,Liam Nakamura,Austin,Aspen Fleece,1,222.91,Delivered
+TS-11619,2026-07-25,Finn Rivera,Boulder,Alpine Trekking Poles,1,232.97,Delivered
+TS-11620,2026-07-25,Nora Silva,Asheville,Redwood Camp Table,1,149.32,Delivered
+TS-11621,2026-07-25,Ava Rivera,Boulder,Harbor Dry Bag 20L,3,1180.8,Shipped
+TS-11622,2026-07-25,Noah Brooks,Flagstaff,Ranger Pocket Knife,4,574.9,Shipped
+TS-11623,2026-07-26,Liam Kim,Portland,Alpine Trekking Poles,4,1523.4,Shipped
+TS-11624,2026-07-26,Finn Silva,Boulder,Trail Runner GTX,4,564.1,Processing
+TS-11625,2026-07-26,Cole Novak,Bend,Pinecrest Mug,2,228.09,Delivered
+TS-11626,2026-07-26,Nora Nakamura,Salt Lake City,Firefly Headlamp,4,1211.02,Delivered
+TS-11627,2026-07-26,Cole Haddad,Asheville,Lakeside Camp Chair,3,109.21,Delivered
+TS-11628,2026-07-26,Leo Rivera,Boulder,Summit Down Jacket,3,144.09,Delivered
+TS-11629,2026-07-27,Jude Silva,Portland,Drift Hammock,1,223.46,Delivered
+TS-11630,2026-07-27,Zoe Kim,Salt Lake City,Redwood Camp Table,4,517.23,Delivered
+TS-11631,2026-07-27,Cole Chen,Asheville,Sierra Trail Map Set,4,1594.39,Delivered
+TS-11632,2026-07-27,Hazel Park,Salt Lake City,Glacier Sunglasses,3,1254.75,Processing
+TS-11633,2026-07-27,Eli Silva,Portland,Aspen Fleece,3,375.91,Shipped
+TS-11634,2026-07-27,Nora Larsen,Missoula,Aspen Fleece,2,703.6,Shipped
+TS-11635,2026-07-28,Ava Nakamura,Bend,Firefly Headlamp,3,472.84,Delivered
+TS-11636,2026-07-28,Cole Nakamura,Missoula,Harbor Dry Bag 20L,3,656.5,Delivered
+TS-11637,2026-07-28,Maya Kim,Seattle,Summit Down Jacket,3,686.25,Delivered
+TS-11638,2026-07-28,Liam Haddad,Denver,Granite Climbing Rope,2,788.61,Processing
+TS-11639,2026-07-28,Ivy Rivera,Boulder,Drift Hammock,3,469.97,Delivered
+TS-11640,2026-07-28,Iris Okafor,Bend,Sierra Trail Map Set,1,401.21,Processing
+TS-11641,2026-07-29,Maya Kim,Portland,Summit Down Jacket,2,337.71,Delivered
+TS-11642,2026-07-29,Finn Novak,Bend,Ranger Pocket Knife,3,287.59,Shipped
+TS-11643,2026-07-29,Cole Rivera,Portland,Pinecrest Mug,1,378.33,Delivered
+TS-11644,2026-07-29,Ivy Brooks,Portland,Tundra Mittens,1,34.29,Delivered
+TS-11645,2026-07-29,Zoe Haddad,Seattle,Coyote Gaiters,2,796.72,Shipped
+TS-11646,2026-07-29,Eli Haddad,Boulder,Pinecrest Mug,4,571.01,Processing
+TS-11647,2026-07-30,Cole Novak,Denver,Basecamp Stove,3,91.82,Delivered
+TS-11648,2026-07-30,Eli Haddad,Asheville,Coyote Gaiters,1,159.17,Delivered
+TS-11649,2026-07-30,Iris Novak,Salt Lake City,Basecamp Stove,4,1110.94,Delivered
+TS-11650,2026-07-30,Zoe Novak,Missoula,Alpine Trekking Poles,2,88.16,Delivered
+TS-11651,2026-07-30,Jude Chen,Denver,Summit Down Jacket,1,410.66,Delivered
+TS-11652,2026-07-30,Noah Silva,Asheville,Granite Climbing Rope,4,1207.46,Delivered
+TS-11653,2026-07-31,Liam Novak,Portland,Sierra Trail Map Set,3,894.71,Shipped
+TS-11654,2026-07-31,Finn Park,Bend,Cascade Water Filter,2,574.17,Delivered
+TS-11655,2026-07-31,Ivy Haddad,Missoula,Meadow Sleeping Bag,4,912.95,Delivered
+TS-11656,2026-07-31,Jude Kim,Bend,Glacier Sunglasses,4,515.24,Delivered
+TS-11657,2026-07-31,Jude Nakamura,Boulder,Pinecrest Mug,3,391.71,Delivered
+TS-11658,2026-07-31,Eli Kim,Bend,Cascade Water Filter,2,210.2,Shipped
+TS-11659,2026-08-01,Iris Chen,Flagstaff,Firefly Headlamp,2,639.27,Delivered
+TS-11660,2026-08-01,Jude Brooks,Missoula,Trail Runner GTX,4,760.88,Delivered
+TS-11661,2026-08-01,Finn Rivera,Boulder,Cascade Water Filter,4,181.29,Shipped
+TS-11662,2026-08-01,Finn Novak,Salt Lake City,Cascade Water Filter,3,52.69,Processing
+TS-11663,2026-08-01,Finn Silva,Seattle,Trail Runner GTX,2,706.98,Delivered
+TS-11664,2026-08-01,Finn Larsen,Flagstaff,Alpine Trekking Poles,2,239.11,Delivered
+TS-11665,2026-08-02,Zoe Kim,Missoula,Alpine Trekking Poles,4,846.95,Delivered
+TS-11666,2026-08-02,Leo Brooks,Salt Lake City,Granite Climbing Rope,4,104.53,Delivered
+TS-11667,2026-08-02,Ruby Park,Boulder,Aspen Fleece,2,146.24,Processing
+TS-11668,2026-08-02,Hazel Chen,Missoula,Aspen Fleece,2,269.11,Shipped
+TS-11669,2026-08-02,Zoe Park,Missoula,Firefly Headlamp,2,85.53,Shipped
+TS-11670,2026-08-02,Noah Novak,Austin,Tundra Mittens,3,421.62,Returned
+TS-11671,2026-08-03,Jude Moreau,Missoula,Redwood Camp Table,1,235.55,Delivered
+TS-11672,2026-08-03,Liam Larsen,Seattle,Redwood Camp Table,3,979.8,Delivered
+TS-11673,2026-08-03,Ivy Novak,Denver,Ember Fire Starter,1,64.16,Processing
+TS-11674,2026-08-03,Hazel Park,Seattle,Harbor Dry Bag 20L,1,100.51,Returned
+TS-11675,2026-08-03,Eli Park,Asheville,Canyon Daypack 24L,4,1611.02,Delivered
+TS-11676,2026-08-04,Cole Rivera,Portland,Summit Down Jacket,2,118.31,Shipped
+TS-11677,2026-08-04,Owen Park,Austin,Harbor Dry Bag 20L,4,321.55,Delivered
+TS-11678,2026-08-04,Jude Brooks,Salt Lake City,Ranger Pocket Knife,1,201.63,Delivered
+TS-11679,2026-08-04,Nora Silva,Denver,Cascade Water Filter,2,814.36,Processing
+TS-11680,2026-08-04,Cole Brooks,Flagstaff,Drift Hammock,1,195.81,Delivered
+TS-11681,2026-08-04,Liam Park,Portland,Juniper Rain Shell,2,400,Delivered
+TS-11682,2026-08-05,Liam Brooks,Portland,Alpine Trekking Poles,1,46.96,Delivered
+TS-11683,2026-08-05,Ava Novak,Bend,Glacier Sunglasses,4,1595.46,Delivered
+TS-11684,2026-08-05,Iris Chen,Asheville,Pinecrest Mug,4,338.4,Shipped
+TS-11685,2026-08-05,Maya Novak,Austin,Redwood Camp Table,4,617.06,Delivered
+TS-11686,2026-08-05,Finn Moreau,Austin,Trail Runner GTX,2,681.49,Delivered
+TS-11687,2026-08-05,Ivy Haddad,Flagstaff,Tundra Mittens,2,440.67,Shipped
+TS-11688,2026-08-06,Leo Silva,Asheville,Boulder Chalk Bag,4,58.36,Delivered
+TS-11689,2026-08-06,Cole Haddad,Austin,Tundra Mittens,4,1303.89,Delivered
+TS-11690,2026-08-06,Leo Chen,Portland,Cascade Water Filter,3,1173.96,Delivered
+TS-11691,2026-08-06,Maya Novak,Seattle,Cascade Water Filter,2,52.52,Delivered
+TS-11692,2026-08-06,Eli Kim,Salt Lake City,Sierra Trail Map Set,3,258.94,Returned
+TS-11693,2026-08-06,Noah Rivera,Missoula,Pinecrest Mug,2,26.4,Delivered
+TS-11694,2026-08-07,Leo Novak,Flagstaff,Pinecrest Mug,4,333.93,Shipped
+TS-11695,2026-08-07,Jude Chen,Boulder,Sierra Trail Map Set,2,596.47,Shipped
+TS-11696,2026-08-07,Liam Larsen,Austin,Trail Runner GTX,4,1292.74,Delivered
+TS-11697,2026-08-07,Nora Rivera,Flagstaff,Coyote Gaiters,1,340.69,Delivered
+TS-11698,2026-08-07,Eli Silva,Seattle,Trail Runner GTX,2,27.22,Shipped
+TS-11699,2026-08-07,Liam Chen,Portland,Coyote Gaiters,3,117.62,Delivered
+TS-11700,2026-08-08,Ivy Larsen,Denver,Summit Down Jacket,2,590.79,Delivered
+TS-11701,2026-08-08,Cole Chen,Bend,Drift Hammock,1,191.32,Delivered
+TS-11702,2026-08-08,Eli Silva,Boulder,Sierra Trail Map Set,1,376.76,Delivered
+TS-11703,2026-08-08,Eli Okafor,Bend,Sierra Trail Map Set,2,119.43,Shipped
+TS-11704,2026-08-08,Ruby Rivera,Bend,Drift Hammock,1,244.58,Shipped
+TS-11705,2026-08-08,Leo Novak,Bend,Trail Runner GTX,3,806.42,Delivered
+TS-11706,2026-08-09,Nora Chen,Portland,Redwood Camp Table,4,530.32,Shipped
+TS-11707,2026-08-09,Nora Moreau,Boulder,Ridge 2P Tent,2,288.41,Delivered
+TS-11708,2026-08-09,Zoe Larsen,Flagstaff,Tundra Mittens,1,296.65,Delivered
+TS-11709,2026-08-09,Iris Brooks,Bend,Lakeside Camp Chair,2,632.3,Delivered
+TS-11710,2026-08-09,Ava Moreau,Boulder,Granite Climbing Rope,3,894,Returned
+TS-11711,2026-08-09,Iris Rivera,Seattle,Tundra Mittens,3,1036.51,Processing
+TS-11712,2026-08-10,Noah Nakamura,Denver,Meadow Sleeping Bag,3,113.74,Shipped
+TS-11713,2026-08-10,Ivy Silva,Asheville,Firefly Headlamp,1,379.68,Shipped
+TS-11714,2026-08-10,Hazel Brooks,Austin,Drift Hammock,2,443.64,Delivered
+TS-11715,2026-08-10,Eli Haddad,Salt Lake City,Granite Climbing Rope,4,1167.99,Delivered
+TS-11716,2026-08-10,Ava Silva,Salt Lake City,Harbor Dry Bag 20L,2,815.11,Delivered
+TS-11717,2026-08-10,Maya Larsen,Salt Lake City,Boulder Chalk Bag,1,195.85,Delivered
+TS-11718,2026-08-11,Zoe Larsen,Missoula,Meadow Sleeping Bag,4,1567.45,Delivered
+TS-11719,2026-08-11,Ava Rivera,Boulder,Boulder Chalk Bag,3,32.87,Delivered
+TS-11720,2026-08-11,Owen Novak,Portland,Canyon Daypack 24L,1,318.72,Shipped
+TS-11721,2026-08-11,Liam Rivera,Flagstaff,Sierra Trail Map Set,1,109.41,Processing
+TS-11722,2026-08-11,Ruby Moreau,Austin,Firefly Headlamp,2,480.86,Delivered
+TS-11723,2026-08-11,Maya Park,Missoula,Firefly Headlamp,4,109.62,Delivered
+TS-11724,2026-08-12,Zoe Haddad,Bend,Alpine Trekking Poles,3,954.25,Delivered
+TS-11725,2026-08-12,Nora Larsen,Salt Lake City,Summit Down Jacket,4,1115.9,Processing
+TS-11726,2026-08-12,Eli Kim,Flagstaff,Aspen Fleece,1,217.07,Shipped
+TS-11727,2026-08-12,Finn Moreau,Bend,Canyon Daypack 24L,3,856.75,Delivered
+TS-11728,2026-08-12,Hazel Haddad,Austin,Tundra Mittens,3,188.96,Shipped
+TS-11729,2026-08-12,Leo Larsen,Salt Lake City,Glacier Sunglasses,4,1514.17,Delivered
+TS-11730,2026-08-13,Owen Chen,Bend,Pinecrest Mug,1,15.75,Processing
+TS-11731,2026-08-13,Leo Larsen,Austin,Pinecrest Mug,3,109.01,Delivered
+TS-11732,2026-08-13,Nora Silva,Flagstaff,Sierra Trail Map Set,1,289.17,Delivered
+TS-11733,2026-08-13,Maya Chen,Boulder,Canyon Daypack 24L,3,888.8,Processing
+TS-11734,2026-08-13,Cole Okafor,Flagstaff,Ranger Pocket Knife,1,132.24,Shipped
+TS-11735,2026-08-13,Liam Rivera,Bend,Trail Runner GTX,4,399.86,Processing
+TS-11736,2026-08-14,Noah Nakamura,Seattle,Redwood Camp Table,1,317.53,Delivered
+TS-11737,2026-08-14,Hazel Silva,Portland,Tundra Mittens,2,335.69,Returned
+TS-11738,2026-08-14,Liam Haddad,Flagstaff,Aspen Fleece,2,658.63,Delivered
+TS-11739,2026-08-14,Nora Larsen,Portland,Harbor Dry Bag 20L,4,884.76,Delivered
+TS-11740,2026-08-14,Zoe Okafor,Missoula,Ridge 2P Tent,4,871.63,Delivered
+TS-11741,2026-08-14,Iris Novak,Austin,Harbor Dry Bag 20L,1,371.15,Delivered
+TS-11742,2026-08-15,Noah Moreau,Salt Lake City,Summit Down Jacket,4,710.57,Delivered
+TS-11743,2026-08-15,Leo Silva,Portland,Basecamp Stove,4,1242.83,Delivered
+TS-11744,2026-08-15,Eli Kim,Salt Lake City,Redwood Camp Table,3,1209.17,Delivered
+TS-11745,2026-08-15,Zoe Silva,Flagstaff,Canyon Daypack 24L,3,539.35,Delivered
+TS-11746,2026-08-15,Hazel Novak,Bend,Boulder Chalk Bag,4,325,Delivered
+TS-11747,2026-08-15,Ivy Haddad,Bend,Ridge 2P Tent,1,384.82,Delivered
+TS-11748,2026-08-16,Jude Okafor,Portland,Tundra Mittens,2,279.59,Delivered
+TS-11749,2026-08-16,Ivy Moreau,Salt Lake City,Granite Climbing Rope,1,378.72,Delivered
+TS-11750,2026-08-16,Ava Kim,Denver,Ember Fire Starter,2,468.79,Delivered
+TS-11751,2026-08-16,Zoe Brooks,Flagstaff,Meadow Sleeping Bag,4,1095.48,Shipped
+TS-11752,2026-08-16,Eli Okafor,Portland,Firefly Headlamp,2,78.91,Shipped
+TS-11753,2026-08-16,Ivy Okafor,Seattle,Coyote Gaiters,1,24.65,Returned
+TS-11754,2026-08-17,Zoe Rivera,Seattle,Trail Runner GTX,3,847.38,Delivered
+TS-11755,2026-08-17,Noah Park,Missoula,Ranger Pocket Knife,3,380.77,Processing
+TS-11756,2026-08-17,Liam Rivera,Missoula,Coyote Gaiters,1,306.24,Delivered
+TS-11757,2026-08-17,Nora Moreau,Portland,Basecamp Stove,4,1355.55,Shipped
+TS-11758,2026-08-17,Zoe Moreau,Denver,Canyon Daypack 24L,2,504.23,Shipped
+TS-11759,2026-08-17,Ivy Larsen,Denver,Lakeside Camp Chair,1,203.99,Delivered
+TS-11760,2026-08-18,Eli Brooks,Bend,Boulder Chalk Bag,1,370.52,Delivered
+TS-11761,2026-08-18,Cole Park,Portland,Juniper Rain Shell,4,935.75,Delivered
+TS-11762,2026-08-18,Ava Okafor,Salt Lake City,Drift Hammock,4,1347.74,Delivered
+TS-11763,2026-08-18,Owen Novak,Seattle,Glacier Sunglasses,4,177.05,Delivered
+TS-11764,2026-08-18,Iris Chen,Flagstaff,Canyon Daypack 24L,4,854.18,Delivered
+TS-11765,2026-08-19,Eli Nakamura,Salt Lake City,Canyon Daypack 24L,1,281.59,Shipped
+TS-11766,2026-08-19,Zoe Brooks,Flagstaff,Harbor Dry Bag 20L,2,509.09,Delivered
+TS-11767,2026-08-19,Nora Silva,Salt Lake City,Trail Runner GTX,3,816.87,Processing
+TS-11768,2026-08-19,Liam Park,Bend,Trail Runner GTX,3,685.64,Delivered
+TS-11769,2026-08-19,Maya Novak,Flagstaff,Juniper Rain Shell,1,335.87,Delivered
+TS-11770,2026-08-19,Ivy Chen,Seattle,Pinecrest Mug,3,297.73,Delivered
+TS-11771,2026-08-20,Eli Nakamura,Asheville,Redwood Camp Table,3,934.07,Shipped
+TS-11772,2026-08-20,Liam Park,Boulder,Trail Runner GTX,4,253.29,Shipped
+TS-11773,2026-08-20,Ruby Novak,Portland,Canyon Daypack 24L,3,64.57,Delivered
+TS-11774,2026-08-20,Hazel Park,Boulder,Glacier Sunglasses,2,494.07,Shipped
+TS-11775,2026-08-20,Maya Rivera,Flagstaff,Summit Down Jacket,2,471.13,Returned
+TS-11776,2026-08-20,Owen Novak,Missoula,Ember Fire Starter,1,156.12,Returned
+TS-11777,2026-08-21,Iris Larsen,Asheville,Redwood Camp Table,1,132.07,Delivered
+TS-11778,2026-08-21,Maya Nakamura,Seattle,Summit Down Jacket,4,1658.41,Delivered
+TS-11779,2026-08-21,Hazel Moreau,Denver,Sierra Trail Map Set,3,497.07,Shipped
+TS-11780,2026-08-21,Owen Park,Flagstaff,Basecamp Stove,2,176.27,Delivered
+TS-11781,2026-08-21,Ava Rivera,Boulder,Cascade Water Filter,1,399.61,Processing
+TS-11782,2026-08-21,Iris Park,Denver,Ranger Pocket Knife,1,86.56,Delivered
+TS-11783,2026-08-22,Zoe Park,Boulder,Drift Hammock,3,41.7,Delivered
+TS-11784,2026-08-22,Eli Brooks,Bend,Sierra Trail Map Set,4,1628.72,Delivered
+TS-11785,2026-08-22,Jude Silva,Flagstaff,Drift Hammock,4,241.05,Delivered
+TS-11786,2026-08-22,Cole Haddad,Missoula,Granite Climbing Rope,2,737.62,Delivered
+TS-11787,2026-08-22,Cole Okafor,Denver,Redwood Camp Table,4,963.52,Delivered
+TS-11788,2026-08-22,Ruby Larsen,Asheville,Summit Down Jacket,4,1245.19,Delivered
+TS-11789,2026-08-23,Jude Novak,Seattle,Sierra Trail Map Set,3,675.7,Delivered
+TS-11790,2026-08-23,Ruby Nakamura,Flagstaff,Basecamp Stove,4,594.38,Delivered
+TS-11791,2026-08-23,Iris Kim,Denver,Basecamp Stove,2,92.64,Processing
+TS-11792,2026-08-23,Jude Haddad,Denver,Ember Fire Starter,2,692.27,Delivered
+TS-11793,2026-08-23,Owen Kim,Bend,Harbor Dry Bag 20L,2,778.66,Delivered
+TS-11794,2026-08-23,Cole Nakamura,Bend,Redwood Camp Table,1,13.57,Delivered
+TS-11795,2026-08-24,Ruby Okafor,Bend,Sierra Trail Map Set,4,1173.33,Delivered
+TS-11796,2026-08-24,Cole Haddad,Austin,Firefly Headlamp,3,1231,Processing
+TS-11797,2026-08-24,Ava Kim,Austin,Juniper Rain Shell,2,113.51,Delivered
+TS-11798,2026-08-24,Cole Rivera,Boulder,Ranger Pocket Knife,4,1181.54,Delivered
+TS-11799,2026-08-24,Liam Nakamura,Portland,Ranger Pocket Knife,2,242.5,Delivered
+TS-11800,2026-08-24,Nora Haddad,Bend,Lakeside Camp Chair,2,510.47,Delivered
+TS-11801,2026-08-25,Leo Kim,Bend,Firefly Headlamp,1,51,Delivered
+TS-11802,2026-08-25,Cole Nakamura,Portland,Firefly Headlamp,1,83.56,Delivered
+TS-11803,2026-08-25,Noah Larsen,Seattle,Juniper Rain Shell,2,72.25,Processing
+TS-11804,2026-08-25,Zoe Silva,Portland,Tundra Mittens,1,294.99,Returned
+TS-11805,2026-08-25,Ivy Novak,Denver,Meadow Sleeping Bag,4,553.36,Delivered
+TS-11806,2026-08-25,Cole Rivera,Seattle,Ridge 2P Tent,1,262.94,Delivered
+TS-11807,2026-08-26,Nora Okafor,Flagstaff,Ridge 2P Tent,1,393.33,Delivered
+TS-11808,2026-08-26,Noah Larsen,Bend,Drift Hammock,3,105.54,Processing
+TS-11809,2026-08-26,Liam Brooks,Bend,Summit Down Jacket,2,200.82,Delivered
+TS-11810,2026-08-26,Iris Silva,Boulder,Coyote Gaiters,3,38.46,Delivered
+TS-11811,2026-08-26,Ruby Haddad,Flagstaff,Boulder Chalk Bag,3,856.85,Shipped
+TS-11812,2026-08-26,Nora Silva,Asheville,Pinecrest Mug,4,413.9,Delivered
+TS-11813,2026-08-27,Leo Moreau,Portland,Summit Down Jacket,4,367.04,Delivered
+TS-11814,2026-08-27,Ruby Silva,Boulder,Granite Climbing Rope,2,609.06,Delivered
+TS-11815,2026-08-27,Cole Chen,Asheville,Coyote Gaiters,2,822.31,Delivered
+TS-11816,2026-08-27,Leo Rivera,Denver,Glacier Sunglasses,2,641.93,Delivered
+TS-11817,2026-08-27,Hazel Silva,Denver,Redwood Camp Table,1,66.89,Processing
+TS-11818,2026-08-27,Eli Okafor,Missoula,Firefly Headlamp,3,611.78,Delivered
+TS-11819,2026-08-28,Hazel Kim,Missoula,Tundra Mittens,1,217.86,Delivered
+TS-11820,2026-08-28,Jude Rivera,Seattle,Aspen Fleece,2,693.94,Delivered
+TS-11821,2026-08-28,Liam Novak,Portland,Juniper Rain Shell,4,1322.54,Delivered
+TS-11822,2026-08-28,Ruby Brooks,Flagstaff,Pinecrest Mug,1,299.06,Delivered
+TS-11823,2026-08-28,Finn Chen,Missoula,Meadow Sleeping Bag,1,271.31,Delivered
+TS-11824,2026-08-28,Hazel Nakamura,Flagstaff,Granite Climbing Rope,3,831.29,Delivered
+TS-11825,2026-08-29,Zoe Nakamura,Denver,Firefly Headlamp,1,118.77,Delivered
+TS-11826,2026-08-29,Ivy Brooks,Austin,Trail Runner GTX,3,418.18,Delivered
+TS-11827,2026-08-29,Zoe Chen,Portland,Redwood Camp Table,3,625.08,Delivered
+TS-11828,2026-08-29,Ruby Novak,Seattle,Harbor Dry Bag 20L,3,951.96,Delivered
+TS-11829,2026-08-29,Cole Novak,Salt Lake City,Trail Runner GTX,4,1576.56,Delivered
+TS-11830,2026-08-29,Cole Kim,Flagstaff,Ridge 2P Tent,2,22.53,Shipped
+TS-11831,2026-08-30,Cole Haddad,Boulder,Boulder Chalk Bag,4,414.13,Delivered
+TS-11832,2026-08-30,Liam Larsen,Salt Lake City,Aspen Fleece,3,509.03,Delivered
+TS-11833,2026-08-30,Maya Brooks,Denver,Tundra Mittens,3,486.52,Processing
+TS-11834,2026-08-30,Finn Okafor,Asheville,Ember Fire Starter,2,158.55,Delivered
+TS-11835,2026-08-30,Ava Park,Boulder,Meadow Sleeping Bag,1,188.18,Delivered
+TS-11836,2026-08-30,Owen Haddad,Austin,Alpine Trekking Poles,4,1231.73,Returned
+TS-11837,2026-08-31,Zoe Silva,Flagstaff,Trail Runner GTX,4,285.1,Delivered
+TS-11838,2026-08-31,Eli Chen,Denver,Meadow Sleeping Bag,2,644.72,Delivered
+TS-11839,2026-08-31,Ava Rivera,Salt Lake City,Ranger Pocket Knife,3,1006.8,Delivered
+TS-11840,2026-08-31,Maya Moreau,Flagstaff,Ridge 2P Tent,3,391.24,Delivered
+TS-11841,2026-08-31,Finn Okafor,Portland,Firefly Headlamp,4,1674.17,Delivered
+TS-11842,2026-08-31,Leo Moreau,Seattle,Boulder Chalk Bag,4,1651.24,Delivered
+TS-11843,2026-09-01,Nora Nakamura,Bend,Canyon Daypack 24L,4,1277.44,Shipped
+TS-11844,2026-09-01,Eli Park,Bend,Alpine Trekking Poles,4,902.19,Delivered
+TS-11845,2026-09-01,Liam Larsen,Austin,Ridge 2P Tent,2,784.09,Delivered
+TS-11846,2026-09-01,Ruby Silva,Boulder,Cascade Water Filter,1,72.91,Delivered
+TS-11847,2026-09-01,Eli Nakamura,Austin,Redwood Camp Table,4,551.67,Delivered
+TS-11848,2026-09-01,Ruby Brooks,Portland,Glacier Sunglasses,4,653.47,Delivered
+TS-11849,2026-09-02,Noah Nakamura,Bend,Ember Fire Starter,1,362.06,Processing
+TS-11850,2026-09-02,Leo Novak,Boulder,Harbor Dry Bag 20L,1,389.58,Shipped
+TS-11851,2026-09-02,Hazel Moreau,Denver,Basecamp Stove,3,955.47,Delivered
+TS-11852,2026-09-02,Zoe Moreau,Portland,Canyon Daypack 24L,2,517.07,Delivered
+TS-11853,2026-09-02,Iris Nakamura,Austin,Cascade Water Filter,4,1066.66,Returned
+TS-11854,2026-09-02,Liam Nakamura,Flagstaff,Lakeside Camp Chair,2,509.05,Delivered
+TS-11855,2026-09-03,Leo Brooks,Portland,Coyote Gaiters,3,482.74,Shipped
+TS-11856,2026-09-03,Nora Okafor,Denver,Tundra Mittens,1,136.45,Delivered
+TS-11857,2026-09-03,Hazel Silva,Asheville,Trail Runner GTX,2,338.96,Shipped
+TS-11858,2026-09-03,Jude Larsen,Bend,Firefly Headlamp,3,1163.45,Delivered
+TS-11859,2026-09-03,Eli Rivera,Missoula,Basecamp Stove,1,217.89,Delivered
+TS-11860,2026-09-04,Cole Okafor,Salt Lake City,Alpine Trekking Poles,4,240.42,Delivered
+TS-11861,2026-09-04,Eli Park,Bend,Sierra Trail Map Set,4,1193.25,Delivered
+TS-11862,2026-09-04,Ruby Moreau,Salt Lake City,Summit Down Jacket,1,256.33,Returned
+TS-11863,2026-09-04,Hazel Okafor,Denver,Coyote Gaiters,2,499.37,Delivered
+TS-11864,2026-09-04,Jude Park,Missoula,Redwood Camp Table,4,1628.29,Delivered
+TS-11865,2026-09-04,Owen Nakamura,Flagstaff,Juniper Rain Shell,3,243.44,Shipped
+TS-11866,2026-09-05,Zoe Silva,Portland,Lakeside Camp Chair,4,546.6,Delivered
+TS-11867,2026-09-05,Leo Larsen,Bend,Summit Down Jacket,1,226.41,Processing
+TS-11868,2026-09-05,Leo Rivera,Bend,Lakeside Camp Chair,4,159.62,Delivered
+TS-11869,2026-09-05,Leo Park,Asheville,Glacier Sunglasses,2,494.53,Shipped
+TS-11870,2026-09-05,Ruby Kim,Bend,Alpine Trekking Poles,1,35.93,Processing
+TS-11871,2026-09-05,Eli Nakamura,Asheville,Redwood Camp Table,1,302.07,Processing
+TS-11872,2026-09-06,Iris Brooks,Bend,Cascade Water Filter,1,218.97,Delivered
+TS-11873,2026-09-06,Leo Nakamura,Flagstaff,Tundra Mittens,4,1152.71,Returned
+TS-11874,2026-09-06,Jude Nakamura,Portland,Cascade Water Filter,3,129.33,Processing
+TS-11875,2026-09-06,Cole Okafor,Salt Lake City,Coyote Gaiters,2,108.1,Delivered
+TS-11876,2026-09-06,Cole Kim,Portland,Firefly Headlamp,1,107.41,Delivered
+TS-11877,2026-09-06,Owen Novak,Salt Lake City,Firefly Headlamp,4,1563.88,Returned
+TS-11878,2026-09-07,Iris Moreau,Portland,Granite Climbing Rope,4,1232.51,Delivered
+TS-11879,2026-09-07,Hazel Novak,Portland,Tundra Mittens,1,323.37,Delivered
+TS-11880,2026-09-07,Liam Okafor,Missoula,Sierra Trail Map Set,4,690.5,Returned
+TS-11881,2026-09-07,Cole Larsen,Salt Lake City,Tundra Mittens,3,764.03,Delivered
+TS-11882,2026-09-07,Cole Haddad,Boulder,Coyote Gaiters,2,797.42,Processing
+TS-11883,2026-09-07,Noah Kim,Austin,Trail Runner GTX,1,317.9,Delivered
+TS-11884,2026-09-08,Ivy Novak,Flagstaff,Canyon Daypack 24L,3,135.46,Processing
+TS-11885,2026-09-08,Nora Silva,Missoula,Redwood Camp Table,1,30.45,Delivered
+TS-11886,2026-09-08,Ivy Silva,Seattle,Ridge 2P Tent,2,92.21,Delivered
+TS-11887,2026-09-08,Ivy Brooks,Flagstaff,Ranger Pocket Knife,1,31.98,Delivered
+TS-11888,2026-09-08,Owen Park,Boulder,Lakeside Camp Chair,4,260.05,Delivered
+TS-11889,2026-09-08,Iris Haddad,Austin,Pinecrest Mug,3,651.29,Processing
+TS-11890,2026-09-09,Maya Park,Denver,Granite Climbing Rope,3,213.1,Delivered
+TS-11891,2026-09-09,Eli Rivera,Missoula,Lakeside Camp Chair,4,1475.97,Delivered
+TS-11892,2026-09-09,Zoe Kim,Austin,Trail Runner GTX,1,403.59,Returned
+TS-11893,2026-09-09,Ruby Nakamura,Denver,Ranger Pocket Knife,1,219.33,Shipped
+TS-11894,2026-09-09,Nora Rivera,Denver,Ember Fire Starter,1,113.95,Delivered
+TS-11895,2026-09-09,Ivy Haddad,Portland,Lakeside Camp Chair,3,878.97,Delivered
+TS-11896,2026-09-10,Leo Larsen,Seattle,Canyon Daypack 24L,3,545.77,Returned
+TS-11897,2026-09-10,Leo Rivera,Seattle,Granite Climbing Rope,1,253.7,Delivered
+TS-11898,2026-09-10,Ruby Novak,Salt Lake City,Juniper Rain Shell,1,396.9,Processing
+TS-11899,2026-09-10,Iris Kim,Denver,Ember Fire Starter,1,356.66,Delivered
+TS-11900,2026-09-10,Noah Nakamura,Boulder,Lakeside Camp Chair,2,269.46,Shipped
+TS-11901,2026-09-10,Jude Okafor,Asheville,Drift Hammock,4,70.2,Processing
+TS-11902,2026-09-11,Ruby Park,Denver,Ranger Pocket Knife,3,1224.06,Delivered
+TS-11903,2026-09-11,Nora Chen,Missoula,Summit Down Jacket,2,795.65,Delivered
+TS-11904,2026-09-11,Eli Kim,Boulder,Canyon Daypack 24L,3,404.37,Processing
+TS-11905,2026-09-11,Cole Brooks,Missoula,Granite Climbing Rope,4,785.18,Delivered
+TS-11906,2026-09-11,Leo Okafor,Missoula,Coyote Gaiters,4,932.92,Delivered
+TS-11907,2026-09-11,Jude Rivera,Seattle,Firefly Headlamp,1,273.35,Delivered
+TS-11908,2026-09-12,Hazel Moreau,Boulder,Ember Fire Starter,1,192.57,Delivered
+TS-11909,2026-09-12,Liam Moreau,Boulder,Glacier Sunglasses,1,303.98,Delivered
+TS-11910,2026-09-12,Eli Chen,Salt Lake City,Boulder Chalk Bag,1,203.46,Shipped
+TS-11911,2026-09-12,Finn Nakamura,Seattle,Juniper Rain Shell,1,159.38,Delivered
+TS-11912,2026-09-12,Cole Novak,Boulder,Boulder Chalk Bag,2,292.29,Delivered
+TS-11913,2026-09-12,Zoe Kim,Missoula,Juniper Rain Shell,1,273.47,Delivered
+TS-11914,2026-09-13,Eli Brooks,Austin,Aspen Fleece,4,687.58,Processing
+TS-11915,2026-09-13,Ruby Nakamura,Denver,Glacier Sunglasses,2,502.49,Delivered
+TS-11916,2026-09-13,Noah Brooks,Austin,Juniper Rain Shell,1,302.13,Delivered
+TS-11917,2026-09-13,Jude Rivera,Asheville,Tundra Mittens,1,321.22,Delivered
+TS-11918,2026-09-13,Maya Larsen,Bend,Drift Hammock,2,303.69,Returned
+TS-11919,2026-09-13,Ruby Moreau,Flagstaff,Sierra Trail Map Set,2,670.29,Delivered
+TS-11920,2026-09-14,Zoe Nakamura,Denver,Redwood Camp Table,4,1038,Shipped
+TS-11921,2026-09-14,Eli Novak,Missoula,Granite Climbing Rope,4,1016.1,Delivered
+TS-11922,2026-09-14,Finn Nakamura,Bend,Drift Hammock,1,330.52,Delivered
+TS-11923,2026-09-14,Nora Chen,Seattle,Lakeside Camp Chair,4,609.6,Delivered
+TS-11924,2026-09-14,Finn Moreau,Flagstaff,Redwood Camp Table,1,198.6,Delivered
+TS-11925,2026-09-14,Ruby Nakamura,Flagstaff,Canyon Daypack 24L,4,1210.58,Delivered
+TS-11926,2026-09-15,Liam Okafor,Seattle,Alpine Trekking Poles,2,681.15,Delivered
+TS-11927,2026-09-15,Finn Larsen,Austin,Drift Hammock,1,144.52,Delivered
+TS-11928,2026-09-15,Eli Okafor,Asheville,Juniper Rain Shell,2,446.12,Delivered
+TS-11929,2026-09-15,Leo Park,Denver,Lakeside Camp Chair,2,678.46,Shipped
+TS-11930,2026-09-15,Maya Silva,Bend,Tundra Mittens,4,1582.96,Shipped
+TS-11931,2026-09-15,Zoe Rivera,Flagstaff,Pinecrest Mug,3,209.91,Delivered
+TS-11932,2026-09-16,Ivy Nakamura,Bend,Tundra Mittens,1,415.09,Shipped
+TS-11933,2026-09-16,Leo Rivera,Salt Lake City,Granite Climbing Rope,3,1125.81,Delivered
+TS-11934,2026-09-16,Jude Kim,Asheville,Harbor Dry Bag 20L,1,262.51,Returned
+TS-11935,2026-09-16,Noah Moreau,Flagstaff,Boulder Chalk Bag,4,178.92,Delivered
+TS-11936,2026-09-16,Zoe Rivera,Asheville,Meadow Sleeping Bag,2,84.1,Shipped
+TS-11937,2026-09-16,Ivy Brooks,Denver,Firefly Headlamp,4,283.57,Delivered
+TS-11938,2026-09-17,Iris Nakamura,Seattle,Basecamp Stove,3,540.55,Shipped
+TS-11939,2026-09-17,Iris Novak,Portland,Meadow Sleeping Bag,3,964.55,Delivered
+TS-11940,2026-09-17,Liam Chen,Bend,Redwood Camp Table,2,769.75,Delivered
+TS-11941,2026-09-17,Liam Haddad,Boulder,Ember Fire Starter,4,336.57,Processing
+TS-11942,2026-09-17,Owen Rivera,Missoula,Trail Runner GTX,3,1205.66,Delivered
+TS-11943,2026-09-17,Ruby Park,Bend,Aspen Fleece,2,182.28,Processing
+TS-11944,2026-09-18,Hazel Silva,Bend,Ranger Pocket Knife,3,723.65,Shipped
+TS-11945,2026-09-18,Eli Nakamura,Bend,Firefly Headlamp,3,855.24,Shipped
+TS-11946,2026-09-18,Iris Rivera,Bend,Aspen Fleece,4,817.09,Delivered
+TS-11947,2026-09-18,Jude Larsen,Missoula,Tundra Mittens,2,612.77,Shipped
+TS-11948,2026-09-18,Maya Haddad,Seattle,Juniper Rain Shell,4,457.5,Shipped
+TS-11949,2026-09-19,Iris Park,Portland,Tundra Mittens,4,75.37,Delivered
+TS-11950,2026-09-19,Leo Nakamura,Flagstaff,Meadow Sleeping Bag,1,228.31,Delivered
+TS-11951,2026-09-19,Noah Brooks,Salt Lake City,Alpine Trekking Poles,2,443.87,Shipped
+TS-11952,2026-09-19,Eli Silva,Boulder,Meadow Sleeping Bag,4,56.99,Delivered
+TS-11953,2026-09-19,Leo Park,Bend,Firefly Headlamp,1,314.16,Processing
+TS-11954,2026-09-19,Noah Brooks,Boulder,Cascade Water Filter,1,265.57,Delivered
+TS-11955,2026-09-20,Iris Nakamura,Boulder,Cascade Water Filter,1,206.19,Delivered
+TS-11956,2026-09-20,Leo Nakamura,Asheville,Cascade Water Filter,2,619.44,Delivered
+TS-11957,2026-09-20,Noah Okafor,Asheville,Aspen Fleece,2,567.38,Delivered
+TS-11958,2026-09-20,Finn Kim,Missoula,Summit Down Jacket,3,532.4,Delivered
+TS-11959,2026-09-20,Ruby Chen,Austin,Firefly Headlamp,4,863.63,Delivered
+TS-11960,2026-09-20,Eli Nakamura,Missoula,Coyote Gaiters,3,576.14,Returned
+TS-11961,2026-09-21,Hazel Haddad,Portland,Cascade Water Filter,2,470.94,Processing
+TS-11962,2026-09-21,Owen Brooks,Asheville,Redwood Camp Table,2,526.33,Delivered
+TS-11963,2026-09-21,Leo Nakamura,Portland,Aspen Fleece,1,225.67,Delivered
+TS-11964,2026-09-21,Liam Nakamura,Bend,Sierra Trail Map Set,1,401.65,Processing
+TS-11965,2026-09-21,Leo Park,Bend,Glacier Sunglasses,4,1497.68,Shipped
+TS-11966,2026-09-21,Jude Chen,Denver,Ranger Pocket Knife,4,814.26,Returned
+TS-11967,2026-09-22,Leo Brooks,Asheville,Juniper Rain Shell,3,533.33,Delivered
+TS-11968,2026-09-22,Cole Silva,Austin,Ridge 2P Tent,4,516.48,Processing
+TS-11969,2026-09-22,Cole Park,Austin,Redwood Camp Table,1,141.24,Delivered
+TS-11970,2026-09-22,Leo Kim,Portland,Harbor Dry Bag 20L,2,827.48,Delivered
+TS-11971,2026-09-22,Jude Larsen,Portland,Meadow Sleeping Bag,1,96.64,Delivered
+TS-11972,2026-09-22,Cole Chen,Denver,Granite Climbing Rope,3,849.1,Delivered
+TS-11973,2026-09-23,Noah Rivera,Missoula,Boulder Chalk Bag,4,159.74,Delivered
+TS-11974,2026-09-23,Maya Silva,Denver,Tundra Mittens,2,26.53,Delivered
+TS-11975,2026-09-23,Iris Kim,Missoula,Boulder Chalk Bag,2,370.3,Delivered
+TS-11976,2026-09-23,Eli Brooks,Denver,Redwood Camp Table,2,449.05,Shipped
+TS-11977,2026-09-23,Ruby Chen,Missoula,Canyon Daypack 24L,1,164.54,Shipped
+TS-11978,2026-09-23,Jude Silva,Boulder,Redwood Camp Table,2,401.86,Shipped
+TS-11979,2026-09-24,Ruby Moreau,Portland,Alpine Trekking Poles,3,205.8,Delivered
+TS-11980,2026-09-24,Owen Okafor,Austin,Harbor Dry Bag 20L,4,217.77,Shipped
+TS-11981,2026-09-24,Zoe Okafor,Denver,Redwood Camp Table,1,59.2,Delivered
+TS-11982,2026-09-24,Jude Park,Asheville,Alpine Trekking Poles,3,834.94,Shipped
+TS-11983,2026-09-24,Leo Brooks,Denver,Sierra Trail Map Set,2,390.76,Shipped
+TS-11984,2026-09-24,Iris Haddad,Asheville,Aspen Fleece,1,27.46,Shipped
+TS-11985,2026-09-25,Jude Novak,Seattle,Redwood Camp Table,3,825.26,Delivered
+TS-11986,2026-09-25,Nora Nakamura,Portland,Ember Fire Starter,3,283.48,Delivered
+TS-11987,2026-09-25,Leo Moreau,Salt Lake City,Aspen Fleece,2,435.43,Delivered
+TS-11988,2026-09-25,Finn Larsen,Seattle,Firefly Headlamp,3,568.41,Delivered
+TS-11989,2026-09-25,Nora Novak,Asheville,Sierra Trail Map Set,2,214.6,Processing
+TS-11990,2026-09-25,Ruby Chen,Missoula,Juniper Rain Shell,3,604.24,Returned
+TS-11991,2026-09-26,Nora Okafor,Seattle,Canyon Daypack 24L,4,1370.88,Delivered
+TS-11992,2026-09-26,Leo Silva,Boulder,Boulder Chalk Bag,2,269.97,Delivered
+TS-11993,2026-09-26,Zoe Kim,Bend,Aspen Fleece,3,546.64,Shipped
+TS-11994,2026-09-26,Hazel Okafor,Seattle,Pinecrest Mug,4,554.8,Delivered
+TS-11995,2026-09-26,Iris Silva,Missoula,Redwood Camp Table,1,402.85,Delivered
+TS-11996,2026-09-26,Zoe Brooks,Missoula,Ridge 2P Tent,1,25.74,Processing
+TS-11997,2026-09-27,Ruby Okafor,Asheville,Sierra Trail Map Set,4,727.65,Delivered
+TS-11998,2026-09-27,Iris Kim,Missoula,Cascade Water Filter,2,832.74,Shipped
+TS-11999,2026-09-27,Cole Brooks,Portland,Sierra Trail Map Set,3,545.29,Processing
+TS-12000,2026-09-27,Owen Okafor,Salt Lake City,Harbor Dry Bag 20L,1,278.81,Processing
+TS-12001,2026-09-27,Ava Okafor,Missoula,Granite Climbing Rope,1,255.23,Delivered
+TS-12002,2026-09-27,Eli Nakamura,Boulder,Pinecrest Mug,2,162.53,Shipped
+TS-12003,2026-09-28,Maya Larsen,Bend,Cascade Water Filter,4,1168.12,Delivered
+TS-12004,2026-09-28,Leo Okafor,Portland,Juniper Rain Shell,2,132,Returned
+TS-12005,2026-09-28,Cole Okafor,Portland,Pinecrest Mug,2,619.97,Delivered
+TS-12006,2026-09-28,Ivy Moreau,Bend,Ember Fire Starter,1,187.41,Processing
+TS-12007,2026-09-28,Cole Okafor,Missoula,Sierra Trail Map Set,3,327.93,Delivered
+TS-12008,2026-09-28,Owen Park,Denver,Alpine Trekking Poles,3,558.45,Delivered
+TS-12009,2026-09-29,Nora Nakamura,Austin,Redwood Camp Table,4,829.51,Delivered
+TS-12010,2026-09-29,Finn Larsen,Asheville,Canyon Daypack 24L,3,483.34,Delivered
+TS-12011,2026-09-29,Jude Moreau,Salt Lake City,Alpine Trekking Poles,1,345.19,Processing
+TS-12012,2026-09-29,Liam Okafor,Seattle,Firefly Headlamp,2,346.83,Shipped
+TS-12013,2026-09-29,Owen Moreau,Denver,Sierra Trail Map Set,3,298.18,Delivered
+TS-12014,2026-09-29,Zoe Kim,Seattle,Juniper Rain Shell,1,84.76,Shipped
+TS-12015,2026-09-30,Iris Park,Portland,Pinecrest Mug,4,1016.3,Delivered
+TS-12016,2026-09-30,Ava Brooks,Denver,Boulder Chalk Bag,3,480.8,Delivered
+TS-12017,2026-09-30,Jude Nakamura,Seattle,Lakeside Camp Chair,1,21.65,Shipped
+TS-12018,2026-09-30,Owen Chen,Missoula,Cascade Water Filter,2,402.12,Delivered
+TS-12019,2026-09-30,Jude Moreau,Asheville,Lakeside Camp Chair,4,582.75,Delivered
+TS-12020,2026-09-30,Leo Larsen,Denver,Aspen Fleece,2,703.15,Processing
+TS-12021,2026-10-01,Eli Larsen,Salt Lake City,Alpine Trekking Poles,4,438.39,Delivered
+TS-12022,2026-10-01,Ivy Nakamura,Salt Lake City,Pinecrest Mug,1,337.6,Delivered
+TS-12023,2026-10-01,Ruby Nakamura,Seattle,Summit Down Jacket,4,840.31,Shipped
+TS-12024,2026-10-01,Maya Moreau,Missoula,Redwood Camp Table,1,171.77,Delivered
+TS-12025,2026-10-01,Maya Haddad,Flagstaff,Aspen Fleece,4,998.46,Delivered
+TS-12026,2026-10-01,Leo Kim,Flagstaff,Boulder Chalk Bag,1,47.7,Shipped
+TS-12027,2026-10-02,Jude Chen,Missoula,Canyon Daypack 24L,4,851.09,Processing
+TS-12028,2026-10-02,Jude Rivera,Boulder,Meadow Sleeping Bag,3,1103.37,Processing
+TS-12029,2026-10-02,Nora Novak,Salt Lake City,Harbor Dry Bag 20L,4,750.36,Delivered
+TS-12030,2026-10-02,Jude Brooks,Missoula,Tundra Mittens,1,408.91,Delivered
+TS-12031,2026-10-02,Jude Brooks,Missoula,Redwood Camp Table,1,179.33,Shipped
+TS-12032,2026-10-02,Jude Moreau,Flagstaff,Sierra Trail Map Set,1,87.59,Processing
+TS-12033,2026-10-03,Zoe Haddad,Missoula,Harbor Dry Bag 20L,3,692.3,Returned
+TS-12034,2026-10-03,Jude Chen,Portland,Juniper Rain Shell,1,253.34,Delivered
+TS-12035,2026-10-03,Ivy Moreau,Denver,Ranger Pocket Knife,2,301.37,Shipped
+TS-12036,2026-10-03,Hazel Haddad,Salt Lake City,Aspen Fleece,4,988.57,Delivered
+TS-12037,2026-10-03,Cole Larsen,Austin,Cascade Water Filter,3,397.63,Delivered
+TS-12038,2026-10-04,Finn Kim,Boulder,Redwood Camp Table,1,47.08,Delivered
+TS-12039,2026-10-04,Ava Rivera,Denver,Coyote Gaiters,1,147.07,Delivered
+TS-12040,2026-10-04,Owen Kim,Asheville,Sierra Trail Map Set,1,204.21,Delivered
+TS-12041,2026-10-04,Ava Park,Flagstaff,Boulder Chalk Bag,1,287.2,Delivered
+TS-12042,2026-10-04,Finn Okafor,Flagstaff,Sierra Trail Map Set,3,1141.18,Delivered
+TS-12043,2026-10-04,Hazel Silva,Flagstaff,Ranger Pocket Knife,2,299.65,Returned
+TS-12044,2026-10-05,Nora Chen,Bend,Drift Hammock,4,487.12,Processing
+TS-12045,2026-10-05,Maya Brooks,Asheville,Granite Climbing Rope,2,266.1,Delivered
+TS-12046,2026-10-05,Leo Park,Salt Lake City,Canyon Daypack 24L,4,991.91,Processing
+TS-12047,2026-10-05,Leo Kim,Salt Lake City,Sierra Trail Map Set,3,379.71,Delivered
+TS-12048,2026-10-05,Nora Moreau,Portland,Lakeside Camp Chair,1,401.14,Delivered
+TS-12049,2026-10-05,Ava Park,Flagstaff,Basecamp Stove,3,707.18,Delivered
+TS-12050,2026-10-06,Ava Okafor,Austin,Pinecrest Mug,4,571.92,Delivered
+TS-12051,2026-10-06,Cole Silva,Seattle,Tundra Mittens,2,686.91,Processing
+TS-12052,2026-10-06,Maya Novak,Portland,Tundra Mittens,3,537.22,Shipped
+TS-12053,2026-10-06,Ruby Silva,Missoula,Lakeside Camp Chair,2,174.91,Processing
+TS-12054,2026-10-06,Hazel Moreau,Boulder,Drift Hammock,1,326.7,Delivered
+TS-12055,2026-10-06,Hazel Chen,Flagstaff,Granite Climbing Rope,3,539.44,Shipped
+TS-12056,2026-10-07,Jude Kim,Portland,Drift Hammock,3,501.34,Shipped
+TS-12057,2026-10-07,Owen Novak,Boulder,Cascade Water Filter,3,115.39,Delivered
+TS-12058,2026-10-07,Nora Larsen,Boulder,Drift Hammock,3,485.55,Delivered
+TS-12059,2026-10-07,Ava Novak,Austin,Tundra Mittens,4,1374.38,Delivered
+TS-12060,2026-10-07,Noah Chen,Portland,Sierra Trail Map Set,3,190.64,Delivered
+TS-12061,2026-10-07,Jude Rivera,Flagstaff,Summit Down Jacket,1,388.18,Delivered
+TS-12062,2026-10-08,Leo Brooks,Denver,Sierra Trail Map Set,4,743.27,Shipped
+TS-12063,2026-10-08,Nora Chen,Asheville,Glacier Sunglasses,1,161.31,Delivered
+TS-12064,2026-10-08,Noah Larsen,Asheville,Summit Down Jacket,4,119.68,Delivered
+TS-12065,2026-10-08,Owen Silva,Bend,Juniper Rain Shell,3,952.86,Delivered
+TS-12066,2026-10-08,Nora Brooks,Flagstaff,Drift Hammock,1,68.75,Delivered
+TS-12067,2026-10-08,Finn Brooks,Asheville,Firefly Headlamp,3,519.65,Delivered
+TS-12068,2026-10-09,Liam Novak,Flagstaff,Summit Down Jacket,2,690.24,Delivered
+TS-12069,2026-10-09,Jude Brooks,Flagstaff,Meadow Sleeping Bag,1,149.76,Shipped
+TS-12070,2026-10-09,Ivy Haddad,Boulder,Tundra Mittens,4,1065.66,Delivered
+TS-12071,2026-10-09,Cole Kim,Bend,Pinecrest Mug,1,207.26,Delivered
+TS-12072,2026-10-09,Leo Haddad,Austin,Glacier Sunglasses,2,553.19,Shipped
+TS-12073,2026-10-09,Leo Chen,Asheville,Firefly Headlamp,3,1170.63,Delivered
+TS-12074,2026-10-10,Cole Novak,Flagstaff,Alpine Trekking Poles,3,135.42,Returned
+TS-12075,2026-10-10,Owen Park,Denver,Redwood Camp Table,2,158.07,Delivered
+TS-12076,2026-10-10,Ava Brooks,Boulder,Sierra Trail Map Set,4,1030.7,Delivered
+TS-12077,2026-10-10,Iris Moreau,Salt Lake City,Summit Down Jacket,3,444.27,Delivered
+TS-12078,2026-10-10,Ruby Rivera,Bend,Redwood Camp Table,4,491.5,Shipped
+TS-12079,2026-10-10,Owen Larsen,Asheville,Ridge 2P Tent,4,310.24,Delivered
+TS-12080,2026-10-11,Maya Nakamura,Salt Lake City,Ember Fire Starter,2,688.64,Processing
+TS-12081,2026-10-11,Liam Chen,Missoula,Drift Hammock,1,163.18,Delivered
+TS-12082,2026-10-11,Eli Larsen,Portland,Firefly Headlamp,1,248.12,Delivered
+TS-12083,2026-10-11,Maya Chen,Bend,Basecamp Stove,3,849.51,Delivered
+TS-12084,2026-10-11,Ava Kim,Boulder,Tundra Mittens,2,209.58,Processing
+TS-12085,2026-10-11,Hazel Novak,Portland,Canyon Daypack 24L,3,423.38,Delivered
+TS-12086,2026-10-12,Jude Rivera,Salt Lake City,Juniper Rain Shell,4,1346.69,Delivered
+TS-12087,2026-10-12,Ivy Larsen,Portland,Cascade Water Filter,2,74.98,Delivered
+TS-12088,2026-10-12,Eli Moreau,Austin,Meadow Sleeping Bag,3,636.87,Delivered
+TS-12089,2026-10-12,Finn Chen,Bend,Cascade Water Filter,2,739.62,Delivered
+TS-12090,2026-10-12,Jude Brooks,Boulder,Lakeside Camp Chair,2,784.27,Shipped
+TS-12091,2026-10-12,Cole Rivera,Boulder,Basecamp Stove,2,205.57,Delivered
+TS-12092,2026-10-13,Owen Nakamura,Missoula,Harbor Dry Bag 20L,1,192.77,Delivered
+TS-12093,2026-10-13,Owen Rivera,Denver,Sierra Trail Map Set,3,941.89,Shipped
+TS-12094,2026-10-13,Cole Moreau,Bend,Juniper Rain Shell,2,682.25,Returned
+TS-12095,2026-10-13,Iris Brooks,Boulder,Summit Down Jacket,2,723.12,Processing
+TS-12096,2026-10-13,Ruby Okafor,Asheville,Coyote Gaiters,3,560.68,Shipped
+TS-12097,2026-10-13,Leo Nakamura,Seattle,Glacier Sunglasses,3,1008.9,Delivered
+TS-12098,2026-10-14,Leo Silva,Missoula,Canyon Daypack 24L,3,598.96,Delivered
+TS-12099,2026-10-14,Zoe Larsen,Missoula,Harbor Dry Bag 20L,3,1035.54,Returned
+TS-12100,2026-10-14,Hazel Moreau,Portland,Glacier Sunglasses,4,1586.71,Shipped
+TS-12101,2026-10-14,Liam Haddad,Asheville,Ember Fire Starter,3,55.95,Delivered
+TS-12102,2026-10-14,Ava Larsen,Boulder,Sierra Trail Map Set,4,1258.11,Shipped
+TS-12103,2026-10-14,Eli Okafor,Seattle,Glacier Sunglasses,4,1144.87,Delivered
+TS-12104,2026-10-15,Finn Okafor,Boulder,Sierra Trail Map Set,4,1062.7,Delivered
+TS-12105,2026-10-15,Zoe Rivera,Portland,Aspen Fleece,4,1411.68,Processing
+TS-12106,2026-10-15,Cole Okafor,Asheville,Aspen Fleece,2,508.88,Delivered
+TS-12107,2026-10-15,Iris Okafor,Salt Lake City,Ember Fire Starter,2,585.54,Delivered
+TS-12108,2026-10-15,Iris Larsen,Asheville,Canyon Daypack 24L,4,669.53,Delivered
+TS-12109,2026-10-15,Iris Nakamura,Portland,Juniper Rain Shell,3,304.77,Delivered
+TS-12110,2026-10-16,Noah Silva,Boulder,Tundra Mittens,2,160.4,Delivered
+TS-12111,2026-10-16,Maya Brooks,Asheville,Cascade Water Filter,3,431.71,Delivered
+TS-12112,2026-10-16,Ruby Kim,Seattle,Boulder Chalk Bag,2,504.64,Delivered
+TS-12113,2026-10-16,Jude Novak,Missoula,Boulder Chalk Bag,3,432.91,Delivered
+TS-12114,2026-10-16,Cole Brooks,Asheville,Coyote Gaiters,4,701.01,Delivered
+TS-12115,2026-10-16,Hazel Larsen,Flagstaff,Ridge 2P Tent,4,310.95,Delivered
+TS-12116,2026-10-17,Cole Kim,Flagstaff,Redwood Camp Table,4,729.16,Returned
+TS-12117,2026-10-17,Ava Moreau,Flagstaff,Basecamp Stove,2,810.05,Delivered
+TS-12118,2026-10-17,Iris Haddad,Portland,Cascade Water Filter,4,435.58,Shipped
+TS-12119,2026-10-17,Hazel Brooks,Asheville,Summit Down Jacket,3,593.77,Delivered
+TS-12120,2026-10-17,Ruby Nakamura,Salt Lake City,Coyote Gaiters,3,450.97,Delivered
+TS-12121,2026-10-17,Eli Nakamura,Salt Lake City,Trail Runner GTX,1,31.11,Delivered
+TS-12122,2026-10-18,Iris Moreau,Flagstaff,Meadow Sleeping Bag,2,203.51,Shipped
+TS-12123,2026-10-18,Iris Novak,Bend,Ember Fire Starter,1,322.58,Delivered
+TS-12124,2026-10-18,Ivy Larsen,Salt Lake City,Cascade Water Filter,3,494.28,Delivered
+TS-12125,2026-10-18,Iris Haddad,Flagstaff,Glacier Sunglasses,2,700.52,Delivered
+TS-12126,2026-10-18,Hazel Kim,Seattle,Ridge 2P Tent,1,232.7,Processing
+TS-12127,2026-10-18,Finn Haddad,Bend,Summit Down Jacket,1,382.13,Delivered
+TS-12128,2026-10-19,Noah Silva,Austin,Alpine Trekking Poles,1,281.66,Returned
+TS-12129,2026-10-19,Owen Park,Portland,Boulder Chalk Bag,4,984.07,Returned
+TS-12130,2026-10-19,Leo Okafor,Salt Lake City,Ember Fire Starter,1,65.85,Delivered
+TS-12131,2026-10-19,Hazel Larsen,Missoula,Ranger Pocket Knife,4,81.46,Delivered
+TS-12132,2026-10-19,Zoe Park,Missoula,Cascade Water Filter,4,1438.81,Delivered
+TS-12133,2026-10-20,Maya Okafor,Boulder,Summit Down Jacket,2,726.85,Delivered
+TS-12134,2026-10-20,Leo Novak,Bend,Granite Climbing Rope,3,436.94,Delivered
+TS-12135,2026-10-20,Ivy Nakamura,Missoula,Canyon Daypack 24L,1,116.27,Delivered
+TS-12136,2026-10-20,Owen Rivera,Flagstaff,Ridge 2P Tent,3,1228.12,Delivered
+TS-12137,2026-10-20,Finn Novak,Salt Lake City,Pinecrest Mug,4,1489.1,Delivered
+TS-12138,2026-10-20,Ruby Chen,Flagstaff,Summit Down Jacket,4,771.2,Shipped
+TS-12139,2026-10-21,Leo Okafor,Austin,Trail Runner GTX,4,1109.02,Processing
+TS-12140,2026-10-21,Maya Nakamura,Denver,Trail Runner GTX,2,47.82,Processing
+TS-12141,2026-10-21,Jude Brooks,Flagstaff,Basecamp Stove,3,552.34,Delivered
+TS-12142,2026-10-21,Zoe Chen,Asheville,Sierra Trail Map Set,3,313.37,Shipped
+TS-12143,2026-10-21,Noah Brooks,Boulder,Summit Down Jacket,1,118.75,Delivered
+TS-12144,2026-10-21,Iris Rivera,Asheville,Canyon Daypack 24L,3,155.76,Delivered
+TS-12145,2026-10-22,Owen Kim,Salt Lake City,Pinecrest Mug,4,303.15,Delivered
+TS-12146,2026-10-22,Liam Moreau,Seattle,Juniper Rain Shell,3,604.69,Delivered
+TS-12147,2026-10-22,Maya Rivera,Seattle,Granite Climbing Rope,3,1089.59,Delivered
+TS-12148,2026-10-22,Leo Larsen,Seattle,Lakeside Camp Chair,3,1014.57,Delivered
+TS-12149,2026-10-22,Jude Okafor,Seattle,Firefly Headlamp,2,369.05,Delivered
+TS-12150,2026-10-22,Ivy Nakamura,Seattle,Ranger Pocket Knife,2,579.27,Delivered
+TS-12151,2026-10-23,Noah Brooks,Salt Lake City,Granite Climbing Rope,2,260.23,Delivered
+TS-12152,2026-10-23,Noah Kim,Denver,Coyote Gaiters,1,65.79,Delivered
+TS-12153,2026-10-23,Eli Park,Bend,Alpine Trekking Poles,4,644.71,Processing
+TS-12154,2026-10-23,Maya Larsen,Seattle,Aspen Fleece,1,411.75,Processing
+TS-12155,2026-10-23,Leo Silva,Missoula,Redwood Camp Table,2,642.31,Delivered
+TS-12156,2026-10-23,Cole Chen,Portland,Tundra Mittens,3,935.39,Delivered
+TS-12157,2026-10-24,Iris Silva,Salt Lake City,Canyon Daypack 24L,3,1052.19,Delivered
+TS-12158,2026-10-24,Cole Kim,Denver,Aspen Fleece,2,69.4,Shipped
+TS-12159,2026-10-24,Hazel Nakamura,Portland,Tundra Mittens,2,130.95,Shipped
+TS-12160,2026-10-24,Jude Larsen,Denver,Juniper Rain Shell,2,838.51,Delivered
+TS-12161,2026-10-24,Iris Larsen,Flagstaff,Cascade Water Filter,2,411.18,Delivered
+TS-12162,2026-10-24,Iris Chen,Missoula,Basecamp Stove,4,202.36,Delivered
+TS-12163,2026-10-25,Leo Rivera,Bend,Cascade Water Filter,4,619.9,Delivered
+TS-12164,2026-10-25,Hazel Nakamura,Flagstaff,Trail Runner GTX,1,292.45,Delivered
+TS-12165,2026-10-25,Maya Chen,Denver,Tundra Mittens,1,135.91,Delivered
+TS-12166,2026-10-25,Noah Okafor,Seattle,Cascade Water Filter,3,295.17,Delivered
+TS-12167,2026-10-25,Maya Haddad,Boulder,Boulder Chalk Bag,2,690.89,Delivered
+TS-12168,2026-10-25,Zoe Silva,Bend,Trail Runner GTX,1,84.4,Delivered
+TS-12169,2026-10-26,Maya Park,Denver,Aspen Fleece,3,582.2,Processing
+TS-12170,2026-10-26,Zoe Kim,Portland,Pinecrest Mug,4,1605.44,Shipped
+TS-12171,2026-10-26,Ivy Larsen,Flagstaff,Coyote Gaiters,2,435.32,Returned
+TS-12172,2026-10-26,Eli Park,Missoula,Redwood Camp Table,3,163.8,Delivered
+TS-12173,2026-10-26,Zoe Brooks,Seattle,Granite Climbing Rope,4,135.49,Processing
+TS-12174,2026-10-26,Leo Brooks,Denver,Redwood Camp Table,1,315.66,Delivered
+TS-12175,2026-10-27,Maya Moreau,Missoula,Summit Down Jacket,1,357.12,Delivered
+TS-12176,2026-10-27,Owen Haddad,Salt Lake City,Basecamp Stove,4,250.56,Delivered
+TS-12177,2026-10-27,Iris Larsen,Boulder,Basecamp Stove,4,712.7,Delivered
+TS-12178,2026-10-27,Zoe Nakamura,Flagstaff,Juniper Rain Shell,4,74.05,Delivered
+TS-12179,2026-10-27,Liam Okafor,Flagstaff,Ember Fire Starter,4,1662.07,Processing
+TS-12180,2026-10-27,Owen Novak,Seattle,Juniper Rain Shell,1,242.07,Delivered
+TS-12181,2026-10-28,Eli Moreau,Portland,Redwood Camp Table,1,319.33,Delivered
+TS-12182,2026-10-28,Hazel Novak,Flagstaff,Meadow Sleeping Bag,4,598.52,Processing
+TS-12183,2026-10-28,Zoe Larsen,Seattle,Lakeside Camp Chair,4,1126.91,Processing
+TS-12184,2026-10-28,Ivy Novak,Bend,Canyon Daypack 24L,1,410.51,Processing
+TS-12185,2026-10-28,Leo Park,Portland,Summit Down Jacket,3,906.22,Processing
+TS-12186,2026-10-28,Ivy Moreau,Bend,Tundra Mittens,4,1288.81,Delivered
+TS-12187,2026-10-29,Owen Nakamura,Boulder,Coyote Gaiters,3,312.75,Processing
+TS-12188,2026-10-29,Owen Brooks,Salt Lake City,Drift Hammock,1,384.75,Shipped
+TS-12189,2026-10-29,Hazel Moreau,Portland,Summit Down Jacket,4,81.75,Processing
+TS-12190,2026-10-29,Eli Rivera,Asheville,Ridge 2P Tent,3,100.44,Delivered
+TS-12191,2026-10-29,Zoe Moreau,Missoula,Summit Down Jacket,2,237.88,Returned
+TS-12192,2026-10-29,Eli Kim,Austin,Granite Climbing Rope,3,772.81,Delivered
+TS-12193,2026-10-30,Nora Rivera,Portland,Pinecrest Mug,2,228.39,Returned
+TS-12194,2026-10-30,Liam Moreau,Bend,Drift Hammock,3,406.18,Delivered
+TS-12195,2026-10-30,Ivy Silva,Boulder,Ember Fire Starter,4,1089.56,Delivered
+TS-12196,2026-10-30,Ruby Brooks,Denver,Redwood Camp Table,2,40.9,Delivered
+TS-12197,2026-10-30,Ivy Kim,Boulder,Tundra Mittens,1,62.04,Processing
+TS-12198,2026-10-30,Liam Novak,Seattle,Pinecrest Mug,4,351.18,Delivered
+TS-12199,2026-10-31,Maya Haddad,Seattle,Alpine Trekking Poles,3,342.68,Shipped
+TS-12200,2026-10-31,Noah Chen,Seattle,Meadow Sleeping Bag,4,1530.77,Delivered
+TS-12201,2026-10-31,Owen Silva,Denver,Ranger Pocket Knife,1,308.23,Delivered
+TS-12202,2026-10-31,Ivy Silva,Austin,Granite Climbing Rope,3,398.73,Delivered
+TS-12203,2026-10-31,Liam Rivera,Seattle,Ranger Pocket Knife,4,1108.34,Shipped
+TS-12204,2026-10-31,Leo Brooks,Flagstaff,Glacier Sunglasses,1,358.81,Processing
+TS-12205,2026-11-01,Maya Novak,Boulder,Drift Hammock,2,479.39,Delivered
+TS-12206,2026-11-01,Leo Larsen,Salt Lake City,Harbor Dry Bag 20L,4,351.8,Delivered
+TS-12207,2026-11-01,Maya Larsen,Portland,Basecamp Stove,4,1374.27,Delivered
+TS-12208,2026-11-01,Finn Kim,Boulder,Tundra Mittens,1,33.94,Delivered
+TS-12209,2026-11-01,Finn Rivera,Portland,Basecamp Stove,3,681.32,Delivered
+TS-12210,2026-11-01,Noah Moreau,Portland,Alpine Trekking Poles,3,1143.57,Delivered
+TS-12211,2026-11-02,Nora Park,Austin,Firefly Headlamp,3,429.05,Delivered
+TS-12212,2026-11-02,Jude Chen,Seattle,Glacier Sunglasses,1,233.93,Delivered
+TS-12213,2026-11-02,Liam Larsen,Missoula,Harbor Dry Bag 20L,3,1256.2,Delivered
+TS-12214,2026-11-02,Ruby Brooks,Flagstaff,Tundra Mittens,4,940.57,Delivered
+TS-12215,2026-11-02,Iris Chen,Austin,Sierra Trail Map Set,3,244.31,Delivered
+TS-12216,2026-11-02,Leo Nakamura,Austin,Canyon Daypack 24L,4,1601.37,Delivered
+TS-12217,2026-11-03,Jude Novak,Asheville,Glacier Sunglasses,1,69.87,Returned
+TS-12218,2026-11-03,Jude Brooks,Missoula,Ridge 2P Tent,4,734.58,Delivered
+TS-12219,2026-11-03,Leo Larsen,Portland,Tundra Mittens,1,326.54,Delivered
+TS-12220,2026-11-03,Noah Rivera,Seattle,Aspen Fleece,3,982.4,Shipped
+TS-12221,2026-11-03,Owen Novak,Denver,Ranger Pocket Knife,2,702.78,Shipped
+TS-12222,2026-11-04,Iris Park,Seattle,Harbor Dry Bag 20L,2,713.46,Delivered
+TS-12223,2026-11-04,Hazel Moreau,Salt Lake City,Granite Climbing Rope,2,730.46,Processing
+TS-12224,2026-11-04,Owen Brooks,Boulder,Granite Climbing Rope,3,527.14,Delivered
+TS-12225,2026-11-04,Cole Chen,Denver,Ridge 2P Tent,2,316.36,Delivered
+TS-12226,2026-11-04,Nora Larsen,Seattle,Basecamp Stove,2,285.74,Delivered
+TS-12227,2026-11-04,Owen Silva,Seattle,Ranger Pocket Knife,3,250.7,Processing
+TS-12228,2026-11-05,Eli Novak,Boulder,Boulder Chalk Bag,3,1194.27,Delivered
+TS-12229,2026-11-05,Ivy Rivera,Missoula,Redwood Camp Table,1,386.12,Delivered
+TS-12230,2026-11-05,Hazel Silva,Denver,Lakeside Camp Chair,4,240.41,Delivered
+TS-12231,2026-11-05,Owen Silva,Salt Lake City,Granite Climbing Rope,1,21.8,Shipped
+TS-12232,2026-11-05,Maya Chen,Denver,Ember Fire Starter,4,1442.13,Delivered
+TS-12233,2026-11-05,Nora Chen,Flagstaff,Sierra Trail Map Set,4,1223.44,Delivered
+TS-12234,2026-11-06,Owen Moreau,Denver,Redwood Camp Table,4,610.47,Delivered
+TS-12235,2026-11-06,Jude Okafor,Asheville,Drift Hammock,1,321.63,Shipped
+TS-12236,2026-11-06,Owen Chen,Salt Lake City,Alpine Trekking Poles,2,266.79,Delivered
+TS-12237,2026-11-06,Liam Haddad,Bend,Ember Fire Starter,4,871.4,Delivered
+TS-12238,2026-11-06,Cole Silva,Flagstaff,Tundra Mittens,4,70.74,Delivered
+TS-12239,2026-11-06,Ruby Larsen,Seattle,Harbor Dry Bag 20L,3,584.69,Delivered
+TS-12240,2026-11-07,Zoe Brooks,Missoula,Granite Climbing Rope,4,303.52,Delivered
+TS-12241,2026-11-07,Cole Haddad,Asheville,Summit Down Jacket,1,335.14,Processing
+TS-12242,2026-11-07,Iris Rivera,Austin,Granite Climbing Rope,4,177.85,Delivered
+TS-12243,2026-11-07,Hazel Rivera,Austin,Sierra Trail Map Set,1,365.05,Shipped
+TS-12244,2026-11-07,Ava Haddad,Asheville,Pinecrest Mug,3,1005.59,Delivered
+TS-12245,2026-11-07,Ivy Chen,Asheville,Sierra Trail Map Set,3,816.07,Processing
+TS-12246,2026-11-08,Ivy Okafor,Seattle,Firefly Headlamp,2,586.49,Delivered
+TS-12247,2026-11-08,Zoe Kim,Portland,Basecamp Stove,2,214.91,Processing
+TS-12248,2026-11-08,Iris Kim,Seattle,Summit Down Jacket,2,215.13,Delivered
+TS-12249,2026-11-08,Eli Haddad,Denver,Juniper Rain Shell,2,282.66,Delivered
+TS-12250,2026-11-08,Liam Larsen,Austin,Basecamp Stove,3,272.83,Shipped
+TS-12251,2026-11-08,Hazel Novak,Asheville,Coyote Gaiters,3,757.57,Delivered
+TS-12252,2026-11-09,Eli Chen,Missoula,Cascade Water Filter,2,188.89,Delivered
+TS-12253,2026-11-09,Ivy Rivera,Missoula,Canyon Daypack 24L,2,413.41,Shipped
+TS-12254,2026-11-09,Iris Haddad,Portland,Glacier Sunglasses,3,360.12,Delivered
+TS-12255,2026-11-09,Leo Larsen,Boulder,Cascade Water Filter,3,271.97,Delivered
+TS-12256,2026-11-09,Owen Park,Austin,Granite Climbing Rope,4,443.94,Delivered
+TS-12257,2026-11-09,Iris Larsen,Asheville,Firefly Headlamp,1,45.54,Delivered
+TS-12258,2026-11-10,Owen Moreau,Denver,Aspen Fleece,3,503.53,Delivered
+TS-12259,2026-11-10,Owen Kim,Asheville,Pinecrest Mug,2,243.08,Delivered
+TS-12260,2026-11-10,Finn Silva,Austin,Granite Climbing Rope,2,695.09,Shipped
+TS-12261,2026-11-10,Owen Moreau,Missoula,Pinecrest Mug,3,698.9,Delivered
+TS-12262,2026-11-10,Ivy Okafor,Flagstaff,Boulder Chalk Bag,2,312,Delivered
+TS-12263,2026-11-10,Hazel Moreau,Austin,Meadow Sleeping Bag,4,758.55,Delivered
+TS-12264,2026-11-11,Nora Haddad,Missoula,Redwood Camp Table,4,1522.24,Delivered
+TS-12265,2026-11-11,Hazel Larsen,Portland,Ember Fire Starter,4,1356.47,Shipped
+TS-12266,2026-11-11,Noah Chen,Flagstaff,Ridge 2P Tent,3,347.18,Processing
+TS-12267,2026-11-11,Hazel Brooks,Asheville,Firefly Headlamp,1,261.52,Delivered
+TS-12268,2026-11-11,Leo Okafor,Asheville,Granite Climbing Rope,3,520.13,Delivered
+TS-12269,2026-11-11,Nora Kim,Denver,Firefly Headlamp,3,1091.26,Processing
+TS-12270,2026-11-12,Leo Rivera,Seattle,Alpine Trekking Poles,3,260.32,Delivered
+TS-12271,2026-11-12,Zoe Nakamura,Seattle,Redwood Camp Table,4,1577.97,Delivered
+TS-12272,2026-11-12,Nora Kim,Flagstaff,Sierra Trail Map Set,2,329.09,Processing
+TS-12273,2026-11-12,Ava Larsen,Salt Lake City,Canyon Daypack 24L,3,1206.01,Delivered
+TS-12274,2026-11-12,Ava Chen,Asheville,Summit Down Jacket,1,251.87,Shipped
+TS-12275,2026-11-12,Hazel Kim,Austin,Granite Climbing Rope,3,945.26,Delivered
+TS-12276,2026-11-13,Nora Okafor,Boulder,Pinecrest Mug,2,190.18,Delivered
+TS-12277,2026-11-13,Leo Larsen,Denver,Drift Hammock,2,271.87,Processing
+TS-12278,2026-11-13,Ivy Rivera,Missoula,Canyon Daypack 24L,3,39.46,Delivered
+TS-12279,2026-11-13,Owen Silva,Flagstaff,Drift Hammock,3,628.57,Delivered
+TS-12280,2026-11-13,Liam Rivera,Austin,Drift Hammock,3,64.33,Processing
+TS-12281,2026-11-13,Iris Okafor,Seattle,Ranger Pocket Knife,1,80.78,Shipped
+TS-12282,2026-11-14,Liam Larsen,Portland,Trail Runner GTX,2,164.77,Delivered
+TS-12283,2026-11-14,Maya Novak,Seattle,Alpine Trekking Poles,4,1029.07,Delivered
+TS-12284,2026-11-14,Zoe Haddad,Boulder,Redwood Camp Table,4,310,Delivered
+TS-12285,2026-11-14,Leo Haddad,Boulder,Meadow Sleeping Bag,1,197.78,Delivered
+TS-12286,2026-11-14,Iris Kim,Flagstaff,Glacier Sunglasses,3,710.75,Shipped
+TS-12287,2026-11-14,Noah Haddad,Portland,Drift Hammock,1,23.7,Delivered
+TS-12288,2026-11-15,Ivy Rivera,Missoula,Ranger Pocket Knife,2,710.71,Delivered
+TS-12289,2026-11-15,Jude Okafor,Portland,Ridge 2P Tent,1,136.85,Delivered
+TS-12290,2026-11-15,Ivy Moreau,Bend,Tundra Mittens,3,264.11,Delivered
+TS-12291,2026-11-15,Noah Rivera,Seattle,Ranger Pocket Knife,2,109.63,Delivered
+TS-12292,2026-11-15,Cole Kim,Portland,Drift Hammock,4,1577.63,Delivered
+TS-12293,2026-11-15,Jude Nakamura,Salt Lake City,Harbor Dry Bag 20L,3,332.09,Delivered
+TS-12294,2026-11-16,Maya Silva,Denver,Coyote Gaiters,3,533.72,Delivered
+TS-12295,2026-11-16,Hazel Novak,Seattle,Firefly Headlamp,4,845.82,Delivered
+TS-12296,2026-11-16,Jude Brooks,Asheville,Juniper Rain Shell,1,127.45,Delivered
+TS-12297,2026-11-16,Cole Silva,Flagstaff,Firefly Headlamp,2,27.97,Delivered
+TS-12298,2026-11-16,Ivy Chen,Seattle,Boulder Chalk Bag,1,214.44,Delivered
+TS-12299,2026-11-16,Liam Haddad,Boulder,Meadow Sleeping Bag,1,151.91,Delivered
+TS-12300,2026-11-17,Owen Okafor,Missoula,Ranger Pocket Knife,2,242.16,Delivered
+TS-12301,2026-11-17,Hazel Moreau,Portland,Tundra Mittens,3,844.03,Delivered
+TS-12302,2026-11-17,Cole Park,Portland,Boulder Chalk Bag,3,467.67,Delivered
+TS-12303,2026-11-17,Cole Park,Denver,Pinecrest Mug,2,538.99,Delivered
+TS-12304,2026-11-17,Iris Nakamura,Flagstaff,Harbor Dry Bag 20L,2,117.04,Processing
+TS-12305,2026-11-17,Nora Silva,Austin,Sierra Trail Map Set,3,178.92,Shipped
+TS-12306,2026-11-18,Leo Novak,Denver,Redwood Camp Table,4,1044.75,Delivered
+TS-12307,2026-11-18,Owen Haddad,Flagstaff,Boulder Chalk Bag,1,196.7,Delivered
+TS-12308,2026-11-18,Cole Haddad,Asheville,Aspen Fleece,3,416.4,Delivered
+TS-12309,2026-11-18,Hazel Novak,Flagstaff,Lakeside Camp Chair,3,169.44,Shipped
+TS-12310,2026-11-18,Finn Silva,Bend,Aspen Fleece,1,56.85,Returned
+TS-12311,2026-11-19,Zoe Novak,Seattle,Canyon Daypack 24L,4,1297.97,Delivered
+TS-12312,2026-11-19,Nora Novak,Seattle,Juniper Rain Shell,1,174.89,Delivered
+TS-12313,2026-11-19,Owen Silva,Asheville,Trail Runner GTX,2,808.38,Delivered
+TS-12314,2026-11-19,Ruby Larsen,Portland,Trail Runner GTX,2,289.65,Delivered
+TS-12315,2026-11-19,Iris Okafor,Bend,Ember Fire Starter,4,1135.2,Delivered
+TS-12316,2026-11-19,Hazel Haddad,Salt Lake City,Tundra Mittens,1,23.42,Delivered
+TS-12317,2026-11-20,Hazel Okafor,Portland,Harbor Dry Bag 20L,4,1575.43,Delivered
+TS-12318,2026-11-20,Ruby Novak,Asheville,Glacier Sunglasses,2,645.54,Shipped
+TS-12319,2026-11-20,Maya Park,Austin,Trail Runner GTX,3,1188.81,Delivered
+TS-12320,2026-11-20,Ivy Novak,Missoula,Granite Climbing Rope,2,362.32,Delivered
+TS-12321,2026-11-20,Iris Rivera,Austin,Lakeside Camp Chair,2,617.18,Delivered
+TS-12322,2026-11-20,Noah Novak,Portland,Ridge 2P Tent,4,259.67,Shipped
+TS-12323,2026-11-21,Cole Novak,Bend,Basecamp Stove,2,770.18,Returned
+TS-12324,2026-11-21,Noah Rivera,Portland,Redwood Camp Table,3,611.61,Delivered
+TS-12325,2026-11-21,Liam Novak,Austin,Cascade Water Filter,1,257.75,Delivered
+TS-12326,2026-11-21,Eli Moreau,Asheville,Firefly Headlamp,3,521.01,Delivered
+TS-12327,2026-11-21,Cole Larsen,Denver,Sierra Trail Map Set,4,1552.27,Delivered
+TS-12328,2026-11-21,Nora Silva,Missoula,Glacier Sunglasses,2,236.41,Shipped
+TS-12329,2026-11-22,Ruby Nakamura,Boulder,Juniper Rain Shell,4,1016.57,Delivered
+TS-12330,2026-11-22,Zoe Rivera,Portland,Cascade Water Filter,4,870.33,Delivered
+TS-12331,2026-11-22,Nora Larsen,Missoula,Juniper Rain Shell,1,175.58,Delivered
+TS-12332,2026-11-22,Owen Moreau,Missoula,Boulder Chalk Bag,2,793.89,Delivered
+TS-12333,2026-11-22,Noah Novak,Asheville,Aspen Fleece,3,301.26,Returned
+TS-12334,2026-11-22,Ruby Larsen,Portland,Firefly Headlamp,4,1142.42,Delivered
+TS-12335,2026-11-23,Liam Larsen,Boulder,Meadow Sleeping Bag,1,54.95,Delivered
+TS-12336,2026-11-23,Ruby Rivera,Austin,Sierra Trail Map Set,3,112.75,Processing
+TS-12337,2026-11-23,Nora Park,Missoula,Coyote Gaiters,3,317.06,Delivered
+TS-12338,2026-11-23,Maya Okafor,Asheville,Canyon Daypack 24L,2,35.02,Shipped
+TS-12339,2026-11-23,Finn Silva,Salt Lake City,Sierra Trail Map Set,4,795.54,Delivered
+TS-12340,2026-11-23,Ivy Silva,Missoula,Juniper Rain Shell,2,151.55,Shipped
+TS-12341,2026-11-24,Zoe Kim,Missoula,Drift Hammock,1,215.03,Delivered
+TS-12342,2026-11-24,Zoe Okafor,Salt Lake City,Summit Down Jacket,2,728.28,Delivered
+TS-12343,2026-11-24,Liam Park,Seattle,Aspen Fleece,1,173.07,Delivered
+TS-12344,2026-11-24,Ruby Park,Seattle,Tundra Mittens,4,53.37,Delivered
+TS-12345,2026-11-24,Liam Kim,Flagstaff,Ember Fire Starter,1,180.84,Delivered
+TS-12346,2026-11-24,Iris Moreau,Bend,Coyote Gaiters,2,541.6,Shipped
+TS-12347,2026-11-25,Maya Moreau,Denver,Granite Climbing Rope,2,30.69,Processing
+TS-12348,2026-11-25,Ivy Chen,Asheville,Trail Runner GTX,1,239.27,Delivered
+TS-12349,2026-11-25,Nora Park,Asheville,Meadow Sleeping Bag,2,556.07,Delivered
+TS-12350,2026-11-25,Ava Silva,Austin,Tundra Mittens,4,1322.93,Delivered
+TS-12351,2026-11-25,Ava Kim,Austin,Firefly Headlamp,4,490.24,Delivered
+TS-12352,2026-11-25,Noah Okafor,Flagstaff,Ranger Pocket Knife,3,1121.83,Shipped
+TS-12353,2026-11-26,Zoe Nakamura,Flagstaff,Drift Hammock,3,384.64,Shipped
+TS-12354,2026-11-26,Iris Brooks,Asheville,Juniper Rain Shell,2,750.49,Delivered
+TS-12355,2026-11-26,Iris Rivera,Bend,Sierra Trail Map Set,4,329.71,Shipped
+TS-12356,2026-11-26,Finn Chen,Denver,Redwood Camp Table,4,769.14,Delivered
+TS-12357,2026-11-26,Leo Kim,Portland,Ember Fire Starter,3,1109.59,Delivered
+TS-12358,2026-11-26,Finn Kim,Missoula,Aspen Fleece,3,520.3,Delivered
+TS-12359,2026-11-27,Ivy Kim,Portland,Cascade Water Filter,1,277.45,Delivered
+TS-12360,2026-11-27,Nora Silva,Denver,Sierra Trail Map Set,2,390.77,Delivered
+TS-12361,2026-11-27,Maya Nakamura,Flagstaff,Pinecrest Mug,1,148.44,Delivered
+TS-12362,2026-11-27,Leo Silva,Bend,Tundra Mittens,2,712.67,Delivered
+TS-12363,2026-11-27,Jude Chen,Bend,Coyote Gaiters,2,178.9,Delivered
+TS-12364,2026-11-27,Noah Haddad,Missoula,Ridge 2P Tent,3,254.46,Delivered
+TS-12365,2026-11-28,Ava Brooks,Portland,Juniper Rain Shell,4,928.33,Processing
+TS-12366,2026-11-28,Zoe Brooks,Flagstaff,Firefly Headlamp,3,219.29,Delivered
+TS-12367,2026-11-28,Noah Park,Salt Lake City,Glacier Sunglasses,2,55.28,Shipped
+TS-12368,2026-11-28,Owen Novak,Missoula,Redwood Camp Table,1,336.68,Delivered
+TS-12369,2026-11-28,Cole Moreau,Denver,Glacier Sunglasses,2,157.3,Processing
+TS-12370,2026-11-28,Eli Chen,Portland,Meadow Sleeping Bag,1,240.6,Shipped
+TS-12371,2026-11-29,Hazel Novak,Boulder,Pinecrest Mug,3,118.15,Delivered
+TS-12372,2026-11-29,Iris Chen,Missoula,Coyote Gaiters,3,253.44,Shipped
+TS-12373,2026-11-29,Cole Moreau,Asheville,Aspen Fleece,4,795.11,Delivered
+TS-12374,2026-11-29,Ruby Larsen,Denver,Drift Hammock,3,139.05,Delivered
+TS-12375,2026-11-29,Liam Brooks,Flagstaff,Coyote Gaiters,1,394.04,Delivered
+TS-12376,2026-11-29,Eli Chen,Denver,Basecamp Stove,3,588.72,Delivered
+TS-12377,2026-11-30,Noah Okafor,Salt Lake City,Trail Runner GTX,2,570.31,Delivered
+TS-12378,2026-11-30,Ruby Rivera,Asheville,Coyote Gaiters,1,46.64,Delivered
+TS-12379,2026-11-30,Zoe Haddad,Bend,Firefly Headlamp,3,657.91,Delivered
+TS-12380,2026-11-30,Maya Novak,Asheville,Drift Hammock,4,1619.86,Delivered
+TS-12381,2026-11-30,Jude Rivera,Bend,Coyote Gaiters,3,301.54,Delivered
+TS-12382,2026-11-30,Leo Novak,Denver,Trail Runner GTX,4,849.99,Delivered
+TS-12383,2026-12-01,Iris Larsen,Missoula,Juniper Rain Shell,3,1010.36,Delivered
+TS-12384,2026-12-01,Ruby Okafor,Seattle,Summit Down Jacket,2,630.93,Shipped
+TS-12385,2026-12-01,Zoe Okafor,Portland,Lakeside Camp Chair,1,292.54,Delivered
+TS-12386,2026-12-01,Eli Rivera,Salt Lake City,Summit Down Jacket,3,98.79,Processing
+TS-12387,2026-12-01,Cole Park,Asheville,Granite Climbing Rope,4,850.55,Delivered
+TS-12388,2026-12-01,Ava Kim,Denver,Juniper Rain Shell,1,278.92,Delivered
+TS-12389,2026-12-02,Ivy Okafor,Austin,Redwood Camp Table,2,61.29,Delivered
+TS-12390,2026-12-02,Finn Rivera,Missoula,Harbor Dry Bag 20L,4,1199.29,Returned
+TS-12391,2026-12-02,Eli Chen,Boulder,Pinecrest Mug,4,1502.45,Delivered
+TS-12392,2026-12-02,Ava Larsen,Asheville,Redwood Camp Table,3,106.9,Shipped
+TS-12393,2026-12-02,Zoe Moreau,Denver,Basecamp Stove,4,743.03,Delivered
+TS-12394,2026-12-02,Eli Moreau,Denver,Boulder Chalk Bag,1,231.92,Processing
+TS-12395,2026-12-03,Owen Kim,Boulder,Tundra Mittens,4,1249.92,Delivered
+TS-12396,2026-12-03,Cole Chen,Seattle,Alpine Trekking Poles,1,358.41,Delivered
+TS-12397,2026-12-03,Ava Silva,Denver,Boulder Chalk Bag,2,320.14,Shipped
+TS-12398,2026-12-03,Cole Brooks,Salt Lake City,Ranger Pocket Knife,2,682.96,Delivered
+TS-12399,2026-12-03,Ivy Haddad,Austin,Ember Fire Starter,4,956.96,Returned

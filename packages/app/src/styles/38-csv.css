@@ -1,0 +1,269 @@
+/* -- CSV grid: a .csv or .tsv file, drawn a screenful at a time ------------- */
+.h-csv {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+  font-size: var(--h-text-ui);
+  font-variant-numeric: tabular-nums;
+  overscroll-behavior: contain;
+}
+.h-csv:focus-visible {
+  outline: 2px solid var(--h-focus);
+  outline-offset: -2px;
+}
+/* With a cell selected, its outline shows where the keyboard is */
+.h-csv:focus-visible:has(> .h-csv-focus:not([hidden]), > .h-csv-edit) {
+  outline: none;
+}
+.h-csv-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--h-border);
+}
+.h-csv-bar .h-input {
+  flex: 0 1 240px;
+  min-width: 0;
+}
+.h-csv-count {
+  flex: none;
+  font-size: var(--h-text-sm);
+  color: var(--h-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.h-csv-head,
+.h-csv-row {
+  height: 32px;
+}
+/* Rows reach across the grid, short of where a scrollbar that floats over it runs */
+.h-csv-head,
+.h-csv-body {
+  min-width: calc(100% - 12px);
+}
+.h-csv-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--h-bg);
+  font-weight: var(--h-weight-medium);
+  border-bottom: 1px solid var(--h-border-strong);
+  box-sizing: border-box;
+}
+.h-csv-body {
+  position: relative;
+}
+.h-csv-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  border-bottom: 1px solid var(--h-border);
+  box-sizing: border-box;
+  contain: layout style;
+}
+.h-csv-row[hidden],
+.h-csv-cell[hidden] {
+  display: none;
+}
+@media (hover: hover) {
+  .h-csv-row:hover,
+  .h-csv-row:hover > .h-csv-num {
+    background: var(--h-bg-subtle);
+  }
+}
+.h-csv-cell,
+.h-csv-num {
+  box-sizing: border-box;
+  height: 31px;
+  padding: 0 10px;
+  line-height: 31px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* Placed by hand and closed off, so new text in one cell lays out nothing else */
+.h-csv-cell {
+  position: absolute;
+  top: 0;
+  contain: strict;
+  border-right: 1px solid var(--h-border);
+}
+.h-csv-cell.bool {
+  display: flex;
+  align-items: center;
+}
+.h-csv-head .h-csv-cell.bool {
+  display: block;
+}
+.h-csv-cell .h-checkbox[hidden] {
+  display: none;
+}
+.h-csv-head .h-csv-cell {
+  padding: 0;
+}
+.h-csv-head .h-base-th {
+  height: 100%;
+  min-height: 0;
+  padding: 0 10px;
+}
+.h-csv-head .h-base-th > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.h-csv-head .num .h-base-th {
+  justify-content: flex-end;
+}
+.h-csv-cell.num {
+  text-align: right;
+}
+/* Row numbers stay in view while the grid scrolls sideways */
+.h-csv-num {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--h-bg);
+  color: var(--h-text-faint);
+  text-align: right;
+  border-right: 1px solid var(--h-border);
+}
+.h-csv-head .h-csv-num {
+  z-index: 3;
+}
+
+/* The selected cells and the one the keyboard is on. Drawn over the rows and
+   moved by hand as the grid scrolls (see CsvGrid), under the header */
+.h-csv-sel,
+.h-csv-focus {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.h-csv-sel {
+  background: var(--h-selection);
+  border: 1px solid var(--h-accent);
+}
+.h-csv-focus {
+  border: 2px solid var(--h-accent);
+}
+.h-csv-sel[hidden],
+.h-csv-focus[hidden] {
+  display: none;
+}
+.h-csv-edit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  height: 32px;
+  margin: 0;
+  padding: 0 9px;
+  border: 2px solid var(--h-accent);
+  border-radius: 0;
+  background: var(--h-bg);
+  color: var(--h-text);
+  font: inherit;
+  outline: none;
+  box-shadow: var(--h-shadow-md);
+}
+/* A column's edge, dragged to resize it, double-clicked to fit its text. Like a
+   table's in a note: a wide target, an accent line on hover. Pointer only.
+   Inside the cell, which clips what's past its edge */
+.h-csv-resize {
+  position: absolute;
+  top: 0;
+  right: -1px;
+  z-index: 1;
+  width: 8px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+}
+.h-csv-resize::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 2px;
+  background: var(--h-accent);
+  opacity: 0;
+  transition: opacity var(--h-dur-1) var(--h-ease);
+}
+.h-csv-resize.on::after {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-csv-resize:hover::after {
+    opacity: 1;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .h-csv-resize {
+    display: none;
+  }
+}
+
+/* A drag picks cells, not text: only the editor's text can be selected */
+.h-csv {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.h-csv-edit {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.h-csv-edit[data-head] {
+  font-weight: var(--h-weight-medium);
+}
+/* Picked columns' headings, as a spreadsheet marks them */
+.h-csv-head .h-csv-cell.on {
+  background: var(--h-selection);
+  color: var(--h-text);
+}
+
+/* The sort button sits at the heading's right, apart from its name. It shows
+   while the heading is hovered or focused, and stays while the column sorts */
+.h-csv-head .h-base-th {
+  padding-right: 32px;
+}
+.h-csv-sort {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  height: 100%;
+  opacity: 0;
+  transition: opacity var(--h-dur-1) var(--h-ease);
+}
+.h-csv-sort svg {
+  transform: rotate(90deg);
+}
+.h-csv-cell.sorted .h-csv-sort,
+.h-csv-head .h-csv-cell:focus-within .h-csv-sort {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-csv-head .h-csv-cell:hover .h-csv-sort {
+    opacity: 1;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .h-csv-sort {
+    opacity: 1;
+  }
+}
+.h-csv-cell.sorted .h-csv-sort .h-icon-btn {
+  color: var(--h-accent);
+}
+.h-csv-sort-n {
+  font-size: var(--h-text-xs);
+  color: var(--h-text-muted);
+  font-variant-numeric: tabular-nums;
+}

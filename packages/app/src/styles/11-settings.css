@@ -1,0 +1,521 @@
+/* Settings */
+.h-dialog:focus {
+  outline: none;
+}
+.h-settings {
+  width: min(840px, calc(100vw - 64px));
+  /* Tall enough for every section in the list on a laptop screen, plus Plan */
+  height: min(680px, calc(100dvh - 96px));
+  overflow: hidden;
+}
+.h-settings-layout {
+  display: flex;
+  height: 100%;
+}
+.h-settings-nav {
+  width: 212px;
+  flex: none;
+  background: var(--h-bg);
+  border-right: 1px solid var(--h-border);
+  padding: 12px;
+  overflow-y: auto;
+}
+.h-settings-nav-head {
+  display: none;
+}
+.h-settings-group + .h-settings-group {
+  margin-top: 12px;
+}
+.h-settings-group-title {
+  font-size: var(--h-text-sm);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-faint);
+  padding: 4px 10px;
+}
+.h-settings-tab {
+  width: 100%;
+  height: 30px;
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border-radius: var(--h-radius-sm);
+  color: var(--h-text-faint);
+  font-weight: var(--h-weight-medium);
+  text-align: left;
+}
+.h-settings-tab span {
+  flex: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-settings-tab:hover {
+    background: var(--h-surface-hover);
+    color: var(--h-text);
+  }
+}
+.h-settings-tab[aria-selected='true'] {
+  background: var(--h-surface-hover);
+  color: var(--h-text);
+}
+.h-settings-tab-chev {
+  display: none;
+}
+.h-settings-page {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.h-settings-page-head {
+  height: 52px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 24px;
+  border-bottom: 1px solid var(--h-border);
+}
+.h-settings-page-head h3 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--h-text-md);
+  font-weight: var(--h-weight-medium);
+  letter-spacing: -0.014em;
+}
+.h-settings-back {
+  display: none;
+}
+.h-settings-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 24px 32px;
+}
+/* Its ring is drawn inside, where the scrolling box doesn't clip it */
+.h-settings-body:focus-visible {
+  outline-offset: -2px;
+}
+.h-settings-section {
+  margin: 28px 0 8px;
+  font-size: var(--h-text-sm);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-faint);
+}
+.h-settings-intro {
+  color: var(--h-text-muted);
+  font-size: var(--h-text-ui);
+  line-height: 20px;
+  margin: 0 0 12px;
+  max-width: 540px;
+}
+.h-settings-intro code,
+.h-plugin-error code {
+  font-family: var(--h-font-mono);
+  font-size: var(--h-text-sm);
+  background: var(--h-code-bg);
+  padding: 1px 4px;
+  border-radius: var(--h-radius-xs);
+}
+.h-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.h-setting {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 56px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--h-border);
+}
+.h-setting:last-child {
+  border-bottom: 0;
+}
+.h-setting-text {
+  flex: 1;
+  min-width: 0;
+}
+.h-setting-label {
+  display: block;
+  font-size: var(--h-text-base);
+  font-weight: var(--h-weight-medium);
+}
+.h-setting-desc {
+  margin: 2px 0 0;
+  font-size: var(--h-text-ui);
+  line-height: 18px;
+  color: var(--h-text-muted);
+  max-width: 52ch;
+}
+.h-setting-control {
+  flex: none;
+}
+
+/* Slider, after shadcn/ui: a 6px track, the chosen part in the accent, a white thumb with a ring on hover and focus */
+.h-range {
+  --h-range-fill: 50%;
+  width: 160px;
+  height: 16px;
+  margin: 0;
+  background: none;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.h-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--h-accent) var(--h-range-fill), var(--h-surface-active) var(--h-range-fill));
+}
+.h-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--h-surface-active);
+}
+.h-range::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--h-accent);
+}
+.h-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--h-surface-elevated);
+  border: 1px solid var(--h-accent);
+  box-shadow: var(--h-shadow-button);
+  transition: box-shadow var(--h-dur-1) var(--h-ease);
+}
+.h-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--h-surface-elevated);
+  border: 1px solid var(--h-accent);
+  box-shadow: var(--h-shadow-button);
+  transition: box-shadow var(--h-dur-1) var(--h-ease);
+}
+/* The halo round the thumb when it's hovered or focused */
+.h-range {
+  --h-range-ring: 0 0 0 4px color-mix(in srgb, var(--h-accent) 25%, transparent);
+}
+.h-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: var(--h-range-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-range:hover::-webkit-slider-thumb {
+    box-shadow: var(--h-range-ring);
+  }
+}
+.h-range:focus-visible::-moz-range-thumb {
+  box-shadow: var(--h-range-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-range:hover::-moz-range-thumb {
+    box-shadow: var(--h-range-ring);
+  }
+}
+.h-range:focus-visible {
+  outline: none;
+}
+.h-range:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.h-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+.h-theme-card {
+  position: relative;
+  border-radius: var(--h-radius);
+  overflow: hidden;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+}
+/* One ring, drawn above the preview: 1px, then 2px of accent once picked.
+   Drawing it in one place keeps the corners clean (a border plus an inner ring
+   left a seam where their curves met) */
+.h-theme-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--h-border);
+  pointer-events: none;
+  transition: box-shadow var(--h-dur-1) var(--h-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-theme-card:hover::after {
+    box-shadow: inset 0 0 0 1px var(--h-border-strong);
+  }
+}
+.h-theme-card[aria-checked='true']::after {
+  box-shadow: inset 0 0 0 2px var(--h-accent);
+}
+/* Arrow keys pick as they move, so the focus ring already marks the picked card.
+   Two accent rings stacked would read as one doubled border */
+.h-theme-card[aria-checked='true']:focus-visible::after {
+  box-shadow: inset 0 0 0 1px var(--h-border);
+}
+.h-theme-preview {
+  height: 88px;
+  display: flex;
+  border-bottom: 1px solid var(--h-border);
+}
+.h-theme-side {
+  width: 34%;
+  border-right: 1px solid;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.h-theme-side i,
+.h-theme-lines i {
+  display: block;
+  height: 5px;
+  border-radius: var(--h-radius-xs);
+  opacity: 0.75;
+}
+.h-theme-lines {
+  flex: 1;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.h-theme-lines i:first-child {
+  height: 7px;
+  opacity: 1;
+}
+.h-theme-meta {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+}
+.h-theme-name {
+  font-weight: var(--h-weight-medium);
+}
+.h-theme-author {
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+}
+
+.h-plugin-list {
+  display: flex;
+  flex-direction: column;
+}
+.h-plugin-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--h-border);
+}
+.h-plugin-icon {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--h-radius);
+  background: var(--h-surface);
+  border: 1px solid var(--h-border);
+  color: var(--h-text);
+}
+.h-plugin-text {
+  flex: 1;
+  min-width: 0;
+}
+.h-plugin-name {
+  font-weight: var(--h-weight-medium);
+  font-size: var(--h-text-base);
+}
+.h-plugin-version {
+  font-weight: var(--h-weight-regular);
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+  margin-left: 4px;
+}
+.h-plugin-perms {
+  margin: 4px 0 0;
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+}
+/* A component's bad line and its neighbours (settings/Components.tsx), like Vite's error overlay */
+.h-code-frame {
+  margin: 8px 0;
+  padding: 6px 0;
+  overflow-x: auto;
+  font-family: var(--h-font-mono);
+  font-size: var(--h-text-sm);
+  line-height: 20px;
+  background: var(--h-code-bg);
+  border-radius: var(--h-radius-sm);
+}
+.h-code-frame > span {
+  display: block;
+  white-space: pre;
+}
+.h-code-frame > [data-at] {
+  background: var(--h-danger-bg);
+}
+.h-code-frame-n {
+  display: inline-block;
+  min-width: 5ch;
+  padding-right: 12px;
+  text-align: right;
+  color: var(--h-text-faint);
+  user-select: none;
+}
+.h-plugin-error,
+.h-form-error {
+  margin: 4px 0 0;
+  font-size: var(--h-text-ui);
+  color: var(--h-danger);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.h-plugin-row:has(.h-switch[aria-checked='false']) .h-plugin-icon,
+.h-plugin-row:has(.h-switch[aria-checked='false']) .h-plugin-name {
+  opacity: 0.55;
+}
+.h-plugin-settings {
+  padding-top: 4px;
+}
+
+/* Settings, Hotkeys: search and Reset all, then one row per command */
+.h-hotkeys-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.h-hotkeys-search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.h-hotkeys-search > svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--h-text-faint);
+  pointer-events: none;
+}
+.h-hotkeys-search .h-input {
+  width: 100%;
+  padding-left: 30px;
+}
+.h-hotkeys-note {
+  margin: -4px 0 4px;
+}
+.h-hotkeys {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* Name, keys, then a slot for Reset that is always there, so the keys never move */
+.h-hotkey-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 22px;
+  align-items: center;
+  column-gap: 6px;
+  min-height: 40px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--h-border);
+  font-size: var(--h-text-base);
+}
+.h-hotkey-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* The keys are the button: press, then press the new shortcut */
+.h-hotkey-keys {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 96px;
+  padding: 0 6px;
+  color: var(--h-text-faint);
+  font-size: var(--h-text-sm);
+  font-weight: var(--h-weight-regular);
+}
+.h-btn.h-hotkey-keys.recording {
+  background: var(--h-accent-soft);
+  color: var(--h-accent-text);
+  box-shadow: var(--h-focus-ring);
+}
+/* "Add shortcut" waits until the row is pointed at or reached by keyboard */
+.h-hotkey-keys.empty:not(.recording) .h-hotkey-hint {
+  opacity: 0;
+}
+.h-hotkey-keys.empty:focus-visible .h-hotkey-hint {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-hotkey-row:hover .h-hotkey-keys.empty .h-hotkey-hint {
+    opacity: 1;
+  }
+}
+.h-hotkey-row.fixed .h-hotkey-keys {
+  min-width: 0;
+}
+.h-hotkey-reset {
+  display: flex;
+  justify-content: center;
+}
+/* Why a shortcut can't be used, or whose it is now, under its row */
+.h-hotkey-msg {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0 6px;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+
+.h-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.h-field label {
+  font-size: var(--h-text-ui);
+  font-weight: var(--h-weight-medium);
+}
+.h-help {
+  margin: 0;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+
+/* Your components: each drawn with its own example */
+.h-component-preview {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius);
+  background: var(--h-bg);
+  font-size: var(--h-text-base);
+}
+.h-component-preview > .hb-custom {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.h-plugin-row:has(> .h-plugin-text > .h-component-preview) {
+  align-items: flex-start;
+}

@@ -1,0 +1,258 @@
+/* Main ------------------------------------------------------------------------ */
+.h-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.h-topbar {
+  height: var(--topbar-h);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  position: relative;
+  z-index: var(--h-z-topbar);
+  background: var(--h-bg);
+  border-bottom: 1px solid var(--h-border);
+}
+.h-topbar-left,
+.h-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.h-topbar-right {
+  margin-left: auto;
+}
+.h-topbar-right {
+  justify-content: flex-end;
+}
+.h-topbar-title {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+  font-size: var(--h-text-md);
+  font-weight: var(--h-weight-medium);
+  letter-spacing: -0.005em;
+  color: var(--h-text);
+}
+.h-crumb-wrap {
+  display: contents;
+}
+.h-crumb {
+  flex: none;
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--h-text-faint);
+}
+.h-crumb-sep {
+  flex: none;
+  color: var(--h-text-decorative);
+}
+.h-topbar-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-save {
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+  margin-right: 6px;
+}
+.h-save.saved {
+  /* Stays for 1.4s, then leaves in 200ms */
+  animation: h-fade 1.6s linear forwards;
+}
+.h-save.error {
+  color: var(--h-danger);
+  font-weight: var(--h-weight-medium);
+}
+@keyframes h-fade {
+  87% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.h-mobile-search {
+  display: none;
+}
+
+.h-note {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.h-scroll {
+  flex: 1;
+  overflow-y: auto;
+  /* The page fills the window, so linked mentions sit at the bottom of a short note and move down as it grows */
+  display: flex;
+  flex-direction: column;
+  scroll-padding-top: 56px;
+  scroll-padding-bottom: 40px;
+}
+.h-page {
+  max-width: calc(var(--h-measure) + 112px);
+  margin: 0 auto;
+  padding: 40px 56px 0;
+  flex: 1 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+.has-cover .h-page {
+  padding-top: 0;
+}
+
+/* Headings at the note's right edge: marks at rest, the list on hover or focus */
+.h-note {
+  position: relative;
+}
+.h-page-outline {
+  position: absolute;
+  top: 88px;
+  right: 12px;
+  z-index: 2;
+  display: none;
+}
+@media (min-width: 1100px) and (pointer: fine) {
+  .h-page-outline {
+    display: block;
+  }
+}
+.h-page-ticks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 8px 4px;
+}
+.h-page-tick {
+  height: 2px;
+  background: var(--h-border-strong);
+}
+.h-page-tick.current {
+  background: var(--h-text-muted);
+}
+.h-page-outline-list {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 240px;
+  max-height: min(70vh, 480px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  background: var(--h-surface-elevated);
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius-lg);
+  box-shadow: var(--h-shadow-md);
+  opacity: 0;
+  transform: translateX(4px);
+  pointer-events: none;
+  transition:
+    opacity var(--h-dur-2) var(--h-ease-exit),
+    transform var(--h-dur-2) var(--h-ease-exit);
+}
+.h-page-outline:hover .h-page-outline-list,
+.h-page-outline:focus-within .h-page-outline-list {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-timing-function: var(--h-ease);
+}
+.h-page-outline-list li + li {
+  margin-top: 2px;
+}
+.h-page-outline-item {
+  display: block;
+  width: 100%;
+  padding: 5px 8px;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.h-page-outline-item[aria-current] {
+  color: var(--h-accent-text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-page-outline-list {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* An attachment opened on its own (FileView): a PDF or an image, with a bar to save a copy */
+.h-file {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.h-file-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--h-border);
+}
+.h-file-meta {
+  font-size: var(--h-text-sm);
+  color: var(--h-text-muted);
+}
+.h-file-frame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  background: var(--h-bg-subtle);
+}
+.h-file-image {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px;
+}
+.h-file-image img {
+  max-width: 100%;
+  height: auto;
+}
+/* A plugin's own screen (ctx.ui.addView): it fills the main area and scrolls on its own */
+.h-plugin-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.h-plugin-view-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+/* A sandboxed plugin's view is one frame that fills the screen */
+.h-plugin-view-body > .h-plugin-frame.is-view {
+  flex: 1;
+  height: 100%;
+}

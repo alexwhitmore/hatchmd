@@ -1,0 +1,16 @@
+# Hatch
+
+> Hatch is a notes app for you and your agents. Notes are plain Markdown files in a folder the person owns, and they stay on their device. Nothing in a vault is public on this address.
+
+Hatch opens notes by address. Every address is a hash route, so it works on any static host and offline:
+
+- [Open the app](./): the last note the person had open
+- [A note](./#/note/Welcome.md): `#/note/<path in the vault>`, and `#/note/<path>#<heading>` for a heading in it
+- [Search](./#/search?q=notes): `#/search?q=<words>`
+- [Settings](./#/settings/appearance): `#/settings/<page>`
+
+## Working with a vault
+
+- Notes are Markdown with YAML frontmatter, and Obsidian opens the same files.
+- Links between notes are `[[Note name]]`. Tags are `#tag`.
+- Assistants on the person's computer reach their vault through Hatch's MCP server, not through this page.

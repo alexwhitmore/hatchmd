@@ -1,0 +1,5 @@
+node_modules/
+.web/
+.web-archive/
+.alchemy/
+.env

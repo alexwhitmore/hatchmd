@@ -1,0 +1,16 @@
+node_modules
+dist
+out
+.DS_Store
+*.log
+.vite
+apps/mobile/ios
+apps/mobile/android
+screenshots/tmp
+deploy/.env
+apps/desktop/release
+__pycache__/
+.venv
+.doctor/
+.eval/
+/docs-site

@@ -1,0 +1,82 @@
+# Hatch behind Caddy. Caddy gets and renews every certificate.
+#   APP_DOMAIN    the web app, e.g. app.example.com
+#   API_DOMAIN    the Hatch server, e.g. api.example.com
+#   SITES_DOMAIN  published sites live under it, e.g. sites.example.com
+#   ACME_EMAIL    for certificate notices
+{
+	email {$ACME_EMAIL}
+	# A published site gets its certificate on its first visit, and only if the server knows it
+	on_demand_tls {
+		ask http://server:8787/tls/ask
+	}
+	# Behind Cloudflare (infra/alchemy.run.ts), the visitor's address is in CF-Connecting-IP, believed only from
+	# Cloudflare's own ranges (TRUSTED_PROXIES, see docs/deploy.md). Without it every visitor would look like a
+	# Cloudflare edge to the server's rate limits and sign-in log. Unset, it trusts nobody (192.0.2.0/32 is a
+	# documentation address), so nobody can claim another visitor's address with a header.
+	servers {
+		trusted_proxies static {$TRUSTED_PROXIES:192.0.2.0/32}
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
+{$APP_DOMAIN} {
+	root * /srv/app
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	# File names in /assets change with every build, so they can be cached for good
+	header /assets/* Cache-Control "public, max-age=31536000, immutable"
+	@fresh path / /index.html /sw.js
+	header @fresh Cache-Control "no-cache"
+	# Skew protection: a file this build doesn't have comes from the volume of earlier
+	# builds (web-start.sh), so a tab still on an older build keeps loading its own code
+	handle /assets/* {
+		@earlier not file
+		root @earlier /srv
+		file_server
+	}
+	# The app's address is a note's path (/Reading/Red-Rising): any other path that isn't a file gets the app's page.
+	# Built files (above) keep their real 404, so a stale page never runs the app's HTML as a script
+	handle {
+		@page not file
+		rewrite @page /index.html
+		header @page Cache-Control "no-cache"
+		file_server
+	}
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy server:8787 {
+		header_up X-Forwarded-For {client_ip}
+	}
+}
+
+*.{$SITES_DOMAIN} {
+	tls {
+		on_demand
+	}
+	encode zstd gzip
+	reverse_proxy server:8787 {
+		header_up X-Forwarded-For {client_ip}
+	}
+}
+
+# Sites on their owners' own domains, like blog.example.com. Each one gets its
+# certificate on its first visit, and only after the owner proved the domain is
+# theirs (the server's /tls/ask says no until then).
+https:// {
+	tls {
+		on_demand
+	}
+	encode zstd gzip
+	# Tells the server this came in as someone's own domain, so a host it doesn't know never reaches the API
+	reverse_proxy server:8787 {
+		header_up X-Hatch-Own-Domain 1
+		header_up X-Forwarded-For {client_ip}
+	}
+}

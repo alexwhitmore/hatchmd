@@ -1,0 +1,109 @@
+/* -- import ----------------------------------------------------------------- */
+.h-import {
+  width: min(540px, calc(100vw - 32px));
+}
+.h-import > :not(.h-dialog-title):not(.h-confirm-actions) {
+  margin-left: 20px;
+  margin-right: 20px;
+}
+.h-import > .h-settings-intro {
+  margin-top: 6px;
+  color: var(--h-text-muted);
+  font-size: var(--h-text-base);
+  line-height: 20px;
+}
+.h-import > :last-child:not(.h-confirm-actions) {
+  margin-bottom: 20px;
+}
+.h-import .h-field {
+  margin-bottom: 4px;
+}
+.h-drop {
+  display: grid;
+  justify-items: center;
+  gap: var(--h-space-3);
+  padding: var(--h-space-8) var(--h-space-4);
+  margin: var(--h-space-4) 0;
+  border: 1.5px dashed var(--h-border-control);
+  border-radius: var(--h-radius-lg);
+  color: var(--h-text-muted);
+  text-align: center;
+  transition:
+    border-color var(--h-dur-1) var(--h-ease),
+    background var(--h-dur-1) var(--h-ease);
+}
+.h-drop p {
+  margin: 0;
+  font-size: var(--h-text-ui);
+}
+.h-drop.over {
+  border-color: var(--h-accent);
+  background: color-mix(in srgb, var(--h-accent) 6%, transparent);
+}
+.h-import-sources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--h-space-2);
+  font-size: var(--h-text-ui);
+}
+.h-import-sources li {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: var(--h-space-3);
+}
+.h-import-sources strong {
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text);
+}
+.h-import-sources span {
+  color: var(--h-text-muted);
+}
+@media (max-width: 520px) {
+  .h-import-sources li {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+.h-notice.h-import-summary {
+  margin: var(--h-space-3) 0 var(--h-space-4);
+}
+.h-notice.h-import-summary > p > svg {
+  color: var(--h-success);
+}
+.h-import .h-import-link {
+  margin-bottom: var(--h-space-4);
+}
+.h-import-link .h-form-error {
+  margin: 0;
+  align-items: flex-start;
+  line-height: 20px;
+}
+.h-import-link .h-form-error svg {
+  flex: none;
+  margin-top: 3px;
+}
+.h-import-link > div {
+  display: flex;
+  gap: var(--h-space-2);
+}
+.h-import-link .h-input {
+  flex: 1;
+  min-width: 0;
+}
+.h-import .h-import-layout {
+  align-items: flex-start;
+  margin-top: var(--h-space-3);
+  margin-bottom: var(--h-space-3);
+  font-size: var(--h-text-ui);
+}
+.h-import-layout > span {
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text);
+}
+.h-import-layout p {
+  margin: 0;
+  color: var(--h-text-muted);
+  line-height: 20px;
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@hatch/webmcp",
+  "version": "0.0.1",
+  "description": "Give the AI built into the browser tools to call (WebMCP), so it acts on your page directly instead of reading screenshots and clicking.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "license": "MIT"
+}

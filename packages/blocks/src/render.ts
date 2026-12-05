@@ -1,0 +1,467 @@
+import { highlightHtml } from '@hatch/highlight'
+import type { YamlMap, YamlValue } from '@hatch/yaml'
+import { columnShare, MAX_COLUMNS, parseBlock, type Tab } from './check.ts'
+import { customPart, drawCustom } from './custom.ts'
+import { type BlockDef, blockDef, formAlign } from './defs.ts'
+
+/** What `renderBlock` needs from the host, so the same code draws in the editor and on published sites. */
+export interface RenderContext {
+  /** A [[note]] or relative link: its URL, or null when it can't be linked */
+  link(target: string): string | null
+  /** Markdown to HTML, for tab bodies. With `outline`, its headings join the page's contents */
+  markdown(text: string, outline?: boolean): string
+  /** The note's headings, for a table of contents */
+  headings: { level: number; text: string; id: string }[]
+  /** A unique prefix for ids in this block */
+  id: string
+  /** Adds a title to the page's contents (a step's title) and gives back its id and heading level. Without it, nothing joins */
+  heading?(text: string): { id: string; level: number }
+  /** The real form, on a published site. Without it, forms show as a preview */
+  form?(src: string): string | null
+  /**
+   * A picture named in a custom component (a vault path or [[name]], without the brackets): its URL, or null.
+   * Without it, only web addresses show
+   */
+  asset?(src: string): string | null
+  /** A page a demo frames: its URL on the site, with the files beside it published too. Without it, demos say where they show */
+  frame?(src: string): string | null
+  /** Today, for the parts of a date in a custom component. Defaults to now */
+  now?: Date
+  /** Numbers from a collection, for a chart. A string is a problem to show instead */
+  collection?(target: string, o: { view: string | null; x: string | null; y: string | null; aggregate: string | null }): { labels: string[]; series: { title: string; data: number[] }[] } | string
+}
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+const str = (v: YamlValue | undefined) => (v === null || v === undefined || typeof v === 'object' ? '' : String(v).trim())
+const num = (v: YamlValue | undefined) => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN)
+
+/** A block's HTML. Errors come back as a short message for the reader instead */
+export function renderBlock(name: string, src: string, ctx: RenderContext): string {
+  const def = blockDef(name)
+  if (!def) return ''
+  try {
+    if (customPart(def)) return custom(def, src, ctx)
+    return draw(def.name, def.title, src, ctx)
+  } catch (e) {
+    return `<div class="hb-error" role="note">${esc(def.title)}: ${esc(e instanceof Error ? e.message : String(e))}</div>`
+  }
+}
+
+function draw(name: string, title: string, src: string, ctx: RenderContext): string {
+  const def = { name, title }
+  const p = parseBlock(name, src)
+  const errors = p.diagnostics.filter((d) => d.severity === 'error')
+  if (errors.length) return `<div class="hb-error" role="note">${esc(def.title)}: ${esc(errors[0]!.message)} (line ${errors[0]!.line + 1})</div>`
+  const d = p.data
+  switch (def.name) {
+    case 'chart': {
+      if (d.collection === undefined || d.collection === null) return chart(d, ctx.id)
+      const target = str(d.collection).replace(/^\[\[|\]\]$/g, '')
+      const got = ctx.collection?.(target, { view: str(d.view) || null, x: str(d.x) || null, y: str(d.y) || null, aggregate: str(d.aggregate) || null }) ?? 'Charts from collections show inside Hatch'
+      if (typeof got === 'string') return `<div class="hb-error" role="note">Chart: ${esc(got)}</div>`
+      return chart({ ...d, labels: got.labels, series: got.series.map((x) => ({ title: x.title, data: x.data })) }, ctx.id)
+    }
+    case 'progress':
+      return progress(d)
+    case 'button':
+      return button(d, ctx)
+    case 'toc':
+      return toc(d, ctx)
+    case 'posts':
+      return postsSlot(d)
+    case 'tabs':
+      return tabs(p.tabs, ctx)
+    case 'steps':
+      return steps(p.tabs, ctx)
+    case 'columns':
+      return columns(p.tabs, ctx)
+    case 'demo':
+      return demo(d, ctx)
+    case 'files':
+      return fileTree(p.tabs[0]?.body ?? '')
+    case 'preview':
+      return preview(p.tabs[0]?.body ?? '', ctx)
+    case 'cards':
+      return cardGrid(d, ctx)
+    case 'form':
+      return ctx.form?.(src) ?? formPreview(d)
+  }
+  return ''
+}
+
+// -- the vault's own components ---------------------------------------------------------
+
+function custom(def: BlockDef, src: string, ctx: RenderContext): string {
+  const part = customPart(def)!
+  if (part.error) return `<div class="hb-error" role="note">${esc(def.title)}: ${esc(part.error)} (in ${esc(part.file)})</div>`
+  const p = parseBlock(def.name, src)
+  const errors = p.diagnostics.filter((d) => d.severity === 'error')
+  if (errors.length) return `<div class="hb-error" role="note">${esc(def.title)}: ${esc(errors[0]!.message)} (line ${errors[0]!.line + 1})</div>`
+  return drawCustom(def, p.data, {
+    id: ctx.id,
+    link: (raw) => linkUrl(raw, ctx),
+    asset: (raw) => {
+      const t = raw
+        .trim()
+        .replace(/^!?\[\[([^\]|]+)(?:\|[^\]]*)?\]\]$/, '$1')
+        .trim()
+      if (/^(https?:|data:)/i.test(t)) return t
+      if (/^[a-z][\w+.-]*:/i.test(t) || !t) return null
+      return ctx.asset?.(t) ?? null
+    },
+    ...(ctx.now ? { now: ctx.now } : {}),
+  })
+}
+
+// -- chart ------------------------------------------------------------------------
+
+const COLORS = 8
+const color = (i: number) => `var(--hb-c${(i % COLORS) + 1})`
+
+function chart(d: YamlMap, id: string): string {
+  const labels = (Array.isArray(d.labels) ? d.labels : []).map(str)
+  const series = (Array.isArray(d.series) ? d.series : []).map((s, i) => {
+    const m = s && typeof s === 'object' && !Array.isArray(s) ? s : {}
+    return { title: str(m.title) || `Series ${i + 1}`, data: labels.map((_, j) => num(Array.isArray(m.data) ? m.data[j] : undefined)).map((n) => (Number.isFinite(n) ? n : 0)) }
+  })
+  const type = str(d.type)
+  const title = str(d.title)
+  const table = `<div class="hb-sr"><table><caption>${esc(title || 'Chart data')}</caption><thead><tr><th scope="col">Label</th>${series.map((s) => `<th scope="col">${esc(s.title)}</th>`).join('')}</tr></thead><tbody>${labels.map((l, j) => `<tr><th scope="row">${esc(l)}</th>${series.map((s) => `<td>${fmt(s.data[j]!)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+  const legend =
+    series.length > 1 || type === 'pie'
+      ? `<ul class="hb-legend" aria-hidden="true">${(type === 'pie' ? labels : series.map((s) => s.title)).map((t, i) => `<li><span style="background:${color(i)}"></span>${esc(t)}</li>`).join('')}</ul>`
+      : ''
+  const head = title ? `<figcaption class="hb-chart-title">${esc(title)}</figcaption>` : ''
+  const svg = type === 'pie' ? pie(series[0]?.data ?? []) : axes(type === 'line' ? 'line' : 'bar', labels, series, d.beginAtZero !== false)
+  const tipData = esc(JSON.stringify({ type: type === 'pie' ? 'pie' : type === 'line' ? 'line' : 'bar', labels, series }))
+  return `<figure class="hb-chart" id="${esc(id)}" data-hb-chart="${tipData}">${head}<div aria-hidden="true">${svg}</div>${legend}${table}</figure>`
+}
+
+const fmt = (n: number) => (Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2))))
+
+function niceMax(n: number): number {
+  if (n <= 0) return 1
+  const p = 10 ** Math.floor(Math.log10(n))
+  return [1, 2, 2.5, 5, 10].map((m) => m * p).find((x) => x >= n)!
+}
+
+function axes(kind: 'bar' | 'line', labels: string[], series: { data: number[] }[], zero: boolean): string {
+  const W = 600
+  const H = 260
+  const L = 44
+  const B = 28
+  const T = 10
+  const all = series.flatMap((s) => s.data)
+  const max = all.reduce((a, b) => (b > a ? b : a), 0)
+  const min = all.reduce((a, b) => (b < a ? b : a), all.length ? all[0]! : 0)
+  const hi = niceMax(max)
+  const lo = zero ? Math.min(0, min) : Math.min(min, hi)
+  const span = hi - lo || 1
+  const y = (v: number) => T + (H - T - B) * (1 - (v - lo) / span)
+  const band = (W - L) / Math.max(1, labels.length)
+  const grid = [0, 0.25, 0.5, 0.75, 1]
+    .map((f) => lo + span * f)
+    .map((v) => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="hb-grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="hb-tick">${fmt(Math.round(v * 100) / 100)}</text>`)
+    .join('')
+  const xl = labels.map((l, i) => `<text x="${L + band * (i + 0.5)}" y="${H - 8}" text-anchor="middle" class="hb-tick">${esc(l.length > 12 ? `${l.slice(0, 11)}…` : l)}</text>`).join('')
+  // One hover area per label, under the marks: it lights the band and shows the tooltip
+  const hits = labels.map((_, i) => `<rect class="hb-hit" data-hb-i="${i}" x="${L + band * i}" y="${T}" width="${band}" height="${H - T - B}" rx="4"/>`).join('')
+  let marks = ''
+  if (kind === 'bar') {
+    const inner = band * 0.7
+    const w = inner / Math.max(1, series.length)
+    series.forEach((s, si) =>
+      s.data.forEach((v, i) => {
+        const x = L + band * i + (band - inner) / 2 + w * si
+        const top = Math.min(y(v), y(Math.max(lo, 0)))
+        marks += `<rect x="${x + 1}" y="${top}" width="${Math.max(1, w - 2)}" height="${Math.abs(y(v) - y(Math.max(lo, 0)))}" rx="3" fill="${color(si)}"/>`
+      }),
+    )
+  } else {
+    series.forEach((s, si) => {
+      const pts = s.data.map((v, i) => `${L + band * (i + 0.5)},${y(v)}`)
+      marks += `<polyline points="${pts.join(' ')}" fill="none" stroke="${color(si)}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`
+      marks += s.data.map((v, i) => `<circle cx="${L + band * (i + 0.5)}" cy="${y(v)}" r="3.5" fill="${color(si)}"/>`).join('')
+    })
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" class="hb-svg">${grid}${hits}<g class="hb-marks">${marks}</g>${xl}</svg>`
+}
+
+function pie(data: number[]): string {
+  const total = data.reduce((a, b) => a + Math.max(0, b), 0)
+  if (!total) return '<svg viewBox="0 0 200 200" class="hb-svg hb-pie"><circle cx="100" cy="100" r="80" class="hb-grid" fill="none"/></svg>'
+  let a = -Math.PI / 2
+  const parts = data.map((v, i) => {
+    const frac = Math.max(0, v) / total
+    if (frac >= 0.9999) return `<circle cx="100" cy="100" r="80" fill="${color(i)}" class="hb-slice" data-hb-i="${i}"/>`
+    const b = a + frac * Math.PI * 2
+    const p = (t: number) => `${100 + 80 * Math.cos(t)},${100 + 80 * Math.sin(t)}`
+    const path = frac ? `<path d="M100,100 L${p(a)} A80,80 0 ${frac > 0.5 ? 1 : 0} 1 ${p(b)} Z" fill="${color(i)}" class="hb-slice" data-hb-i="${i}"/>` : ''
+    a = b
+    return path
+  })
+  return `<svg viewBox="0 0 200 200" class="hb-svg hb-pie">${parts.join('')}</svg>`
+}
+
+// -- the rest -----------------------------------------------------------------------
+
+function progress(d: YamlMap): string {
+  const max = Number.isFinite(num(d.max)) && num(d.max) > 0 ? num(d.max) : 100
+  const value = Math.max(0, Math.min(max, num(d.value) || 0))
+  const pct = Math.round((value / max) * 100)
+  const label = str(d.title) || str(d.label)
+  const amount = max === 100 ? `${pct}%` : `${fmt(value)} of ${fmt(max)}`
+  return `<div class="hb-progress"><div class="hb-progress-head"><span>${esc(label)}</span><span>${amount}</span></div><div class="hb-progress-bar" role="progressbar" aria-label="${esc(label || 'Progress')}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${value}" aria-valuetext="${amount}"><span style="width:${pct}%"></span></div></div>`
+}
+
+/** Turn a link written in a block (a wikilink, a path or a web address) into a safe URL, or null. */
+export function linkUrl(raw: string, ctx: Pick<RenderContext, 'link'>): string | null {
+  const t = raw.trim()
+  const wiki = /^\[\[([^\]|]+)(?:\|[^\]]*)?\]\]$/.exec(t)
+  if (wiki) return ctx.link(wiki[1]!.trim())
+  if (/^(https?:|mailto:)/i.test(t)) return t
+  if (/^[a-z][\w+.-]*:/i.test(t)) return null
+  return t ? ctx.link(t) : null
+}
+
+function button(d: YamlMap, ctx: RenderContext): string {
+  const text = str(d.text) || 'Open'
+  const url = linkUrl(str(d.link), ctx)
+  const cls = `hb-button ${str(d.style) === 'secondary' ? 'secondary' : 'primary'}`
+  const ext = url && /^https?:/i.test(url) ? ' rel="noopener noreferrer"' : ''
+  return url ? `<p class="hb-button-row"><a class="${cls}" href="${esc(url)}"${ext}>${esc(text)}</a></p>` : `<p class="hb-button-row"><span class="${cls}" aria-disabled="true">${esc(text)}</span></p>`
+}
+
+function toc(d: YamlMap, ctx: RenderContext): string {
+  const depth = Number.isInteger(num(d.depth)) ? num(d.depth) : 3
+  const hs = ctx.headings.filter((h) => h.level <= depth)
+  const title = str(d.title) || 'Contents'
+  if (!hs.length) return `<nav class="hb-toc" aria-label="${esc(title)}"><p class="hb-toc-title">${esc(title)}</p><p class="hb-empty">No headings yet</p></nav>`
+  const top = Math.min(...hs.map((h) => h.level))
+  return `<nav class="hb-toc" aria-label="${esc(title)}"><p class="hb-toc-title">${esc(title)}</p><ul>${hs.map((h) => `<li style="--hb-indent:${h.level - top}"><a href="#${esc(h.id)}">${esc(h.text)}</a></li>`).join('')}</ul></nav>`
+}
+
+/** Where a site's post list goes. A published blog or portfolio puts its list here (see POSTS_SLOT); the editor shows where it will be */
+function postsSlot(d: YamlMap): string {
+  const title = str(d.title)
+  const limit = Math.floor(num(d.limit))
+  return `<div class="hb-posts" data-limit="${Number.isFinite(limit) && limit > 0 ? limit : ''}" data-title="${esc(title)}">${title ? `<p class="hb-toc-title">${esc(title)}</p>` : ''}<p class="hb-empty">Your posts are listed here on the published site</p></div>`
+}
+
+/** Finds a post list block's place in rendered HTML: $1 is the limit (or empty), $2 the title, already escaped */
+export const POSTS_SLOT = /<div class="hb-posts" data-limit="(\d*)" data-title="([^"]*)">[\s\S]*?<\/p><\/div>/g
+
+/** Markdown that is one fenced code block and nothing else. A block like steps isn't code */
+const onlyCode = (md: string) => {
+  const m = /^(`{3,}|~{3,})([^\n]*)\n[\s\S]*\n\1\s*$/.exec(md.trim())
+  return !!m && !blockDef(m[2]!.trim().split(/\s/)[0] ?? '') && !md.trim().slice(m[1]!.length).includes(`\n${m[1]}\n`)
+}
+
+function tabs(list: Tab[], ctx: RenderContext): string {
+  // The same code in several languages: one code box, with the tab names along its top
+  const group = list.length > 1 && list.every((t) => onlyCode(t.body))
+  return tabsHtml(
+    // Every tab's headings are in the page's contents, and only the open tab's show there (TABS_JS). Going to one opens its tab
+    list.map((t) => ({ title: t.title, html: ctx.markdown(t.body, true) })),
+    ctx.id,
+    // Tabs with the same names switch together, like Composition API and Options API all down a page
+    { group, sync: list.length > 1 ? list.map((t) => t.title).join('|') : undefined },
+  )
+}
+
+/**
+ * Tabs from ready HTML. `group` draws them as one code box. Tabs with the same `sync` name switch
+ * together across the page, and the reader's choice is remembered (pnpm or npm, say)
+ */
+export function tabsHtml(list: { title: string; html: string }[], idPrefix: string, o: { group?: boolean; sync?: string } = {}): string {
+  const id = esc(idPrefix)
+  const heads = list
+    .map((t, i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(t.title)}</button>`)
+    .join('')
+  // In a code box the tab names the file, so a title that only repeats it goes. One that says more (app/layout.tsx under TypeScript) stays
+  const html = (t: { title: string; html: string }) => (o.group ? t.html.replace(`<figcaption class="code-title">${esc(t.title)}</figcaption>`, '') : t.html)
+  const panels = list.map((t, i) => `<div role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}" tabindex="0">${html(t)}</div>`).join('')
+  const sync = o.sync ? ` data-hb-sync="${esc(o.sync)}"` : ''
+  return `<div class="hb-tabs${o.group ? ' hb-codegroup' : ''}" data-hb-tabs${sync}><div role="tablist" aria-label="${o.group ? 'Code' : 'Tabs'}" class="hb-tablist">${heads}</div>${panels}</div>`
+}
+
+function steps(list: Tab[], ctx: RenderContext): string {
+  const items = list.map((t, i) => {
+    // On a published page each step's title is a heading, so it shows under "On this page"
+    // A title can hold `code`, as in Option A: `tsconfig.json` paths. The contents list it without the marks
+    const h = ctx.heading?.(t.title.replace(/`([^`]+)`/g, '$1'))
+    const text = esc(t.title).replace(/`([^`]+)`/g, '<code>$1</code>')
+    const title = h ? `<h${h.level} class="hb-step-title" id="${esc(h.id)}">${text}</h${h.level}>` : `<p class="hb-step-title">${text}</p>`
+    return `<li class="hb-step"><span class="hb-step-n" aria-hidden="true">${i + 1}</span><div class="hb-step-body">${title}${t.body ? ctx.markdown(t.body) : ''}</div></li>`
+  })
+  return `<ol class="hb-steps">${items.join('')}</ol>`
+}
+
+/** Content side by side. Each column's share of the width comes from its "column: 2" line */
+function columns(list: Tab[], ctx: RenderContext): string {
+  const shown = list.slice(0, MAX_COLUMNS)
+  const widths = shown.map((t) => `minmax(0, ${columnShare(t.title)}fr)`).join(' ')
+  return `<div class="hb-columns" style="--hb-columns:${widths}">${shown.map((t) => `<div class="hb-column">${t.body ? ctx.markdown(t.body) : ''}</div>`).join('')}</div>`
+}
+
+/** Markdown shown as it looks, with its source folded underneath */
+const FOLDER_SVG =
+  '<svg class="hb-files-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.25c0-.41.34-.75.75-.75h3.5l1.5 1.5h5.5c.41 0 .75.34.75.75v6.5c0 .41-.34.75-.75.75H2.75a.75.75 0 0 1-.75-.75z"/></svg>'
+const FILE_SVG =
+  '<svg class="hb-files-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2.5H4.75a.75.75 0 0 0-.75.75v9.5c0 .41.34.75.75.75h6.5a.75.75 0 0 0 .75-.75V5.5z"/><path d="M9 2.5v3h3"/></svg>'
+
+/** A file tree from a list: "- name/" is a folder, the items under it are inside, "**name**" stands out, "# note" sits beside */
+function fileTree(body: string): string {
+  type Node = { name: string; folder: boolean; mark: boolean; note: string; kids: Node[] }
+  const root: Node[] = []
+  const stack: { indent: number; kids: Node[] }[] = [{ indent: -1, kids: root }]
+  for (const line of body.split('\n')) {
+    const m = /^(\s*)[-*+]\s+(.+)$/.exec(line)
+    if (!m) continue
+    const indent = m[1]!.replace(/\t/g, '  ').length
+    const [label = '', ...rest] = m[2]!.split(/\s+#\s+/)
+    let name = label.trim()
+    const mark = /^\*\*.+\*\*$/.test(name)
+    if (mark) name = name.slice(2, -2)
+    const folder = name.endsWith('/')
+    const node: Node = { name: folder ? name.slice(0, -1) : name, folder, mark, note: rest.join(' # ').trim(), kids: [] }
+    while (stack.length > 1 && stack.at(-1)!.indent >= indent) stack.pop()
+    const parent = stack.at(-1)!
+    parent.kids.push(node)
+    stack.push({ indent, kids: node.kids })
+  }
+  if (!root.length) return '<div class="hb-error" role="note">File tree: list the files, one per line, like "- src/"</div>'
+  const item = (n: Node): string => {
+    const folder = n.folder || n.kids.length > 0
+    const label = `${folder ? FOLDER_SVG : FILE_SVG}<span class="hb-files-name${n.mark ? ' hb-files-mark' : ''}">${esc(n.name)}</span>${
+      n.note
+        ? `<span class="hb-files-note">${esc(n.note)
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/`([^`]+)`/g, '<code>$1</code>')}</span>`
+        : ''
+    }`
+    return folder && n.kids.length ? `<li><details open><summary>${label}</summary><ul>${n.kids.map(item).join('')}</ul></details></li>` : `<li><span class="hb-files-row">${label}</span></li>`
+  }
+  return `<div class="hb-files"><ul>${root.map(item).join('')}</ul></div>`
+}
+
+function demo(d: YamlMap, ctx: RenderContext): string {
+  const src = str(d.src)
+    .replace(/^\[\[|\]\]$/g, '')
+    .split('|')[0]!
+  const url = src && ctx.frame ? ctx.frame(src) : null
+  const title = str(d.title) || 'Demo'
+  const h = num(d.height)
+  const height = Number.isFinite(h) ? Math.min(1200, Math.max(80, Math.round(h))) : 280
+  if (!url) return `<figure class="hb-demo hb-demo-off" style="height:${height}px"><figcaption>${esc(title)} shows on the published site</figcaption></figure>`
+  // An opaque origin: its scripts can't reach the page, the site's cookies or its storage
+  return `<figure class="hb-demo"><iframe data-hb-demo src="${esc(url)}" sandbox="allow-scripts allow-forms" loading="lazy" title="${esc(title)}" style="height:${height}px"></iframe></figure>`
+}
+
+function preview(body: string, ctx: RenderContext): string {
+  if (!body) return '<div class="hb-error" role="note">Preview: write the Markdown or HTML to show inside the block</div>'
+  const lang = /^\s*</.test(body) ? 'html' : 'markdown'
+  return `<figure class="hb-preview"><div class="hb-preview-stage">${ctx.markdown(body)}</div><details class="hb-preview-code"><summary><span class="hb-preview-show">View code</span><span class="hb-preview-hide">Hide code</span></summary><pre data-lang="${lang}"><code class="language-${lang}">${highlightHtml(body, lang)}</code></pre></details></figure>`
+}
+
+function cardGrid(d: YamlMap, ctx: RenderContext): string {
+  const cols = Math.max(1, Math.min(4, Math.round(num(d.cols)) || 2))
+  const items = (Array.isArray(d.items) ? d.items : []).map((raw) => {
+    const m: YamlMap = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
+    const title = str(m.title)
+    const text = str(m.text)
+    const url = str(m.link) ? linkUrl(str(m.link), ctx) : null
+    const inner = `<span class="hb-card-title">${esc(title)}</span>${text ? `<span class="hb-card-text">${esc(text)}</span>` : ''}`
+    if (!url) return `<li><div class="hb-card">${inner}</div></li>`
+    const ext = /^https?:/i.test(url)
+    return `<li><a class="hb-card" href="${esc(url)}"${ext ? ' rel="noopener noreferrer"' : ''}>${inner}${ext ? '<svg class="hb-card-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4h6v6M12 4l-8 8"/></svg>' : ''}</a></li>`
+  })
+  // A list is one column of quiet rows: no boxes, no arrows
+  if (str(d.look) === 'list') return `<ul class="hb-cards list">${items.join('').replace(/<svg class="hb-card-go"[\s\S]*?<\/svg>/g, '')}</ul>`
+  return `<ul class="hb-cards" style="--hb-cols:${cols}">${items.join('')}</ul>`
+}
+
+function formPreview(d: YamlMap): string {
+  const fields = (Array.isArray(d.fields) ? d.fields : []).map(str).filter(Boolean)
+  const rows = fields
+    .map((f) => {
+      // Plain string work: a regex with optional spaces around groups can take seconds on long runs of spaces
+      let rest = f.trim()
+      let required = false
+      if (rest.endsWith('*')) [rest, required] = [rest.slice(0, -1).trimEnd(), true]
+      let kind = ''
+      const open = rest.endsWith(')') ? rest.lastIndexOf('(') : -1
+      if (open >= 0) [kind, rest] = [rest.slice(open + 1, -1).trim(), rest.slice(0, open).trimEnd()]
+      if (rest.endsWith('*')) [rest, required] = [rest.slice(0, -1).trimEnd(), true]
+      // One element for the text, so the label's grid keeps the star on the same line
+      const label = `<span>${esc(rest)}${required ? ' <span class="hb-req" aria-hidden="true">*</span>' : ''}</span>`
+      // Options keep their case. Single words (long, checkbox) match in any case
+      if (!kind.includes('|')) kind = kind.toLowerCase()
+      // A working preview: you can type and pick, nothing is sent
+      if (kind === 'checkbox') return `<label class="hb-check"><input type="checkbox" class="h-checkbox"> ${label}</label>`
+      if (kind.includes('|'))
+        return `<label>${label}<select>${kind
+          .split('|')
+          .map((o) => `<option>${esc(o.trim())}</option>`)
+          .join('')}</select></label>`
+      return `<label>${label}${kind === 'long' ? '<textarea rows="3"></textarea>' : `<input${kind === 'email' ? ' type="email"' : ''}>`}</label>`
+    })
+    .join('')
+  const title = str(d.title)
+  const align = formAlign(d.align)
+  return `<div class="hb-form${align === 'left' ? '' : ` hb-align-${align}`}">${title ? `<p class="hb-form-title">${esc(title)}</p>` : ''}${rows}<button type="button" class="hb-button primary" data-hb-preview-send>${esc(str(d.button) || 'Send')}</button><p class="hb-form-note" aria-live="polite">Preview. Visitors can send this on your published site. Responses go to ${esc(str(d.folder) || 'a folder')}.</p></div>`
+}
+
+/** Show one tab of every tabs block in `root` (the rest get hidden) */
+export function showTab(root: HTMLElement, index: number) {
+  root.querySelectorAll<HTMLElement>('[data-hb-tabs]').forEach((box) => {
+    const tabs = box.querySelectorAll<HTMLElement>(':scope > .hb-tablist > [role=tab]')
+    const pick = tabs[Math.min(index, tabs.length - 1)]
+    tabs.forEach((t) => {
+      const on = t === pick
+      t.setAttribute('aria-selected', String(on))
+      t.tabIndex = on ? 0 : -1
+      const panel = box.querySelector<HTMLElement>(`#${CSS.escape(t.getAttribute('aria-controls') ?? '')}`)
+      if (panel) panel.hidden = !on
+    })
+  })
+}
+
+/** Makes [data-hb-tabs] blocks work: click and arrow keys. Returns a cleanup */
+export function wireTabs(root: HTMLElement | Document): () => void {
+  const pick = (tab: HTMLElement) => {
+    const box = tab.closest('[data-hb-tabs]')
+    if (!box) return
+    box.querySelectorAll<HTMLElement>(':scope > .hb-tablist > [role=tab]').forEach((t) => {
+      const on = t === tab
+      t.setAttribute('aria-selected', String(on))
+      t.tabIndex = on ? 0 : -1
+      const panel = box.querySelector<HTMLElement>(`#${CSS.escape(t.getAttribute('aria-controls') ?? '')}`)
+      if (panel) panel.hidden = !on
+    })
+  }
+  const click = (e: Event) => {
+    const tab = (e.target as HTMLElement).closest?.<HTMLElement>('[data-hb-tabs] [role=tab]')
+    if (tab) pick(tab)
+  }
+  const key = (e: Event) => {
+    const k = (e as KeyboardEvent).key
+    const tab = (e.target as HTMLElement).closest?.<HTMLElement>('[data-hb-tabs] [role=tab]')
+    if (!tab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(k)) return
+    const all = [...tab.parentElement!.querySelectorAll<HTMLElement>('[role=tab]')]
+    const i = all.indexOf(tab)
+    const next = all[k === 'Home' ? 0 : k === 'End' ? all.length - 1 : (i + (k === 'ArrowRight' ? 1 : -1) + all.length) % all.length]!
+    e.preventDefault()
+    pick(next)
+    next.focus()
+  }
+  root.addEventListener('click', click)
+  root.addEventListener('keydown', key)
+  return () => {
+    root.removeEventListener('click', click)
+    root.removeEventListener('keydown', key)
+  }
+}
+
+/** wireTabs for published sites, as a script file (sites allow only same-origin scripts) */
+export const TABS_JS = `(()=>{const tabsOf=b=>[...b.querySelectorAll(':scope>.hb-tablist>[role=tab]')];const pick=t=>{const b=t.closest('[data-hb-tabs]');tabsOf(b).forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;const p=document.getElementById(x.getAttribute('aria-controls'));if(p)p.hidden=!on});toc()};const toc=()=>{if(typeof CSS==='undefined')return;document.querySelectorAll('[role=tabpanel] :is(h2,h3,h4)[id]').forEach(h=>{const off=!!h.closest('[role=tabpanel][hidden]');document.querySelectorAll('a[href="#'+CSS.escape(h.id)+'"]').forEach(a=>{if(!a.closest('[role=tabpanel]')){const li=a.closest('li');if(li)li.hidden=off}})})};const saved=s=>{try{return localStorage.getItem('hb-tab:'+s)}catch(e){return null}};const choose=t=>{pick(t);const s=t.closest('[data-hb-tabs]').getAttribute('data-hb-sync');if(!s)return;const name=t.textContent;document.querySelectorAll('[data-hb-tabs][data-hb-sync]').forEach(o=>{if(o.getAttribute('data-hb-sync')!==s)return;const m=tabsOf(o).find(x=>x.textContent===name);if(m)pick(m)});try{localStorage.setItem('hb-tab:'+s,name)}catch(e){}};document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-hb-tabs] [role=tab]');if(t)choose(t)});document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[data-hb-tabs] [role=tab]');if(!t||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const a=[...t.parentElement.querySelectorAll('[role=tab]')],i=a.indexOf(t),k=e.key;const n=a[k==='Home'?0:k==='End'?a.length-1:(i+(k==='ArrowRight'?1:-1)+a.length)%a.length];e.preventDefault();choose(n);n.focus()});document.querySelectorAll('[data-hb-tabs]').forEach(b=>{const a=tabsOf(b),s=b.getAttribute('data-hb-sync'),w=s&&saved(s);const t=a.find(x=>w&&x.textContent===w)||a[0];if(t)pick(t)});const reveal=()=>{let id='';try{id=decodeURIComponent(location.hash.slice(1))}catch(e){}const el=id&&document.getElementById(id);if(!el)return;let moved=false;for(let p=el.closest('[role=tabpanel]');p;p=p.parentElement&&p.parentElement.closest('[role=tabpanel]')){if(p.hidden){const t=document.querySelector('[role=tab][aria-controls="'+p.id+'"]');if(t){choose(t);moved=true}}}if(moved)el.scrollIntoView()};if(typeof location!=='undefined'&&typeof addEventListener==='function'){addEventListener('hashchange',reveal);reveal()}})();`

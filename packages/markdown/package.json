@@ -1,0 +1,11 @@
+{
+  "name": "@hatch/markdown",
+  "version": "0.0.1",
+  "description": "Markdown parser and serializer with lossless round-trip for unchanged blocks.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "license": "MIT"
+}

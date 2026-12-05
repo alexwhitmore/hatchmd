@@ -1,0 +1,12 @@
+{
+  "name": "@hatch/ui-dom",
+  "version": "0.0.1",
+  "description": "Hatch's shared controls for code that builds DOM by hand: the same markup, classes and ARIA as the React components.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@hatch/icons": "workspace:*"
+  },
+  "license": "MIT"
+}

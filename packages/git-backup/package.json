@@ -1,0 +1,9 @@
+{
+  "name": "@hatch/git-backup",
+  "version": "0.0.1",
+  "description": "Back up a vault to a GitHub repo as ordinary git commits, and read old versions back.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts", "./fake-github": "./src/fake-github.js" },
+  "license": "MIT"
+}

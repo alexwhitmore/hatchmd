@@ -1,0 +1,52 @@
+/* Status bar ----------------------------------------------------------------- */
+.h-statusbar {
+  height: 28px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  background: transparent;
+  font-size: var(--h-text-sm);
+  font-weight: var(--h-weight-regular);
+  color: var(--h-text-faint);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+.h-status-spacer {
+  flex: 1;
+}
+.h-status-item {
+  height: 20px;
+  min-width: 0;
+  padding: 0 6px;
+  border-radius: var(--h-radius-xs);
+  line-height: 20px;
+  white-space: nowrap;
+  /* A phone with large text (a 412px phone at 130% is 317px wide): the words and reading
+     time end in an ellipsis instead of running off the screen */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.h-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--h-text-decorative);
+}
+.h-status-dot.ok {
+  background: var(--h-success);
+}
+
+/* On a phone the keyboard already takes half the screen. While writing, or with
+   any keyboard up, the status bar steps aside, and it's back once editing ends */
+@media (max-width: 759px) and (pointer: coarse) {
+  :root[data-keyboard] .h-statusbar,
+  .h-app:has(.ProseMirror:focus) .h-statusbar {
+    display: none;
+  }
+  /* The status bar kept the note clear of the home bar: while it's away, the note does */
+  .h-app:has(.ProseMirror:focus) .h-main {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@hatch/ai-sdk",
+  "version": "0.0.1",
+  "description": "A Hatch vault as tools for the Vercel AI SDK: agent memory your team can read and edit, in a few lines. Works on Node, Vercel and Cloudflare Workers.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./r2": "./src/r2.ts"
+  },
+  "dependencies": {
+    "@hatch/mcp": "workspace:*",
+    "@hatch/vault": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.20.0"
+  },
+  "peerDependencies": {
+    "ai": ">=7"
+  },
+  "devDependencies": {
+    "ai": "7.0.188"
+  },
+  "license": "MIT"
+}

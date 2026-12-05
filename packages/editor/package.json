@@ -1,0 +1,56 @@
+{
+  "name": "@hatch/editor",
+  "version": "0.0.1",
+  "description": "Hatch's editor kit: a typed extension API over ProseMirror with lossless Markdown I/O.",
+  "type": "module",
+  "sideEffects": [
+    "*.css",
+    "./src/element.ts"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./editor.css": "./src/editor.css",
+    "./element": "./src/element.ts",
+    "./react": "./src/react.ts"
+  },
+  "dependencies": {
+    "@hatch/blocks": "workspace:*",
+    "@hatch/highlight": "workspace:*",
+    "@hatch/icons": "workspace:*",
+    "@hatch/import": "workspace:*",
+    "@hatch/markdown": "workspace:*",
+    "@hatch/theme": "workspace:*",
+    "@hatch/toc": "workspace:*",
+    "@hatch/ui-dom": "workspace:*",
+    "katex": "^0.19.1",
+    "mermaid": "^12.4.0",
+    "prosemirror-collab": "^1.3.1",
+    "prosemirror-commands": "^1.6.0",
+    "prosemirror-dropcursor": "^1.8.0",
+    "prosemirror-gapcursor": "^1.3.0",
+    "prosemirror-history": "^1.4.0",
+    "prosemirror-inputrules": "^1.4.0",
+    "prosemirror-keymap": "^1.2.0",
+    "prosemirror-model": "^1.24.0",
+    "prosemirror-schema-list": "^1.5.0",
+    "prosemirror-state": "^1.4.0",
+    "prosemirror-tables": "^1.8.5",
+    "prosemirror-transform": "^1.10.0",
+    "prosemirror-view": "^1.37.0"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "react": "^19.0.0"
+  },
+  "scripts": {
+    "build:package": "tsx ../../scripts/build-editor-package.ts"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
+}

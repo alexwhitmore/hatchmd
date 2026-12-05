@@ -1,0 +1,30 @@
+diff --git a/packages/vault/src/vault.test.ts b/packages/vault/src/vault.test.ts
+index 1f9d02d..084af25 100644
+--- a/packages/vault/src/vault.test.ts
++++ b/packages/vault/src/vault.test.ts
+@@ -85,6 +85,12 @@ describe('renames and outside changes', () => {
+     expect(await v.read('A.md')).toBe('See [[Renamed]] and [[Renamed#Part|alias]] and ![[Renamed]]')
+     expect(v.backlinks('Renamed.md').map((b) => b.note.path)).toEqual(['A.md'])
+   })
++  it('updates links after a code block closed by a longer fence', async () => {
++    const v = await Vault.open(new MemoryFileSystem({ 'A.md': '```\n[[B]]\n````\n[[B]]', 'B.md': '# B' }))
++    await v.rename('B.md', 'C.md')
++    await v.updateLinks(['A.md'], 'B.md', 'C.md')
++    expect(await v.read('A.md')).toBe('```\n[[B]]\n````\n[[C]]')
++  })
+   it('syncFromDisk re-reads only what changed', async () => {
+     const fs = new MemoryFileSystem({ 'A.md': '# A', 'B.md': '# B' })
+     const v = await Vault.open(fs)
+diff --git a/packages/vault/src/vault.ts b/packages/vault/src/vault.ts
+index cfae4af..3e3111b 100644
+--- a/packages/vault/src/vault.ts
++++ b/packages/vault/src/vault.ts
+@@ -1177,7 +1177,7 @@ export function mapOutsideCode(text: string, fn: (s: string) => string): string
+     const marker = /^ {0,3}(`{3,}|~{3,}|\$\$)/.exec(line)?.[1]
+     if (fence) {
+       out += line + nl
+-      if (marker && marker[0] === fence[0] && marker.length === fence.length && (fence !== '$$' || marker === '$$')) fence = null
++      if (marker && marker[0] === fence[0] && marker.length >= fence.length && (fence !== '$$' || marker === '$$')) fence = null
+       return
+     }
+     if (marker && !(marker === '$$' && line.trim().length > 2 && line.trim().endsWith('$$'))) {

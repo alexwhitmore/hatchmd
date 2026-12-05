@@ -1,0 +1,8 @@
+{
+  "id": "word-goal",
+  "name": "Word goal",
+  "version": "1.0.0",
+  "description": "Set a word goal per note with a `goal` property and see progress in the status bar.",
+  "author": "Hatch examples",
+  "permissions": ["ui", "editor"]
+}

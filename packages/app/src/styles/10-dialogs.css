@@ -1,0 +1,349 @@
+/* Dialogs ---------------------------------------------------------------------- */
+.h-dialog {
+  padding: 0;
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius-lg);
+  background: var(--h-surface-elevated);
+  color: var(--h-text);
+  box-shadow: var(--h-shadow-lg);
+}
+.h-dialog[open] {
+  animation: h-dialog-in var(--h-dur-3) var(--h-ease);
+}
+@keyframes h-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-dialog[open] {
+    animation: none;
+  }
+}
+.h-dialog-title {
+  margin: 0;
+  padding: 20px 20px 0;
+  font-size: var(--h-text-md);
+  font-weight: var(--h-weight-medium);
+  letter-spacing: -0.014em;
+}
+.h-confirm {
+  width: min(400px, calc(100vw - 32px));
+}
+.h-confirm-body {
+  margin: 8px 20px 0;
+  color: var(--h-text-muted);
+  font-size: var(--h-text-base);
+  line-height: 20px;
+}
+/* Dims the page behind, here so apps that take only the controls get it too */
+.h-dialog::backdrop {
+  background: var(--h-overlay);
+}
+.h-dialog {
+  width: min(440px, calc(100vw - 32px));
+}
+/* The usual dialog: title, a body of text and fields, then actions on a footer line */
+.h-dialog-body {
+  display: grid;
+  gap: 12px;
+  padding: 8px 20px 0;
+}
+.h-dialog-body > p {
+  margin: 0;
+  color: var(--h-text-muted);
+}
+.h-dialog-body .h-field {
+  margin: 0;
+}
+.h-dialog-actions,
+.h-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--h-border);
+}
+
+/* Template picker */
+.h-tpl {
+  width: min(460px, calc(100vw - 32px));
+}
+.h-tpl-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 16px 6px;
+  padding: 0 10px;
+  height: 34px;
+  border-radius: var(--h-radius-sm);
+  background: var(--h-surface);
+  color: var(--h-text-faint);
+}
+.h-tpl-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--h-text);
+  font: inherit;
+}
+.h-tpl-search:focus-within {
+  outline: 2px solid var(--h-focus);
+  outline-offset: -1px;
+}
+.h-tpl-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 10px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.h-tpl-item {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  border-radius: var(--h-radius-sm);
+  color: var(--h-text);
+  cursor: pointer;
+}
+.h-tpl-item svg {
+  color: var(--h-text-faint);
+}
+.h-tpl-item[aria-selected='true'] {
+  background: var(--h-menu-hover);
+}
+/* Move to folder: the folder's name, then where it is */
+.h-move-name {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-move-in {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--h-text-faint);
+  font-size: var(--h-text-ui);
+}
+.h-move .h-tpl-list {
+  padding-bottom: 10px;
+}
+.h-tpl-none,
+.h-tpl-foot {
+  margin: 0;
+  padding: 8px 18px;
+  color: var(--h-text-faint);
+  font-size: var(--h-text-ui);
+}
+.h-tpl-foot {
+  margin: 0;
+  padding: 10px 18px 14px;
+  border-top: 1px solid var(--h-border);
+}
+.h-tpl-empty p {
+  margin: 10px 20px 0;
+  color: var(--h-text-muted);
+  line-height: 1.55;
+}
+.h-linkbtn {
+  padding: 0 2px;
+  margin: 0 -2px;
+  border-radius: var(--h-radius-xs);
+  font: inherit;
+  color: var(--h-accent-text, var(--h-accent));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Start screen for a new vault: what are you making? One card per way to start */
+.h-welcome:has(.h-welcome-grid) {
+  width: min(600px, calc(100vw - 32px));
+}
+.h-welcome-grid {
+  list-style: none;
+  margin: 0;
+  padding: 4px 20px 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--h-space-2);
+  max-height: calc(100dvh - 160px);
+  overflow-y: auto;
+}
+.h-welcome-grid .h-gallery-card {
+  grid-template-rows: auto 1fr;
+}
+
+/* Template gallery */
+.h-gallery {
+  width: min(860px, calc(100vw - 32px));
+}
+.h-gallery-lede {
+  margin: 4px 20px 12px;
+  color: var(--h-text-muted);
+}
+.h-gallery-cats {
+  display: flex;
+  gap: 4px;
+  padding: 0 20px 12px;
+  min-width: 0;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--h-border);
+}
+/* One line of categories: on a narrow screen it scrolls instead of wrapping inside the control */
+.h-gallery-cats .h-segmented {
+  flex: none;
+  flex-wrap: nowrap;
+  max-width: none;
+}
+.h-gallery-cats .h-segmented button {
+  white-space: nowrap;
+}
+.h-gallery-body {
+  display: flex;
+  min-height: 0;
+  max-height: min(520px, calc(100dvh - 220px));
+}
+.h-gallery-grid {
+  flex: 1;
+  list-style: none;
+  margin: 0;
+  padding: 16px 20px 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  align-content: start;
+  overflow-y: auto;
+}
+.h-gallery-card {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius-lg);
+  text-align: left;
+  font: inherit;
+  color: var(--h-text);
+  background: var(--h-bg);
+  transition:
+    border-color var(--h-dur-1) var(--h-ease),
+    box-shadow var(--h-dur-1) var(--h-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-gallery-card:hover {
+    border-color: var(--h-border-strong);
+  }
+}
+.h-gallery-card[aria-pressed='true'] {
+  border-color: var(--h-text);
+  box-shadow: 0 0 0 1px var(--h-text);
+}
+.h-gallery-card[aria-pressed='true']:focus-visible {
+  box-shadow: var(--h-focus-ring);
+}
+.h-gallery-icon {
+  grid-row: span 3;
+  padding-top: 2px;
+  color: var(--h-text-faint);
+}
+.h-gallery-title {
+  font-weight: var(--h-weight-medium);
+  font-size: var(--h-text-base);
+}
+.h-gallery-desc {
+  font-size: var(--h-text-ui);
+  line-height: 1.45;
+  color: var(--h-text-muted);
+}
+.h-gallery-kind {
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+}
+.h-gallery-detail {
+  flex: 0 0 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 20px 20px;
+  border-left: 1px solid var(--h-border);
+  overflow-y: auto;
+}
+.h-gallery-detail h3 {
+  margin: 0;
+  font-size: var(--h-text-md);
+}
+.h-gallery-detail p {
+  margin: 0;
+  color: var(--h-text-muted);
+  font-size: var(--h-text-base);
+  line-height: 1.5;
+}
+.h-gallery-detail .h-gallery-files-h {
+  margin-top: 6px;
+  font-size: var(--h-text-sm);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-faint);
+}
+.h-gallery-files {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: var(--h-text-ui);
+}
+.h-gallery-files li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.h-gallery-files span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-gallery-detail .h-btn {
+  align-self: flex-start;
+  gap: 4px;
+}
+@media (max-width: 640px) {
+  .h-gallery-body {
+    flex-direction: column;
+    max-height: calc(100dvh - 200px);
+  }
+  .h-gallery-detail {
+    flex: none;
+    border-left: 0;
+    border-top: 1px solid var(--h-border);
+  }
+}
+
+@media (max-width: 640px) {
+  .h-tpl-empty .h-confirm-actions {
+    flex-wrap: wrap;
+  }
+  .h-tpl-empty .h-confirm-actions .h-btn {
+    flex: 1 1 auto;
+  }
+  .h-gallery-lede {
+    display: none;
+  }
+  .h-gallery-detail {
+    max-height: 45%;
+  }
+  .h-gallery-files {
+    display: none;
+  }
+}

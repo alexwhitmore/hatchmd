@@ -1,0 +1,226 @@
+/* Phone ----------------------------------------------------------------------------- */
+@media (max-width: 759px) {
+  .h-app {
+    --topbar-h: 48px;
+    font-size: var(--h-text-md);
+  }
+  .h-sidebar,
+  .sidebar-closed .h-sidebar {
+    position: fixed;
+    z-index: calc(var(--h-z-topbar) + 2);
+    inset: 0 auto 0 0;
+    width: min(84vw, 320px);
+    background: var(--h-surface-elevated);
+    border-right: 1px solid var(--h-border);
+    box-shadow: var(--h-shadow-lg);
+    /* Past its own width and its shadow's reach, so no gray band shows at the left edge while closed */
+    transform: translateX(calc(-100% - 96px));
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .h-sidebar.open {
+    transform: none;
+    transition-timing-function: var(--h-ease);
+  }
+  .h-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--h-z-topbar) + 1);
+    background: var(--h-overlay);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--h-dur-3) var(--h-ease);
+  }
+  .h-scrim.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .h-sidebar-top {
+    height: 52px;
+    padding: 0 8px 0 12px;
+  }
+  .h-vault {
+    height: 40px;
+    font-size: var(--h-text-md);
+  }
+  .h-search-btn {
+    height: 40px;
+    margin: 4px 12px 8px;
+    font-size: var(--h-text-md);
+  }
+  .h-search-btn .h-keys {
+    display: none;
+  }
+  .h-tree-row,
+  .h-side-item {
+    height: 40px;
+    font-size: var(--h-text-md);
+    gap: 10px;
+  }
+  .h-account-btn {
+    height: 44px;
+    font-size: var(--h-text-md);
+  }
+  .h-main {
+    padding-top: env(safe-area-inset-top);
+  }
+  .h-nav-btn,
+  .h-panel-toggle {
+    display: none;
+  }
+  .h-mobile-search {
+    display: inline-grid;
+  }
+  .h-icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+  .h-topbar-left,
+  .h-topbar-right {
+    flex: none;
+  }
+  .h-topbar-title {
+    flex: 1;
+    max-width: none;
+    justify-content: flex-start;
+    font-size: var(--h-text-md);
+    opacity: 1;
+    transform: none;
+  }
+  .h-page {
+    padding: 4px 20px 0;
+  }
+  .has-cover .h-page {
+    padding-top: 0;
+  }
+  .h-cover {
+    height: 140px;
+  }
+  .h-page-icon {
+    width: 56px;
+    height: 56px;
+    font-size: 46px;
+  }
+  .h-page-header.has-cover .h-page-icon {
+    margin-top: -28px;
+  }
+  .h-header-controls {
+    opacity: 1;
+  }
+  .h-props {
+    column-gap: 16px;
+    font-size: var(--h-text-base);
+  }
+  .h-page-header.has-icon .h-header-controls {
+    left: 64px;
+    bottom: 12px;
+  }
+  .h-rightpanel {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: auto;
+    height: 60vh;
+    border-left: 0;
+    border-top: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg) var(--h-radius-lg) 0 0;
+    background: var(--h-surface-elevated);
+    box-shadow: var(--h-shadow-lg);
+    z-index: var(--h-z-popover);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .h-palette {
+    margin-top: calc(env(safe-area-inset-top) + 12px);
+    max-height: calc(var(--h-visible-h, 100dvh) - 24px);
+  }
+  .h-palette-foot {
+    display: none;
+  }
+  .h-palette-item {
+    height: 44px;
+  }
+  .h-settings {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    border: 0;
+  }
+  .h-settings-layout {
+    position: relative;
+  }
+  .h-settings-nav {
+    width: 100%;
+    border: 0;
+    background: var(--h-surface-elevated);
+  }
+  .h-settings-nav-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    padding: 0 4px 0 10px;
+    font-size: var(--h-text-lg);
+    font-weight: var(--h-weight-medium);
+  }
+  .h-settings-tab {
+    height: 48px;
+    font-size: var(--h-text-md);
+  }
+  .h-settings-tab-chev {
+    display: block;
+    color: var(--h-text-faint);
+  }
+  .h-settings-layout:not(.page-open) .h-settings-tab[aria-selected='true'] {
+    background: none;
+    font-weight: inherit;
+  }
+  .h-settings-tab:active {
+    background: var(--h-surface-active);
+  }
+  .h-settings-page {
+    position: absolute;
+    inset: 0;
+    background: var(--h-surface-elevated);
+    transform: translateX(100%);
+    transition: transform var(--h-dur-3) var(--h-ease);
+  }
+  .page-open .h-settings-page {
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .h-settings-page {
+      transition: none;
+    }
+  }
+  .h-settings-page-head {
+    padding: 0 8px;
+    height: 52px;
+  }
+  .h-settings-back {
+    display: inline-grid;
+  }
+  .h-settings-body {
+    padding: 0 20px 32px;
+  }
+  .h-setting {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .h-theme-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .h-signin .h-input,
+  .h-signin .h-btn {
+    height: 48px;
+    font-size: var(--h-text-md);
+  }
+}
+
+/* Phones: the top bar shows just the note, not its folders */
+@media (max-width: 640px) {
+  .h-crumb-wrap {
+    display: none;
+  }
+}

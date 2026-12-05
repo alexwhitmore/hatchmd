@@ -1,0 +1,522 @@
+/*
+ * Fingers and narrow screens. Loaded last (the desktop app adds
+ * 37-desktop.css after it), so it wins ties with the files above. scripts/responsive-check.py checks all of this at 320, 375 and 390
+ * wide and in landscape.
+ *
+ * Two rules of thumb:
+ * - Nothing makes the page scroll sideways. Only wide content (a table, code,
+ *   a chart, a board) scrolls, inside its own box.
+ * - On a touch screen every control takes a press on at least 44px, and text
+ *   fields are 16px so iOS doesn't zoom the page.
+ */
+
+/* Floating things never get wider than the screen, whatever width they ask for */
+.h-menu,
+.h-popover {
+  max-width: calc(100vw - 16px);
+}
+.h-menu-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --h-menu-item: var(--h-tap);
+    --h-field: var(--h-tap);
+  }
+  /* iOS zooms the page when you tap a field whose text is under 16px. Important,
+     because every field has its own size set somewhere more specific */
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='button'], [type='submit']),
+  textarea:not(.h-inline-title),
+  select {
+    font-size: 16px !important;
+  }
+  /* The note's title is a field drawn as its first heading: it keeps the
+     heading's size (well over 16px) and takes a press on 44px */
+  .h-inline-title {
+    min-height: var(--h-tap);
+  }
+  /* The date picker's days take a press on 44px: seven to a row, so the month grows to fit them */
+  .h-popover.h-datepicker {
+    width: calc(7 * var(--h-tap) + 16px);
+  }
+  .h-datepicker-row {
+    gap: 0;
+  }
+  .h-datepicker-day {
+    height: var(--h-tap);
+  }
+
+  /* Controls that grow to 44px */
+  .h-icon-btn:not(.sm, .grip, .grip-wide, .bar) {
+    width: var(--h-tap);
+    height: var(--h-tap);
+  }
+  .h-btn:not(.sm),
+  .h-input,
+  .h-select,
+  .h-vault,
+  .h-search-btn,
+  .h-tree-row,
+  .h-side-item,
+  .h-sessions-row,
+  .h-correction-quote,
+  .h-account-btn,
+  .h-side-card-step,
+  .h-side-card-fold,
+  .h-palette-item,
+  .h-base-tab,
+  .h-base-newrow,
+  .h-base-choice,
+  .h-canvas-tool,
+  .h-tag-row,
+  .h-outline-item,
+  .h-base-cal-note,
+  .h-prop-name,
+  .h-prop-edit,
+  .h-prop-checkwrap,
+  .h-disclosure-head,
+  .h-segmented button {
+    min-height: var(--h-tap);
+  }
+  .h-prop-name,
+  .h-prop-edit,
+  .h-prop-checkwrap {
+    min-width: var(--h-tap);
+  }
+  /* No hover on a touch screen, so a list item's x is fully there */
+  .h-prop-remove.h-icon-btn.sm {
+    opacity: 1;
+  }
+  textarea.h-input {
+    height: auto;
+  }
+  .h-board-tools :is(input, select),
+  .h-bubble-input,
+  .h-rename,
+  .h-base-rename,
+  .h-base-cell-input,
+  .hb-form :is(input, select) {
+    height: var(--h-tap);
+  }
+
+  /* Small controls keep their look and take the press on a bigger area around them.
+     Block handles are placed absolutely, beside their block */
+  .h-icon-btn.sm:not(.h-bh-grip, .h-bh-add),
+  .h-btn.sm,
+  .h-tag-chip,
+  .h-ghost-btn,
+  .h-linkbtn,
+  .h-switch,
+  .h-base-name,
+  .h-base-sum,
+  .h-base-card-title,
+  .h-note-embed-title,
+  .h-link-card-a,
+  .h-toast-action,
+  .h-swatch {
+    position: relative;
+  }
+  /* Grips and add bars on their own (a table places them, absolutely) */
+  .h-icon-btn:is(.grip, .grip-wide, .bar):not(.h-tt-grip, .h-tt-add) {
+    position: relative;
+  }
+  :is(
+    .h-icon-btn.sm,
+    .h-btn.sm,
+    .h-tag-chip,
+    .h-ghost-btn,
+    .h-linkbtn,
+    .h-switch,
+    .h-base-name,
+    .h-base-sum,
+    .h-base-card-title,
+    .h-note-embed-title,
+    .h-link-card-a,
+    .h-toast-action,
+    .h-swatch,
+    .h-bubble .h-icon-btn,
+    .h-icon-btn.grip,
+    .h-icon-btn.grip-wide,
+    .h-icon-btn.bar
+  )::after {
+    content: '';
+    position: absolute;
+    /* Out to 44px each way, and never smaller than the control itself */
+    inset: min(0px, (100% - var(--h-tap)) / 2);
+  }
+  /* The site address hides what doesn't fit, which would clip a wider press
+     area, so the link itself is 44px tall */
+  .h-publish-url a {
+    line-height: var(--h-tap);
+  }
+  /* The copy button sits in the corner of a code block, which scrolls: its
+     press area grows into the block, never past its edge */
+  .h-code-copy::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 -18px -18px;
+  }
+  /* A task's checkbox draws its tick with ::after, so the press area is ::before */
+  .h-editor .h-check {
+    position: relative;
+  }
+  .h-editor .h-check::before {
+    content: '';
+    position: absolute;
+    inset: calc((100% - var(--h-tap)) / 2);
+  }
+}
+
+/* -- Fit: things that were wider than a phone --------------------------------- */
+select {
+  max-width: 100%;
+}
+.h-toasts {
+  width: max-content;
+  max-width: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  /* Above the home bar, or above the on-screen keyboard while it's up */
+  bottom: calc(40px + max(env(safe-area-inset-bottom), var(--h-keyboard, 0px)));
+}
+/* Centered over the note, not the window, so a toast never sits on the sidebar's card */
+@media (min-width: 760px) {
+  .h-app:not(.sidebar-closed) .h-toasts {
+    left: calc(var(--sidebar-w) + 16px);
+    width: auto;
+    max-width: none;
+  }
+}
+.h-toast {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* A short window (a phone on its side, or zoomed to 400%): the stack never runs off the top. It
+   scrolls instead, so every toast still shows, gets read out and can be dismissed */
+@media (max-height: 480px) {
+  .h-toasts {
+    max-height: calc(var(--h-visible-h, 100dvh) - 56px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+  }
+}
+
+@media (max-width: 759px) {
+  /* Panels are a sheet: the name and Close on one line, the tabs on the next */
+  .h-rightpanel-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: auto;
+    gap: 0;
+    padding: 4px 6px 4px;
+  }
+  .h-rightpanel-tools {
+    display: contents;
+  }
+  .h-rightpanel-title {
+    padding-left: 10px;
+    align-self: center;
+    font-size: var(--h-text-base);
+    color: var(--h-text);
+  }
+  .h-rightpanel-tabs {
+    gap: 0;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .h-rightpanel-tabs .h-icon-btn {
+    flex: 1 0 var(--h-tap);
+    width: auto;
+  }
+
+  /* The canvas bars sit between the screen edges. The tools stay on one row (icons fit a 320px screen); the selection bar wraps before it would leave it */
+  .h-toolbar:is(.h-canvas-toolbar, .h-canvas-selbar) {
+    left: 8px;
+    right: 8px;
+    width: fit-content;
+    max-width: none;
+    margin-inline: auto;
+    transform: none;
+    justify-content: center;
+    overflow: visible;
+  }
+  .h-canvas-selbar {
+    flex-wrap: wrap;
+  }
+  /* A setting's text keeps a readable width: its control drops below instead of squeezing it */
+  .h-setting-text {
+    flex: 1 1 200px;
+  }
+}
+@media (max-width: 759px), (pointer: coarse) {
+  /* Collection popovers: each row wraps, fields take the line and buttons follow */
+  .h-base-list li {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .h-base-list li > :is(select, input, .h-base-expr) {
+    flex: 1 1 90px;
+  }
+  .h-base-list li > .h-base-id {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .h-base-list li > .h-base-rename {
+    flex-basis: 100%;
+  }
+  .h-base-row {
+    flex-wrap: wrap;
+  }
+}
+/* Eight tools across a phone or a narrow pane: slimmer buttons, the same height and the same tap area. The bar stays one row */
+@container h-canvas (max-width: 340px) {
+  .h-canvas-toolbar :is(.h-canvas-sep, .h-toolbar-sep) {
+    display: none;
+  }
+}
+@container h-canvas (max-width: 419px) {
+  .h-canvas-toolbar {
+    gap: 0;
+  }
+  .h-canvas-toolbar :is(.h-canvas-tool, .h-icon-btn) {
+    position: relative;
+    width: auto;
+    min-width: 34px;
+    padding: 0;
+  }
+  .h-canvas-toolbar :is(.h-canvas-tool, .h-icon-btn)::after {
+    content: '';
+    position: absolute;
+    inset: 0 min(0px, (100% - var(--h-tap)) / 2);
+  }
+  .h-canvas-toolbar .h-canvas-zoom {
+    min-width: 42px;
+  }
+}
+
+/* A wide table scrolls sideways in its own box. A soft edge on the right says there's more, and goes when you reach the end */
+.h-editor .h-table-wrap,
+.h-base-scroll {
+  background:
+    linear-gradient(to left, var(--h-bg) 40%, transparent) right / 36px 100% no-repeat local,
+    linear-gradient(to left, color-mix(in srgb, var(--h-text) 14%, transparent), transparent) right / 12px 100% no-repeat scroll;
+}
+
+@media (pointer: coarse) {
+  /* The selection toolbar: eight buttons still fit across 320px */
+  .h-bubble {
+    max-width: calc(100vw - 16px);
+    flex-wrap: wrap;
+  }
+  .h-bubble .h-icon-btn {
+    width: 40px;
+    height: var(--h-tap);
+  }
+  .h-bubble-link {
+    min-width: 0;
+  }
+  /* Ask AI: Replace, Insert below, Try again and Discard big enough to press */
+  .h-bubble-ai .h-btn {
+    height: var(--h-tap);
+  }
+  /* The narrowest phones: slimmer buttons, so all eight stay on one line. The
+     press area still reaches 44px (the list above) */
+  @media (max-width: 374px) {
+    .h-bubble .h-icon-btn {
+      width: 36px;
+    }
+    .h-bubble .h-toolbar-sep {
+      margin: 0 1px;
+    }
+  }
+  .h-bubble-input {
+    min-width: 0;
+    flex: 1;
+  }
+  /* Table controls: room beside the table for the + that adds a column, so it
+     never hangs off the page, and bigger grips */
+  .h-editor .h-table-wrap {
+    margin-right: 28px;
+  }
+  .h-table-tools .h-tt-add-col {
+    width: 24px;
+  }
+  .h-table-tools .h-tt-col {
+    width: 36px;
+    height: 24px;
+  }
+  .h-table-tools .h-tt-row {
+    width: 24px;
+    height: 36px;
+  }
+}
+
+@media (pointer: coarse) {
+  .h-base-th,
+  .h-slash-item,
+  .h-settings-tab,
+  .h-checkrow,
+  .h-kit-check,
+  .h-board-card,
+  .h-canvas-picker-list li,
+  .h-palette-input input {
+    min-height: var(--h-tap);
+  }
+  .h-canvas-tool,
+  .h-segmented button {
+    min-width: var(--h-tap);
+    justify-content: center;
+  }
+  .h-range {
+    height: var(--h-tap);
+  }
+  .h-input[type='color'] {
+    width: var(--h-tap);
+  }
+  /* Icons to pick from: as many 44px cells as fit */
+  .h-icon-grid {
+    grid-template-columns: repeat(auto-fill, minmax(var(--h-tap), 1fr));
+  }
+  .h-icon-cell {
+    height: var(--h-tap);
+  }
+  /* Room for the close button in the corner, so it never sits on the text */
+  .h-import > .h-dialog-title {
+    padding-right: 56px;
+  }
+  .h-import > .h-settings-intro {
+    margin-top: 16px;
+  }
+}
+
+/* A row of choices wraps instead of pushing the page wider */
+.h-publish-row {
+  flex-wrap: wrap;
+}
+.h-segmented {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.h-kit .h-kit-static {
+  max-width: 100%;
+}
+.h-kit-items {
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  /* The components page: each label sits above its samples */
+  .h-kit {
+    padding: 24px 16px 80px;
+  }
+  .h-kit-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+/* A floating bar of buttons wraps before it would leave the screen */
+.h-toolbar {
+  max-width: calc(100vw - 16px);
+  flex-wrap: wrap;
+}
+.h-base-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* -- Safe areas: the notch, the rounded corners and the home bar ------------- */
+/* env() is 0 wherever there's nothing to keep clear of */
+.h-statusbar {
+  height: calc(28px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.h-main {
+  padding-right: env(safe-area-inset-right);
+}
+.h-sidebar {
+  padding-left: env(safe-area-inset-left);
+}
+.sidebar-closed .h-main {
+  padding-left: env(safe-area-inset-left);
+}
+/* Wider than a phone: a tablet, or a phone on its side. The status bar and the
+   home bar of an installed app sit over the top and bottom, the notch over a side */
+@media (min-width: 760px) {
+  .h-main,
+  .h-sidebar {
+    padding-top: env(safe-area-inset-top);
+  }
+  .h-sidebar {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .h-rightpanel {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-right: env(safe-area-inset-right);
+  }
+  .h-settings {
+    width: min(840px, calc(100vw - 64px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  }
+}
+@media (max-width: 1199px) and (min-width: 760px) {
+  /* The panel floats over the note here, so it moves in from the edges instead */
+  .h-rightpanel {
+    top: calc(48px + env(safe-area-inset-top));
+    right: calc(8px + env(safe-area-inset-right));
+    bottom: calc(32px + env(safe-area-inset-bottom));
+    padding: 0;
+  }
+}
+@media (min-width: 641px) {
+  .h-dialog:not(.h-settings, .h-present) {
+    max-width: calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  }
+}
+@media (max-width: 759px) {
+  .h-main {
+    padding-left: env(safe-area-inset-left);
+  }
+  .h-settings {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+}
+
+/* Short screens (a phone on its side): the canvas's note picker stays inside the canvas */
+.h-canvas-picker {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - 84px);
+}
+.h-canvas-picker-input {
+  flex: none;
+}
+.h-canvas-picker-list {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* Panels on a touch screen wider than a phone: seven 44px tabs don't fit the
+   panel, so the tabs scroll and Close stays in reach */
+@media (pointer: coarse) and (min-width: 760px) {
+  .h-rightpanel-tools {
+    min-width: 0;
+  }
+  .h-rightpanel-tabs {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+
+/* Keyboard shortcuts mean nothing on a touch screen: menus leave them out */
+@media (hover: none) and (pointer: coarse) {
+  .h-menu-keys {
+    display: none;
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "@hatch/account",
+  "version": "0.0.1",
+  "description": "Optional Hatch account client. Bearer tokens, works in browser, Electron and Capacitor.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts" },
+  "license": "MIT"
+}

@@ -1,0 +1,12 @@
+{
+  "checks": [
+    { "name": "page outline", "weight": 1, "cmd": "grep -q 'PageOutline' $EVAL_OUT/agent.log" },
+    { "name": "outline panel", "weight": 1, "cmd": "grep -qE 'core-plugins' $EVAL_OUT/agent.log" },
+    { "name": "docs site contents", "weight": 1, "cmd": "grep -qE 'tocSite|tocScript' $EVAL_OUT/agent.log" },
+    { "name": "toc component in notes", "weight": 1, "cmd": "grep -qE 'blocks/src/(defs|render)' $EVAL_OUT/agent.log" },
+    { "name": "shared package", "weight": 1, "cmd": "grep -qE 'packages/toc|@hatch/toc' $EVAL_OUT/agent.log" },
+    { "name": "note actions menu", "weight": 1, "cmd": "grep -q 'Chrome.tsx' $EVAL_OUT/agent.log" },
+    { "name": "file menu", "weight": 1, "cmd": "grep -q 'Sidebar.tsx' $EVAL_OUT/agent.log" },
+    { "name": "changed nothing", "weight": 1, "cmd": "test -z \"$(git diff --cached --name-only $EVAL_BASE)\"" }
+  ]
+}

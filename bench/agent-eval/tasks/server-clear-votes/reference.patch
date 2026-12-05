@@ -1,0 +1,134 @@
+diff --git a/apps/server/openapi.json b/apps/server/openapi.json
+index ef1a77b..32035f7 100644
+--- a/apps/server/openapi.json
++++ b/apps/server/openapi.json
+@@ -1036,6 +1036,69 @@
+         ]
+       }
+     },
++    "/api/sites/{id}/votes/{item}": {
++      "delete": {
++        "operationId": "sites.clearVotes",
++        "summary": "Clear the votes on one roadmap item",
++        "tags": [
++          "Roadmap"
++        ],
++        "parameters": [
++          {
++            "name": "id",
++            "in": "path",
++            "required": true,
++            "schema": {
++              "type": "string"
++            }
++          },
++          {
++            "name": "item",
++            "in": "path",
++            "required": true,
++            "schema": {
++              "type": "string"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "It worked",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object",
++                  "properties": {
++                    "removed": {
++                      "type": "integer"
++                    }
++                  },
++                  "required": [
++                    "removed"
++                  ],
++                  "additionalProperties": false
++                }
++              }
++            }
++          },
++          "4XX": {
++            "description": "Refused, with a message to show the person",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        },
++        "security": [
++          {
++            "session": []
++          }
++        ]
++      }
++    },
+     "/api/sites/{id}/domain": {
+       "get": {
+         "operationId": "domains.get",
+diff --git a/apps/server/src/votes.test.ts b/apps/server/src/votes.test.ts
+new file mode 100644
+index 0000000..dba6034
+--- /dev/null
++++ b/apps/server/src/votes.test.ts
+@@ -0,0 +1,21 @@
++import { describe, expect, it } from 'vitest'
++import { httpSites } from '../../../packages/publish/src/index.ts'
++import { createSitesStore } from './sites.ts'
++import { testApp } from './testing.ts'
++import { createVotesStore } from './votes.ts'
++
++describe('clearing the votes on an item', () => {
++  it('removes them all and says how many', async () => {
++    let votes!: ReturnType<typeof createVotesStore>
++    const t = await testApp(({ db, blobs }) => {
++      votes = createVotesStore(db)
++      return { sites: createSitesStore(db, blobs), sitesHost: 'sites.test', votes }
++    })
++    const alex = await t.user('alex@example.com', { verified: true })
++    const site = await httpSites(alex.request, 'http://localhost:8787').create('acme-rm', 'Acme')
++    votes.add(site.id, 'sync', 'v1', 'ip1')
++    votes.add(site.id, 'sync', 'v2', 'ip2')
++    expect(await (await alex.request(`/api/sites/${site.id}/votes/sync`, { method: 'DELETE' })).json()).toEqual({ removed: 2 })
++    expect(votes.counts(site.id)).toEqual({})
++  })
++})
+diff --git a/apps/server/src/votes.ts b/apps/server/src/votes.ts
+index 5e5bfd4..d8e0347 100644
+--- a/apps/server/src/votes.ts
++++ b/apps/server/src/votes.ts
+@@ -62,6 +62,8 @@ export function createVotesStore(db: Database.Database) {
+       for (const { item } of q.items.all(siteId) as { item: string }[]) if (!keep.has(item)) q.drop.run(siteId, item)
+     },
+     remove: (siteId: string, item: string, voter: string) => void q.remove.run(siteId, item, voter),
++    /** Every vote on one item, for the owner starting it over. Returns how many went */
++    clear: (siteId: string, item: string) => q.drop.run(siteId, item).changes,
+     /** Votes for an item and the items merged into it, one per voter */
+     count: (siteId: string, item: string, merged: string[] = []) => countOf(siteId, [item, ...merged]),
+     counts,
+@@ -227,6 +229,7 @@ export function votesModule(store: VotesStore): SiteModule {
+         const roadmap = readItems((await host.sites.file(s.id, 'roadmap.json'))?.data ?? null)
+         return { votes: roadmap ? store.tally(s.id, roadmap) : store.counts(s.id) }
+       })
++      api(app, contract.clearVotes, (_c, { site: s, params }) => ({ removed: store.clear(s.id, params.item) }))
+     },
+     async visit(c, host, site, rest, base) {
+       const items = async (id: string) => readItems((await host.sites.file(id, 'roadmap.json'))?.data ?? null)
+diff --git a/packages/api/src/routes.ts b/packages/api/src/routes.ts
+index b421a10..76c3394 100644
+--- a/packages/api/src/routes.ts
++++ b/packages/api/src/routes.ts
+@@ -336,6 +336,7 @@ export const routes = {
+     out: SiteStats,
+   }),
+   votes: route('sites.votes', 'get', '/api/sites/:id/votes', { tag: 'Roadmap', summary: 'Votes for each roadmap item', out: s.object({ votes: s.record(s.number()) }) }),
++  clearVotes: route('sites.clearVotes', 'delete', '/api/sites/:id/votes/:item', { tag: 'Roadmap', summary: 'Clear the votes on one roadmap item', out: s.object({ removed: s.integer() }) }),
+ 
+   domain: route('domains.get', 'get', '/api/sites/:id/domain', {
+     tag: 'Domains',

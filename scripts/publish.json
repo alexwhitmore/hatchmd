@@ -1,0 +1,11 @@
+{
+  "scope": "@hatchmd",
+  "version": "0.1.0",
+  "repository": "https://github.com/alexwhitmore/hatchmd",
+  "skip": {
+    "app": "The app itself, built by Vite (import.meta.glob, workers, served pages)",
+    "starter": "The demo vault, read with import.meta.glob",
+    "plugin-api": "Needs the app's served plugin frame page",
+    "plugins": "Built on plugin-api"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "name": "hatch",
+  "private": true,
+  "description": "The notes app your agents share. Markdown files in a folder you own, Obsidian compatible.",
+  "license": "MIT",
+  "repository": "github:alexwhitmore/hatchmd",
+  "engines": {
+    "node": ">=22"
+  },
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "pnpm --filter @hatch/web dev",
+    "dev:desktop": "pnpm --filter @hatch/desktop dev",
+    "build": "pnpm -r --filter ./apps/* build",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "mcp": "pnpm --filter @hatch/mcp start",
+    "lint": "node scripts/lint.mjs",
+    "lint:baseline": "node scripts/lint.mjs --update-baseline",
+    "make": "tsx scripts/make.ts",
+    "api:openapi": "pnpm --filter @hatch/server openapi",
+    "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
+    "fmt": "oxfmt packages apps scripts"
+  },
+  "devDependencies": {
+    "@tanstack/oracles": "0.0.1",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "0.28.2",
+    "fast-check": "^4.11.0",
+    "knip": "^6.50.0",
+    "magic-string": "^1.4.5",
+    "oxfmt": "~0.81.0",
+    "oxlint": "^1.95.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "tsx": "^4.23.15",
+    "typescript": "^5.7.0",
+    "vite": "~8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "@types/node": "^22.10.0",
+      "image-size": "^2.0.3",
+      "tar": "^8.0.4",
+      "mermaid>katex": "^0.19.1"
+    }
+  }
+}

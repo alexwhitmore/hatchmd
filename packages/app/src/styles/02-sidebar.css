@@ -1,0 +1,486 @@
+/* Sidebar ------------------------------------------------------------------- */
+.h-sidebar {
+  position: relative;
+  width: var(--sidebar-w);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--h-bg);
+  border-right: 1px solid var(--h-border);
+  user-select: none;
+  z-index: var(--h-z-sidebar);
+  transition: transform var(--h-dur-3) var(--h-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-sidebar {
+    transition: none;
+  }
+}
+.sidebar-closed .h-sidebar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  transform: translateX(-100%);
+  transition-timing-function: var(--h-ease-exit);
+}
+
+.h-sidebar-top {
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px 0 12px;
+  flex: none;
+  border-bottom: 1px solid var(--h-border);
+}
+/* The Sites button, top left. Its edge lines up with the rows below */
+.h-sidebar-sites {
+  display: inline-flex;
+  flex: none;
+  margin-left: -4px;
+}
+.h-vault {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  border-radius: var(--h-radius-sm);
+  font-weight: var(--h-weight-medium);
+  font-size: var(--h-text-base);
+  letter-spacing: -0.01em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-vault:hover {
+    background: var(--h-surface-hover);
+  }
+}
+.h-vault-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.h-search-btn {
+  margin: 12px 12px 6px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 8px;
+  border-radius: var(--h-radius-sm);
+  color: var(--h-text-faint);
+  background: var(--h-surface);
+  border: 1px solid transparent;
+  font-size: var(--h-text-base);
+  transition: background var(--h-dur-1) var(--h-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-search-btn:hover {
+    background: var(--h-surface-hover);
+    color: var(--h-text-muted);
+  }
+}
+.h-search-btn > span:not(.h-keys) {
+  flex: 1;
+  text-align: left;
+}
+.h-search-btn > .h-keys {
+  margin-left: auto;
+  flex: none;
+}
+
+/* Places that aren't notes (Agent sessions on desktop), under Search */
+.h-side-nav {
+  flex: none;
+  list-style: none;
+  margin: 0;
+  padding: 0 12px 6px;
+}
+.h-side-nav .h-side-item {
+  padding-left: 8px;
+}
+/* How many are waiting, at the end of the row */
+.h-side-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Favorites and Recents: short lists above the tree, with rows like its rows */
+.h-side-list {
+  flex: none;
+  max-height: 35vh;
+  overflow-y: auto;
+  padding: 2px 12px 6px;
+}
+.h-side-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.h-side-head {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 0 2px;
+  border-radius: var(--h-radius-sm);
+  font-size: var(--h-text-xs);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-faint);
+  transition: color var(--h-dur-1) var(--h-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-side-head:hover {
+    color: var(--h-text-muted);
+  }
+}
+.h-side-item {
+  width: 100%;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 24px;
+  border-radius: var(--h-radius-sm);
+  font-size: var(--h-text-base);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-faint);
+  text-align: left;
+  transition:
+    color var(--h-dur-1) var(--h-ease),
+    background var(--h-dur-1) var(--h-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-side-item:hover {
+    color: var(--h-text);
+    background: var(--h-surface-hover);
+  }
+}
+.h-side-item[aria-current='page'] {
+  color: var(--h-text);
+  background: var(--h-surface-active);
+}
+.h-side-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.h-tree-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 12px 12px;
+}
+.h-tree-row {
+  position: relative;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 4px;
+  border-radius: var(--h-radius-sm);
+  font-size: var(--h-text-base);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-faint);
+  cursor: default;
+  isolation: isolate;
+  transition: color var(--h-dur-1) var(--h-ease);
+}
+/* The highlight is drawn 1px in from the top and bottom, so a hovered row
+   next to the open one shows a thin gap instead of one merged block */
+.h-tree-row::before {
+  content: '';
+  position: absolute;
+  inset: 1px 0;
+  z-index: -1;
+  border-radius: inherit;
+  transition: background var(--h-dur-1) var(--h-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-tree-row:hover {
+    color: var(--h-text);
+  }
+  .h-tree-row:hover::before {
+    background: var(--h-surface-hover);
+  }
+}
+.h-tree-row[aria-selected='true'],
+.h-tree-row[aria-current='page'] {
+  color: var(--h-text);
+}
+.h-tree-row[aria-selected='true']::before,
+.h-tree-row[aria-current='page']::before {
+  background: var(--h-surface-active);
+}
+.h-tree-row:focus-visible {
+  outline-offset: -2px;
+}
+/* Dragging a row to move it: the row fades, and the folder it would land in (or the whole tree, for the top of the vault) is marked */
+.h-tree-row.dragging {
+  opacity: 0.5;
+}
+.h-tree-row.drop-target {
+  color: var(--h-text);
+}
+.h-tree-row.drop-target::before {
+  background: var(--h-surface-active);
+  box-shadow: inset 0 0 0 1px var(--h-border-strong);
+}
+.h-tree-wrap.drop-target {
+  outline: 1px solid var(--h-border-strong);
+  outline-offset: -5px;
+  border-radius: var(--h-radius);
+}
+.h-tree-chev {
+  width: 16px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--h-text-faint);
+}
+/* The arrow of a note with pages inside it: fills the chevron slot, so the row lines up with folders */
+.h-icon-btn.sm.h-tree-toggle {
+  width: 16px;
+  height: 16px;
+  color: inherit;
+}
+.h-chevron {
+  transition: transform var(--h-dur-2) var(--h-ease);
+}
+.h-chevron.open {
+  transform: rotate(90deg);
+}
+.h-tree-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--h-text-faint);
+  font-size: var(--h-text-base);
+}
+.h-tree-row[aria-selected='true'] .h-tree-icon,
+.h-tree-row[aria-current='page'] .h-tree-icon {
+  color: var(--h-text-muted);
+}
+.h-tree-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The look is .h-icon-btn.sm.xs. This only reveals it when the row is hovered */
+.h-tree-more {
+  opacity: 0;
+}
+.h-tree-row:hover .h-tree-more,
+.h-tree-more[aria-expanded='true'],
+.h-tree-more:focus-visible {
+  opacity: 1;
+}
+/* Touch screens have no hover: the button stays in sight, so a file's or folder's actions are found without a long press */
+@media (hover: none), (pointer: coarse) {
+  .h-tree-row .h-tree-more.h-icon-btn {
+    opacity: 1;
+    /* Short of the row's hover area by a few pixels, so the two shapes don't meet */
+    width: 40px;
+    height: 36px;
+    margin-right: -8px;
+    color: var(--h-text-faint);
+  }
+}
+.h-rename {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 0 4px;
+  margin-left: -5px;
+  border: 1px solid var(--h-focus);
+  border-radius: var(--h-radius-xs);
+  background: var(--h-bg);
+  outline: none;
+  font-size: var(--h-text-ui);
+}
+.h-tree-empty {
+  padding: 8px 12px;
+  color: var(--h-text-faint);
+  font-size: var(--h-text-ui);
+}
+
+/* One quiet card above the account row: a short guide or an announcement (SidebarCard.tsx) */
+.h-side-card {
+  flex: none;
+  margin: 0 12px 12px;
+  padding: 8px 8px 6px 10px;
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius);
+  background: var(--h-bg);
+}
+.h-side-card-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+}
+.h-side-card-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--h-text-ui);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text);
+  overflow-wrap: anywhere;
+}
+.h-side-card-fold {
+  max-width: 100%;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: -4px;
+  padding: 0 4px;
+  font: inherit;
+  color: inherit;
+}
+.h-side-card-fold > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-side-card-fold svg {
+  flex: none;
+  color: var(--h-text-faint);
+}
+.h-side-card-count {
+  flex: none;
+  font-size: var(--h-text-xs);
+  color: var(--h-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.h-side-card-bar {
+  height: 3px;
+  margin: 4px 2px 6px 0;
+  border-radius: var(--h-radius-xs);
+  background: var(--h-border);
+  overflow: hidden;
+}
+.h-side-card-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--h-text-muted);
+  transition: inline-size var(--h-dur-3) var(--h-ease);
+}
+.h-side-card-steps {
+  margin: 0 0 0 -4px;
+  padding: 0;
+  list-style: none;
+}
+.h-side-card-step {
+  width: 100%;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+.h-side-card-step .h-checkbox {
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+.h-side-card-step[data-done] {
+  color: var(--h-text-faint);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-side-card-step:hover {
+    color: var(--h-text);
+  }
+}
+.h-side-card-body {
+  margin: 2px 0 8px;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+  overflow-wrap: anywhere;
+}
+.h-side-card-action {
+  margin-bottom: 4px;
+}
+/* A short window keeps its room for notes */
+@media (max-height: 520px) {
+  .h-side-card {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-side-card-bar > span {
+    transition: none;
+  }
+}
+
+.h-sidebar-foot {
+  border-top: 1px solid var(--h-border);
+  height: 52px;
+  flex: none;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.h-account-btn {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  color: var(--h-text-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-account-btn:hover {
+    color: var(--h-text);
+  }
+}
+.h-account-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: var(--h-text-xs);
+  font-weight: var(--h-weight-medium);
+  /* A tint of the text, not a surface token, so it stays a step darker than the row's hover fill */
+  background: color-mix(in srgb, var(--h-text) 12%, transparent);
+  color: var(--h-text-muted);
+  overflow: hidden;
+}
+.h-avatar.empty {
+  background: var(--h-surface);
+  color: var(--h-text-faint);
+  border-color: var(--h-border);
+}
+.h-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.h-scrim {
+  display: none;
+}
+
+.h-account-icon {
+  flex: none;
+  color: var(--h-text-faint);
+}

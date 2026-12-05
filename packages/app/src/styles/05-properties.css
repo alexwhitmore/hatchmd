@@ -1,0 +1,323 @@
+/* Properties */
+.h-props {
+  display: grid;
+  /* A long value wraps inside its column, and a long name can't take more than 40% */
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  gap: 2px 16px;
+  overflow-wrap: anywhere;
+  font-size: var(--h-text-ui);
+  margin: 4px 0 28px;
+}
+.h-prop {
+  display: contents;
+}
+.h-prop-key {
+  color: var(--h-text-faint);
+  line-height: 28px;
+}
+.h-prop-val {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  color: var(--h-text);
+  line-height: 28px;
+  min-width: 0;
+}
+.h-prop-empty {
+  color: var(--h-text-faint);
+}
+.h-chip,
+.h-tag-chip {
+  border-radius: 999px;
+  padding: 0 9px;
+  line-height: 22px;
+  font-size: var(--h-text-ui);
+  background: var(--h-surface);
+  border: 1px solid var(--h-border);
+}
+.h-tag-chip {
+  color: var(--h-tag);
+  background: var(--h-tag-bg);
+  border-color: transparent;
+  font-weight: var(--h-weight-medium);
+  /* A tag longer than the row wraps from the left, like text, not centered like a button label */
+  max-width: 100%;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-tag-chip:hover {
+    background: color-mix(in srgb, var(--h-tag-bg) 88%, var(--h-tag));
+  }
+}
+
+.h-editor-host {
+  flex: 1 0 auto;
+  min-height: 160px;
+}
+
+.h-backlinks {
+  margin: 16px 0 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--h-border);
+}
+.h-backlinks h2 {
+  margin: 0 0 10px;
+  font-size: var(--h-text-sm);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-faint);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.h-backlink-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+.h-backlink {
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius);
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  column-gap: 8px;
+  row-gap: 2px;
+  align-items: center;
+  transition:
+    border-color var(--h-dur-1) var(--h-ease),
+    background var(--h-dur-1) var(--h-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-backlink:hover {
+    border-color: var(--h-border-strong);
+    background: var(--h-bg-subtle);
+  }
+}
+.h-backlink-title {
+  font-weight: var(--h-weight-medium);
+  font-size: var(--h-text-base);
+}
+.h-backlink:active {
+  transform: scale(0.99);
+}
+.h-backlink-icon {
+  grid-row: 1;
+  font-size: var(--h-text-md);
+  color: var(--h-text-faint);
+  display: grid;
+  place-items: center;
+}
+.h-backlink-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-backlink-path {
+  grid-column: 2;
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.h-loading,
+.h-error {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: var(--h-text-faint);
+}
+
+/* Editing properties in place: names open a menu, values turn into fields */
+.h-props-wrap {
+  margin: 4px 0 28px;
+}
+.h-props-wrap .h-props {
+  margin: 0;
+}
+.h-props-wrap.empty {
+  margin: -8px 0 12px;
+}
+.h-prop-key .h-prop-name {
+  display: block;
+  max-width: 100%;
+  text-align: left;
+  overflow-wrap: break-word;
+  padding: 0;
+  color: var(--h-text-faint);
+  line-height: 28px;
+  font-size: var(--h-text-ui);
+}
+/* A name is pressed for its menu: it darkens, without a fill that would need room around it */
+.h-prop-key button.h-prop-name[aria-expanded='true'] {
+  background: none;
+  color: var(--h-text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-prop-key button.h-prop-name:hover {
+    background: none;
+    color: var(--h-text);
+  }
+}
+.h-prop-edit {
+  padding: 0 6px;
+  margin-left: -6px;
+  min-height: 28px;
+  line-height: 28px;
+  max-width: 100%;
+  font-size: var(--h-text-ui);
+  color: var(--h-text);
+  overflow-wrap: anywhere;
+}
+.h-prop-edit.empty {
+  color: var(--h-text-faint);
+}
+.h-prop-input.h-input {
+  width: min(100%, 320px);
+  margin-left: -6px;
+}
+.h-prop-checkwrap {
+  display: inline-flex;
+  align-items: center;
+}
+.h-prop-check {
+  margin: 6px 0;
+}
+.h-prop-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+/*
+ * A list item is one pill: its label, then its x inside the pill, in the
+ * flow. The x is always there, quiet until you point at it, so nothing moves
+ * and it never sits on the text.
+ */
+.h-prop-item.removable {
+  border-radius: 999px;
+  background: var(--h-surface);
+  box-shadow: inset 0 0 0 1px var(--h-border);
+}
+.h-prop-item.removable.tag {
+  background: var(--h-tag-bg);
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-prop-item.removable:hover {
+    background: color-mix(in srgb, var(--h-surface) 90%, var(--h-text));
+  }
+  .h-prop-item.removable.tag:hover {
+    background: color-mix(in srgb, var(--h-tag-bg) 88%, var(--h-tag));
+  }
+}
+.h-prop-item.removable > .h-chip,
+.h-prop-item.removable > .h-tag-chip {
+  padding-right: 2px;
+  background: none;
+  border-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-prop-item.removable > .h-tag-chip:hover {
+    padding-right: 2px;
+    background: none;
+    border-color: transparent;
+  }
+}
+.h-prop-remove.h-icon-btn.sm {
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  border-radius: 999px;
+  color: inherit;
+  opacity: 0.45;
+}
+.h-prop-item.tag .h-prop-remove.h-icon-btn.sm {
+  color: var(--h-tag);
+}
+/* The x draws at 16px but takes a press on 24px, the least a target may be (WCAG 2.5.8).
+   Touch screens get 44px from 34-touch.css */
+@media (pointer: fine) {
+  .h-prop-remove.h-icon-btn.sm {
+    position: relative;
+  }
+  .h-prop-remove.h-icon-btn.sm::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+}
+.h-prop-remove.h-icon-btn.sm:focus-visible {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-prop-remove.h-icon-btn.sm:hover {
+    opacity: 1;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+}
+.h-prop-plus.h-icon-btn.sm {
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+}
+.h-prop:hover .h-prop-plus,
+.h-prop-plus:focus-visible {
+  opacity: 1;
+}
+.h-prop-add-item.h-input {
+  width: 140px;
+}
+.h-prop-rename {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: -6px;
+}
+.h-prop-problem {
+  margin: 0;
+  font-size: var(--h-text-sm);
+  color: var(--h-danger);
+}
+/* Add a property waits out of sight, like Add icon and Add cover */
+.h-prop-add {
+  margin: 2px 0 0 -8px;
+  opacity: 0;
+  transition: opacity var(--h-dur-2) var(--h-ease);
+}
+.h-page:hover .h-prop-add,
+.h-peek:hover .h-prop-add,
+.h-prop-add:focus-visible,
+.h-prop-add[aria-expanded='true'] {
+  opacity: 1;
+}
+.h-page:has(.h-editor:focus) .h-prop-add:not(:focus-visible) {
+  opacity: 0;
+}
+.h-prop-new {
+  width: min(400px, calc(100vw - 16px));
+}
+.h-prop-new-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.h-prop-new-form .h-segmented {
+  width: 100%;
+}
+.h-prop-new-form .h-segmented button {
+  flex: 1;
+  padding-inline: 4px;
+}
+@media (pointer: coarse) {
+  .h-prop-add,
+  .h-prop-plus.h-icon-btn.sm {
+    opacity: 1;
+  }
+}

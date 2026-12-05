@@ -1,0 +1,439 @@
+/*
+ * The wiki's own screens: the page tree, page bar, cards and lists. The shell
+ * (sidebar, pages, rows, search results, phone) is @hatch/app/shell.css.
+ */
+@import '@hatch/app/shell.css';
+
+@layer hatch.app {
+  :is(.w-nav, .w-cards, .w-list, .w-hits, .w-collection ul) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .t-sidebar .w-nav {
+    padding: var(--h-space-1) var(--h-space-3);
+  }
+  .w-emoji {
+    font-size: var(--h-text-md);
+    line-height: 1;
+  }
+
+  /* -- the page tree: a fold button, the row, and add on hover ------------- */
+  /* Indented from the left only: a page row ends where Home and Archive end */
+  .t-sidebar .w-collection {
+    padding-inline: var(--h-space-3) 0;
+  }
+  .w-collection ul {
+    padding: 0;
+  }
+  .w-row-wrap {
+    display: flex;
+    align-items: center;
+    border-radius: var(--h-radius-sm);
+  }
+  .w-row-wrap .w-tree-row {
+    flex: 1;
+    min-width: 0;
+    padding-left: 2px;
+  }
+  .w-fold {
+    flex: none;
+    width: 18px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--h-text-faint);
+    cursor: pointer;
+  }
+  span.w-fold {
+    cursor: default;
+  }
+  .w-row-actions {
+    display: flex;
+  }
+  .w-row-actions .h-icon-btn {
+    color: var(--h-text-faint);
+  }
+  /* With a mouse, + shows on hover over the row's end, so a page row is as wide as Home or Archive and its title isn't cut short for a button that isn't there */
+  @media (hover: hover) and (pointer: fine) {
+    .w-row-wrap {
+      position: relative;
+    }
+    .w-row-actions {
+      position: absolute;
+      inset-block: 0;
+      right: 3px;
+      align-items: center;
+      opacity: 0;
+    }
+    .w-row-wrap:hover .w-row-actions,
+    .w-row-actions:focus-within {
+      opacity: 1;
+    }
+    .w-row-wrap:hover .w-tree-row,
+    .w-row-wrap:focus-within .w-tree-row {
+      padding-right: calc(var(--h-control-sm) + 6px);
+    }
+  }
+  /* Where a dragged page would land: inside a row (filled), or between two (a line) */
+  .w-row-wrap[data-drop='inside'] {
+    background: var(--h-surface-active);
+    outline: 1px solid var(--h-border-strong);
+    outline-offset: -1px;
+  }
+  .w-row-wrap[data-drop='before'] {
+    border-top: 2px solid var(--h-accent);
+  }
+  .w-row-wrap[data-drop='after'] {
+    border-bottom: 2px solid var(--h-accent);
+  }
+  .w-tree-empty {
+    padding: var(--h-space-1) 0 var(--h-space-1) 40px;
+  }
+
+  /* -- a page -------------------------------------------------------------- */
+  .w-page-wide {
+    max-width: none;
+  }
+  .w-page-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--h-space-3);
+    margin-bottom: var(--h-space-4);
+  }
+  .w-page-bar .t-crumbs {
+    margin: 0;
+    min-width: 0;
+  }
+  .w-page-bar .t-head-actions {
+    flex: none;
+  }
+  .w-page-icon {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--h-text-xl);
+    transform: scale(1.5);
+    transform-origin: left top;
+    margin-bottom: var(--h-space-5);
+    line-height: 1.1;
+    cursor: pointer;
+  }
+  /* The people editing the page with you, at the start of its actions */
+  .w-live {
+    display: contents;
+  }
+  .w-live .h-live {
+    position: static;
+  }
+  /* A phone's page bar has room for one face: the rest are named in its tip */
+  @media (max-width: 640px) {
+    .w-live .h-live-peer:not(:first-child),
+    .w-live .h-live-state {
+      display: none;
+    }
+  }
+  .w-byline {
+    display: flex;
+    align-items: center;
+    gap: var(--h-space-2);
+    margin: var(--h-space-1) 0 var(--h-space-4);
+  }
+  .w-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 var(--h-space-2);
+    margin-inline: 0 var(--h-space-1);
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-xs);
+    color: var(--h-text-muted);
+    font-size: var(--h-text-xs);
+    font-weight: var(--h-weight-medium);
+  }
+  .w-banner {
+    display: flex;
+    align-items: center;
+    gap: var(--h-space-2);
+    margin: 0 0 var(--h-space-4);
+    padding: var(--h-space-2) var(--h-space-3);
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius);
+    color: var(--h-text-muted);
+    font-size: var(--h-text-sm);
+  }
+  .w-banner > span {
+    flex: 1;
+  }
+  .w-collection-title {
+    display: flex;
+    align-items: center;
+    gap: var(--h-space-2);
+  }
+  .w-collection-title .w-emoji {
+    font-size: 1em;
+  }
+
+  .w-problem {
+    margin: var(--h-space-3) var(--h-space-6) 0;
+  }
+
+  /* -- cards for pinned and starred pages ---------------------------------- */
+  .w-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: var(--h-space-3);
+  }
+  .w-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--h-space-1);
+    min-height: 96px;
+    padding: var(--h-space-3);
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+    transition: border-color var(--h-dur-1) var(--h-ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .w-card:hover {
+      border-color: var(--h-border-strong);
+    }
+  }
+  .w-card:focus-visible {
+    outline: 2px solid var(--h-focus);
+    outline-offset: -2px;
+  }
+  .w-card-icon {
+    font-size: var(--h-text-lg);
+    line-height: 1;
+  }
+  .w-card-title {
+    flex: 1;
+    font-weight: var(--h-weight-medium);
+    overflow-wrap: anywhere;
+  }
+
+  /* -- lists (drafts, archive, trash, templates) ---------------------------- */
+  .w-list-row {
+    display: flex;
+    align-items: center;
+    gap: var(--h-space-2);
+  }
+  .w-list-row > .t-row {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* -- search -------------------------------------------------------------- */
+  .w-search-field {
+    width: 100%;
+  }
+  .w-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--h-space-4);
+    margin: var(--h-space-3) 0 var(--h-space-4);
+  }
+  .w-filter-switch {
+    padding: 0;
+  }
+
+  /* -- where a page goes --------------------------------------------------- */
+  .w-places {
+    max-height: min(60vh, 420px);
+    overflow-y: auto;
+  }
+  .w-place {
+    width: 100%;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .w-place[aria-checked='true'] {
+    color: var(--h-text);
+  }
+  .w-place[aria-checked='true']::before {
+    background: var(--h-surface-active);
+  }
+
+  /* The inbox: new items keep a dot in the accent color, read ones keep its space so rows line up */
+  .w-unread-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .w-unread .w-unread-dot {
+    background: var(--h-accent);
+  }
+  .w-mention-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* -- comments beside the page ------------------------------------------- */
+  .w-page-wrap.has-comments {
+    display: flex;
+    align-items: flex-start;
+  }
+  .w-page-wrap.has-comments > .w-page {
+    flex: 1;
+    min-width: 0;
+  }
+  .w-comments {
+    flex: none;
+    width: 340px;
+    position: sticky;
+    top: 0;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--h-space-4) var(--h-space-4) var(--h-space-8);
+    border-left: 1px solid var(--h-border);
+    background: var(--h-bg);
+  }
+  .w-comments-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--h-space-2);
+  }
+  .w-comments-bar h2 {
+    margin: 0;
+    font-size: var(--h-text-md);
+  }
+  .w-comments .h-comment-form {
+    margin-top: var(--h-space-2);
+  }
+
+  @media (max-width: 1000px) {
+    .w-page-wrap.has-comments {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .w-comments {
+      width: auto;
+      position: static;
+      max-height: none;
+      border-left: 0;
+      border-top: 1px solid var(--h-border);
+    }
+  }
+  @media (max-width: 720px) {
+    .w-page-bar {
+      flex-wrap: wrap;
+    }
+    .w-list-row {
+      flex-wrap: wrap;
+    }
+  }
+  @media (pointer: coarse) {
+    .w-fold {
+      width: 32px;
+      height: var(--h-tap);
+    }
+    .w-row-wrap .w-tree-row {
+      height: var(--h-tap);
+    }
+  }
+
+  /* -- team and sync: sign-in, people, access ------------------------------ */
+  .w-team-section {
+    margin-block: var(--h-space-6);
+  }
+  .w-team-section h2 {
+    font-size: var(--h-text-lg);
+    margin: 0 0 var(--h-space-2);
+  }
+  .w-form {
+    display: grid;
+    gap: var(--h-space-3);
+    max-width: 360px;
+    margin-top: var(--h-space-4);
+  }
+  .w-field {
+    display: grid;
+    gap: var(--h-space-1);
+    font-size: var(--h-text-sm);
+    font-weight: var(--h-weight-medium);
+  }
+  .w-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--h-space-2);
+    margin-top: var(--h-space-3);
+  }
+  .w-people {
+    list-style: none;
+    margin: var(--h-space-3) 0 0;
+    padding: 0;
+  }
+  .w-person {
+    display: flex;
+    align-items: center;
+    gap: var(--h-space-2);
+    min-height: var(--h-tap);
+    padding-block: var(--h-space-2);
+    border-bottom: 1px solid var(--h-border);
+  }
+  .w-person-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .w-invite {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--h-space-2);
+    margin-top: var(--h-space-4);
+  }
+  .w-invite .h-input {
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+  .w-person .h-select,
+  .w-invite .h-select {
+    flex: none;
+    width: 150px;
+  }
+  .w-sync-line {
+    display: flex;
+    align-items: center;
+    gap: var(--h-space-2);
+    margin: 0;
+  }
+  .w-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--h-success);
+  }
+  .w-dot:is([data-state='offline'], [data-state='error'], [data-state='held'], [data-state='locked']) {
+    background: var(--h-text-faint);
+  }
+  .w-held {
+    margin-top: var(--h-space-3);
+  }
+  .w-access .w-people {
+    margin-top: var(--h-space-2);
+  }
+  .w-history-head {
+    margin: var(--h-space-3) var(--h-space-4) var(--h-space-1);
+    font-size: var(--h-text-xs);
+    font-weight: var(--h-weight-medium);
+    color: var(--h-text-muted);
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@hatch/openapi",
+  "version": "0.0.1",
+  "description": "Read an OpenAPI spec (JSON or YAML) and write API reference pages from it: each operation's parameters, body and response fields, auth, code samples in seven languages and example responses, as Markdown.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@hatch/yaml": "workspace:*"
+  },
+  "license": "MIT"
+}

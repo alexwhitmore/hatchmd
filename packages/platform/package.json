@@ -1,0 +1,22 @@
+{
+  "name": "@hatch/platform",
+  "version": "0.0.1",
+  "description": "The thin seam between Hatch and each shell: web, desktop (Electron), mobile (Capacitor).",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./web": "./src/web.ts",
+    "./desktop": "./src/desktop.ts",
+    "./mobile": "./src/mobile.ts",
+    "./snapshots": "./src/snapshots.ts",
+    "./workspace": "./src/workspace.ts"
+  },
+  "dependencies": {
+    "@hatch/ai": "workspace:*",
+    "@hatch/sessions": "workspace:*",
+    "@hatch/url-state": "workspace:*",
+    "@hatch/vault": "workspace:*"
+  },
+  "license": "MIT"
+}

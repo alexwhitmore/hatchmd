@@ -1,0 +1,11 @@
+{
+  "name": "@hatch/search",
+  "version": "0.0.1",
+  "description": "Full-text search for notes: an inverted index with prefix and typo-tolerant title matching, built in memory and updated a note at a time. The app, the AI tools and published sites all rank with it.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "license": "MIT"
+}

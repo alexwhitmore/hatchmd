@@ -1,0 +1,48 @@
+# Dependency updates, once a week, grouped so they come as a few PRs, not dozens.
+# Security fixes come as soon as GitHub knows about them.
+# Every update runs the full Check workflow like any other PR.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    # A new version waits a few days, so a hijacked release is usually caught and pulled
+    # before it reaches us. Security fixes skip the wait.
+    cooldown:
+      default-days: 3
+    groups:
+      # Patch and minor updates together. Majors come one by one, since they can break things
+      minor-and-patch:
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        patterns: ['*']
+  # The Cloudflare setup (infra/, its own lockfile). Alchemy is in beta, so monthly, reviewed with a plan before deploying
+  - package-ecosystem: npm
+    directory: /infra
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    cooldown:
+      default-days: 7
+    groups:
+      infra:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+  # The base images in deploy/Dockerfile, pinned by digest
+  - package-ecosystem: docker
+    directory: /deploy
+    schedule:
+      interval: monthly
+    groups:
+      images:
+        patterns: ['*']

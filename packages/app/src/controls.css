@@ -1,0 +1,21 @@
+/*
+ * The shared controls' styles (buttons, sidebar rows, fields, properties and chips, menus,
+ * dropdowns, the date picker, dialogs)
+ * without the rest of the app, for other apps built on Hatch. Same layers as
+ * app.css, so an app's own unlayered styles win.
+ */
+@layer hatch.vendor, hatch.base, hatch.editor, hatch.plugins, hatch.app;
+@import '@hatch/theme/base.css' layer(hatch.base);
+@import './styles/00-people.css' layer(hatch.app);
+@import './styles/01-buttons.css' layer(hatch.app);
+/* The sidebar's rows, headings and Search, so an app's sidebar looks and behaves like the notes app's */
+@import './styles/02-sidebar.css' layer(hatch.app);
+@import './styles/05-properties.css' layer(hatch.app);
+@import './styles/08-menus.css' layer(hatch.app);
+@import './styles/10-dialogs.css' layer(hatch.app);
+/* Touch: 44px targets and 16px fields (so iOS doesn't zoom), last like in app.css */
+@import './styles/24-git-backup.css' layer(hatch.app);
+@import './styles/28-live.css' layer(hatch.app);
+@import './styles/30-comments.css' layer(hatch.app);
+@import './styles/32-history.css' layer(hatch.app);
+@import './styles/34-touch.css' layer(hatch.app);

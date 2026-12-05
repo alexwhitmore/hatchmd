@@ -1,0 +1,60 @@
+# Hatch on Coolify. In Coolify: New resource, your Git repository, build pack
+# "Docker Compose", Base Directory `/` and Docker Compose Location
+# `/deploy/coolify/docker-compose.yml` (Coolify resolves the paths below from
+# the base directory, so `.` is the repository's root). Then give
+# the two services a domain each in the UI (web: app.example.com, server:
+# api.example.com) and deploy. Coolify's proxy adds HTTPS, so Caddy here only
+# serves the app's files (the web-plain image). Guide: docs/deploy.md, "Coolify".
+services:
+  server:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+      target: server
+    restart: unless-stopped
+    environment:
+      # Coolify fills these from the domains you give each service. The port on the
+      # declaration tells its proxy where to send traffic; the reference has none
+      - SERVICE_URL_SERVER_8787
+      - HATCH_URL=${SERVICE_URL_SERVER}
+      - HATCH_ORIGINS=${SERVICE_URL_WEB}
+      # Made once by Coolify and kept across deploys
+      - HATCH_AUTH_SECRET=${SERVICE_PASSWORD_64_AUTH}
+      # Published sites need a wildcard domain and their own certificates, which
+      # Coolify's proxy doesn't hand out on demand. Off until you set one up (docs/deploy.md)
+      - HATCH_SITES_HOST=${SITES_DOMAIN:-sites.invalid}
+      - HATCH_SIGNUPS=${HATCH_SIGNUPS:-open}
+      - HATCH_MAIL=${HATCH_MAIL:-}
+      - HATCH_MAIL_KEY=${HATCH_MAIL_KEY:-}
+      - HATCH_MAIL_FROM=${HATCH_MAIL_FROM:-}
+      - HATCH_BACKUP_BUCKET=${HATCH_BACKUP_BUCKET:-}
+      - HATCH_BACKUP_ACCOUNT=${HATCH_BACKUP_ACCOUNT:-}
+      - HATCH_BACKUP_KEY_ID=${HATCH_BACKUP_KEY_ID:-}
+      - HATCH_BACKUP_SECRET=${HATCH_BACKUP_SECRET:-}
+      - HATCH_BACKUP_PATH=${HATCH_BACKUP_PATH:-}
+      - HATCH_ERROR_DSN=${HATCH_ERROR_DSN:-}
+    # Time for the last changes to reach the backup bucket on shutdown
+    stop_grace_period: 40s
+    volumes:
+      - hatch-data:/data
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+      target: web-plain
+      args:
+        HATCH_API_URL: ${SERVICE_URL_SERVER}
+        HATCH_ERROR_DSN: ${HATCH_ERROR_DSN:-}
+    restart: unless-stopped
+    environment:
+      - SERVICE_URL_WEB_80
+    depends_on:
+      - server
+    volumes:
+      # Earlier builds' code, so tabs opened before a deploy keep working (deploy/web-start.sh)
+      - hatch-assets:/srv/assets
+
+volumes:
+  hatch-data:
+  hatch-assets:

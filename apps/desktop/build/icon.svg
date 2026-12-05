@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Apple's icon grid: an 824 square centered in 1024 -->
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="#e2562b"/>
+  <path id="egg" d="M512 232c-118 0-214 172-214 324 0 132 92 236 214 236s214-104 214-236c0-152-96-324-214-324z" fill="#fff8f1"/>
+  <path d="M278 548l78 62 78-92 78 92 78-92 78 92 78-62" fill="none" stroke="#e2562b" stroke-width="44" stroke-linejoin="round"/>
+</svg>

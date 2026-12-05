@@ -1,0 +1,9 @@
+{
+  "id": "chat",
+  "name": "Chat",
+  "version": "1.0.0",
+  "description": "Channels of messages, kept as notes. Live when your vault syncs, and the AI chat can read and post.",
+  "author": "Hatch",
+  "icon": "💬",
+  "permissions": ["ui", "vault:write", "live", "agent"]
+}

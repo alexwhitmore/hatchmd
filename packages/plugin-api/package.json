@@ -1,0 +1,14 @@
+{
+  "name": "@hatch/plugin-api",
+  "version": "0.0.1",
+  "description": "The Hatch plugin API. Built-in features use the same API as community plugins.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@hatch/editor": "workspace:*",
+    "@hatch/theme": "workspace:*",
+    "@hatch/vault": "workspace:*"
+  },
+  "license": "MIT"
+}

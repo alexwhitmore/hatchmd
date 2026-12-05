@@ -1,0 +1,294 @@
+{
+  "model": "sonnet",
+  "url": "http://localhost:4390",
+  "task": "Hatch, a notes app, is open in the browser. Do this in it:\n1. Make a new note called \"Porch plan\" in the Projects folder, with a checklist of two items: \"Measure the deck\" and \"Buy screws\".\n2. At the end of the note called Cabin, add this line: See [[Porch plan]]\n3. Switch Hatch to the dark theme.\nSay \"done\" when it is all finished.",
+  "runs": [
+    {
+      "mode": "browser",
+      "run": 1,
+      "ok": true,
+      "check": {
+        "porchPath": "Projects/Porch plan.md",
+        "items": true,
+        "link": true,
+        "dark": true,
+        "ok": true
+      },
+      "toolCalls": 31,
+      "tools": {
+        "mcp__page__browser_snapshot": 8,
+        "mcp__page__browser_click": 10,
+        "mcp__page__browser_find": 4,
+        "mcp__page__browser_type": 4,
+        "mcp__page__browser_press_key": 4,
+        "mcp__page__browser_evaluate": 1
+      },
+      "textRead": 37166,
+      "seconds": 48,
+      "turns": 32,
+      "inputTokens": 456317,
+      "outputTokens": 2372,
+      "costUsd": 0.14735760000000003,
+      "answer": "Done. \"Porch plan\" is now in the Projects folder with the checklist items \"Measure the deck\" and \"Buy screws\". The Cabin note ends with \"See [[Porch plan]]\". The Appearance setting is on Dark.\n\nI chec"
+    },
+    {
+      "mode": "mixed",
+      "run": 1,
+      "ok": true,
+      "check": {
+        "porchPath": "Projects/Porch plan.md",
+        "items": true,
+        "link": true,
+        "dark": true,
+        "ok": true
+      },
+      "toolCalls": 9,
+      "tools": {
+        "mcp__page__browser_snapshot": 1,
+        "mcp__page__browser_click": 1,
+        "mcp__page__browser_evaluate": 1,
+        "mcp__page__webmcp_list_notes": 1,
+        "mcp__page__webmcp_list_commands": 1,
+        "mcp__page__webmcp_create_note": 1,
+        "mcp__page__webmcp_edit_note": 1,
+        "mcp__page__webmcp_run_command": 1,
+        "mcp__page__webmcp_read_note": 1
+      },
+      "textRead": 14234,
+      "seconds": 18.1,
+      "turns": 10,
+      "inputTokens": 126416,
+      "outputTokens": 918,
+      "costUsd": 0.060980900000000005,
+      "answer": "Done. \"Porch plan\" is now in the Projects folder with the two checklist items, \"Measure the deck\" and \"Buy screws\". \"See [[Porch plan]]\" is at the end of Cabin, and Hatch is on the dark theme.\n\nI read"
+    },
+    {
+      "mode": "webmcp",
+      "run": 1,
+      "ok": true,
+      "check": {
+        "porchPath": "Projects/Porch plan.md",
+        "items": true,
+        "link": true,
+        "dark": true,
+        "ok": true
+      },
+      "toolCalls": 6,
+      "tools": {
+        "mcp__page__search_notes": 2,
+        "mcp__page__list_commands": 1,
+        "mcp__page__create_note": 1,
+        "mcp__page__edit_note": 1,
+        "mcp__page__run_command": 1
+      },
+      "textRead": 714,
+      "seconds": 7.9,
+      "turns": 7,
+      "inputTokens": 29069,
+      "outputTokens": 418,
+      "costUsd": 0.014289900000000001,
+      "answer": "done"
+    },
+    {
+      "mode": "browser",
+      "run": 2,
+      "ok": true,
+      "check": {
+        "porchPath": "Projects/Porch plan.md",
+        "items": true,
+        "link": true,
+        "dark": true,
+        "ok": true
+      },
+      "toolCalls": 35,
+      "tools": {
+        "mcp__page__browser_snapshot": 8,
+        "mcp__page__browser_click": 12,
+        "mcp__page__browser_find": 3,
+        "mcp__page__browser_type": 4,
+        "mcp__page__browser_press_key": 4,
+        "mcp__page__browser_evaluate": 3,
+        "mcp__page__browser_take_screenshot": 1
+      },
+      "textRead": 30163,
+      "seconds": 55.8,
+      "turns": 36,
+      "inputTokens": 546530,
+      "outputTokens": 2651,
+      "costUsd": 0.15602910000000003,
+      "answer": "done"
+    },
+    {
+      "mode": "mixed",
+      "run": 2,
+      "ok": true,
+      "check": {
+        "porchPath": "Projects/Porch plan.md",
+        "items": true,
+        "link": true,
+        "dark": true,
+        "ok": true
+      },
+      "toolCalls": 9,
+      "tools": {
+        "mcp__page__browser_snapshot": 1,
+        "mcp__page__browser_click": 2,
+        "mcp__page__webmcp_search_notes": 1,
+        "mcp__page__webmcp_list_commands": 1,
+        "mcp__page__webmcp_create_note": 1,
+        "mcp__page__webmcp_edit_note": 1,
+        "mcp__page__webmcp_run_command": 1,
+        "mcp__page__webmcp_read_note": 1
+      },
+      "textRead": 13932,
+      "seconds": 17.9,
+      "turns": 10,
+      "inputTokens": 125464,
+      "outputTokens": 744,
+      "costUsd": 0.05817069999999999,
+      "answer": "done"
+    },
+    {
+      "mode": "webmcp",
+      "run": 2,
+      "ok": true,
+      "check": {
+        "porchPath": "Projects/Porch plan.md",
+        "items": true,
+        "link": true,
+        "dark": true,
+        "ok": true
+      },
+      "toolCalls": 6,
+      "tools": {
+        "mcp__page__search_notes": 2,
+        "mcp__page__list_commands": 1,
+        "mcp__page__create_note": 1,
+        "mcp__page__edit_note": 1,
+        "mcp__page__run_command": 1
+      },
+      "textRead": 714,
+      "seconds": 7.2,
+      "turns": 7,
+      "inputTokens": 29057,
+      "outputTokens": 418,
+      "costUsd": 0.0142731,
+      "answer": "done"
+    },
+    {
+      "mode": "browser",
+      "run": 3,
+      "ok": true,
+      "check": {
+        "porchPath": "Projects/Porch plan.md",
+        "items": true,
+        "link": true,
+        "dark": true,
+        "ok": true
+      },
+      "toolCalls": 34,
+      "tools": {
+        "mcp__page__browser_snapshot": 8,
+        "mcp__page__browser_click": 10,
+        "mcp__page__browser_find": 2,
+        "mcp__page__browser_type": 6,
+        "mcp__page__browser_press_key": 6,
+        "mcp__page__browser_evaluate": 2
+      },
+      "textRead": 37688,
+      "seconds": 51.3,
+      "turns": 35,
+      "inputTokens": 437966,
+      "outputTokens": 2721,
+      "costUsd": 0.1519454,
+      "answer": "Done. \"Porch plan\" is in the Projects folder with the two checklist items, Cabin ends with a \"See [[Porch plan]]\" link, and Hatch is in dark mode.\n\n- **Porch plan:** the note has unchecked items \"Meas"
+    },
+    {
+      "mode": "mixed",
+      "run": 3,
+      "ok": true,
+      "check": {
+        "porchPath": "Projects/Porch plan.md",
+        "items": true,
+        "link": true,
+        "dark": true,
+        "ok": true
+      },
+      "toolCalls": 9,
+      "tools": {
+        "mcp__page__browser_snapshot": 1,
+        "mcp__page__browser_press_key": 1,
+        "mcp__page__browser_evaluate": 1,
+        "mcp__page__webmcp_list_notes": 1,
+        "mcp__page__webmcp_list_commands": 1,
+        "mcp__page__webmcp_create_note": 1,
+        "mcp__page__webmcp_edit_note": 1,
+        "mcp__page__webmcp_run_command": 1,
+        "mcp__page__webmcp_read_note": 1
+      },
+      "textRead": 13286,
+      "seconds": 18.1,
+      "turns": 10,
+      "inputTokens": 124610,
+      "outputTokens": 891,
+      "costUsd": 0.0585881,
+      "answer": "Done. I made \"Porch plan\" in Projects with the two checklist items, \"Measure the deck\" and \"Buy screws\". I added `See [[Porch plan]]` to the end of Cabin, and I read Cabin back to confirm it's there. "
+    },
+    {
+      "mode": "webmcp",
+      "run": 3,
+      "ok": true,
+      "check": {
+        "porchPath": "Projects/Porch plan.md",
+        "items": true,
+        "link": true,
+        "dark": true,
+        "ok": true
+      },
+      "toolCalls": 5,
+      "tools": {
+        "mcp__page__search_notes": 1,
+        "mcp__page__list_commands": 1,
+        "mcp__page__create_note": 1,
+        "mcp__page__edit_note": 1,
+        "mcp__page__run_command": 1
+      },
+      "textRead": 712,
+      "seconds": 7.5,
+      "turns": 6,
+      "inputTokens": 29027,
+      "outputTokens": 363,
+      "costUsd": 0.013369100000000002,
+      "answer": "done"
+    }
+  ],
+  "summary": [
+    {
+      "mode": "browser",
+      "passed": "3/3",
+      "toolCalls": 34,
+      "textRead": 37166,
+      "seconds": 51.3,
+      "tokens": 458689,
+      "costUsd": 0.1519454
+    },
+    {
+      "mode": "mixed",
+      "passed": "3/3",
+      "toolCalls": 9,
+      "textRead": 13932,
+      "seconds": 18.1,
+      "tokens": 126208,
+      "costUsd": 0.0585881
+    },
+    {
+      "mode": "webmcp",
+      "passed": "3/3",
+      "toolCalls": 6,
+      "textRead": 714,
+      "seconds": 7.5,
+      "tokens": 29475,
+      "costUsd": 0.0142731
+    }
+  ]
+}

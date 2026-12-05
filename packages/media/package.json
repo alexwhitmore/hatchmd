@@ -1,0 +1,11 @@
+{
+  "name": "@hatch/media",
+  "version": "0.0.1",
+  "description": "Image files without a decoder: what kind a file really is, its size from the header, and its location (GPS) taken out before it leaves the device.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "license": "MIT"
+}

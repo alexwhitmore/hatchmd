@@ -1,0 +1,9 @@
+{
+  "name": "@hatch/icons",
+  "version": "0.0.1",
+  "description": "Hatch's icon set as plain data, with a framework-free renderer.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts" },
+  "license": "MIT"
+}

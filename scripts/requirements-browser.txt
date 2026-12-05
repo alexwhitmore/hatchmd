@@ -1,0 +1,3 @@
+# What the browser suites in scripts/ need. scripts/setup-browser-tests.sh installs these into .venv
+playwright==1.65.2
+pillow==13.0.0

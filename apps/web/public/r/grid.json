@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "grid",
+  "title": "Grid",
+  "description": "Hatch's spreadsheet grid: a million-row CSV opens as fast as ten rows, with selection, copy and paste, editing, sort, filter and find, in your shadcn colors.",
+  "dependencies": [
+    "@hatchmd/app"
+  ],
+  "files": [
+    {
+      "path": "src/hatch/grid.tsx",
+      "content": "'use client'\n\nimport '@hatchmd/app/grid.css'\nimport { SheetGrid } from '@hatchmd/app/grid'\nimport { shadcnTokens } from './hatch-theme'\n\n/**\n * Hatch's spreadsheet grid: a CSV drawn a screenful at a time (a million rows\n * open as fast as ten), with selection, copy and paste, editing in place,\n * sort, filter, find, and adding or taking out rows and columns from the\n * right-click menu. `onChange` gets the file's new bytes.\n */\nexport function Grid({ csv, onChange, name = 'Sheet', className = '' }: { csv: string | Uint8Array; onChange?(data: Uint8Array): void; name?: string; className?: string }) {\n  return (\n    <div style={shadcnTokens} className={`flex h-96 flex-col overflow-hidden rounded-xl border bg-background ${className}`}>\n      <SheetGrid data={csv} name={name} onChange={onChange} />\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "components/hatch/grid.tsx"
+    },
+    {
+      "path": "src/hatch/hatch-theme.ts",
+      "content": "import type { CSSProperties } from 'react'\n\n/**\n * Hatch's color tokens, pointed at your shadcn theme. Put it on the element\n * around a Hatch editor or grid, and they take your colors, radius and dark\n * mode: `<div style={shadcnTokens}>`.\n */\nexport const shadcnTokens = {\n  '--h-bg': 'var(--background)',\n  '--h-bg-subtle': 'var(--muted)',\n  '--h-surface': 'var(--background)',\n  '--h-surface-hover': 'var(--accent)',\n  '--h-surface-active': 'var(--accent)',\n  '--h-surface-elevated': 'var(--popover)',\n  '--h-border': 'var(--border)',\n  '--h-border-strong': 'var(--input)',\n  '--h-border-control': 'var(--input)',\n  '--h-text': 'var(--foreground)',\n  '--h-text-muted': 'var(--muted-foreground)',\n  '--h-text-faint': 'var(--muted-foreground)',\n  '--h-accent': 'var(--primary)',\n  '--h-accent-fg': 'var(--primary-foreground)',\n  '--h-accent-text': 'var(--primary)',\n  '--h-accent-soft': 'color-mix(in oklab, var(--primary) 12%, transparent)',\n  '--h-accent-border': 'color-mix(in oklab, var(--primary) 40%, transparent)',\n  '--h-selection': 'color-mix(in oklab, var(--primary) 22%, transparent)',\n  '--h-focus': 'var(--ring)',\n  '--h-link': 'var(--primary)',\n  '--h-code-bg': 'var(--muted)',\n  '--h-danger': 'var(--destructive)',\n  '--h-font-ui': 'inherit',\n} as CSSProperties\n",
+      "type": "registry:component",
+      "target": "components/hatch/hatch-theme.ts"
+    }
+  ],
+  "type": "registry:component"
+}

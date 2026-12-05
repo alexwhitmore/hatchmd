@@ -1,0 +1,410 @@
+# Components
+
+Components are fenced code blocks with a name, like ```` ```chart ````. Hatch shows the result, and Obsidian or GitHub show the plain text, which still reads fine.
+
+![A note with a bar chart, a progress bar and tabs](images/app/components-light.webp#gh-light-mode-only)
+![A note with a bar chart, a progress bar and tabs](images/app/components-dark.webp#gh-dark-mode-only)
+
+## Writing one
+
+- Type `/` and pick one (Chart, Progress bar, Tabs, Steps, Columns, Cards, Button, Table of contents, Post list, Form). You get a working example to edit.
+- Or type ```` ``` ```` at the start of a line. Block names come up as you type.
+- Click a component to edit its source. Click elsewhere to see the result.
+- Suggestions come up as you type keys and values. Press Ctrl+Space on an empty line to see them all. Enter or Tab picks one, Escape closes the list.
+- Problems get a wavy underline, and the reason is listed under the source.
+
+## The blocks
+
+On the docs site each example is the real block. View code shows the Markdown behind it.
+
+### Chart
+
+A `chart` block draws bars, lines or a pie. It uses the Obsidian Charts format, so the same chart works in both apps.
+
+````preview
+```chart
+type: bar
+labels: [Mon, Tue, Wed]
+series:
+  - title: Pages read
+    data: [12, 30, 8]
+```
+````
+
+- `type`: `bar`, `line` or `pie`.
+- `labels`: the names along the bottom.
+- `series`: one `title` and `data` each. A pie chart uses the first series.
+- `title` and `beginAtZero` are optional.
+- Hover a chart to see each value, in the app and on published sites.
+
+#### Charting a collection
+
+A chart can count a collection instead of listing numbers. It redraws as your notes change.
+
+````md
+```chart
+type: bar
+collection: Books.base
+x: status
+y: pages
+aggregate: average
+```
+````
+
+- `collection`: the `.base` file to count.
+- `x`: the property to group by. `y`: the property to add up. Without `y`, it counts notes.
+- `aggregate`: `sum` (the default), `average`, `min`, `max` or `count`.
+- `view`: one of the collection's views. Without `x`, the view's own chart settings are used.
+- On a published site it counts published notes only.
+
+### Progress
+
+A `progress` block shows how far along something is.
+
+````preview
+```progress
+title: Chapters written
+value: 7
+max: 12
+```
+````
+
+- `value`: how much is done. `max`: the total (default 100).
+- `title`: shown above the bar. `label` still works as an older name for it.
+
+### Tabs
+
+A `tabs` block holds content under named tabs. Each `tab: Name` line starts one, and everything under it is Markdown.
+
+````preview
+```tabs
+tab: Mac
+Install with **brew**.
+tab: Linux
+Install with apt.
+```
+````
+
+When every tab holds only a code block, the tabs become one code box with the names along its top. Write the outer fence with four backticks so the inner one doesn't close it.
+
+`````preview
+````tabs
+tab: Mac
+```sh
+brew install git
+```
+tab: Linux
+```sh
+sudo apt install git
+```
+````
+`````
+
+### Steps
+
+A `steps` block numbers the steps of a guide. Each `step: Title` line starts one, and everything under it is Markdown, code included.
+
+````preview
+```steps
+step: Install the app
+Download it and open it.
+
+step: Make your first note
+Press **New note** and start typing.
+```
+````
+
+### Columns
+
+A `columns` block puts content side by side. Each `column:` line starts one, and `column: 2` is twice as wide as a plain one.
+
+````preview
+```columns
+column: 2
+![A note in Hatch](images/app/note-light.webp)
+
+column:
+Every note is a Markdown file in a folder you own.
+```
+````
+
+- Up to 4 columns. On a phone they stack.
+- Two pictures on one line already sit side by side, without this block.
+
+### Preview
+
+A `preview` block shows Markdown or HTML as it looks, with its source under View code. Every example on this page is one.
+
+````md
+```preview
+> [!tip] Previews
+> Readers see this as it looks, and its source under View code.
+```
+````
+
+Everything inside is Markdown. A code block inside needs four backticks on the outer fence.
+
+### Demo
+
+A `demo` block frames a working page from your vault, like a built component example.
+
+````md
+```demo
+src: "[[previews/button/index.html]]"
+height: 240
+```
+````
+
+| Key | What it does |
+| --- | --- |
+| `src` | An HTML page in your vault. Required |
+| `height` | The frame's height in pixels, 80 to 1200. Default 280 |
+| `title` | What screen readers call it. Default Demo |
+
+> [!details]- How demos run
+> - The page and the files beside it (scripts, styles, pictures) are published with the site. Keep only the built example in that folder: a folder with notes in it, or the vault's top, isn't published.
+> - Its scripts run in a sandbox. They can't reach the site, its cookies or the reader's storage.
+> - Build examples as classic scripts. Module scripts need CORS in the sandbox, which only public sites on Hatch hosting send.
+> - The page gets `?theme=dark` when the reader's site is dark.
+> - A menu that opens past the frame's bottom grows the frame while it's open.
+> - In the app, the block shows where the demo goes.
+
+### Files
+
+A `files` block draws folders and files as a tree that opens and closes.
+
+````preview
+```files
+- src/
+  - components/
+    - **button.tsx** # the one you add
+  - app.tsx
+- package.json
+```
+````
+
+- A name ending in `/` is a folder. Items indented under it are inside it.
+- `**name**` marks one to notice. Text after ` # ` is a note beside it.
+
+### Cards
+
+A `cards` block links to the next pages in a grid.
+
+````preview
+```cards
+cols: 2
+items:
+  - title: Quickstart
+    text: Set up in five minutes.
+    link: "[[Quickstart]]"
+  - title: API reference
+    text: Every endpoint.
+    link: https://example.com/api
+```
+````
+
+- `items`: each card has a `title`, and an optional `text` and `link` (a web address, or a `[[note]]` in quotes).
+- `cols`: cards in a row on wide screens, 1 to 4 (default 2). Phones show one.
+- `look`: `list` draws quiet rows instead of boxes, good for a list of projects on a home page.
+
+### Posts
+
+A `posts` block places a blog's or portfolio's list of posts, newest first. Without it, the list goes at the end of the home page.
+
+````md
+```posts
+title: Writing
+limit: 10
+```
+````
+
+- `title`: shown above the list (none by default). `limit`: how many (all by default).
+- On a site that isn't a blog or portfolio it stays a note that says so.
+
+### Button
+
+A `button` block is a link that looks like a button.
+
+````preview
+```button
+text: Read the guide
+link: "[[Quickstart]]"
+style: secondary
+```
+````
+
+- `text`: what it says. `link`: a web address, or a `[[note]]` in quotes.
+- `style`: `primary` (the default) or `secondary`.
+
+### Table of contents
+
+A `toc` block lists the note's headings. `depth` is the deepest level shown (default 3), and `title` replaces "Contents".
+
+### Form
+
+A `form` block collects responses into a folder of notes on your published site.
+
+````md
+```form
+title: Get in touch
+folder: Leads
+fields:
+  - Name*
+  - Email (email)*
+  - Topic (Sales | Support)
+  - Message (long)
+button: Send
+thanks: Thanks. We'll reply within a day.
+```
+````
+
+- `folder`: where responses are saved. `fields`: one field per line.
+- `title`, `button` and `thanks` are optional.
+- `align`: `left` (the default), `center`, `right`, or `full`.
+- In a note the form is a preview: you can type, but nothing is sent. Field types are in [Forms](forms.md).
+
+## Your own components
+
+Make your own components, like a carousel or a pull quote. They sit in the / menu beside the built-in ones, get the same suggestions and checks, and work on published sites.
+
+The quickest way is to ask the chat. Open Settings, then Your components, pick Make one with the chat, and describe it: "Make a carousel for the pictures in Projects/Cabin.assets". The chat writes the file, checks it and shows it to you to accept.
+
+- Each component is one file, `.hatch/components/<name>.yaml`. The file name is the block's name.
+- Change the file and every note using it redraws.
+- Nothing ships pre-made. You make the ones you want.
+
+### What a component file holds
+
+````yaml
+title: Pull quote
+description: A quote that stands out, with who said it.
+icon: ❝
+keywords: quote citation testimonial
+keys:
+  quote:
+    type: text
+    required: true
+    doc: What they said
+  by:
+    type: text
+    doc: Who said it
+example: |
+  quote: Simple things should be simple.
+  by: Alan Kay
+template: |
+  <figure class="quote">
+    <blockquote>{{quote}}</blockquote>
+    {{#if by}}<figcaption>{{by}}</figcaption>{{/if}}
+  </figure>
+style: |
+  .quote { margin: 0; padding: 16px 20px; border-left: 2px solid var(--h-border-strong); }
+  blockquote { margin: 0; font-size: 1.15em; }
+  figcaption { margin-top: 8px; color: var(--h-text-muted); font-size: var(--h-text-sm); }
+````
+
+- `keys` are what a block takes. Types: `text`, `number`, `boolean`, `enum` (with `values`, lowercase so they work as classes), `list`, `link`, `image` and `items` (a list of maps with their own `keys`). A key can be `required` and have a `default` of its own type.
+- `part` (optional): `toc`, `posts` or `pager` makes it a building block a blog or portfolio can use in place of its On this page, post lists or Older and Newer. The site fills its keys, so it may only have the keys that part gives (see [site-templates.md](site-templates.md), Your own blocks).
+- Only these fields are read. A misspelled one (`descripton`, `styles`) is an error that names the field it meant.
+- `template` is HTML with holes: `{{key}}`, `{{#each key}}...{{/each}}` and `{{#if key}}...{{else}}...{{/if}}`.
+- `style` is CSS for the component only. Colors and fonts come from the theme (`var(--h-text)`, `var(--h-surface)` and the rest), so it matches every theme, light and dark.
+- Problems show in Settings with the bad line marked and a Fix with the chat button. A block using a broken component says what's wrong instead of drawing.
+- The chat and the MCP server won't save a component with problems, including design ones like a picture without alt text or bold text above 500.
+
+### What a component can't do
+
+Nothing in a component runs, so one from someone else's vault is as safe as a note.
+
+- No scripts, event handlers, forms, frames, style attributes or `<style>` tags. Only a short list of tags and attributes.
+- Values are always escaped. Links and pictures go through the same checks as the rest of Hatch.
+- CSS is scoped to the component, can't load anything (`url()`, `@import`) and can't use colors outside the theme.
+- A component is clipped to its own box, so it can never cover the app or the page around it.
+- The one behavior is scrolling: a button with `data-hb-scroll="prev"` or `"next"` scrolls the element with `data-hb-track`, like a carousel's arrows.
+
+The chat and the MCP server get the full rules, built from the checker's own lists so they can't drift.
+
+## Editing a component
+
+- Click a component to see its source under it. The source is colored like other code.
+- To close the source, press Escape, use the Done button in its corner, or click anywhere else.
+- Escape puts the caret after the component.
+
+## Code blocks and tables
+
+- Code blocks get a copy button in the top right corner when you hover them, in notes and on sites.
+- Hover a table to get its controls:
+  - The grip above a column inserts, aligns, moves or deletes it.
+  - The grip beside a row inserts, moves or deletes it. The header row stays first.
+  - The + on the right edge adds a column, and the + along the bottom adds a row.
+- A wide table scrolls sideways and keeps its first column in place.
+- Column widths aren't saved, since Markdown tables have no place for them.
+
+Put a file name after the language and it shows above the code, in notes and on sites. `title="app.js"` works too.
+
+````md
+```js app.js
+console.log('hi')
+```
+````
+
+## Formatting and links
+
+- Select text to get a toolbar over it: bold, italic, strikethrough, code, highlight and link.
+- Cmd+K (Ctrl+K) with text selected opens the link field. Paste a web address, or type a note's name to link to that note. The selected words stay as the link's text.
+- With the caret in a link, the toolbar shows where it goes, with Edit, Open and Remove.
+- With nothing selected, Cmd+K still opens search.
+
+## Pasting from Word, Google Docs and spreadsheets
+
+Paste as usual. Hatch keeps the structure and drops the clutter those apps put on the clipboard.
+
+- Bold, italic, strikethrough, links, headings and lists are kept. Colors, fonts and sizes are dropped.
+- Cells from Excel, Google Sheets or Numbers become a table, with the first row as the header.
+- Code blocks keep their line breaks and their language.
+
+> [!details]- Everything the cleanup does
+> - Underline is dropped, and a Google Doc no longer arrives all in bold.
+> - Word lists become real lists, nested and numbered the way they were. Spacer paragraphs and Word's hidden markup are removed.
+> - Merged cells are split. Centered and right-aligned columns stay that way, and spreadsheet numbers stay right-aligned.
+> - A table of more than 50,000 cells comes in as plain lines, so a broken page can't freeze Hatch.
+> - Only web and mail links are kept. Scripts and styles never are.
+> - Copying between Hatch notes keeps everything, but addresses that could run code (`javascript:`, `vbscript:`, `file:`, and `data:` other than a picture) are still removed, since any page can pretend to be Hatch.
+> - When the clipboard holds text and a picture of it (Excel does this), the text wins.
+
+## For agents
+
+Agents get the exact syntax from the Hatch MCP server, so they don't have to guess:
+- `components` returns the rules and every key of every component, with an example each. Pass `names` for just the ones you need.
+- `check_component` checks a block the way the editor does and lists any problems.
+- `make_component` explains how to make a new component, and `save_component` checks one and saves it to `.hatch/components/`. The chat in the app has the same guide, and proposes the file (`propose_component`) for the person to accept.
+
+Both come from the same definitions the editor uses (`packages/blocks/src/defs.ts`), and a test fails if this page misses a component or key.
+
+## Videos, maps and designs
+
+Write a link as an image, the way Obsidian does. Pasting a YouTube link on its own line does this for you:
+
+```md
+![Launch talk](https://www.youtube.com/watch?v=dQw4w9WgXcQ)
+```
+
+- Works for YouTube, Vimeo, Loom, Figma, Google Maps, CodePen and Spotify.
+- In Hatch, nothing loads until you click it, so opening a note never tells those sites you're reading it. YouTube uses its no-cookie player.
+- On a published site the player loads lazily in a sandboxed frame.
+- Any other web page written this way shows as a link card in Hatch.
+
+## On published sites
+
+Every component works on a published site. Tabs, chart tooltips, copy buttons and carousel arrows use a small script served by the site itself.
+
+- Copy buttons work on plain http too, and say "Copied" or "Could not copy".
+
+## In the code
+
+### Adding a block
+
+Blocks live in `packages/blocks`:
+- `defs.ts` lists each block's keys. Suggestions and checks come from those lists.
+- `render.ts` turns a block into HTML for the editor and for sites.
+- The site script is `BLOCKS_JS` in `index.ts`: hand-written text (`TABS_JS` in `render.ts`, `CHARTS_JS`, `COPY_JS` and `SCROLL_JS` in `interact.ts`), not compiled functions, so it runs the same however Hatch was built. Keep it to plain ES2017 using only `document`, `navigator` and `setTimeout`, and change it with `wireCharts` or `wireCopy`.
+- Paste cleanup is `packages/editor/src/pasteClean.ts`. Component errors are framed by `codeFrame.ts`, and the making guide is `componentMakingGuide` in `makeGuide.ts`.
+- `custom.ts` reads the vault's own components (`.hatch/components/`): it checks the template and CSS, and draws them. `makeGuide.ts` holds the guide for making one, with a pull quote as its example. A carousel is kept as a test fixture in `testdata/carousel.yaml`, not shipped. The app loads them in `packages/app/src/ownComponents.ts`.

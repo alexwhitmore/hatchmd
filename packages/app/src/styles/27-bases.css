@@ -1,0 +1,1246 @@
+/* -- bases (.base files) ------------------------------------------------------ */
+.h-base {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 0 0;
+}
+.h-base-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 32px 14px;
+  color: var(--h-text-muted);
+}
+.h-base-head h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--h-text-xl);
+  /* Taller than the text, or the overflow that makes the ellipsis cuts off g, j, p and y */
+  line-height: 28px;
+  font-weight: var(--h-weight-medium);
+  letter-spacing: -0.01em;
+  color: var(--h-text);
+}
+.h-base-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 0 32px 10px;
+  border-bottom: 1px solid var(--h-border);
+}
+.h-base-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  /* Room for the focus ring, which the scroll area would otherwise cut */
+  padding: 6px;
+  margin: -6px;
+}
+.h-base-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--h-radius-sm);
+  font-size: var(--h-text-base);
+  color: var(--h-text-muted);
+  white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-base-tab:hover {
+    background: var(--h-surface-hover);
+    color: var(--h-text);
+  }
+}
+.h-base-tab[aria-selected='true'] {
+  background: var(--h-surface-active);
+  color: var(--h-text);
+}
+.h-base-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.h-base-count {
+  margin-right: 6px;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+/* The look is a ghost Button. Active filters or sorts take the accent */
+.h-base-tool.active {
+  color: var(--h-accent);
+}
+.h-base-broken,
+.h-base-errors {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 10px 24px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--h-warning-border);
+  border-radius: var(--h-radius);
+  background: color-mix(in srgb, var(--h-warning) 8%, var(--h-bg));
+  font-size: var(--h-text-ui);
+  color: var(--h-text);
+}
+.h-base-errors ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.h-base-results {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 32px 48px;
+}
+.h-base-empty {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  padding: 72px 24px;
+  color: var(--h-text-faint);
+}
+.h-base-empty p {
+  margin: 0;
+}
+.h-base-group + .h-base-group {
+  margin-top: 22px;
+}
+.h-base-group h2 {
+  margin: 0 0 8px;
+  font-size: var(--h-text-base);
+  font-weight: var(--h-weight-medium);
+}
+.h-base-gcount,
+.h-base-none {
+  color: var(--h-text-faint);
+  font-weight: var(--h-weight-medium);
+}
+.h-base-more {
+  margin-top: 12px;
+}
+
+/* table */
+.h-base-scroll {
+  overflow-x: auto;
+}
+.h-base-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--h-text-base);
+  font-variant-numeric: tabular-nums;
+}
+.h-base-table th,
+.h-base-table td {
+  padding: 0;
+  border-bottom: 1px solid var(--h-border);
+  text-align: left;
+  vertical-align: top;
+  max-width: 360px;
+}
+.h-base-table tbody th,
+.h-base-table td {
+  padding: 9px 10px;
+  min-width: 96px;
+}
+.h-base-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--h-bg);
+  font-size: var(--h-text-ui);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-faint);
+  white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-base-table tbody tr:hover,
+  .h-base-table tbody tr:hover > .h-pin {
+    background: var(--h-bg-subtle);
+  }
+}
+/* Pinned columns stay in view while the table scrolls sideways (left: set per cell) */
+.h-base-table .h-pin {
+  position: sticky;
+  z-index: 1;
+  background: var(--h-bg);
+}
+.h-base-table thead .h-pin {
+  z-index: 2;
+}
+/* Room for the line below, so nothing shifts when it shows */
+.h-base-table .h-pin-edge,
+.h-base-scroll[data-pin-wide] .h-pin:first-child {
+  border-right: 1px solid transparent;
+}
+.h-base-scroll[data-pin-wide] .h-pin:not(:first-child) {
+  position: static;
+}
+/* While scrolled, a line where the pinned columns end */
+.h-base-scrolled:not([data-pin-wide]) .h-pin-edge,
+.h-base-scrolled[data-pin-wide] .h-pin:first-child {
+  border-right-color: var(--h-border-strong);
+}
+.h-base-th {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 7px 10px;
+  font: inherit;
+  color: inherit;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-base-th:hover {
+    color: var(--h-text);
+  }
+}
+.h-base-rot {
+  flex: none;
+  margin-left: 2px;
+  color: var(--h-text-muted);
+  transform: rotate(90deg);
+}
+.h-base-name {
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text);
+  text-align: left;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-base-name:hover,
+  .h-base-link:hover {
+    color: var(--h-accent);
+    text-decoration: underline;
+  }
+}
+.h-base-link {
+  color: var(--h-accent);
+  text-align: left;
+}
+.h-base-unresolved {
+  color: var(--h-text-muted);
+}
+.h-base-cell-btn {
+  display: block;
+  width: 100%;
+  min-height: 22px;
+  margin: -2px -6px;
+  padding: 2px 6px;
+  border-radius: var(--h-radius-xs);
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-base-cell-btn:hover {
+    background: var(--h-surface-hover);
+  }
+}
+.h-base-cell-input {
+  width: 100%;
+  min-width: 120px;
+  height: 26px;
+  margin: -3px -6px;
+  padding: 0 6px;
+  border: 1px solid var(--h-border-field);
+  border-radius: var(--h-radius-xs);
+  background: var(--h-bg);
+  font: inherit;
+}
+/* The shared checkbox (.h-checkbox), centered on the row's text */
+.h-base-check {
+  vertical-align: -3px;
+}
+.h-base-num {
+  font-variant-numeric: tabular-nums;
+}
+.h-base-err {
+  color: var(--h-danger);
+  font-size: var(--h-text-ui);
+}
+.h-base-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.h-base-chip {
+  padding: 1px 7px;
+  border-radius: var(--h-radius-lg);
+  background: var(--h-surface-hover);
+  font-size: var(--h-text-ui);
+}
+.h-base-bool {
+  color: var(--h-text-muted);
+}
+.h-base-table tfoot td {
+  border-bottom: 0;
+  padding: 4px 6px;
+}
+.h-base-sum {
+  width: 100%;
+  padding: 3px 4px;
+  border-radius: var(--h-radius-xs);
+  font-size: var(--h-text-ui);
+  text-align: left;
+  color: var(--h-text-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-base-sum:hover {
+    background: var(--h-surface-hover);
+  }
+}
+.h-base-sum-kind {
+  color: var(--h-text-faint);
+}
+.h-base-sum-add {
+  opacity: 0;
+  color: var(--h-text-faint);
+}
+.h-base-table:hover .h-base-sum-add,
+.h-base-sum:focus-visible .h-base-sum-add {
+  opacity: 1;
+}
+@media (hover: none), (pointer: coarse) {
+  .h-base-sum-add {
+    opacity: 1;
+  }
+}
+
+/* cards */
+.h-base-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+.h-base-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius-lg);
+  background: var(--h-surface-elevated);
+}
+.h-base-card-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--h-bg-subtle);
+}
+.h-base-card-title {
+  padding: 10px 12px 2px;
+  font-weight: var(--h-weight-medium);
+  text-align: left;
+  color: var(--h-text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-base-card-title:hover {
+    color: var(--h-accent);
+  }
+}
+.h-base-card dl {
+  margin: 4px 0 0;
+  padding: 0 12px 12px;
+  display: grid;
+  gap: 4px;
+  font-size: var(--h-text-ui);
+}
+.h-base-card dl > div {
+  display: grid;
+  grid-template-columns: minmax(70px, 38%) 1fr;
+  gap: 8px;
+}
+.h-base-card dt {
+  color: var(--h-text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-base-card dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* list */
+.h-base-plain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.h-base-plain li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--h-border);
+  font-size: var(--h-text-base);
+}
+.h-base-meta {
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+
+/* popovers and forms */
+.h-base-pop {
+  width: min(420px, calc(100vw - 16px));
+  max-height: min(560px, calc(100dvh - 80px));
+  overflow: auto;
+  padding: 12px 14px 14px;
+}
+.h-base-pop-wide {
+  width: min(480px, calc(100vw - 16px));
+}
+.h-base-filters h2 {
+  margin: 10px 0 6px;
+  font-size: var(--h-text-sm);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-faint);
+}
+.h-base-filters h2:first-child {
+  margin-top: 0;
+}
+/* Fields here are .h-input. In a row they share the width */
+.h-base-pop .h-input,
+.h-base-dialog .h-input {
+  min-width: 0;
+}
+.h-base-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.h-base-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.h-base-list select {
+  flex: 1;
+}
+.h-base-expr {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.h-base-expr input {
+  font-family: var(--h-font-mono);
+  font-size: var(--h-text-ui);
+}
+.h-base-expr-err {
+  font-size: var(--h-text-sm);
+  color: var(--h-danger);
+}
+.h-base-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+.h-base-row select {
+  flex: 1;
+}
+.h-base-add {
+  margin-top: 8px;
+}
+.h-base-hint {
+  margin: 8px 0 0;
+  font-size: var(--h-text-ui);
+  line-height: 1.5;
+  color: var(--h-text-faint);
+}
+.h-base-hint code {
+  font-size: var(--h-text-sm);
+}
+.h-base-id {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--h-font-mono);
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+  align-self: center;
+}
+.h-base-rename {
+  flex: 1;
+  min-width: 0;
+}
+.h-base-search {
+  margin-bottom: 6px;
+}
+.h-base-choices {
+  max-height: 190px;
+  overflow: auto;
+  gap: 0;
+}
+.h-base-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 6px;
+  border-radius: var(--h-radius-sm);
+  font-size: var(--h-text-ui);
+  text-align: left;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-base-choice:hover {
+    background: var(--h-surface-hover);
+  }
+}
+.h-base-choice .h-base-id {
+  margin-left: auto;
+}
+.h-base-formula {
+  align-items: center;
+}
+.h-base-fname {
+  flex: none;
+  min-width: 70px;
+  font-weight: var(--h-weight-medium);
+  font-size: var(--h-text-ui);
+  align-self: center;
+}
+.h-base-formula-new {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin-top: 8px;
+}
+.h-base-formula-new > input {
+  width: 100px;
+}
+.h-base-form {
+  display: grid;
+  gap: 12px;
+}
+.h-base-field {
+  display: grid;
+  gap: 5px;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}
+.h-base-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+.h-base-source {
+  padding: 18px 24px 24px;
+  gap: 10px;
+}
+.h-base-source-title {
+  margin: 0;
+  font-size: var(--h-text-xl);
+  font-weight: var(--h-weight-medium);
+}
+.h-base-source textarea {
+  flex: 1;
+  min-height: 240px;
+  height: auto;
+  padding: 10px 12px;
+  font-family: var(--h-font-mono);
+  font-size: var(--h-text-ui);
+  line-height: 1.55;
+  resize: none;
+  tab-size: 2;
+  /* YAML's indents carry meaning: long lines scroll in the box, never wrap */
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+}
+
+@media (max-width: 640px) {
+  .h-base {
+    padding-top: 16px;
+  }
+  .h-base-head,
+  .h-base-bar {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .h-base-head h1 {
+    font-size: var(--h-text-xl);
+  }
+  .h-base-results {
+    padding: 10px 16px 32px;
+  }
+  .h-base-tool span:not(.h-badge) {
+    display: none;
+  }
+  .h-base-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* review 1 */
+.h-base-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.h-base-tabrow {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.h-base-cell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+}
+/* The look is .h-icon-btn.sm. This only shows it on hover */
+.h-base-edit {
+  margin-left: auto;
+  opacity: 0;
+}
+tr:hover .h-base-edit,
+.h-base-card:hover .h-base-edit,
+.h-base-edit:focus-visible {
+  opacity: 1;
+}
+@media (hover: none), (pointer: coarse) {
+  .h-base-edit {
+    opacity: 1;
+  }
+}
+.h-base-err {
+  display: inline-block;
+  max-width: 280px;
+  white-space: normal;
+}
+
+/* board */
+.h-base-board {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+.h-base-col {
+  flex: 0 0 272px;
+  padding: 8px;
+  border-radius: var(--h-radius-lg);
+  background: var(--h-bg-subtle);
+  /* Invisible on its own background, so the ring a drag adds can fade in */
+  box-shadow: inset 0 0 0 1px var(--h-bg-subtle);
+  transition: box-shadow var(--h-dur-1) var(--h-ease);
+}
+.h-base-col > .h-base-more {
+  width: 100%;
+  margin-top: 8px;
+}
+.h-base-col.over {
+  box-shadow: inset 0 0 0 1.5px var(--h-accent);
+}
+.h-base-col h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 6px 10px;
+  font-size: var(--h-text-base);
+  font-weight: var(--h-weight-medium);
+}
+.h-base-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.h-base-bcard {
+  padding: 8px 10px 10px;
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius);
+  background: var(--h-surface-elevated);
+  cursor: grab;
+  transition: border-color var(--h-dur-1) var(--h-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-base-bcard:hover {
+    border-color: var(--h-border-strong);
+  }
+}
+.h-base-bcard-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+}
+.h-base-bcard .h-base-card-title {
+  padding: 2px 0;
+}
+.h-base-bcard dl {
+  margin: 4px 0 0;
+  display: grid;
+  gap: 3px;
+  font-size: var(--h-text-ui);
+}
+.h-base-bcard dl > div {
+  display: flex;
+  gap: 6px;
+}
+.h-base-bcard dt {
+  color: var(--h-text-faint);
+}
+.h-base-bcard dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* chart */
+.h-base-chart {
+  margin: 0;
+  max-width: 900px;
+}
+.h-base-chart figcaption {
+  margin-bottom: 10px;
+  font-size: var(--h-text-base);
+  font-weight: var(--h-weight-medium);
+}
+.h-base-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.h-base-grid {
+  stroke: var(--h-border);
+  stroke-width: 1;
+}
+.h-base-axis {
+  fill: var(--h-text-faint);
+  font: var(--h-text-xs) var(--h-font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.h-base-chart-bar {
+  fill: var(--h-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-base-chart-bar:hover,
+  .h-base-dot:hover {
+    opacity: 0.8;
+  }
+}
+.h-base-line {
+  fill: none;
+  stroke: var(--h-accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.h-base-dot {
+  fill: var(--h-bg);
+  stroke: var(--h-accent);
+  stroke-width: 2;
+}
+.h-base-hbars {
+  display: grid;
+  gap: 8px;
+}
+.h-base-hbar {
+  display: grid;
+  grid-template-columns: minmax(80px, 28%) 1fr auto;
+  gap: 10px;
+  align-items: center;
+  font-size: var(--h-text-ui);
+}
+.h-base-hbar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--h-text-muted);
+}
+.h-base-hbar-track {
+  height: 14px;
+  border-radius: var(--h-radius-xs);
+  background: var(--h-bg-subtle);
+  overflow: hidden;
+}
+.h-base-hbar-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--h-radius-xs);
+  background: var(--h-accent);
+}
+.h-base-hbar-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--h-text-muted);
+}
+.h-base-new {
+  flex: none;
+  height: 30px;
+  padding: 0 12px 0 9px;
+  gap: 4px;
+}
+.h-base-newrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--h-radius-sm);
+  font-size: var(--h-text-base);
+  color: var(--h-text-faint);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-base-newrow:hover {
+    background: var(--h-surface-hover);
+    color: var(--h-text);
+  }
+}
+.h-base-col .h-base-newrow {
+  margin-top: 6px;
+  height: 32px;
+}
+
+/* A collection inside a note (```base) */
+.h-editor .h-rendered-embed > .h-rendered-out {
+  padding: 0;
+  margin: 0;
+  cursor: default;
+}
+.h-base-embed {
+  display: block;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius-lg);
+  font-size: var(--h-text-base);
+  line-height: 1.45;
+  overflow: hidden;
+}
+.h-base-embed-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 10px;
+  border-bottom: 1px solid var(--h-border);
+}
+.h-base-embed-bar .h-base-tabs {
+  flex: 1;
+}
+.h-base-embed-name {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--h-text-base);
+  font-weight: var(--h-weight-medium);
+}
+.h-base-embed-bar .h-base-count {
+  margin-right: 0;
+}
+.h-base-embed .h-base-results {
+  max-height: 480px;
+  padding: 4px 12px 8px;
+}
+.h-base-embed .h-base-table {
+  margin: 0;
+}
+.h-base-embed .h-base-table th,
+.h-base-embed .h-base-table td {
+  border-left: 0;
+  border-right: 0;
+}
+.h-base-embed-error,
+.h-base-embed-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  color: var(--h-text-muted);
+  font-size: var(--h-text-base);
+}
+.h-base-embed-error {
+  color: var(--h-danger);
+}
+/* The note's own table look doesn't apply to a collection's table */
+.h-editor .h-base-embed table {
+  min-width: 0;
+  font-size: var(--h-text-base);
+  letter-spacing: 0;
+  border-collapse: collapse;
+}
+.h-editor .h-base-embed :is(th, td) {
+  border: 0;
+  border-bottom: 1px solid var(--h-border);
+  border-radius: 0;
+  background: none;
+  font-weight: inherit;
+}
+.h-editor .h-base-embed thead th {
+  background: var(--h-bg);
+  padding: 0;
+}
+.h-editor .h-base-embed tbody th {
+  font-weight: var(--h-weight-medium);
+}
+.h-editor .h-base-embed tfoot td {
+  border-bottom: 0;
+}
+.h-editor .h-rendered-embed.editing > .h-rendered-out {
+  background: none;
+  box-shadow: none;
+}
+.h-editor .h-rendered-embed.editing > pre {
+  margin-inline: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-editor .h-rendered-embed > .h-rendered-out:hover {
+    background: none;
+    box-shadow: none;
+  }
+}
+.h-editor .h-embed-file {
+  display: block;
+  margin: 6px 0;
+  white-space: normal;
+}
+.h-base-embed-open {
+  color: var(--h-text);
+}
+
+/* A note from a collection, open beside it: a sheet on the right that floats over the table */
+.h-peek {
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top));
+  right: calc(8px + env(safe-area-inset-right));
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  /* Over the top bar, under menus and dialogs */
+  z-index: calc(var(--h-z-topbar) + 1);
+  width: min(560px, calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  display: flex;
+  flex-direction: column;
+  background: var(--h-bg);
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius-lg);
+  box-shadow: var(--h-shadow-lg);
+  animation: h-peek-in var(--h-dur-3) var(--h-ease);
+}
+@keyframes h-peek-in {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+}
+.h-peek-head {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  padding: 8px;
+}
+.h-peek-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 40px 40px;
+}
+.h-peek-title {
+  margin: 0 0 16px;
+  font-size: var(--h-text-xl);
+  font-weight: var(--h-weight-medium);
+  line-height: 1.25;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+.h-peek-title:focus-visible {
+  outline: 2px solid var(--h-focus);
+  outline-offset: 2px;
+  border-radius: var(--h-radius-xs);
+}
+.h-peek-body.h-editor {
+  --h-editor-size: 15px;
+}
+.h-peek-body .anchor {
+  display: none;
+}
+.h-peek-body > :first-child {
+  margin-top: 0;
+}
+.h-peek-body a {
+  color: var(--h-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--h-link) 40%, transparent);
+  text-underline-offset: 3px;
+}
+.h-peek-empty {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--h-text-ui);
+  color: var(--h-text-faint);
+}
+@media (max-width: 760px) {
+  .h-peek {
+    inset: 0;
+    width: auto;
+    border: 0;
+    border-radius: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .h-peek-scroll {
+    padding: 8px 16px 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-peek {
+    animation: none;
+  }
+}
+
+/* calendar */
+.h-base-cal {
+  display: grid;
+  gap: 8px;
+}
+.h-base-cal-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.h-base-cal-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--h-text-base);
+  font-weight: var(--h-weight-medium);
+}
+.h-base-cal-week,
+.h-base-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+/* Lines up with the day numbers below it */
+.h-base-cal-week span {
+  padding: 0 8px;
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+}
+/* The lines are the grid's own background showing through a 1px gap, so they
+   meet at every corner whatever a day holds. Two classes beat a note's .h-editor ol padding */
+.h-base-cal .h-base-cal-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius);
+  background: var(--h-border);
+}
+/* Two classes, so a note's list spacing (.h-editor li + li) never reaches a day */
+.h-base-cal .h-base-cal-day {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  min-height: 112px;
+  margin: 0;
+  padding: 4px;
+  background: var(--h-bg);
+}
+.h-base-cal .h-base-cal-day.out {
+  background: var(--h-bg-subtle);
+}
+.h-base-cal-day.over {
+  outline: 1.5px solid var(--h-accent);
+  outline-offset: -1.5px;
+}
+/* The corner days follow the grid's corners, so a drop outline isn't cut there */
+.h-base-cal-day:first-child {
+  border-top-left-radius: var(--h-radius-sm);
+}
+.h-base-cal-day:nth-child(7) {
+  border-top-right-radius: var(--h-radius-sm);
+}
+.h-base-cal-day:nth-last-child(7) {
+  border-bottom-left-radius: var(--h-radius-sm);
+}
+.h-base-cal-day:last-child {
+  border-bottom-right-radius: var(--h-radius-sm);
+}
+.h-base-cal-date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 26px;
+  font-size: var(--h-text-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--h-text-muted);
+}
+.h-base-cal-day.out .h-base-cal-date {
+  color: var(--h-text-faint);
+}
+.h-base-cal-num {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 2px;
+}
+/* Every number sits in the same 22px box, so today's mark doesn't move it */
+.h-base-cal-d {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+/* The number's box already leaves room after the month */
+.h-base-cal-month {
+  margin-right: -3px;
+}
+.h-base-cal-day.today .h-base-cal-month {
+  margin-right: 4px;
+}
+.h-base-cal-day.today .h-base-cal-d {
+  background: var(--h-accent);
+  color: var(--h-accent-fg);
+  font-weight: var(--h-weight-medium);
+}
+.h-base-cal-long {
+  display: none;
+}
+.h-base-cal-add {
+  opacity: 0;
+  transition: opacity var(--h-dur-1) var(--h-ease);
+}
+.h-base-cal-day:hover .h-base-cal-add,
+.h-base-cal-add:focus-visible {
+  opacity: 1;
+}
+.h-base-cal .h-base-cal-day ul,
+.h-base-cal .h-base-cal-undated ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+.h-base-cal :is(.h-base-cal-day, .h-base-cal-undated) li {
+  min-width: 0;
+  margin: 0;
+}
+.h-base-cal-note {
+  display: block;
+  width: 100%;
+  padding: 2px 6px;
+  overflow: hidden;
+  border-radius: var(--h-radius-xs);
+  background: var(--h-surface-hover);
+  color: var(--h-text);
+  font-size: var(--h-text-ui);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: grab;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-base-cal-note:hover {
+    background: var(--h-surface-active);
+  }
+}
+.h-base-cal-more {
+  padding: 0 6px;
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+}
+.h-base-cal-undated h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 6px;
+  font-size: var(--h-text-ui);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text-muted);
+}
+.h-base-cal-undated ul {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 4px;
+}
+@media (hover: none), (pointer: coarse) {
+  .h-base-cal-add {
+    opacity: 1;
+  }
+  .h-base-cal .h-base-hint {
+    display: none;
+  }
+}
+/* On a phone the month reads as a list of the days that have notes */
+@media (max-width: 640px) {
+  .h-base-cal-week {
+    display: none;
+  }
+  .h-base-cal .h-base-cal-grid {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+  .h-base-cal .h-base-cal-day {
+    border-radius: 0;
+  }
+  .h-base-cal .h-base-cal-day {
+    min-height: 0;
+    padding: 6px 0;
+  }
+  .h-base-cal .h-base-cal-day.blank:not(.today),
+  .h-base-cal .h-base-cal-day.out {
+    display: none;
+  }
+  .h-base-cal-long {
+    display: inline;
+  }
+  .h-base-cal-num {
+    display: none;
+  }
+  .h-base-cal-day.today .h-base-cal-date {
+    color: var(--h-accent-text);
+    font-weight: var(--h-weight-medium);
+  }
+  .h-base-cal-note {
+    padding: 6px 8px;
+    font-size: var(--h-text-base);
+  }
+}
+
+/* Holds the results and their note menu, without a box of its own */
+.h-base-results-wrap {
+  display: contents;
+}

@@ -1,0 +1,264 @@
+diff --git a/apps/server/openapi.json b/apps/server/openapi.json
+index 98562b2..7e0df19 100644
+--- a/apps/server/openapi.json
++++ b/apps/server/openapi.json
+@@ -981,6 +981,88 @@
+         ]
+       }
+     },
++    "/api/sites/{id}/suggestions": {
++      "get": {
++        "operationId": "sites.suggestions",
++        "summary": "Ideas visitors suggested on a roadmap site, newest first",
++        "tags": [
++          "Roadmap"
++        ],
++        "parameters": [
++          {
++            "name": "id",
++            "in": "path",
++            "required": true,
++            "schema": {
++              "type": "string"
++            }
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "It worked",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object",
++                  "properties": {
++                    "suggestions": {
++                      "type": "array",
++                      "items": {
++                        "type": "object",
++                        "properties": {
++                          "id": {
++                            "type": "string",
++                            "maxLength": 300
++                          },
++                          "title": {
++                            "type": "string",
++                            "maxLength": 300
++                          },
++                          "details": {
++                            "type": "string",
++                            "maxLength": 100000
++                          },
++                          "createdAt": {
++                            "type": "number"
++                          }
++                        },
++                        "required": [
++                          "id",
++                          "title",
++                          "details",
++                          "createdAt"
++                        ],
++                        "additionalProperties": false
++                      }
++                    }
++                  },
++                  "required": [
++                    "suggestions"
++                  ],
++                  "additionalProperties": false
++                }
++              }
++            }
++          },
++          "4XX": {
++            "description": "Refused, with a message to show the person",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        },
++        "security": [
++          {
++            "session": []
++          }
++        ]
++      }
++    },
+     "/api/sites/{id}/votes": {
+       "get": {
+         "operationId": "sites.votes",
+diff --git a/apps/server/src/features.ts b/apps/server/src/features.ts
+index 7981cba..814359f 100644
+--- a/apps/server/src/features.ts
++++ b/apps/server/src/features.ts
+@@ -294,6 +294,7 @@ export const FEATURES = {
+       rows: { value: 100_000, env: 'HATCH_MAX_VOTES', what: 'Votes kept per site' },
+       perIpPerDay: { value: 5, what: 'Votes per network per item per day' },
+       followers: { value: 20_000, env: 'HATCH_MAX_FOLLOWERS', what: 'People following ideas per site' },
++      suggestions: { value: 5_000, env: 'HATCH_MAX_SUGGESTIONS', what: 'Idea suggestions kept per site' },
+     },
+     migrations: [
+       {
+@@ -311,8 +312,19 @@ export const FEATURES = {
+           `)
+         },
+       },
++      {
++        id: 18,
++        name: 'roadmap suggestions',
++        up(db) {
++          db.exec(`
++            -- Ideas visitors sent in from a roadmap site, for its owner to read
++            create table roadmap_suggestion (id text primary key, site_id text not null references site(id) on delete cascade, title text not null, details text not null, created_at integer not null) strict;
++            create index roadmap_suggestion_site on roadmap_suggestion (site_id, created_at);
++          `)
++        },
++      },
+     ],
+-    sitePaths: [{ match: /^__votes?$/ }, { match: /^__(follow|follow\/confirm|unfollow)$/ }],
++    sitePaths: [{ match: /^__votes?$/ }, { match: /^__suggest$/ }, { match: /^__(follow|follow\/confirm|unfollow)$/ }],
+   },
+   notify: {
+     id: 'notify',
+diff --git a/apps/server/src/suggestions.test.ts b/apps/server/src/suggestions.test.ts
+new file mode 100644
+index 0000000..b99340f
+--- /dev/null
++++ b/apps/server/src/suggestions.test.ts
+@@ -0,0 +1,24 @@
++import { describe, expect, it } from 'vitest'
++import { writeZip } from '../../../packages/import/src/zip.ts'
++import { buildSite, httpSites } from '../../../packages/publish/src/index.ts'
++import { MemoryFileSystem, Vault } from '../../../packages/vault/src/index.ts'
++import { createSitesStore } from './sites.ts'
++import { testApp } from './testing.ts'
++import { createVotesStore } from './votes.ts'
++
++describe('suggesting ideas on a roadmap', () => {
++  it('reaches the owner, trimmed, and needs a title', async () => {
++    const t = await testApp(({ db, blobs }) => ({ sites: createSitesStore(db, blobs), sitesHost: 'sites.test', votes: createVotesStore(db) }))
++    const alex = await t.user('alex@example.com')
++    const sites = httpSites(alex.request, 'http://localhost:8787')
++    const site = await sites.create('acme-rm', 'Acme')
++    const built = await buildSite(await Vault.open(new MemoryFileSystem({ 'R/index.md': '# Roadmap\n', 'R/A.md': '---\nstatus: Planned\n---\n# A\n' })), { title: 'Acme', kind: 'roadmap', folders: ['R'], hosted: 'acme-rm' })
++    await sites.deploy(site.id, writeZip(Object.fromEntries(built.files)))
++    const post = (fields: Record<string, string>) =>
++      t.visit('http://acme-rm.sites.test/__suggest', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json', origin: 'http://acme-rm.sites.test' }, body: new URLSearchParams(fields).toString() })
++    expect((await post({ title: '' })).status).toBe(400)
++    expect((await post({ title: '  Dark\n mode ' })).status).toBe(200)
++    const res = (await (await alex.request(`/api/sites/${site.id}/suggestions`)).json()) as { suggestions: { title: string; details: string }[] }
++    expect(res.suggestions.map((s) => [s.title, s.details])).toEqual([['Dark mode', '']])
++  })
++})
+diff --git a/apps/server/src/votes.ts b/apps/server/src/votes.ts
+index dae3f38..8b89f09 100644
+--- a/apps/server/src/votes.ts
++++ b/apps/server/src/votes.ts
+@@ -27,6 +27,11 @@ const MAX_MERGED = 50
+ const PER_IP_PER_DAY = FEATURES.votes.limits.perIpPerDay.value
+ /** Most vote rows one site keeps */
+ const MAX_ROWS = limit(FEATURES.votes.limits.rows)
++/** Most suggestions one site keeps */
++const MAX_SUGGESTIONS = limit(FEATURES.votes.limits.suggestions)
++/** Longest title and details a suggestion keeps */
++const MAX_TITLE = 200
++const MAX_DETAILS = 5000
+ 
+ export function createVotesStore(db: Database.Database) {
+   migrateApp(db)
+@@ -39,6 +44,9 @@ export function createVotesStore(db: Database.Database) {
+     items: db.prepare(`select distinct item from vote where site_id = ?`),
+     drop: db.prepare(`delete from vote where site_id = ? and item = ?`),
+     counts: db.prepare(`select item, count(*) as n from vote where site_id = ? group by item`),
++    suggest: db.prepare(`insert into roadmap_suggestion (id, site_id, title, details, created_at) values (?, ?, ?, ?, ?)`),
++    suggestions: db.prepare(`select id, title, details, created_at as createdAt from roadmap_suggestion where site_id = ? order by created_at desc, rowid desc limit 1000`),
++    suggestionRows: db.prepare(`select count(*) as n from roadmap_suggestion where site_id = ?`),
+   }
+   // One statement per size of merge, kept: a roadmap uses a handful of sizes
+   const distinct = new Map<number, Database.Statement>()
+@@ -62,6 +70,13 @@ export function createVotesStore(db: Database.Database) {
+       for (const { item } of q.items.all(siteId) as { item: string }[]) if (!keep.has(item)) q.drop.run(siteId, item)
+     },
+     remove: (siteId: string, item: string, voter: string) => void q.remove.run(siteId, item, voter),
++    /** An idea a visitor sent in. False when the site already keeps as many as it may */
++    suggest(siteId: string, title: string, details: string) {
++      if ((q.suggestionRows.get(siteId) as { n: number }).n >= MAX_SUGGESTIONS) return false
++      q.suggest.run(randomBytes(12).toString('base64url'), siteId, title, details, clock.now())
++      return true
++    },
++    suggestions: (siteId: string) => q.suggestions.all(siteId) as { id: string; title: string; details: string; createdAt: number }[],
+     /** Votes for an item and the items merged into it, one per voter */
+     count: (siteId: string, item: string, merged: string[] = []) => countOf(siteId, [item, ...merged]),
+     counts,
+@@ -113,7 +128,7 @@ function readItems(file: Buffer | null): Roadmap | null {
+ /** Every key whose votes still count: the items, and the items merged into them */
+ const kept = (r: Roadmap) => new Set([...r.keys, ...[...r.merged.values()].flat()])
+ 
+-const limits = { ip: rateLimit(60, 60 * 60_000) }
++const limits = { ip: rateLimit(60, 60 * 60_000), suggest: rateLimit(5, 60 * 60_000) }
+ 
+ interface VotesContext {
+   store: VotesStore
+@@ -132,7 +147,7 @@ async function handleVotes(c: Context, n: VotesContext, site: { id: string }, re
+     // Sandboxed pages fetch this from an opaque origin
+     return c.json(out, 200, { 'cache-control': 'no-store', ...(n.sandboxed ? { 'access-control-allow-origin': '*' } : {}) })
+   }
+-  if (rest !== '__vote' || c.req.method !== 'POST') return null
++  if ((rest !== '__vote' && rest !== '__suggest') || c.req.method !== 'POST') return null
+   // Pages on shared hosting have no origin of their own to keep a voter cookie on, so voting needs a sites domain
+   if (n.sandboxed) return null
+   const wantsJson = (c.req.header('accept') ?? '').includes('application/json')
+@@ -146,6 +161,7 @@ async function handleVotes(c: Context, n: VotesContext, site: { id: string }, re
+   }
+   if (fetchSite ? fetchSite !== 'same-origin' : originHost !== null && originHost !== c.req.header('host')) return c.json({ message: 'Vote from the site' }, 403)
+   const ip = clientIp(c)
++  if (rest === '__suggest') return suggest(c, n, site, ip, wantsJson, base)
+   if (!limits.ip(ip)) return c.json({ message: 'Too many votes. Try again later.' }, 429)
+   const body = await c.req.parseBody().catch((): Record<string, unknown> => ({}))
+   const item = text(body.item)
+@@ -167,6 +183,17 @@ async function handleVotes(c: Context, n: VotesContext, site: { id: string }, re
+   return c.json({ count }, 200, { 'cache-control': 'no-store' })
+ }
+ 
++/** POST <site>/__suggest: an idea from a visitor, after the same-site check */
++async function suggest(c: Context, n: VotesContext, site: { id: string }, ip: string, wantsJson: boolean, base: string): Promise<Response> {
++  if (!limits.suggest(ip)) return c.json({ message: 'Too many suggestions. Try again later.' }, 429)
++  const body = await c.req.parseBody().catch((): Record<string, unknown> => ({}))
++  const title = text(body.title).replace(/\s+/g, ' ').trim().slice(0, MAX_TITLE)
++  if (!title) return c.json({ message: 'Give your idea a title' }, 400)
++  if (!n.store.suggest(site.id, title, text(body.details).trim().slice(0, MAX_DETAILS))) return c.json({ message: 'This roadmap can’t take more suggestions' }, 429)
++  if (!wantsJson) return c.redirect(base)
++  return c.json({ ok: true }, 200, { 'cache-control': 'no-store' })
++}
++
+ /** A queued batch of status emails (see queue.ts) */
+ interface StatusJob {
+   siteId: SiteId
+@@ -223,6 +250,7 @@ export function votesModule(store: VotesStore): SiteModule {
+       queue = q
+       q.handle<StatusJob>('roadmap.status', (job) => sendStatus(host, store.followers, job))
+       // The owner's app copies these into each note, so a merged item's votes land on the item it went into
++      api(app, contract.suggestions, (_c, { site: s }) => ({ suggestions: store.suggestions(s.id) }))
+       api(app, contract.votes, async (_c, { site: s }) => {
+         const roadmap = readItems((await host.sites.file(s.id, 'roadmap.json'))?.data ?? null)
+         return { votes: roadmap ? store.tally(s.id, roadmap) : store.counts(s.id) }
+diff --git a/packages/api/src/routes.ts b/packages/api/src/routes.ts
+index c3bdbc6..7cf9eca 100644
+--- a/packages/api/src/routes.ts
++++ b/packages/api/src/routes.ts
+@@ -337,6 +337,11 @@ export const routes = {
+     query: { days: s.optional(s.integer('7, 30 or 90. 30 when left out')) },
+     out: SiteStats,
+   }),
++  suggestions: route('sites.suggestions', 'get', '/api/sites/:id/suggestions', {
++    tag: 'Roadmap',
++    summary: 'Ideas visitors suggested on a roadmap site, newest first',
++    out: s.object({ suggestions: s.array(s.object({ id: s.line(), title: s.line(), details: s.text(), createdAt: s.number() })) }),
++  }),
+   votes: route('sites.votes', 'get', '/api/sites/:id/votes', { tag: 'Roadmap', summary: 'Votes for each roadmap item', out: s.object({ votes: s.record(s.number()) }) }),
+ 
+   domain: route('domains.get', 'get', '/api/sites/:id/domain', {

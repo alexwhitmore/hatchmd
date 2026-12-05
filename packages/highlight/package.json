@@ -1,0 +1,9 @@
+{
+  "name": "@hatch/highlight",
+  "version": "0.0.1",
+  "description": "A small syntax highlighter for code blocks: tokens for common languages, colored by theme tokens.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts" },
+  "license": "MIT"
+}

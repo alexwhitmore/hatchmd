@@ -1,0 +1,18 @@
+{
+  "name": "@hatch/text",
+  "version": "0.0.1",
+  "description": "Hatch's text engine: Markdown to HTML, email and plain text, HTML sanitizing, and diffs between versions. One home for every place that turns notes into something else.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@hatch/blocks": "workspace:*",
+    "@hatch/highlight": "workspace:*",
+    "@hatch/import": "workspace:*",
+    "@hatch/markdown": "workspace:*",
+    "@hatch/toc": "workspace:*"
+  },
+  "license": "MIT"
+}

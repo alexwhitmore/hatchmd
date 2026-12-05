@@ -1,0 +1,17 @@
+{
+  "name": "hatch-agent-memory-vercel",
+  "private": true,
+  "type": "module",
+  "description": "An AI SDK agent whose memory is a Hatch vault in Vercel Blob",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "@hatchmd/ai-sdk": "^0.1.0",
+    "@vercel/blob": "^2.9.0",
+    "ai": "^7.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}

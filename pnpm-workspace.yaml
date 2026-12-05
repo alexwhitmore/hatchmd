@@ -1,0 +1,12 @@
+packages:
+  - packages/*
+  - apps/*
+
+onlyBuiltDependencies:
+  - electron
+  - esbuild
+  - better-sqlite3
+
+# A version has to be a day old before pnpm will install it, so a hijacked
+# release is usually pulled before it reaches us (minutes)
+minimumReleaseAge: 1440

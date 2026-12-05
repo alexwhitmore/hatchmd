@@ -1,0 +1,320 @@
+/* -- sync ------------------------------------------------------------------- */
+.h-sync {
+  display: grid;
+  gap: var(--h-space-3);
+  padding: var(--h-space-4) 0;
+  border-top: 1px solid var(--h-border);
+  margin-top: var(--h-space-2);
+}
+.h-sync-title {
+  margin: 0;
+  font-size: var(--h-text-base);
+  font-weight: var(--h-weight-medium);
+  color: var(--h-text);
+}
+.h-sync > .h-btn {
+  justify-self: start;
+}
+.h-sync-choices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--h-space-2);
+}
+.h-sync-choice {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--h-space-3);
+  padding: var(--h-space-3);
+  text-align: left;
+  font: inherit;
+  color: var(--h-text);
+  background: var(--h-surface);
+  border: 1px solid var(--h-border-control);
+  border-radius: var(--h-radius);
+  cursor: pointer;
+  transition:
+    border-color var(--h-dur-1) var(--h-ease),
+    background var(--h-dur-1) var(--h-ease);
+}
+.h-sync-choice svg {
+  margin-top: 2px;
+  color: var(--h-text-muted);
+  flex: none;
+}
+.h-sync-choice > span {
+  display: grid;
+  gap: 2px;
+}
+.h-sync-choice strong {
+  font-weight: var(--h-weight-medium);
+  font-size: var(--h-text-ui);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-sync-choice:hover:not(:disabled) {
+    border-color: var(--h-accent-border);
+    background: var(--h-surface-hover);
+  }
+}
+.h-sync-choice:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.h-sync-meta {
+  font-size: var(--h-text-sm);
+  color: var(--h-text-muted);
+}
+.h-sync-people-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius);
+}
+.h-sync-person {
+  display: flex;
+  align-items: center;
+  gap: var(--h-space-3);
+  padding: var(--h-space-2) var(--h-space-3);
+  min-height: 44px;
+}
+.h-sync-person + .h-sync-person {
+  border-top: 1px solid var(--h-border);
+}
+.h-sync-person > svg {
+  color: var(--h-text-muted);
+  flex: none;
+}
+.h-sync-person-text {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.h-sync-person-text strong {
+  font-weight: var(--h-weight-medium);
+  font-size: var(--h-text-ui);
+  overflow-wrap: anywhere;
+}
+.h-sync-person .h-row-actions {
+  flex-wrap: nowrap;
+}
+.h-sync-activity,
+.h-sync-rules {
+  display: grid;
+  gap: var(--h-space-2);
+  margin-top: var(--h-space-3);
+}
+.h-sync-subtitle {
+  margin: 0;
+  font-size: var(--h-text-ui);
+  font-weight: var(--h-weight-medium);
+}
+.h-sync-event {
+  font-size: var(--h-text-ui);
+  overflow-wrap: anywhere;
+}
+.h-sync-confirm {
+  display: grid;
+  gap: var(--h-space-2);
+  justify-items: start;
+}
+.h-sync-invite {
+  display: flex;
+  align-items: center;
+  gap: var(--h-space-2);
+}
+.h-sync-invite .h-input {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .h-sync-person {
+    flex-wrap: wrap;
+  }
+  .h-sync-person-text {
+    flex-basis: calc(100% - 16px - var(--h-space-3));
+  }
+  .h-sync-person > .h-btn,
+  .h-sync-person .h-row-actions {
+    margin-left: calc(16px + var(--h-space-3));
+  }
+}
+.h-row-actions {
+  display: flex;
+  gap: var(--h-space-2);
+  flex-wrap: wrap;
+}
+/* A notice in the app's own screens (not a callout in a note, .h-callout): neutral by default, .warning when something needs attention */
+.h-notice {
+  display: grid;
+  gap: var(--h-space-3);
+  padding: var(--h-space-3) var(--h-space-4);
+  border-radius: var(--h-radius);
+  background: var(--h-bg-subtle);
+  border: 1px solid var(--h-border);
+  color: var(--h-text);
+  font-size: var(--h-text-ui);
+}
+.h-notice.warning {
+  background: var(--h-warning-bg);
+  border-color: var(--h-warning-border);
+}
+.h-notice p {
+  margin: 0;
+}
+.h-status-dot.syncing {
+  background: var(--h-accent);
+  animation: h-pulse 1.2s var(--h-ease) infinite;
+}
+.h-status-dot.warn {
+  background: var(--h-warning);
+}
+@keyframes h-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.h-status-dot.off {
+  background: var(--h-text-decorative);
+}
+.h-account-sync {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--h-text-xs);
+  color: var(--h-text-faint);
+  flex: none;
+  padding-right: 2px;
+}
+.h-plugin-review {
+  margin: 6px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--h-text-sm);
+  color: var(--h-text-muted);
+}
+.h-plugin-review svg {
+  color: var(--h-warning);
+  flex: none;
+}
+.h-toast-stack {
+  display: contents;
+}
+.h-toast {
+  pointer-events: auto;
+  max-width: min(520px, calc(100vw - 32px));
+}
+.h-toast.warning {
+  background: var(--h-surface-elevated);
+  color: var(--h-text);
+  border: 1px solid var(--h-warning-border);
+}
+.h-toast.warning svg {
+  color: var(--h-warning);
+  flex: none;
+}
+.h-toast-close {
+  width: 22px;
+  height: 22px;
+  margin: -4px -8px -4px 2px;
+  color: inherit;
+  opacity: 0.75;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-toast-close:hover {
+    opacity: 1;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+}
+.h-rightpanel-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+/* Workspaces (settings/Workspace.tsx) and vault people (VaultPeople.tsx): the role picker beside an invite, and a domain's TXT record */
+.h-sync-invite .h-input.h-workspace-role,
+.h-sync-person .h-input.h-workspace-role {
+  flex: none;
+  width: auto;
+}
+.h-workspace-record {
+  font-family: var(--h-font-mono);
+  font-size: var(--h-text-sm);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+@media (max-width: 480px) {
+  .h-workspace .h-sync-invite,
+  .h-sync-people .h-sync-invite {
+    flex-wrap: wrap;
+  }
+  .h-workspace .h-sync-invite .h-input:not(.h-workspace-role),
+  .h-sync-people .h-sync-invite .h-input:not(.h-workspace-role) {
+    flex-basis: 100%;
+  }
+}
+/* Single sign-on (settings/SingleSignOn.tsx): the addresses to copy into the identity provider, and its form */
+.h-sso-setup {
+  display: grid;
+  gap: var(--h-space-2);
+  margin: 0;
+}
+.h-sso-setup-row dt {
+  font-size: var(--h-text-sm);
+  color: var(--h-text-muted);
+}
+.h-sso-setup-row dd {
+  display: flex;
+  align-items: center;
+  gap: var(--h-space-2);
+  margin: 0;
+}
+.h-sso-setup-row code {
+  flex: 1;
+  min-width: 0;
+}
+.h-sso-form > .h-segmented,
+.h-sso-form > .h-sso-setup {
+  margin-bottom: 14px;
+}
+.h-sso-start {
+  display: grid;
+  gap: var(--h-space-3);
+  justify-items: start;
+}
+.h-sso-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--h-space-2);
+}
+.h-input.h-sso-cert {
+  height: auto;
+  min-height: calc(var(--h-field) * 3);
+  padding-block: var(--h-space-2);
+  font-family: var(--h-font-mono);
+  font-size: var(--h-text-sm);
+  resize: vertical;
+}
+/* Workspace activity (settings/WorkspaceActivity.tsx): the filter row above the list, and how long it's kept */
+.h-activity-filter,
+.h-activity-keep {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--h-space-2);
+}
+.h-activity-filter .h-input,
+.h-activity-keep .h-input {
+  flex: 1 1 10rem;
+  min-width: 0;
+  width: auto;
+}
+.h-activity-keep .h-input {
+  flex: none;
+}
