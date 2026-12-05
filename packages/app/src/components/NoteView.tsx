@@ -14,6 +14,7 @@ import { NoteSync } from '../noteSync.ts'
 import { embedFor, fileEmbedFor } from '../embeds.tsx'
 import { useAutosize, useDraft } from '../hooks.ts'
 import { collectionChartFor } from '../collectionCharts.ts'
+import { pageTreeFor } from '../pageTrees.ts'
 import { askAi } from '../ai/askAi.ts'
 import { openSendTo } from '../ai/sendTo.ts'
 import { createLinkedNote, linkCandidates, linkHeadings } from '../linkCandidates.ts'
@@ -154,6 +155,7 @@ export function NoteView() {
       },
       embedBlock: embedFor(store, () => sync.path),
       embedFile: fileEmbedFor(store, () => sync.path),
+      pageTree: pageTreeFor(store, () => sync.path),
       collectionChart: collectionChartFor(
         store,
         () => sync.path,

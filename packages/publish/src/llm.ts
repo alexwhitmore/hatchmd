@@ -1,4 +1,4 @@
-import { blockDef } from '@hatch/blocks'
+import { blockDef, type PageNode, parseBlock } from '@hatch/blocks'
 import { mapOutsideCode } from '@hatch/vault'
 import type { DocsNav } from './docs.ts'
 import { llmsTxt } from './seo.ts'
@@ -13,6 +13,10 @@ import type { Page } from './templates.ts'
  */
 
 export interface MdLinks {
+  /** What a ```pages block lists, with links from the site's root. Without it, the block stays as written */
+  pages?(folder: string, depth: number): PageNode[] | string
+  /** A site address (from the root) as the Markdown links it */
+  at?(path: string): string
   /** A [[note]] or relative link: its address, or null when it isn't published */
   page(target: string): string | null
   /** A picture or file: its address, or null */
@@ -84,6 +88,8 @@ export function pageMarkdown(source: string, page: { title: string; lead?: strin
   // The same front matter the page leaves out, whatever the line endings
   let body = source.replace(/\r\n?/g, '\n').replace(/^---[ \t]*\n(?:[\s\S]*?\n)?---[ \t]*(?:\n|$)/, '')
   body = dropPrivateBlocks(body)
+  // A page tree becomes the list of links it shows
+  if (links.pages) body = body.replace(/^```pages[ \t]*\n([\s\S]*?)^```[ \t]*$/gm, (all, src: string) => treeMarkdown(src, links) ?? all)
   // HTML comments never show on the page, so they stay out of its Markdown too (code keeps them)
   body = body
     .split(/(^```[\s\S]*?^```|`[^`\n]*`)/m)
@@ -153,4 +159,16 @@ export function docsMarkdown(
     return { label: g.label, pages: g.pages, full: at }
   })
   put('llms.txt', llmsTxt(site, all, (p) => (p.deck ? p.url : mdPath(p.url)), { groups, full: 'llms-full.txt' }))
+}
+
+/** A ```pages block as the Markdown list it shows, or null when it can't be read */
+function treeMarkdown(src: string, links: MdLinks): string | null {
+  const d = parseBlock('pages', src).data
+  const depth = typeof d.depth === 'number' ? Math.min(6, Math.max(1, Math.floor(d.depth))) : 2
+  const got = links.pages!(typeof d.folder === 'string' ? d.folder : '', depth)
+  if (typeof got === 'string') return null
+  const at = links.at ?? ((x: string) => x)
+  const lines = (ns: PageNode[], indent: string): string[] =>
+    ns.flatMap((n) => [`${indent}- ${n.link ? `[${n.title.replace(/[[\]]/g, '\\$&')}](${at(n.link === './' ? '' : n.link)})` : n.title}${d.descriptions !== false && n.description ? `: ${n.description}` : ''}`, ...lines(n.children, `${indent}  `)])
+  return lines(got, '').join('\n')
 }

@@ -96,6 +96,12 @@ function linkUrl: (raw: string, ctx: Pick<blocks/render:RenderContext, "link">) 
 const MAX_COLUMNS: 4
 const MAX_COMPONENTS: 50
 function onCustomBlocks: (fn: () => void) => () => void
+interface PageNode
+  title: string
+  link: string | null
+  description?: string | undefined
+  children: blocks/pageTree:PageNode[]
+function pageTree: (notes: blocks/pageTree:TreeNote[], folder: string, depth: number, self?: string) => blocks/pageTree:PageNode[]
 function parseBlock: (name: string, src: string) => blocks/check:Parsed
 function parseChapters: (text: string) => blocks/videoText:Chapter[]
 interface Parsed
@@ -128,6 +134,7 @@ interface RenderContext
   asset?: ((src: string) => string | null) | undefined
   frame?: ((src: string) => string | null) | undefined
   now?: Date | undefined
+  pages?: ((folder: string, depth: number) => blocks/pageTree:PageNode[] | string) | undefined
   collection?: ((target: string, o: { view: string | null; x: string | null; y: string | null; aggregate: string | null; }) => { labels: string[]; series: { title: string; data: number[]; }[]; } | string) | undefined
 function safeComponentUrl: (u: string, kind: "href" | "src") => boolean
 function scopeCss: (name: string, css: string) => string
@@ -153,6 +160,13 @@ const TEMPLATE_ATTRS: ReadonlySet<string>
 const TEMPLATE_TAGS: ReadonlySet<string>
 const THEME_TOKENS: readonly string[]
 function topKeyLines: (lines: string[]) => Map<string, number>
+function treeFolder: (target: string, from: string, folders: readonly string[]) => string | null
+interface TreeNote
+  path: string
+  title: string
+  link: string | null
+  description?: string | undefined
+  order?: number | undefined
 const VIDEO_CSS: string
 const VIDEO_FILE: RegExp
 const VIDEO_JS: string

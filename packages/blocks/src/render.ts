@@ -3,6 +3,7 @@ import type { YamlMap, YamlValue } from '@hatch/yaml'
 import { columnShare, MAX_COLUMNS, parseBlock, type Tab } from './check.ts'
 import { customPart, drawCustom } from './custom.ts'
 import { type BlockDef, blockDef, formAlign } from './defs.ts'
+import type { PageNode } from './pageTree.ts'
 
 /** What `renderBlock` needs from the host, so the same code draws in the editor and on published sites. */
 export interface RenderContext {
@@ -27,6 +28,8 @@ export interface RenderContext {
   frame?(src: string): string | null
   /** Today, for the parts of a date in a custom component. Defaults to now */
   now?: Date
+  /** The notes a page tree lists: `folder` as written in the block (empty for the note's own folder). A string is a problem to show. Without it, the tree says where it shows */
+  pages?(folder: string, depth: number): PageNode[] | string
   /** Numbers from a collection, for a chart. A string is a problem to show instead */
   collection?(target: string, o: { view: string | null; x: string | null; y: string | null; aggregate: string | null }): { labels: string[]; series: { title: string; data: number[] }[] } | string
 }
@@ -69,6 +72,8 @@ function draw(name: string, title: string, src: string, ctx: RenderContext): str
       return toc(d, ctx)
     case 'posts':
       return postsSlot(d)
+    case 'pages':
+      return pagesTree(d, ctx)
     case 'tabs':
       return tabs(p.tabs, ctx)
     case 'steps':
@@ -239,6 +244,32 @@ function toc(d: YamlMap, ctx: RenderContext): string {
   if (!hs.length) return `<nav class="hb-toc" aria-label="${esc(title)}"><p class="hb-toc-title">${esc(title)}</p><p class="hb-empty">No headings yet</p></nav>`
   const top = Math.min(...hs.map((h) => h.level))
   return `<nav class="hb-toc" aria-label="${esc(title)}"><p class="hb-toc-title">${esc(title)}</p><ul>${hs.map((h) => `<li style="--hb-indent:${h.level - top}"><a href="#${esc(h.id)}">${esc(h.text)}</a></li>`).join('')}</ul></nav>`
+}
+
+function pagesTree(d: YamlMap, ctx: RenderContext): string {
+  const depth = Math.min(6, Math.max(1, Number.isInteger(num(d.depth)) ? num(d.depth) : 2))
+  const title = str(d.title)
+  const head = title ? `<p class="hb-toc-title">${esc(title)}</p>` : ''
+  const nav = (inner: string) => `<nav class="hb-pages" aria-label="${esc(title || 'Pages')}">${head}${inner}</nav>`
+  const got = ctx.pages?.(str(d.folder), depth) ?? 'The page tree shows here once the note is in a vault'
+  if (typeof got === 'string') return nav(`<p class="hb-empty">${esc(got)}</p>`)
+  if (!got.length) return nav('<p class="hb-empty">No pages in this folder yet</p>')
+  const about = d.descriptions !== false
+  // Cards: the top level only, as the cards block draws them
+  if (str(d.look) === 'cards')
+    return `<ul class="hb-cards" style="--hb-cols:2">${got
+      .map((n) => {
+        const inner = `<span class="hb-card-title">${esc(n.title)}</span>${about && n.description ? `<span class="hb-card-text">${esc(n.description)}</span>` : ''}`
+        return n.link ? `<li><a class="hb-card" href="${esc(n.link)}">${inner}</a></li>` : `<li><div class="hb-card">${inner}</div></li>`
+      })
+      .join('')}</ul>`
+  const item = (n: PageNode): string => {
+    const name = n.link ? `<a href="${esc(n.link)}">${esc(n.title)}</a>` : `<span class="hb-pages-folder">${esc(n.title)}</span>`
+    const text = about && n.description ? `<span class="hb-pages-desc">${esc(n.description)}</span>` : ''
+    return `<li>${name}${text}${n.children.length ? `<ul class="hb-pages-list">${n.children.map(item).join('')}</ul>` : ''}</li>`
+  }
+  // A class on each list, so a site's own list styles (bullets, indents) leave the tree alone
+  return nav(`<ul class="hb-pages-list">${got.map(item).join('')}</ul>`)
 }
 
 /** Where a site's post list goes. A published blog or portfolio puts its list here (see POSTS_SLOT); the editor shows where it will be */

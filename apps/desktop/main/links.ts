@@ -75,6 +75,8 @@ export function takeLinks(open: () => void): boolean {
     const link = argv.map(linkFrom).find((l) => l !== null) ?? null
     if (link) deliver(link)
     else if (main && !main.isDestroyed()) show(main)
+    // No window left (Windows and Linux keep running while the quick capture box is hidden): open one
+    else makeWindow?.()
   })
   // Windows and Linux: the first launch can carry a link too
   pending = process.argv.map(linkFrom).find((l) => l !== null) ?? null

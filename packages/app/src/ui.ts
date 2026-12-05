@@ -31,3 +31,6 @@ export { CommentBox, CommentThreadItem, commentSnippet, type CommentThreadProps 
 export { DiffView, diffIsEmpty, type FoldedDiff, noteDiff } from './components/DiffView.tsx'
 export { changeSummary, relativeTime as versionTime, sizeChange, type Version, VersionHistory } from './history.ts'
 export { DeviceVersionStore } from './historyDb.ts'
+// Joining a shared vault with an invite link, for accounts whose address isn't confirmed
+export { InviteLinkField } from './components/InviteLinkField.tsx'
+export { readInviteLink } from './inviteLink.ts'

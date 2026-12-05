@@ -382,8 +382,8 @@ function element(el: Element, ctx: MdxContext): string {
     case 'ComponentsList':
     case 'PagesList': {
       // A list of the pages in a folder. One limited to "new" pages can't be told apart, so it goes
-      const list = attr(e.attrs, 'variant') === 'new' ? [] : (ctx.listing?.() ?? [])
-      return list.length ? block(cardsBlock(list)) : ''
+      // A page tree that follows the folder, drawn as cards like the original
+      return attr(e.attrs, 'variant') === 'new' || !ctx.listing?.().length ? '' : block('```pages\nlook: cards\ndepth: 1\n```')
     }
     case 'TabsList':
     case 'TabsTrigger':
@@ -760,7 +760,7 @@ export function importDocsSite(all: InputFile[]): { files: Map<string, Uint8Arra
       unreadable.push(p.title)
     }
     // A section's own page that links none of its pages lists them, as Next.js does with its short section pages
-    const inSection = basename(p.to) === 'index.md' && dirname(p.to) && !md.includes('```cards') ? sectionPages(p, [...plan.values()]) : []
+    const inSection = basename(p.to) === 'index.md' && dirname(p.to) && !/```(cards|pages)\n/.test(md) ? sectionPages(p, [...plan.values()]) : []
     if (inSection.length && !inSection.some((o) => md.includes(`[[${wikiOf(o.to)}`))) md = `${md.trim() ? `${md.trim()}\n\n` : ''}${cardsBlock(inSection.map((o) => ({ title: o.title, wiki: wikiOf(o.to) })))}\n`
     // A page with nothing under its title stays out of the sidebar, and the summary names it
     if (!md.replace(/^#.*$/gm, '').trim() && !p.unlisted) p.unlisted = blank.push(p.title) > 0

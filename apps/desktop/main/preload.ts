@@ -111,6 +111,29 @@ contextBridge.exposeInMainWorld('hatch', {
       return () => ipcRenderer.removeListener('sessions:changed', on)
     },
   },
+  // Quick capture from any app: its shortcut, kept by main
+  capture: {
+    get: call('capture:get'),
+    set: call('capture:set'),
+    open: () => void ipcRenderer.invoke('capture:open'),
+  },
+  // A file in the open vault changed outside the window (a quick capture). The window reads the folder again
+  onFilesChanged: (fn: (path: string) => void) => {
+    const on = (_e: unknown, path: unknown) => {
+      if (typeof path === 'string') fn(path)
+    }
+    ipcRenderer.on('vault:changed', on)
+    return () => ipcRenderer.removeListener('vault:changed', on)
+  },
+  // Main is about to write a file in the vault (a quick capture): save what's being typed in it first
+  onBeforeFileChange: (fn: (path: string) => Promise<void>) => {
+    ipcRenderer.on('vault:will-change', (_e, path: unknown, id: unknown) => {
+      if (typeof path !== 'string') return
+      void fn(path)
+        .catch(() => {})
+        .finally(() => ipcRenderer.send('vault:ready', id))
+    })
+  },
   platform: process.platform,
   // A hatch://open/... link from outside the app. The page reads it as an address, nothing more
   onOpenLink: (fn: (url: string) => void) => {

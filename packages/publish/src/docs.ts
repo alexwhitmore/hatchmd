@@ -1,6 +1,7 @@
 import { normalizePath, stripExt } from '@hatch/vault'
 import { esc } from '@hatch/text'
 import type { Page } from './templates.ts'
+export { sitePageTree } from './pageTreeSite.ts'
 
 /*
  * Docs sites: the page tree, read from folders. Each folder under the published
@@ -102,7 +103,7 @@ const byOrder = (a: DocsNode, b: DocsNode) => {
   if (ka !== kb) return ka - kb
   // Unordered: pages before folders, then by name
   if (a.kind !== b.kind) return a.kind === 'page' ? -1 : 1
-  return (a.kind === 'page' ? a.page.title : a.label).localeCompare(b.kind === 'page' ? b.page.title : b.label)
+  return (a.kind === 'page' ? (a.page.sortTitle ?? a.page.title) : a.label).localeCompare(b.kind === 'page' ? (b.page.sortTitle ?? b.page.title) : b.label)
 }
 
 const link = (p: Page, current: Page | null, root: string, label = p.navLabel ?? p.title) =>

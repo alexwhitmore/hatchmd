@@ -7,7 +7,7 @@ Components are fenced code blocks with a name, like ```` ```chart ````. Hatch sh
 
 ## Writing one
 
-- Type `/` and pick one (Chart, Progress bar, Tabs, Steps, Columns, Cards, Button, Table of contents, Post list, Form). You get a working example to edit.
+- Type `/` and pick one (Chart, Progress bar, Tabs, Steps, Columns, Cards, Button, Table of contents, Page tree, Post list, Form). You get a working example to edit.
 - Or type ```` ``` ```` at the start of a line. Block names come up as you type.
 - Click a component to edit its source. Click elsewhere to see the result.
 - Suggestions come up as you type keys and values. Press Ctrl+Space on an empty line to see them all. Enter or Tab picks one, Escape closes the list.
@@ -206,6 +206,25 @@ items:
 - `items`: each card has a `title`, and an optional `text` and `link` (a web address, or a `[[note]]` in quotes).
 - `cols`: cards in a row on wide screens, 1 to 4 (default 2). Phones show one.
 - `look`: `list` draws quiet rows instead of boxes, good for a list of projects on a home page.
+
+### Page tree
+
+A `pages` block lists a folder's notes as nested links, each with its description. It follows the folder, so new, moved and renamed notes show up without editing the block.
+
+````preview
+```pages
+depth: 1
+```
+````
+
+- `folder` is the folder to list, like `"[[Guides]]"` or a path. Left out, it lists the note's own folder.
+- `depth` is how many folder levels to show, 1 to 6 (default 2).
+- `title` is shown above the list.
+- `descriptions` set to `false` leaves out each page's `description`.
+- `look: cards` draws a card for each top-level page and folder.
+
+> [!details]- How pages are found and ordered
+> Pages go by the number in front of their names, then `order`, then title, the way a docs sidebar does. A folder links to its own note (`index`, `README` or one named like the folder), and a note never lists itself. A folder near the note wins over one of the same name elsewhere. On a published site the block lists only published pages, and the page's Markdown copy gets the same list as links. Importing a docs site turns Fumadocs' `<DocsCategory>` and Docusaurus' `<DocCardList>` into one of these, drawn as cards. The idea is from both.
 
 ### Posts
 

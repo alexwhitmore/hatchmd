@@ -49,6 +49,7 @@
       "pages": [
         "mcp.md",
         "ai.md",
+        "capture.md",
         "sessions.md",
         "ai-sdk.md",
         "webmcp.md"

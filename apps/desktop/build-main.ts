@@ -3,7 +3,7 @@
 import { build } from 'esbuild'
 
 await build({
-  entryPoints: ['main/main.ts', 'main/preload.ts', 'main/mcp.ts'],
+  entryPoints: ['main/main.ts', 'main/preload.ts', 'main/capturePreload.ts', 'main/mcp.ts'],
   bundle: true,
   platform: 'node',
   format: 'cjs',

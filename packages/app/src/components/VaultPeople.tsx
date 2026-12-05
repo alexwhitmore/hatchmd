@@ -8,7 +8,8 @@ import { Icon } from './Icon.tsx'
 import { Select } from './Select.tsx'
 import { VaultRules } from './VaultRules.tsx'
 import { Button, Confirm } from './ui.tsx'
-import { clearPendingInvite, inviteLink, pendingInvite, readInviteLink } from '../inviteLink.ts'
+import { inviteLink } from '../inviteLink.ts'
+import { InviteLinkField } from './InviteLinkField.tsx'
 
 /** How long an invite lasts on the server (sharing.ts), to show one made here before it's sent */
 const INVITE_DAYS = 14
@@ -413,9 +414,6 @@ export function VaultInvites({ linked, onAccepted }: { linked: boolean; onAccept
   const [error, setError] = useState<string | null>(null)
   const [status, setStatus] = useState('')
   const [version, setVersion] = useState(0)
-  // An invite link opens Account and sync with its code (inviteLink.ts)
-  const [link, setLink] = useState(pendingInvite)
-  const linkId = useId()
   useEffect(() => {
     if (!api) return
     let live = true
@@ -461,17 +459,6 @@ export function VaultInvites({ linked, onAccepted }: { linked: boolean; onAccept
       setStatus(linked ? `Joined “${inv.vault.name}”. To sync it, open another vault on this device and choose it under Sync.` : `Joined “${inv.vault.name}”. Choose it below to sync it here.`)
       await onAccepted?.(inv)
     })
-  const joinByLink = () =>
-    run('link', async () => {
-      const parsed = readInviteLink(link)
-      if (!parsed) throw new Error('That isn’t an invite link. Copy the whole link you were sent.')
-      await api.answerInvite(parsed.id, true, parsed.code)
-      clearPendingInvite()
-      setLink('')
-      setVersion((v) => v + 1)
-      setStatus(linked ? 'Joined the vault. To sync it, open another vault on this device and choose it under Sync.' : 'Joined the vault. Choose it below to sync it here.')
-      await onAccepted?.()
-    })
   const resend = (to: string) =>
     run('resend', async () => {
       await api.resendConfirmation(to)
@@ -492,31 +479,18 @@ export function VaultInvites({ linked, onAccepted }: { linked: boolean; onAccept
   )
 
   const linkForm = (
-    <form
+    <InviteLinkField
       className="h-field"
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault()
-        if (link.trim() && !busy) void joinByLink()
+      disabled={!!busy}
+      join={async ({ id, code }) => {
+        setError(null)
+        setStatus('')
+        await api.answerInvite(id, true, code)
+        setVersion((v) => v + 1)
+        setStatus(linked ? 'Joined the vault. To sync it, open another vault on this device and choose it under Sync.' : 'Joined the vault. Choose it below to sync it here.')
+        await onAccepted?.()
       }}
-    >
-      <label htmlFor={linkId}>Join with an invite link</label>
-      <div className="h-sync-invite">
-        <input
-          id={linkId}
-          className="h-input"
-          value={link}
-          placeholder="Paste the link you were sent"
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          onChange={(e) => setLink(e.target.value)}
-        />
-        <Button type="submit" aria-disabled={!link.trim() || !!busy} loading={busy === 'link'}>
-          Join
-        </Button>
-      </div>
-    </form>
+    />
   )
 
   // Once a vault is syncing, the hint about confirming would only be noise: just the field for a link

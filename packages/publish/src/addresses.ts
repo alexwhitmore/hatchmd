@@ -97,3 +97,14 @@ export async function movedPages(vault: Vault, notes: NoteMeta[], config: SiteCo
   out.push(...claims.sort((a, b) => b.when - a.when).map(({ from, to }) => ({ from, to })))
   return out
 }
+
+/** A site address written in the config ("/guides/start", "guides/start/") as a site path ("guides/start/"), or null */
+export function redirectPath(raw: string): string | null {
+  const t = raw
+    .trim()
+    .replace(/^\/+/, '')
+    .replace(/[?#].*$/, '')
+  // Plain path characters only: no backslashes, %-escapes or control characters that could make a dot segment or a path elsewhere
+  if (/[\\%\u0000-\u001f\u007f]/.test(t) || /^[a-z][\w+.-]*:/i.test(t) || t.split('/').some((seg) => seg === '..' || seg === '.')) return null
+  return t ? `${t.replace(/\/+$/, '')}/` : ''
+}

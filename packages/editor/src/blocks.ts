@@ -1,5 +1,6 @@
 import { headingsOf, jumpToHeading } from './headings.ts'
 import {
+  type PageNode,
   addPictures,
   setFlag,
   BLOCKS_CSS,
@@ -160,6 +161,10 @@ export function addPicturesToBlock(view: EditorView, pos: number | null, picture
   return true
 }
 
+/** A page tree whose links are notes: each becomes a link the editor opens like a [[link]] */
+const linkTree = (got: PageNode[] | string): PageNode[] | string =>
+  typeof got === 'string' ? got : got.map((n) => ({ ...n, link: n.link === null ? null : LINK + encodeURIComponent(n.link), children: linkTree(n.children) as PageNode[] }))
+
 /** The host's data changed: redraw blocks that show it */
 export function refreshBlocks(view: EditorView) {
   dataVersion.set(view, (dataVersion.get(view) ?? 0) + 1)
@@ -214,7 +219,7 @@ function blockView(options: EditorOptions) {
       const src = node.textContent
       const heads = lang === 'toc' ? headingsOf(view.state.doc).map(({ level, text, id }) => ({ level, text, id })) : []
       const own = !!customPart(blockDef(lang))
-      const k = `${src}\n${JSON.stringify(heads)}\n${lang === 'chart' ? (dataVersion.get(view) ?? 0) : ''}\n${own ? customVersion : ''}`
+      const k = `${src}\n${JSON.stringify(heads)}\n${lang === 'chart' || lang === 'pages' ? (dataVersion.get(view) ?? 0) : ''}\n${own ? customVersion : ''}`
       if (k === last) return
       last = k
       // Keep the open tab across redraws
@@ -230,6 +235,8 @@ function blockView(options: EditorOptions) {
         headings: heads,
         id,
         collection: options.collectionChart,
+        // Page tree links are notes, opened like [[links]]
+        ...(options.pageTree ? { pages: (folder: string, depth: number) => linkTree(options.pageTree!(folder, depth)) } : {}),
         asset: assetFor(options),
       })
       // Same picture: leave the DOM alone, so a click in progress isn't lost
@@ -260,7 +267,7 @@ function blockView(options: EditorOptions) {
       unlisten()
     }
     // Contents follow the headings, and charts follow their collection
-    if (lang === 'toc' || lang === 'chart') {
+    if (lang === 'toc' || lang === 'chart' || lang === 'pages') {
       if (!tocs.has(view)) tocs.set(view, new Set())
       tocs.get(view)!.add(draw)
     }

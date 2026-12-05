@@ -56,6 +56,7 @@ BLOCKS = [
     ('button', '```button\ntext: Read the guide\nlink: "[[Welcome]]"\n```', dict(align='left', box=True)),
     ('secondary button', '```button\ntext: Read more\nlink: "[[Welcome]]"\nstyle: secondary\n```', dict(align='left', box=True)),
     ('toc', '```toc\ndepth: 3\n```', dict(align='left', box=True)),
+    ('page tree', '```pages\ndepth: 1\n```', dict(align='left', box=True)),
     ('posts', '```posts\ntitle: Writing\n```', dict(align='left', box=True, site_gap=False)),
     ('tabs', '```tabs\ntab: First\nWhat the first tab says.\n\ntab: Second\nWhat the second tab says.\n```', dict(align='left', box=True)),
     ('steps', '```steps\nstep: Install the app\nDownload it and open it.\n\nstep: Make your first note\nPress **New note**.\n```', dict(align='left', box=True)),

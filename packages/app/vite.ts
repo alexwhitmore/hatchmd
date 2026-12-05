@@ -29,6 +29,8 @@ export function hatchBoot(): Plugin[] {
       })
     },
     transformIndexHtml(html, ctx) {
+      // Only the app's own page. A small page beside it (the desktop's capture box) has no frame to wait for
+      if (!html.includes('<div id="root"></div>')) return html
       // The browser holds the first paint until the marker after boot.js is parsed, so it never paints the page before the frame is in
       const out = html
         .replace('</head>', '  <link rel="expect" href="#h-booted" blocking="render" />\n  </head>')

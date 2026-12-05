@@ -1,0 +1,60 @@
+/* The quick capture box (capture.html): one field and a line of hints, in the app's light or dark theme */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--h-bg);
+  color: var(--h-text);
+  font: var(--h-text-ui) / 1.45 var(--h-font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+.cap {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--h-space-2);
+  height: 100%;
+  padding: var(--h-space-3) var(--h-space-4);
+  border: 1px solid var(--h-border-strong);
+  border-radius: var(--h-radius-xl);
+  /* The window has no frame: this strip moves it */
+  -webkit-app-region: drag;
+}
+
+.cap-label {
+  color: var(--h-text-muted);
+  font-size: var(--h-text-xs);
+  font-weight: var(--h-weight-medium);
+}
+
+.cap-text {
+  flex: 1;
+  min-height: 0;
+  resize: none;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--h-text);
+  font: inherit;
+  font-size: var(--h-text-md);
+  -webkit-app-region: no-drag;
+}
+
+.cap-text::placeholder {
+  color: var(--h-text-faint);
+}
+
+.cap-hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--h-space-1) var(--h-space-3);
+  margin: 0;
+  color: var(--h-text-faint);
+  font-size: var(--h-text-xs);
+}
+
+.cap-hint.problem {
+  color: var(--h-danger);
+}

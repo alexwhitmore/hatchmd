@@ -1,4 +1,5 @@
 import { openSendTo } from './ai/sendTo.ts'
+import { copyTasks } from './taskList.ts'
 import { exportDeck, exportNote, presentNote } from './deferred.ts'
 import { activeIsDeck, makeDeck } from './slidesPanel.tsx'
 import { CANDIDATES, isCandidate } from './candidate.ts'
@@ -54,6 +55,7 @@ export function appCommands(store: Store, listing = false): AppCommand[] {
       icon: 'lock',
       run: () => void (store.state.activePath?.endsWith('.md') && store.setLocked(store.state.activePath, !store.state.activeLocked)),
     },
+    { id: 'note:copy-tasks', title: 'Copy open tasks as a list', icon: 'copy', hotkey: 'Mod-Shift-c', when: () => !!store.activeFile()?.endsWith('.md'), run: () => copyTasks(store) },
     { id: 'note:move', title: 'Move note to a folder', icon: 'folder', run: () => dispatchEvent(new Event('hatch:move-note')) },
     { id: 'app:focus-tree', title: 'Reveal note in sidebar', icon: 'folder', hotkey: 'Mod-Shift-e', run: () => dispatchEvent(new Event('hatch:focus-tree')) },
     { id: 'app:outline', title: 'Toggle outline', icon: 'list', hotkey: 'Mod-Shift-o', run: () => store.togglePanel('outline:outline') },
@@ -157,6 +159,8 @@ export function appCommands(store: Store, listing = false): AppCommand[] {
     cmds.push({ id: 'sessions:corrections', title: 'Review agent corrections', icon: 'command', run: () => store.openSessions({ tab: 'corrections' }) })
     cmds.push({ id: 'sessions:usage', title: 'See agent usage', icon: 'command', run: () => store.openSessions({ tab: 'usage' }) })
   } else if (s.features.sessions && sessionsHere(store.platform)) cmds.push({ id: 'sessions:board', title: 'Open agent sessions', icon: 'board', run: () => store.openSessions() })
+  // Desktop: the quick capture box, also a shortcut in any app (Settings, Hotkeys)
+  if (store.platform.capture?.open) cmds.push({ id: 'app:capture', title: 'Quick capture to Inbox', icon: 'plus', run: () => store.platform.capture?.open?.() })
   if (store.platform.pickVault) cmds.push({ id: 'app:vault', title: 'Open another vault', icon: 'open', run: () => void store.pickVault() })
   if (store.accountClient) cmds.push({ id: 'app:account', title: s.account.user ? 'Account and sync' : 'Sign in to sync', icon: 'user', run: () => store.openSettings('account') })
   return cmds

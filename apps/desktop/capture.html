@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <title>Capture</title>
+  </head>
+  <body>
+    <main class="cap">
+      <label class="cap-label" for="cap-text">Capture to <span id="cap-where">Inbox</span></label>
+      <textarea id="cap-text" class="cap-text" rows="3" spellcheck="true" placeholder="A note, a link or a prompt to try next"></textarea>
+      <p class="cap-hint" id="cap-hint" aria-live="polite"><span>Enter to save</span><span>Shift Enter for a new line</span><span># Name picks a section</span><span>Esc to close</span></p>
+    </main>
+    <script type="module" src="./src/capture.ts"></script>
+  </body>
+</html>

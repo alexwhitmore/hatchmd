@@ -78,6 +78,7 @@ In `.hatch/site.json`, next to the usual fields. Publish shows them under Docs.
 | `transitions` | `true` cross-fades pages as readers move between them (Settings, Fade between pages). Off by default. Readers who ask their device for less motion never see the fade. |
 | `variants` | Folder names that are versions of the same pages, default first, like `["Radix UI", "Base UI"]`. |
 | `image` | A picture in the vault that link previews on X, Slack and iMessage show for every page without its own cover. 1200 by 630 pixels fits everywhere. Needs `url`, since previews need a full address. |
+| `languages` | Languages the site is written in, default first, like `["en", "ja"]`. See Translations. |
 | `favicon` | A picture in the vault for the browser tab. Falls back to the logo, then to the site's first letter in its accent color. `false` for none. |
 | `css` | A CSS file in the vault, loaded after the theme. |
 | `footer` | `{ links: [{ label, url }], credit }`. `credit: false` leaves out Made with Hatch. |
@@ -86,6 +87,29 @@ In `.hatch/site.json`, next to the usual fields. Publish shows them under Docs.
 | `redirects` | `{ from, to }` pairs. Each `from` becomes a small page that sends people on, keeping a `#section` in `to`. A real page is never replaced, and a redirect to itself, `..` or a script link is dropped. A Mintlify import brings its redirects, apart from wildcards. On a Hatch server, an old address with `.html` on the end (VitePress, Docusaurus) moves to the page’s clean one with a 301, so no redirects are needed for those. |
 
 When Hatch saves `.hatch/site.json` it starts it with `"$schema": "./site.schema.json"` and writes that schema next to it (`packages/publish/src/siteSchema.ts`). Editors like VS Code then autocomplete every key, explain it on hover and flag a misspelled one, and coding agents can read what the file takes. Adding a setting to `SiteConfig` without describing it in the schema is a type error.
+
+## Translations
+
+Set `languages` in `.hatch/site.json`, default first: `["en", "ja", "de"]`. Then write each translation as a note beside the original, with the language before `.md`:
+
+```
+Docs/
+  Install.md
+  Install.ja.md
+  Install.de.md
+```
+
+Or keep each language in a folder named for it at the top of the published folder, mirroring the original's paths: `Docs/ja/Guides/Install.md` translates `Docs/Guides/Install.md`. Both work on blogs and portfolios too.
+
+- The default language is at the site's root and each other one under its code: `/guides/install/` and `/ja/guides/install/`. Links in a translation stay in its language, and its sidebar lists pages in the same order as the original.
+- A page with no translation yet shows the original, so no link breaks. Search engines are asked to skip that copy and pointed to the original, and it stays out of the sitemap.
+- Every page sets its `lang`, lists its other languages for search engines (`hreflang`, when `url` is set), and has a language menu in the header beside the light and dark switch.
+- Each language gets its own search, `llms.txt`, `llms-full.txt` and Markdown copies.
+- With one language, or none, nothing changes, and a note named `Install.ja.md` is an ordinary page.
+
+The words Hatch adds around a page (Search, On this page, Previous and Next) are in English for now.
+
+The idea of a file per language beside the original, and of falling back to it, comes from Fumadocs and Starlight.
 
 ## API reference from an OpenAPI spec
 

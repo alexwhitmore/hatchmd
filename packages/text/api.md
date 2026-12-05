@@ -36,6 +36,7 @@ interface RenderHooks
   videos?: "name" | "player" | undefined
   remoteImages?: "link" | "show" | undefined
   collection?: ((target: string, o: { view: string | null; x: string | null; y: string | null; aggregate: string | null; }) => { labels: string[]; series: { title: string; data: number[]; }[]; } | string) | undefined
+  pages?: ((folder: string, depth: number) => blocks/pageTree:PageNode[] | string) | undefined
   packageTabs?: boolean | undefined
 function renderInline: (all: markdown/ast:Inline[], h: RenderHooks) => string
 function safeUrl: (u: string) => boolean

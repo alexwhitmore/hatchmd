@@ -1,4 +1,5 @@
 import type { Editor } from '@hatch/editor'
+import { followShellWrites } from './shellWrites.ts'
 import { loadVaultPlugins, type PluginHost } from '@hatch/plugin-api'
 import { offerExamplePlugins } from './examplePlugins.ts'
 import { createPluginHost } from './pluginHost.ts'
@@ -195,6 +196,7 @@ export class Store {
       }
     })
     if (typeof addEventListener === 'function') addEventListener('pagehide', () => void this.keepIndex(true))
+    followShellWrites(this)
     // A theme from the vault or a plugin isn't loaded yet: keep the color the page started with (see index.html) until it is
     if (themePref === 'system' || builtinThemes.some((t) => t.id === themePref)) applyTheme(this.state.theme)
     // Server changes still waiting from last time go out once the account is known

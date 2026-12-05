@@ -4,6 +4,7 @@ import { CONTROLS_CSS, cssVars, FOUNDATION, FOUNDATION_DARK, type Theme, themeTo
 import { esc, type Heading } from '@hatch/text'
 import { type DocsShell, docsHeader, docsMenuLinks, docsToc } from './docsTheme.ts'
 import { darkCss, MODE_BUTTON, MODE_CSS } from './mode.ts'
+import { LANG_MARK } from './i18n.ts'
 import { ROOT_MARK } from './siteChrome.ts'
 import { viewsMark } from './viewCounts.ts'
 import type { SiteStyle } from './siteStyle.ts'
@@ -52,6 +53,8 @@ export interface Page {
   /** Site-relative address of the first MP4 on the page, for og:video */
   video?: string
   order: number
+  /** Sorts like this title among pages without an order: a translation sorts as its original (i18n.ts) */
+  sortTitle?: string
   html: string
   headings: Heading[]
   kind: 'page' | 'post' | 'project'
@@ -86,6 +89,8 @@ export interface Shell {
     nav: { label: string; url: string }[]
     subscribe?: boolean
     url?: string
+    /** Languages of a translated site: the header gets a menu to switch (i18n.ts) */
+    languages?: string[]
     hosted?: boolean
     /** Pages report a prefetched visit once opened (seen.js): on Hatch's server, or where view counts are shown */
     seen?: boolean
@@ -192,7 +197,7 @@ ${s.site.announcement ? `${announcementHtml(s.site.announcement, r)}\n` : ''}${
   ${s.site.slots?.header ? `<div class="top-slot">${s.site.slots.header.replaceAll(ROOT_MARK, r)}</div>` : ''}
   ${s.site.style?.nav === 'hide' ? '' : `<nav aria-label="Site">${s.site.nav.map((n) => `<a href="${r}${n.url}">${esc(n.label)}</a>`).join('')}</nav>`}
   ${s.search ? `<button class="search-open" type="button" aria-haspopup="dialog" data-root="${r}"${s.site.style?.search === 'hide' ? ' hidden' : ''}>Search <kbd>/</kbd></button>` : ''}
-  ${s.site.style?.themeToggle === 'hide' ? '' : MODE_BUTTON}
+  ${s.site.languages && s.site.languages.length > 1 ? LANG_MARK : ''}${s.site.style?.themeToggle === 'hide' ? '' : MODE_BUTTON}
 </header>`
   }
 <div class="frame">

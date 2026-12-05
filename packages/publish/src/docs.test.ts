@@ -374,6 +374,28 @@ describe('docs sites', () => {
     expect(warnings).toEqual(['Writing links to "Gone", which isn\'t in the vault.', 'Writing links to "Secret", which isn\'t published.'])
   })
 
+  it('draws a page tree from the published pages, and lists it as links in the Markdown copy', async () => {
+    const { files } = await build(
+      { url: 'https://docs.acme.dev' },
+      {
+        ...DOCS,
+        'Docs/2 Guides/Guides.md': '---\ndescription: Help for every day.\n---\n# Guides\n\n```pages\n```\n',
+        'Docs/2 Guides/Writing.md': '---\ndescription: How to write.\n---\n# Writing\n',
+        'Notes/Secret.md': '# Secret\n',
+      },
+    )
+    const html = text(files, 'guides/guides/index.html')
+    expect(html).toContain('<nav class="hb-pages" aria-label="Pages">')
+    expect(html).toContain('<a href="../../guides/writing/">Writing</a><span class="hb-pages-desc">How to write.</span>')
+    expect(html).toContain('<a href="../../guides/advanced/advanced/">Advanced</a>')
+    expect(html).not.toContain('Secret')
+    const md = text(files, 'guides/guides.md')
+    expect(md).toContain('- [Writing](https://docs.acme.dev/guides/writing/): How to write.')
+    expect(md).toContain('  - [Plugins](https://docs.acme.dev/guides/advanced/plugins/)')
+    expect(md).toContain('- [Advanced](https://docs.acme.dev/guides/advanced/advanced/)')
+    expect(md).not.toContain('```pages')
+  })
+
   it("warns about links to a section a page doesn't have", async () => {
     const { warnings } = await build(
       {},

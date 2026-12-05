@@ -21,6 +21,7 @@ The guides are also published as a docs site, built with Hatch from this folder:
 | [mcp.md](mcp.md) | Connect Claude Code, Cursor or any MCP client to a vault |
 | [ai-sdk.md](ai-sdk.md) | A vault as memory for agents built on Vercel's AI SDK, with Vercel and Cloudflare templates |
 | [sessions.md](sessions.md) | Agent sessions on the desktop app |
+| [capture.md](capture.md) | Quick capture from any app to the vault's Inbox (desktop) |
 | [tree.md](tree.md) | The file tree, moving things, tag colors |
 | [navigation.md](navigation.md) | Addresses, links that survive renames, the Sites button |
 | [bases.md](bases.md) | Collections (Obsidian Bases) |

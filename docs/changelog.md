@@ -12,7 +12,10 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- `@hatch/app/ui`: `InviteLinkField` (Join with an invite link) and `readInviteLink`, for apps built on Hatch. The team app's Sync with a vault and the wiki's Team and sync take an invite link.
 - Site setting `image`: a picture in the vault that link previews show, as a large card, for every page without its own cover or card ([docs-sites.md](docs-sites.md)).
+- Site setting `languages`: sites in more than one language, from translations named `Guide.ja.md` or kept in a `ja/` folder, with a language menu, `hreflang` links and the original shown where a translation is missing ([docs-sites.md](docs-sites.md#translations)). Pages get `sortTitle`.
+- `pages` block (Page tree): a folder's notes as nested links with their descriptions, or as cards, live in the editor and on sites. `pageTree` and `treeFolder` in `@hatchmd/blocks`, `pageTree` in the editor's options. Docs import turns `<DocsCategory>` and `<DocCardList>` into one.
 - Server: `HATCH_SIGNUPS` (`open`, `invite` or `closed`) says who can make an account. The first account can always be made.
 - Docs sites: Publish warns about links to a section a page doesn't have (`[[Guide#Setup]]`).
 - `@hatch/openapi`: reads an OpenAPI 3 or Swagger 2 spec (JSON or YAML) and writes API reference pages as Markdown, with code samples in seven languages.

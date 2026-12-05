@@ -394,12 +394,13 @@ describe('docs sites', () => {
       'previews/radix-nova/button-demo/index.html',
       'previews/radix-nova/button-demo/index.js',
     ])
-    // An {expression} holding a tag doesn't end the tag. A listing becomes cards, and a heading left empty goes
+    // An {expression} holding a tag doesn't end the tag. A listing becomes a page tree drawn as cards, and a heading left empty goes
     const all = text(r, '2 Components/index.md')
     expect(all).toContain('> [!note] Note\n> Body stays inside.')
     expect(all).not.toContain('}>')
     expect(all).not.toContain('New Components')
-    expect(all).toContain('## All Components\n\n```cards\ncols: 3\nitems:\n  - title: Button\n    link: "[[Button]]"\n```')
+    expect(all).toContain('## All Components\n\n```pages\nlook: cards\ndepth: 1\n```')
+    expect(all).not.toContain('```cards')
     const home = text(r, '1 Get Started/Introduction.md')
     expect(home).toContain('See `<Button>` and [[Theming|theming]].')
     expect(home).toContain('> [!faq]- Why copy code?\n> So you own it.')
@@ -901,7 +902,7 @@ export default sidebars`
         r,
         [...r.files.keys()].find((k) => k.endsWith('Guides/index.md'))!,
       ),
-    ).toContain('```cards')
+    ).toContain('```pages\nlook: cards\ndepth: 1\n```')
     expect(r.warnings.join(' ')).not.toMatch(/File|Folder|DocsCategory/)
   })
 

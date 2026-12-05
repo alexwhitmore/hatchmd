@@ -41,7 +41,7 @@ export const customBlocksCss = (): string => {
  * installs them with its theme, and published sites carry them in site.css.
  */
 export const BLOCKS_CSS = `
-.hb-chart, .hb-progress, .hb-toc, .hb-tabs, .hb-form, .hb-error, .hb-steps, .hb-columns, .hb-cards, .hb-posts, .hb-preview, .hb-demo, .hb-files { margin: 1.2em 0; }
+.hb-chart, .hb-progress, .hb-toc, .hb-tabs, .hb-form, .hb-error, .hb-steps, .hb-columns, .hb-cards, .hb-posts, .hb-preview, .hb-demo, .hb-files, .hb-pages { margin: 1.2em 0; }
 .hb-steps { list-style: none; padding: 0; counter-reset: none; }
 .hb-step { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 14px; margin: 0; padding-bottom: 8px; }
 .hb-step:not(:last-child)::before { content: ''; position: absolute; left: 13.5px; top: 34px; bottom: 6px; width: 1px; background: var(--h-border); }
@@ -131,6 +131,16 @@ a.hb-card:focus-visible { outline: 2px solid var(--h-focus, var(--h-accent)); ou
 .hb-toc a { color: var(--h-text-muted); text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .hb-toc a:hover { color: var(--h-text); text-decoration: underline; } }
 .hb-empty { margin: 0; color: var(--h-text-faint); font-size: 0.9em; }
+.hb-pages { padding: 12px 16px; border: 1px solid var(--h-border); border-radius: 10px; }
+.hb-pages-list { list-style: none; padding: 0; margin: 0; }
+.hb-pages-list .hb-pages-list { margin: 2px 0 4px 3px; padding-left: 14px; box-shadow: inset 1px 0 0 var(--h-border); }
+.hb-pages-list > li { margin: 6px 0; padding: 0; }
+.hb-pages-list > li:first-child { margin-top: 0; }
+.hb-pages-list > li:last-child { margin-bottom: 0; }
+.hb-pages a { color: var(--h-text); text-decoration: none; font-weight: var(--h-weight-medium, 500); }
+@media (hover: hover) and (pointer: fine) { .hb-pages a:hover { text-decoration: underline; } }
+.hb-pages-folder { color: var(--h-text-muted); font-weight: var(--h-weight-medium, 500); }
+.hb-pages-desc { display: block; color: var(--h-text-muted); font-size: 0.9em; }
 .hb-files { padding: 10px 12px; border: 1px solid var(--h-border); border-radius: var(--h-radius-xl, 12px); font: var(--h-text-ui, 13px)/1.5 var(--h-font-mono, ui-monospace, monospace); }
 .hb-files ul { margin: 0; padding: 0; list-style: none; }
 .hb-files ul ul { margin-left: 7px; padding-left: 12px; box-shadow: inset 1px 0 0 var(--h-border); }
@@ -199,6 +209,6 @@ a.hb-card:focus-visible { outline: 2px solid var(--h-focus, var(--h-accent)); ou
 .hb-custom button[data-hb-scroll]:disabled { opacity: .4; cursor: default; }
 .hb-web { display: block; position: relative; margin: 1.2em 0; width: 100%; max-width: 100%; border-radius: 10px; overflow: hidden; background: var(--h-surface, var(--h-bg-subtle)); border: 1px solid var(--h-border); }
 .hb-web iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-@media (pointer: coarse) { .hb-codegroup { --cg-bar: 44px; } .hb-toc li { margin: 0; } .hb-toc a { display: flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; } .hb-tablist [role=tab], .hb-button { min-height: 44px; } .hb-tablist [role=tab] { min-width: 44px; } .hb-form label.hb-check { min-height: 44px; } }
+@media (pointer: coarse) { .hb-codegroup { --cg-bar: 44px; } .hb-toc li, .hb-pages li { margin: 0; } .hb-pages a { display: inline-flex; align-items: center; min-height: 44px; } .hb-toc a { display: flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; } .hb-tablist [role=tab], .hb-button { min-height: 44px; } .hb-tablist [role=tab] { min-width: 44px; } .hb-form label.hb-check { min-height: 44px; } }
 ${VIDEO_CSS}
 `

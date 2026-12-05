@@ -6,6 +6,7 @@ import { type BindableCommand, EDITOR_KEYS, hotkeyOwner, hotkeyProblem } from '.
 import { type Store, useAppState, useExternal, useStore } from '../../store.ts'
 import { Icon } from '../Icon.tsx'
 import { Button, IconButton, Keys } from '../ui.tsx'
+import { QuickCapture } from './QuickCapture.tsx'
 
 // -- Hotkeys ---------------------------------------------------------------------------------
 
@@ -126,6 +127,8 @@ export function Hotkeys() {
           Reset all
         </Button>
       </div>
+
+      {!q && <QuickCapture />}
 
       <h4 className="h-settings-section">Commands</h4>
       {shown.length ? (

@@ -356,6 +356,10 @@
     font-size: var(--h-text-lg);
     margin: 0 0 var(--h-space-2);
   }
+  .w-team-section .h-invite-link {
+    max-width: 480px;
+    margin-top: var(--h-space-3);
+  }
   .w-form {
     display: grid;
     gap: var(--h-space-3);

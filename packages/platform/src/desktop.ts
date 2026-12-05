@@ -44,6 +44,12 @@ export interface DesktopBridge {
   /** Sessions: what coding agents on this computer did. Missing in older shells */
   sessions?: SessionsBridge
   privacy?: NonNullable<Platform['privacy']>
+  /** Quick capture's shortcut. Missing in older shells */
+  capture?: NonNullable<Platform['capture']>
+  /** A file in the open vault changed outside the window. Missing in older shells */
+  onFilesChanged?(fn: (path: string) => void): () => void
+  /** Main is about to write a file in the vault. Missing in older shells */
+  onBeforeFileChange?(fn: (path: string) => Promise<void>): void
   /** Chat: local agents, and API keys kept by the system keychain. Missing in older shells */
   ai?: AgentBridge & {
     keys: {
@@ -111,6 +117,9 @@ export function createDesktopPlatform(bridge: DesktopBridge = window.hatch!): Pl
     address,
     ...(bridge.sessions ? { sessions: bridge.sessions } : {}),
     ...(bridge.privacy ? { privacy: bridge.privacy } : {}),
+    ...(bridge.capture ? { capture: bridge.capture } : {}),
+    ...(bridge.onBeforeFileChange ? { onBeforeFileChange: (fn: (path: string) => Promise<void>) => bridge.onBeforeFileChange!(fn) } : {}),
+    ...(bridge.onFilesChanged ? { onFilesChanged: (fn: (path: string) => void) => bridge.onFilesChanged!(fn) } : {}),
     ...(bridge.ai ? { agents: bridge.ai, secrets: bridge.ai.keys } : {}),
     ...(bridge.export ? { saveFile: (name: string, data: Uint8Array) => bridge.export!.save(name, data), savePdf: (name: string, html: string) => bridge.export!.pdf(name, html) } : {}),
   }

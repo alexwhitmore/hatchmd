@@ -169,9 +169,6 @@
   "packages/sessions/src/node/library.ts": {
     "hatch/format": 1
   },
-  "packages/text/src/html.ts": {
-    "hatch/format": 1
-  },
   "packages/vault/src/vault.ts": {
     "hatch/file-size": 2
   }

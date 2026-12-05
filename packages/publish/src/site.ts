@@ -11,13 +11,14 @@ import { type DocsPart, type SiteConfig, selectNotes } from './config.ts'
 import { llmsTxt, robotsTxt } from './seo.ts'
 import { contentApi } from './api.ts'
 import { apiReference } from './apiReference.ts'
+import { buildLanguages, LANG_CSS, siteLanguages } from './i18n.ts'
 import { emailHtml, esc, type Heading, htmlToText, renderBlocks, type RenderHooks, sectionOf, slugify } from '@hatch/text'
 import { itemKey, mergeItems, ROADMAP_CSS, ROADMAP_JS, roadmapBoard, roadmapEmbed, roadmapFollow, roadmapItemHead, roadmapJson, type RoadmapItem } from './roadmap.ts'
 import { FORMS_CSS, formEmbed, formEmbedPath, formHtml, formsJson, type FormSpec, parseForm } from './forms.ts'
 import { CAREERS_CSS, CAREERS_JS, jobBoard, jobFrom, jobPage, jobsJson } from './careers.ts'
 import { DECK_SITE_CSS, deckHtml, isDeck, SLIDES_CSS, SLIDES_JS, slideTitle, splitSlides } from './slides.ts'
-import { docsNav } from './docs.ts'
-import { docsHomeUrl, homeNote, movedPages, pageBaseFor } from './addresses.ts'
+import { docsNav, sitePageTree } from './docs.ts'
+import { docsHomeUrl, homeNote, movedPages, pageBaseFor, redirectPath } from './addresses.ts'
 import { docsMarkdown, mdPath, pageMarkdown } from './llm.ts'
 import { searchText as plain } from './searchText.ts'
 import { makeLandings } from './docsLanding.ts'
@@ -75,8 +76,9 @@ const rootFrom = (dir: string) => '../'.repeat(dir.split('/').filter(Boolean).le
  */
 export async function buildSite(vault: Vault, config: SiteConfig, opts: BuildOptions = {}): Promise<BuiltSite> {
   const cache = startCache(opts.cache)
-  const ref = await apiReference(vault, config) // API pages from an OpenAPI spec, as notes for this build
-  return withSiteComponents(ref.vault, opts.components, () => buildWith(ref.vault, config, opts, cache.parse)).then(ref.finish).finally(cache.done)
+  // API pages from an OpenAPI spec are notes for each build (apiReference.ts). A translated site builds once per language, a live preview the default only (i18n.ts)
+  const one = (v: Vault, c: SiteConfig) => apiReference(v, c).then((ref) => withSiteComponents(ref.vault, opts.components, () => buildWith(ref.vault, c, opts, cache.parse)).then(ref.finish))
+  return (opts.only || !siteLanguages(config).length ? one(vault, config) : buildLanguages(vault, config, one)).finally(cache.done)
 }
 
 async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, parse: typeof parseDocument): Promise<BuiltSite> {
@@ -237,6 +239,7 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
     // The first 20 by name, then how many more
     if (seenBroken.add(line).size <= 20) warnings.push(line)
   }
+  const treeFor = sitePageTree(notes, urls, (path) => parsed.get(path)?.frontmatter ?? '')
   /** Links to a section of a page ([[Guide#Setup]]), checked once every page is drawn */
   const sections: { from: string; to: string; hash: string }[] = []
   /** Each note's properties, read after comments are taken out */
@@ -316,6 +319,7 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
           return "This chart can't be drawn"
         }
       },
+      pages: treeFor(n.path, root),
       base: (src) => collectionTable(src, scope(n.path), (path) => (urls.has(path) ? `${root}${urls.get(path)}` : null)),
       form: (src) => {
         const f = parseForm(src, slugify(n.title) || 'form')
@@ -378,6 +382,7 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
       cover,
       ...(video ? { video } : {}),
       order: orderOf(fm.order ?? fm.nav_order),
+      ...(str(fm.sort_title) ? { sortTitle: str(fm.sort_title) } : {}),
       html,
       headings,
       kind: isProject ? 'project' : date ? 'post' : 'page',
@@ -403,7 +408,7 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
   if ((announcement && (announcement.dismissible !== false || announcement.until)) || popup) put('announce.js', ANNOUNCE_JS)
   // A docs home page written in HTML can hold pictures, and they open like any other
   if (!usesPictures && config.kind === 'docs' && config.landing?.html && /<img\b/i.test(await vault.fs.readText(config.landing.html.replace(/^\/+/, '')).catch(() => ''))) usesPictures = true
-  put('site.css', (config.transitions ? siteCss(light, dark) : siteCss(light, dark).replace(PAGE_FADE, '')) + accentCss(config.accent) + FORMS_CSS + BLOCKS_CSS + (usesPictures ? PICTURES_CSS : '') + customBlocksCss() + (config.kind === 'docs' ? DOCS_CSS : '') + (config.kind === 'careers' ? CAREERS_CSS : '') + (config.kind === 'roadmap' ? ROADMAP_CSS : '') + (pages.some((p) => p.deck) ? SLIDES_CSS + DECK_SITE_CSS : '') + look.css + blocks.css)
+  put('site.css', (config.transitions ? siteCss(light, dark) : siteCss(light, dark).replace(PAGE_FADE, '')) + accentCss(config.accent) + FORMS_CSS + BLOCKS_CSS + (usesPictures ? PICTURES_CSS : '') + customBlocksCss() + (config.kind === 'docs' ? DOCS_CSS : '') + (config.kind === 'careers' ? CAREERS_CSS : '') + (config.kind === 'roadmap' ? ROADMAP_CSS : '') + (pages.some((p) => p.deck) ? SLIDES_CSS + DECK_SITE_CSS : '') + (siteLanguages(config).length ? LANG_CSS : '') + look.css + blocks.css)
 
   const kind = config.kind
   const posts = pages.filter((p) => p.date).sort((a, b) => (b.date! < a.date! ? -1 : 1))
@@ -423,7 +428,7 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
   }
   if (kind === 'roadmap' && posts.some((p) => !statuses.has(p.path))) nav.push({ label: 'Changelog', url: 'posts/' })
   if (about && kind !== 'docs') nav.push({ label: 'About', url: about.url })
-  const site: Shell['site'] = { title: config.title, description: config.description ?? '', author: config.author ?? '', kind, nav, subscribe: !!(config.newsletter && config.hosted), url: config.url, hosted: !!config.hosted, seen: style?.views === 'show', ...(announcement ? { announcement } : {}), ...(popup ? { popup } : {}), ...(style ? { style, fonts: [...fontUrls.values()].filter((u): u is string => !!u && /\.woff2$/i.test(u)) } : {}) }
+  const site: Shell['site'] = { title: config.title, description: config.description ?? '', author: config.author ?? '', kind, nav, subscribe: !!(config.newsletter && config.hosted), url: config.url, languages: siteLanguages(config), hosted: !!config.hosted, seen: style?.views === 'show', ...(announcement ? { announcement } : {}), ...(popup ? { popup } : {}), ...(style ? { style, fonts: [...fontUrls.values()].filter((u): u is string => !!u && /\.woff2$/i.test(u)) } : {}) }
   // Grouped by year needs newest first everywhere, tag pages too
   const listed = (ps: Page[], root: string) => blocks.posts(ps, root) ?? postList(style?.posts === 'years' ? [...ps].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')) : ps, root, style?.posts, style?.views === 'show')
   const slotted = (html: string) => (kind === 'blog' || kind === 'portfolio') && new RegExp(POSTS_SLOT.source).test(html)
@@ -683,6 +688,8 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
         const a = path ? assets.get(path) : undefined
         return a ? at(renamed.get(a) ?? a) : null
       },
+      pages: (folder, depth) => treeFor(p.path, '')(folder, depth), // A ```pages block as links (pageTreeSite.ts)
+      at,
     })
   }
 
@@ -757,14 +764,6 @@ export function collectionTable(src: string, ctx: BaseContext, pageUrl: (path: s
   const head = cols.map((c) => `<th scope="col">${esc(displayName(doc, c))}</th>`).join('')
   const body = rows.length ? rows.map((r) => `<tr>${cols.map((c, i) => (i === 0 ? `<th scope="row">${cell(r, c)}</th>` : `<td>${cell(r, c)}</td>`)).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}">Nothing here yet.</td></tr>`
   return `<div class="table collection"><table><caption class="hb-sr">${esc(result.view.name)}</caption><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`
-}
-
-/** A site address written in the config ("/guides/start", "guides/start/") as a site path ("guides/start/"), or null */
-function redirectPath(raw: string): string | null {
-  const t = raw.trim().replace(/^\/+/, '').replace(/[?#].*$/, '')
-  // Plain path characters only: no backslashes, %-escapes or control characters that could make a dot segment or a path elsewhere
-  if (/[\\%\u0000-\u001f\u007f]/.test(t) || /^[a-z][\w+.-]*:/i.test(t) || t.split('/').some((seg) => seg === '..' || seg === '.')) return null
-  return t ? `${t.replace(/\/+$/, '')}/` : ''
 }
 
 /** `order` from a note's properties. 0 counts; anything that isn't a number goes last */

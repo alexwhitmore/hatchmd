@@ -96,6 +96,7 @@ export function drawCached(cache: BuildCache | undefined, doc: Doc, key: string,
     ...(hooks.form ? { form: depends(hooks.form) } : {}),
     ...(hooks.base ? { base: depends(hooks.base) } : {}),
     ...(hooks.collection ? { collection: depends(hooks.collection) } : {}),
+    ...(hooks.pages ? { pages: depends(hooks.pages) } : {}),
   })
   // Keys from other days or settings that won't come back
   if (byKey.size > 8) byKey.clear()

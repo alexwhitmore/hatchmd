@@ -167,6 +167,21 @@ export const BLOCKS: BlockDef[] = [
     example: 'depth: 3\n',
   },
   {
+    name: 'pages',
+    title: 'Page tree',
+    doc: "A folder's notes as a tree of links, with their descriptions. It follows the folder: new, moved and renamed notes show up by themselves.",
+    glyph: '⌥',
+    keywords: 'page tree pages list folder index section contents children sitemap category',
+    keys: [
+      { name: 'folder', type: 'link', doc: 'Which folder, like "[[Guides]]". Default: the folder this note is in' },
+      { name: 'depth', type: 'number', doc: 'How many folder levels to show, 1 to 6. Default: 2' },
+      { name: 'title', type: 'text', doc: 'Shown above the tree. Default: none' },
+      { name: 'descriptions', type: 'boolean', doc: "Show each page's description under its name. Default: true" },
+      { name: 'look', type: 'enum', doc: 'tree: nested links. cards: a card for each page and folder at the top level. Default: tree', values: ['tree', 'cards'] },
+    ],
+    example: 'depth: 2\n',
+  },
+  {
     name: 'posts',
     title: 'Post list',
     doc: 'Where a published blog or portfolio lists its posts, newest first. On the home page it takes the place of the list Hatch adds at the end.',

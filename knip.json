@@ -13,6 +13,7 @@
       "entry": [
         "main/main.ts",
         "main/preload.ts",
+        "main/capturePreload.ts",
         "main/mcp.ts"
       ],
       "ignoreDependencies": [

@@ -10,6 +10,7 @@ import { safeAppLink } from '@hatch/ai/sendTo'
 import { watchProcess } from '@hatch/errors/node'
 import { registerAi } from './ai.ts'
 import { registerSessions } from './sessions.ts'
+import { type CaptureSettings, registerCapture } from './capture.ts'
 import { type Bounds, MIN_HEIGHT, MIN_WIDTH, openingBounds } from './windowState.ts'
 import { hiddenByClose, sendPendingLink, setLinkWindow, show as showWindow, takeLinks } from './links.ts'
 
@@ -81,6 +82,8 @@ interface Settings {
   bounds?: Bounds
   /** The app build whose compiled scripts are in the code cache */
   build?: string
+  /** Quick capture from any app (capture.ts) */
+  capture?: CaptureSettings
 }
 function readSettings(): Settings {
   try {
@@ -197,6 +200,18 @@ function registerIpc() {
     writeSettings({ ...(typeof p.crashReports === 'boolean' ? { crashReports: p.crashReports } : {}), ...(typeof p.updates === 'boolean' ? { autoUpdate: p.updates } : {}) })
     if (typeof p.crashReports === 'boolean') crashReports = p.crashReports
   })
+  // Quick capture: a shortcut in any app, saved to the open vault's Inbox note
+  quickCapture = registerCapture({
+    handle,
+    appUrl: APP,
+    vault: () => {
+      const fs = opened.get(vaultPath)
+      return fs ? { path: vaultPath, fs } : undefined
+    },
+    read: () => readSettings().capture ?? {},
+    write: (c) => writeSettings({ capture: c }),
+    mainWindow: () => mainWindow,
+  })
   // Sessions: what coding agents on this computer did, for the Sessions view
   const sessions = registerSessions(handle)
   app.on('before-quit', () => {
@@ -280,6 +295,9 @@ async function htmlToPdf(html: string): Promise<Buffer> {
   }
 }
 
+/** Quick capture (capture.ts), once the app is ready */
+let quickCapture: ReturnType<typeof registerCapture> | null = null
+
 /** The app's window. On a Mac closing it only hides it, so it comes back at once */
 let mainWindow: BrowserWindow | null = null
 
@@ -343,6 +361,8 @@ function createWindow() {
   mainWindow = win
   win.on('closed', () => {
     if (mainWindow === win) mainWindow = null
+    // The capture box is hidden, not closed: on Windows and Linux it would keep the app running with no window
+    if (!isMac) quickCapture?.close()
   })
   win.webContents.on('did-finish-load', () => sendPendingLink(win))
   win.once('ready-to-show', () => {

@@ -2,6 +2,7 @@ import type { InputRule } from 'prosemirror-inputrules'
 import type { MarkSpec, NodeSpec, Schema } from 'prosemirror-model'
 import type { Command, Plugin } from 'prosemirror-state'
 import type { NodeViewConstructor } from 'prosemirror-view'
+import type { RenderContext } from '@hatch/blocks'
 
 /** Host callbacks the editor needs from the app. All optional. */
 export interface EditorOptions {
@@ -58,6 +59,8 @@ export interface EditorOptions {
     target: string,
     o: { view: string | null; x: string | null; y: string | null; aggregate: string | null },
   ) => { labels: string[]; series: { title: string; data: number[] }[] } | string
+  /** The notes a ```pages block lists, as a tree (see pageTree in @hatch/blocks). Links are note paths or names, opened like [[links]]. A string is a problem to show */
+  pageTree?: RenderContext['pages']
   /** An ![[embed]] the host draws itself, like a collection file. `src` is the link target */
   embedFile?: (target: string) => EmbedRenderer | null
   /**

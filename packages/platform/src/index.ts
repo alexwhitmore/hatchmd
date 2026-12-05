@@ -88,6 +88,24 @@ export interface Platform {
   agents?: AgentBridge
   /** Desktop: the sessions coding agents on this computer left (Claude Code, Codex, Grok) */
   sessions?: SessionsBridge
+  /**
+   * Desktop: quick capture, a shortcut that works in any app and saves to the
+   * vault's Inbox note. The shell holds the shortcut, so the app only shows and changes it
+   */
+  capture?: {
+    get(): Promise<CaptureChoice>
+    /** A hotkey as Hatch writes it ("Mod-Shift-Space"), null for the one it comes with. `taken` comes back true when another app holds it */
+    set(patch: { on?: boolean; hotkey?: string | null }): Promise<CaptureChoice>
+    /** Open the capture box now, as the shortcut does */
+    open?(): void
+  }
+  /**
+   * Desktop: a file in the open vault changed outside the window (a quick
+   * capture). The app reads the folder again. Returns a function that stops listening
+   */
+  onFilesChanged?(fn: (path: string) => void): () => void
+  /** Desktop: the shell is about to write `path` (a quick capture). The app saves what's being typed in it first */
+  onBeforeFileChange?(fn: (path: string) => Promise<void>): void
   /** Desktop: the app's own choices about what it sends, kept where the main process reads them at start */
   privacy?: {
     get(): Promise<PrivacyChoices>
@@ -95,6 +113,14 @@ export interface Platform {
     /** The crash report choice now, without waiting. Main keeps it, so there is one copy */
     crashReports?(): boolean
   }
+}
+
+/** Quick capture's shortcut as the desktop shell holds it */
+export interface CaptureChoice {
+  on: boolean
+  hotkey: string
+  /** Another app holds the shortcut, so it does nothing in Hatch */
+  taken: boolean
 }
 
 /**

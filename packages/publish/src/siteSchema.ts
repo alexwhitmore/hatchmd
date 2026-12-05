@@ -45,6 +45,13 @@ const PROPS: Record<keyof SiteConfig, Schema> = {
   home: str('The note shown as the home page. Defaults to index.md, Home.md or README.md'),
   theme: { type: 'object', properties: { light: { type: 'string' }, dark: { type: 'string' } }, additionalProperties: false, description: 'Theme ids for light and dark' },
   url: str('The public address, like https://notes.example.com/, for RSS and sitemap links'),
+  languages: {
+    type: 'array',
+    items: { type: 'string', pattern: '^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$' },
+    maxItems: 30,
+    description:
+      'Languages the site is written in, like ["en", "ja"]. The first is the default. Translations are notes named Guide.ja.md, or the same path under a ja folder at the top of a published folder',
+  },
   hosted: str('The address on the Hatch server this vault publishes to. Hatch sets it'),
   newsletter: bool('Show a subscribe form for email updates (needs Hatch hosting)'),
   columns: strings('Roadmap sites: the order of status columns'),

@@ -22,6 +22,12 @@ export interface SiteConfig {
   theme?: { light?: string; dark?: string }
   /** Public address, for RSS and sitemap links, like https://notes.example.com/ */
   url?: string
+  /**
+   * Languages the site is written in, like ["en", "ja"]. The first is the default, at the site's root; each other one
+   * builds under its code (/ja/) from translations: `Guide.ja.md` beside `Guide.md`, or `ja/Guide.md` at the top of
+   * a published folder. Pages not translated yet show the original (see i18n.ts)
+   */
+  languages?: string[]
   /** The address on the Hatch server this vault publishes to (/s/<hosted>/) */
   hosted?: string
   /** Show a subscribe form for email updates (needs Hatch hosting) */

@@ -83,6 +83,9 @@ importers:
       '@hatch/sessions':
         specifier: workspace:*
         version: link:../../packages/sessions
+      '@hatch/theme':
+        specifier: workspace:*
+        version: link:../../packages/theme
       '@hatch/vault':
         specifier: workspace:*
         version: link:../../packages/vault

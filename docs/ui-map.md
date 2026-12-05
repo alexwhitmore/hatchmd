@@ -151,6 +151,7 @@ Each is a fenced block in Markdown, defined in `packages/blocks/src/defs.ts` (th
 | demo | live code demo | `demo` in `packages/blocks/src/defs.ts` | e2e-blocks |
 | files | file list, downloads | `files` in `packages/blocks/src/defs.ts` | e2e-blocks |
 | cards | card grid | `cards` in `packages/blocks/src/defs.ts` | e2e-blocks |
+| pages | page tree, section index, folder listing, child pages | `pages` in `packages/blocks/src/defs.ts`, tree in `packages/blocks/src/pageTree.ts`, drawn in `packages/blocks/src/render.ts`; listed by `packages/app/src/pageTrees.ts` in the app and `packages/publish/src/pageTreeSite.ts` on sites | e2e-docs |
 | posts | post list, latest posts, writing list | `posts` in `packages/blocks/src/defs.ts`, filled in by `packages/publish/src/site.ts` | e2e-publish |
 | Your components | custom components, `.hatch/components` | `components/settings/Components.tsx` (see `docs/components.md`) | e2e-blocks |
 
@@ -165,13 +166,14 @@ The settings screen is `components/Settings.tsx` (sections list, `styles/11-sett
 | Theme studio | make a theme, note font | `components/ThemeStudio.tsx`, `styles/20-theme-studio.css` | e2e-theme-studio |
 | Editor settings | font, line width, spellcheck | `components/settings/Editor.tsx` | e2e |
 | Hotkeys settings | keyboard shortcuts, change a shortcut, record keys, reset shortcuts | `components/settings/Hotkeys.tsx`, `components/settings/hotkeyRules.ts` (keys it turns down, clashes), `hotkeys.ts` (saved changes), `packages/ui-dom/src/hotkeys.ts` (reading, matching and labelling keys), `Keys` in `components/ui.tsx` | e2e-hotkeys |
+| Quick capture | capture box, shortcut in any app, Inbox, save for later, prompt backlog | `apps/desktop/main/capture.ts`, `apps/desktop/main/captureText.ts`, `apps/desktop/capture.html`, `apps/desktop/src/capture.ts`, the setting in `components/settings/QuickCapture.tsx` (see `docs/capture.md`) | unit only |
 | Features settings | feature switches, turn off AI publishing slides canvas collections, notes only, bare bones, presets | `components/settings/Features.tsx`, `features.ts` (the list of features), `components/FeatureOff.tsx` (the page a screen of a feature that is off shows) (see `docs/features.md`) | e2e-features |
 | AI settings | chat providers, API keys, agents | `ai/AiSettings.tsx` | e2e-ai |
 | Plugins settings | community plugins | `components/settings/Plugins.tsx` | e2e-plugins |
 | Account settings | Account and sync, your data, delete account | `components/settings/Account.tsx` | e2e-sync |
 | Plan settings | billing, plans | `PlanSettings` in `components/settings/Account.tsx` | e2e-billing |
 | Sync settings | remote vault, end-to-end encryption | `components/settings/Sync.tsx`, `styles/17-sync.css` | e2e-sync |
-| People with access | sharing a vault, invites | `components/VaultPeople.tsx` | e2e-sharing |
+| People with access | sharing a vault, invites | `components/VaultPeople.tsx`, `components/InviteLinkField.tsx` and `styles/40-invite-link.css` (Join with an invite link, shared with the team and wiki apps through `@hatch/app/ui`) | e2e-sharing |
 | Folder access | folder rules, guests, hidden folders | `components/VaultRules.tsx` | e2e-sharing |
 | Workspace settings | team, members, shared vaults, rules | `components/settings/Workspace.tsx` | e2e-workspaces |
 | Single sign-on | SSO, OIDC, SAML | `components/settings/SingleSignOn.tsx` | e2e-workspaces |

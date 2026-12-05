@@ -121,6 +121,7 @@ interface Page
   card?: string | undefined
   video?: string | undefined
   order: number
+  sortTitle?: string | undefined
   html: string
   headings: text/html:Heading[]
   kind: "post" | "page" | "project"
@@ -176,6 +177,7 @@ interface SiteConfig
   home?: string | undefined
   theme?: { light?: string; dark?: string; } | undefined
   url?: string | undefined
+  languages?: string[] | undefined
   hosted?: string | undefined
   newsletter?: boolean | undefined
   columns?: string[] | undefined

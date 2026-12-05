@@ -1,5 +1,5 @@
 import { TWO_STEP } from '@hatch/account'
-import { Button, Dialog, Icon, Menu, type MenuEntry, Switch } from '@hatch/app/ui'
+import { Button, Dialog, Icon, InviteLinkField, Menu, type MenuEntry, Switch } from '@hatch/app/ui'
 import { useSyncStatus } from '@hatch/react'
 import { type RemoteVault, type SyncClient, type SyncStatus, unlock, type VaultInvite } from '@hatch/sync'
 import { useEffect, useId, useState, useSyncExternalStore } from 'react'
@@ -219,6 +219,7 @@ function LinkVault({ cloud, client, onClose }: { cloud: TeamCloud; client: SyncC
   const [vaults, setVaults] = useState<RemoteVault[] | null>(null)
   const [invites, setInvites] = useState<VaultInvite[]>([])
   const [confirmed, setConfirmed] = useState(true)
+  const [canConfirm, setCanConfirm] = useState(true)
   const [choice, setChoice] = useState<string>('new')
   const [name, setName] = useState('')
   const [passphrase, setPassphrase] = useState('')
@@ -232,12 +233,13 @@ function LinkVault({ cloud, client, onClose }: { cloud: TeamCloud; client: SyncC
     const api = client.account
     // A real folder is the person's own: nothing in it is ever removed
     if (!folder) void cloud.hasSamples().then((has) => live && setSamples(has))
-    Promise.all([api.vaults(), api.invites().catch(() => ({ invites: [], confirmed: true }))]).then(
+    Promise.all([api.vaults(), api.invites().catch(() => ({ invites: [], confirmed: true, canConfirm: true }))]).then(
       ([v, inv]) => {
         if (!live) return
         setVaults(v)
         setInvites(inv.invites)
         setConfirmed(inv.confirmed)
+        setCanConfirm(inv.canConfirm)
         // Your team's vault is the likely pick: an invite, else a vault shared with you, else your own
         const first = inv.invites[0]?.id ?? v.find((x) => x.owner)?.id ?? v[0]?.id
         setChoice((c) => (c === 'new' && first ? first : c))
@@ -331,7 +333,26 @@ function LinkVault({ cloud, client, onClose }: { cloud: TeamCloud; client: SyncC
               </span>
             </label>
           </fieldset>
-          {!confirmed ? <p className="t-note">Invites show once you confirm your email address. Without a confirmation email, join from the Hatch app with the invite link you were sent.</p> : null}
+          {!confirmed ? (
+            <>
+              <p className="t-note">
+                {canConfirm
+                  ? 'Invites show once you confirm your email address. Until then, paste the invite link you were sent.'
+                  : 'Joining a vault someone shared with you? Paste the invite link they sent.'}
+              </p>
+              <InviteLinkField
+                disabled={busy}
+                join={async ({ id, code }) => {
+                  setError('')
+                  const vault = await client.account.answerInvite(id, true, code)
+                  // Joined: it's one of your vaults now, picked and ready to sync
+                  const now = await client.account.vaults()
+                  setVaults(now)
+                  setChoice(now.some((v) => v.id === vault) ? vault : (now[0]?.id ?? 'new'))
+                }}
+              />
+            </>
+          ) : null}
           {choice === 'new' ? (
             <>
               <label htmlFor={ids.name}>Name</label>

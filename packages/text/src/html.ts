@@ -128,7 +128,8 @@ export function sanitizeHtml(html: string, o: { remoteImages?: 'show' | 'link'; 
       .map((a) => ` ${a}="${esc(n.attrs[a]!)}"`)
       .join('')
     // A page's own links to the site it is on are followed. Everything else is a link out
-    const rel = n.tag === 'a' && !(o.layout && n.attrs.href !== undefined && !isRemote(n.attrs.href) && !/^[a-z][\w+.-]*:/i.test(n.attrs.href.replace(/[\x00-\x20\x7f]+/g, ''))) ? ' rel="noopener nofollow"' : ''
+    const rel =
+      n.tag === 'a' && !(o.layout && n.attrs.href !== undefined && !isRemote(n.attrs.href) && !/^[a-z][\w+.-]*:/i.test(n.attrs.href.replace(/[\x00-\x20\x7f]+/g, ''))) ? ' rel="noopener nofollow"' : ''
     return VOID.has(n.tag) ? `<${n.tag}${attrs}>` : `<${n.tag}${attrs}${rel}>${kids}</${n.tag}>`
   }
   return parseHtml(html)
@@ -166,6 +167,8 @@ export interface RenderHooks {
   remoteImages?: 'show' | 'link'
   /** Numbers from a collection, for ```chart blocks with `collection:` */
   collection?: RenderContext['collection']
+  /** The notes a ```pages block lists, as a tree */
+  pages?: RenderContext['pages']
   /** Docs: an npm or npx command shows in tabs for pnpm, npm, yarn and bun */
   packageTabs?: boolean
 }
@@ -536,6 +539,7 @@ function renderBlockList(blocks: Block[], h: RenderHooks, headings: Heading[], i
               heading,
               id: `hb${++blockSeq}`,
               collection: h.collection,
+              pages: h.pages,
               asset: h.asset,
               frame: h.frame,
             })

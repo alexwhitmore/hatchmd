@@ -7,5 +7,6 @@ import { hatchPluginFrame } from '../../packages/plugin-api/vite.ts'
 export default defineConfig({
   plugins: [hatchSource(), react(), hatchPluginFrame(), hatchBoot()],
   base: './',
-  build: { outDir: 'dist', target: 'chrome130' },
+  // capture.html is the quick capture box (main/capture.ts), a page of its own
+  build: { outDir: 'dist', target: 'chrome130', rolldownOptions: { input: { main: 'index.html', capture: 'capture.html' } } },
 })

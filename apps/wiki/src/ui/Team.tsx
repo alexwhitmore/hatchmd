@@ -1,4 +1,4 @@
-import { Button, Confirm, Icon, Select } from '@hatch/app/ui'
+import { Button, Confirm, Icon, InviteLinkField, Select } from '@hatch/app/ui'
 import { useMembers } from '@hatch/react'
 import type { RemoteVault, ShareRole, VaultInvite, VaultPerson, VaultRole } from '@hatch/sync'
 import { useEffect, useId, useState } from 'react'
@@ -184,6 +184,8 @@ function Link() {
   const { wiki, cloud } = session
   const [remotes, setRemotes] = useState<RemoteVault[] | null>(null)
   const [invites, setInvites] = useState<VaultInvite[]>([])
+  const [confirmed, setConfirmed] = useState(true)
+  const [canConfirm, setCanConfirm] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   // Loaded on arrival, and again after an invite is answered
@@ -192,11 +194,13 @@ function Link() {
     const api = cloud.sync?.account
     if (!api) return
     let live = true
-    Promise.all([cloud.remotes(), api.invites().catch(() => ({ invites: [] as VaultInvite[] }))]).then(
+    Promise.all([cloud.remotes(), api.invites().catch(() => ({ invites: [] as VaultInvite[], confirmed: true, canConfirm: true }))]).then(
       ([r, i]) => {
         if (!live) return
         setRemotes(r)
         setInvites(i.invites)
+        setConfirmed(i.confirmed)
+        setCanConfirm(i.canConfirm)
       },
       (e: unknown) => live && setError(message(e)),
     )
@@ -251,6 +255,21 @@ function Link() {
               </li>
             ))}
           </ul>
+        </section>
+      ) : null}
+      {!confirmed ? (
+        <section className="w-team-section" aria-labelledby="w-invite-link">
+          <h2 id="w-invite-link">Invited to a wiki?</h2>
+          <p className="t-quiet">{canConfirm ? 'Invites show here once you confirm your email address. Until then, paste the invite link you were sent.' : 'Paste the invite link you were sent.'}</p>
+          <InviteLinkField
+            disabled={busy}
+            join={async ({ id, code }) => {
+              setError('')
+              await cloud.sync!.account.answerInvite(id, true, code)
+              // Joined: it shows below, ready to open
+              setRound((n) => n + 1)
+            }}
+          />
         </section>
       ) : null}
       {shared.length || mine.length ? (

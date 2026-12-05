@@ -1,0 +1,27 @@
+/* -- Join with an invite link (InviteLinkField), also in controls.css for other apps -- */
+.h-invite-link {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.h-invite-link > label {
+  font-size: var(--h-text-ui);
+  font-weight: var(--h-weight-medium);
+}
+.h-invite-link-row {
+  display: flex;
+  align-items: center;
+  gap: var(--h-space-2);
+}
+.h-invite-link-row .h-input {
+  flex: 1;
+  min-width: 0;
+}
+.h-invite-link-error {
+  margin: 0;
+  font-size: var(--h-text-ui);
+  color: var(--h-danger);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}

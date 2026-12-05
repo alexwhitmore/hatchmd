@@ -1,6 +1,7 @@
 import { headingId } from '@hatch/markdown'
 import { esc, type Heading } from '@hatch/text'
 import { darkCss, MODE_BUTTON } from './mode.ts'
+import { LANG_MARK } from './i18n.ts'
 import { TOC_JS } from './tocScript.ts'
 import type { Page } from './templates.ts'
 
@@ -70,7 +71,7 @@ export function docsMenuLinks(d: DocsShell, root: string): string {
 }
 
 /** The header: logo or title, tabs, links and search */
-export function docsHeader(site: { title: string }, d: DocsShell, root: string, search: boolean, menu = false, side = false): string {
+export function docsHeader(site: { title: string; languages?: string[] }, d: DocsShell, root: string, search: boolean, menu = false, side = false): string {
   const brand = d.logo
     ? `<img class="logo${d.logo.dark ? ' logo-light' : ''}" src="${esc(root + d.logo.light)}" alt="${esc(site.title)}">${d.logo.dark ? `<img class="logo logo-dark" src="${esc(root + d.logo.dark)}" alt="${esc(site.title)}">` : ''}`
     : esc(site.title)
@@ -87,7 +88,7 @@ export function docsHeader(site: { title: string }, d: DocsShell, root: string, 
   const gh = github ? `<a class="top-icon" href="${esc(github.url)}" rel="noopener" aria-label="${esc(github.label)}">${icon('github')}</a>` : ''
   return `<header class="top docs-top">
   ${menu ? `<button type="button" class="menu-open" popovertarget="docs-menu" aria-label="Pages">${icon('menu')}</button>` : ''}${side ? `<button type="button" class="side-toggle" data-side-toggle aria-controls="docs-side" aria-expanded="true" aria-label="Hide sidebar" aria-keyshortcuts="Meta+B Control+B">${icon('panel')}</button>` : ''}<a class="brand" href="${root || './'}">${brand}</a>${nav}
-  <div class="top-end">${search ? `<button class="search-open search-field" type="button" aria-haspopup="dialog" data-root="${root}">${icon('search')}<span>Search</span><kbd aria-hidden="true">⌘K</kbd></button>` : ''}${gh}${MODE_BUTTON}${primary}</div>
+  <div class="top-end">${search ? `<button class="search-open search-field" type="button" aria-haspopup="dialog" data-root="${root}">${icon('search')}<span>Search</span><kbd aria-hidden="true">⌘K</kbd></button>` : ''}${gh}${site.languages && site.languages.length > 1 ? LANG_MARK : ''}${MODE_BUTTON}${primary}</div>
 </header>`
 }
 
