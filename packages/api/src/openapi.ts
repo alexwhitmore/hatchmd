@@ -70,7 +70,12 @@ export function toOpenApi(opts: { version?: string; server?: string } = {}): Jso
         'Retry-After': { description: 'Seconds to wait before trying again, on a 429 (rate limited)', schema: { type: 'integer' }, example: 30 },
       },
       securitySchemes: {
-        session: { type: 'http', scheme: 'bearer', description: 'The session token from signing in (or the session cookie in a browser on the same origin).' },
+        session: {
+          type: 'http',
+          scheme: 'bearer',
+          description:
+            'Get one by signing in: send your email and password to `POST /api/auth/sign-in/email` and the token comes back in the `set-auth-token` header. It lasts as long as that session, and signing out ends it. In a browser on the server’s own address, the session cookie works too.',
+        },
       },
     },
   }

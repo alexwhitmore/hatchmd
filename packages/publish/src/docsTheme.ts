@@ -398,7 +398,7 @@ ${darkCss([
 .api-fields[open]>summary::before{transform:rotate(90deg)}
 .api-fields:not([open]) .api-hide,.api-fields[open]>summary>.api-show{display:none}
 @media (hover:hover){.api-fields>summary:hover{color:var(--h-text)}.api-fields:not([open]):hover{background:var(--h-bg-subtle)}}
-.api-fields>summary:focus-visible{outline:2px solid var(--h-accent);outline-offset:2px}
+.api-fields>summary:focus-visible{outline:none;box-shadow:var(--site-focus-ring)}
 .api-split>.prose :is(li>strong,li>p>strong):first-child{font-family:var(--h-font-mono);font-size:var(--h-text-sm)}
 .api-split>.prose :is(li>strong,li>p>strong):first-child+code{margin-left:6px;border:0;box-shadow:none;background:none;padding:0;color:var(--h-text-muted);font-size:var(--h-text-xs)}
 /* The base URL the samples use: one quiet field above them, and the spec's servers as choices when it lists several */
@@ -408,14 +408,13 @@ ${darkCss([
 .api-base-servers{display:flex;flex-wrap:wrap;gap:6px}
 .api-base-servers button{height:26px;padding:0 10px;border:1px solid var(--h-border);border-radius:var(--h-radius-sm);background:none;color:var(--h-text-muted);font:inherit;font-size:var(--h-text-ui);cursor:pointer}
 .api-base-servers button[aria-pressed=true]{border-color:var(--h-border-strong);background:var(--h-bg-subtle);color:var(--h-text)}
-.api-base-servers button:focus-visible{outline:none;box-shadow:var(--h-focus-ring)}
 /* Try it: a closed row above the examples, opening into the request's fields and the answer */
 .api-try{margin:0 0 24px;border:1px solid var(--h-border);border-radius:var(--h-radius-lg);background:var(--h-bg)}
 .api-try>summary{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 14px;font-weight:var(--h-weight-medium);cursor:pointer;list-style:none;border-radius:inherit}
 .api-try>summary::-webkit-details-marker{display:none}
 .api-try>summary::after{content:'';width:5px;height:5px;border-right:1.5px solid var(--h-text-faint);border-bottom:1.5px solid var(--h-text-faint);transform:rotate(45deg);transition:transform var(--h-dur-2) var(--h-ease)}
 .api-try[open]>summary::after{transform:rotate(225deg)}
-.api-try>summary:focus-visible{outline:none;box-shadow:var(--h-focus-ring)}
+.api-try>summary:focus-visible{outline:none;box-shadow:var(--site-focus-ring)}
 .api-try-body{padding:0 14px 14px}
 .kind-docs .api-try-body .site-form{display:grid;gap:12px;max-width:none;margin:0;padding:0;border:0;background:none;box-shadow:none}
 .api-split>.api-side>.api-try+h2{margin-top:0}

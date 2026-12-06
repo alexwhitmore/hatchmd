@@ -23,7 +23,8 @@ export interface TryData {
   servers: string[]
   /** Sends to the page's Base URL field, the reader's own server (tryAnyServer) */
   any?: boolean
-  auth: { name: string; kind: 'bearer' | 'basic' | 'apiKey'; param?: string; in?: 'header' | 'query' | 'cookie' }[]
+  /** `help`: how a reader gets one, from the scheme's description */
+  auth: { name: string; kind: 'bearer' | 'basic' | 'apiKey'; param?: string; in?: 'header' | 'query' | 'cookie'; help?: string }[]
   params: { name: string; in: 'path' | 'query' | 'header'; required: boolean; value: string; hint: string }[]
   body?: { type: string; text: string }
 }
@@ -76,7 +77,10 @@ export function tryData(spec: Spec, method: string, path: string, servers?: stri
     path,
     servers: list,
     ...(any ? { any: true } : {}),
-    auth: ways.map((w) => ({ name: w.name, kind: w.kind, ...(w.param ? { param: w.param, in: w.in } : {}) })),
+    auth: ways.map((w) => {
+      const help = (typeof w.description === 'string' ? w.description : '').replace(/\s+/g, ' ').replace(/`/g, '').trim().slice(0, 320)
+      return { name: w.name, kind: w.kind, ...(w.param ? { param: w.param, in: w.in } : {}), ...(help ? { help: help.replace(/\.?$/, '.') } : {}) }
+    }),
     params,
     ...(body && /json|text|xml|form-urlencoded/i.test(body.type)
       ? { body: { type: body.type, text: example === undefined ? '' : typeof example === 'string' ? example : JSON.stringify(example, null, 2) } }
@@ -101,14 +105,16 @@ function build(box){
   var server,base=d.any&&document.querySelector('[data-api-base] input');
   if(base){server={get value(){return base.value.trim().replace(/\\/+$/,'')}};f.appendChild(h('p',{'class':'api-try-hint'},'Sends to the Base URL above. Your server must allow this site to call it (CORS).'))}
   else if(d.servers.length>1){server=h('select');d.servers.forEach(function(s){server.appendChild(h('option',{value:s},s))});row('Server',server)}else{server={value:d.servers[0]};var p=h('p',{'class':'api-try-hint'},d.servers[0]);f.appendChild(p)}
-  var auth=null;if(d.auth.length){var a=d.auth[0];auth={way:a,input:row(a.kind==='apiKey'?a.param:a.kind==='basic'?'Username:password':'Token',h('input',{type:'password',autocomplete:'off','data-1p-ignore':'','data-lpignore':'true',spellcheck:'false',placeholder:a.kind==='apiKey'?'Your API key':'Your token'}),'Kept on this page only, never saved.')}}
+  var auth=null;if(d.auth.length){var a=d.auth[0];auth={way:a,input:row(a.kind==='apiKey'?a.param:a.kind==='basic'?'Username:password':'Token',h('input',{type:'password',autocomplete:'off','data-1p-ignore':'','data-lpignore':'true',spellcheck:'false',placeholder:a.kind==='apiKey'?'Your API key':'Your token'}),(a.help?a.help+' ':'')+'Kept on this page only, never saved.')}}
   d.params.forEach(function(p){fields.push({p:p,input:row(p.name+(p.required?'':' (optional)'),h('input',{value:p.value,spellcheck:'false'}),p.hint)})});
   var ta=null;if(d.body){ta=row('Body',h('textarea',{rows:String(Math.min(14,Math.max(4,d.body.text.split('\\n').length))),spellcheck:'false'}));ta.value=d.body.text}
   var send=h('button',{type:'submit','class':'btn primary'},'Send '+d.method);
   // Sent to the reader's own server, the button names where the key goes
-  if(base){var name=function(){var t='Send '+d.method;try{var u=new URL(server.value);if(/^https?:$/.test(u.protocol))t+=' to '+u.host}catch(e){}send.textContent=t};name();base.addEventListener('input',name);base.closest('[data-api-base]').addEventListener('api-base',name)}
+  // A placeholder address (your-server, *.example) can't answer, so Send waits for the reader's own
+  var wait=h('p',{'class':'api-try-hint'},'Put your server\u2019s address in Base URL to send.');
+  if(base){var name=function(){var t='Send '+d.method,ph=true;try{var u=new URL(server.value);if(/^https?:$/.test(u.protocol)){t+=' to '+u.host;ph=/^your-|(^|\\.)example(\\.(com|net|org))?$/i.test(u.hostname)}}catch(e){}send.textContent=t;send.disabled=ph;wait.hidden=!ph};name();base.addEventListener('input',name);base.closest('[data-api-base]').addEventListener('api-base',name)}
   var out=h('div',{'class':'api-try-out',role:'status','aria-live':'polite'});
-  f.appendChild(send);body.appendChild(f);body.appendChild(out);
+  f.appendChild(send);if(base)f.appendChild(wait);body.appendChild(f);body.appendChild(out);
   f.addEventListener('submit',function(e){e.preventDefault();
     var path=d.path,q=new URLSearchParams(),hd=new Headers(),miss=[];
     fields.forEach(function(x){var v=x.input.value;if(!v){if(x.p.required)miss.push(x.p.name);return}if(x.p.in==='path')path=path.split('{'+x.p.name+'}').join(seg(v));else if(x.p.in==='query')q.append(x.p.name,v);else try{hd.set(x.p.name,v)}catch(err){miss.push(x.p.name)}});

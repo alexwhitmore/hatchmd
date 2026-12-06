@@ -351,6 +351,8 @@ a{color:var(--h-link);text-decoration-color:var(--h-accent-border);text-underlin
 .btn.primary,.apply-jump,:is(.subscribe,.apply,.site-form) button[type=submit]{background:color-mix(in srgb,var(--h-text) 92%,var(--h-bg));color:var(--h-bg);box-shadow:var(--h-shadow-button-primary)}
 @media (hover:hover) and (pointer:fine){.btn.primary:hover,.apply-jump:hover,:is(.subscribe,.apply,.site-form) button[type=submit]:hover{background:color-mix(in srgb,var(--h-text) 80%,var(--h-bg))}}
 :is(.btn,.search-open,.apply-jump,.sidebar-menu summary,.subscribe button,.apply button,.site-form button,.vote button):active{transform:scale(.97)}
+/* Disabled: faded and still, as the app's controls are */
+:is(.btn,.subscribe button,.apply button,.site-form button,.vote button):disabled{opacity:.5;cursor:default;transform:none;pointer-events:none}
 /* Keyboard focus only: a thin ring that follows the control, lifted over a neighbour it touches (a split button) */
 :is(.btn,.search-open,.apply-jump,.sidebar-menu summary,.subscribe button,.apply button,.site-form button,.vote button,.mode-toggle):focus-visible{position:relative;z-index:1;outline:none;box-shadow:var(--h-shadow-button),var(--site-focus-ring)}
 

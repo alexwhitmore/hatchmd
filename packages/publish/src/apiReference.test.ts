@@ -127,4 +127,15 @@ describe('API reference from a spec in the vault', () => {
     // Anything else a site writes stays out of the policy
     expect(staticHeaders(site.files.keys(), { connect: ['https: data:', "'unsafe-eval'", 'http:'] })).toContain("connect-src 'self';")
   })
+
+  it('tells a reader how to get a token beside the Token field, from the scheme’s description', async () => {
+    const secured = {
+      ...SPEC,
+      security: [{ key: [] }],
+      components: { securitySchemes: { key: { type: 'http', scheme: 'bearer', description: 'Make one under Settings, `API tokens`' } } },
+    }
+    const site = await build({ 'Docs/api.json': JSON.stringify(secured) })
+    const page = dec.decode(site.files.get('api-reference/users/get/index.html'))
+    expect(page).toContain('"help":"Make one under Settings, API tokens."')
+  })
 })

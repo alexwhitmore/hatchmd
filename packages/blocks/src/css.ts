@@ -185,7 +185,10 @@ a.hb-card:focus-visible { outline: 2px solid var(--h-focus, var(--h-accent)); ou
 .hb-tablist { display: flex; gap: 2px; box-shadow: inset 0 -1px 0 var(--h-border); overflow: auto hidden; scrollbar-width: none; }
 .hb-tablist [role=tab] { appearance: none; border: 0; background: none; font: inherit; font-size: 0.9em; font-weight: 500; color: var(--h-text-muted); padding: 8px 12px; cursor: pointer; white-space: nowrap; flex: none; }
 .hb-tablist [role=tab][aria-selected=true] { color: var(--h-text); box-shadow: inset 0 -2px 0 var(--h-text); }
-.hb-tablist [role=tab]:focus-visible { outline: 2px solid var(--h-focus, var(--h-accent)); outline-offset: -2px; border-radius: 6px; }
+/* Keyboard focus: the site's own ring, drawn inside the tab so a scrolling or masked tab bar can't cut it off */
+.hb-tablist [role=tab] { position: relative; }
+.hb-tablist [role=tab]:focus-visible { outline: none; }
+.hb-tablist [role=tab]:focus-visible::after { content: ''; position: absolute; inset: 6px 3px; border-radius: var(--h-radius-sm, 6px); box-shadow: var(--site-focus-ring, var(--h-focus-ring, 0 0 0 2px var(--h-focus))); pointer-events: none; }
 .hb-tabs [role=tabpanel] { padding-top: 4px; }
 .hb-tabs [role=tabpanel] > :last-child { margin-bottom: 0; }
 .hb-tabs [role=tabpanel]:focus-visible { outline: 2px solid var(--h-focus, var(--h-accent)); outline-offset: 2px; border-radius: 4px; }
