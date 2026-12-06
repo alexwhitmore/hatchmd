@@ -4,8 +4,9 @@
 #   docker build -f deploy/Dockerfile --target web --build-arg HATCH_API_URL=https://api.example.com -t hatch-web .
 #   docker build -f deploy/Dockerfile --target runner -t hatch-runner .   (routines, docs/routines.md)
 
-FROM node:25-bookworm-slim@sha256:81db02c4b671288a03915da9534dbd54f96d0e7c24d80ccc54f5b36b2e684370 AS build
-RUN corepack enable
+FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS build
+# Node 26 ships without Corepack, so it comes from npm. It then installs the pnpm in package.json
+RUN npm install -g --no-audit --no-fund corepack@0.37.0 && corepack enable
 WORKDIR /src
 COPY . .
 # No install scripts: better-sqlite3 ships prebuilt binaries (its implicit node-gyp step would need Python),
@@ -25,9 +26,9 @@ RUN pnpm --filter @hatch/runner build && mkdir -p /out/runner && cp packages/run
 RUN cd /out/server && npm init -y >/dev/null && npm install --omit=dev --no-audit --no-fund --ignore-scripts better-sqlite3@$(node -p "require('/src/apps/server/node_modules/better-sqlite3/package.json').version")
 
 # Continuous backups (deploy/litestream.yml). Its image also has the CA certificates the slim Node image lacks.
-FROM litestream/litestream:0.5.18-scratch@sha256:0ba1cdbb2d0be8876e27b1e646dc031309b7e3928e0ed91503ebaa73ff7e2c5d AS litestream
+FROM litestream/litestream:0.5.19-scratch@sha256:13ad722125cd60391a24fc762fca52edcfe5b57330f4f16e94af0ea1f8b071fe AS litestream
 
-FROM node:25-bookworm-slim@sha256:81db02c4b671288a03915da9534dbd54f96d0e7c24d80ccc54f5b36b2e684370 AS server
+FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS server
 ENV NODE_ENV=production PORT=8787 HATCH_DB=/data/hatch.db HATCH_TRUST_PROXY=1
 WORKDIR /app
 COPY --from=litestream /usr/local/bin/litestream /usr/local/bin/litestream
@@ -44,7 +45,7 @@ CMD ["/app/start.sh"]
 
 # Runs a vault's routines (docs/routines.md, deploy/runner.compose.yml). Mount the vault at /vault and
 # runner.json with the runner's data at /runner, outside the vault. No ports: it only reaches out.
-FROM node:25-bookworm-slim@sha256:81db02c4b671288a03915da9534dbd54f96d0e7c24d80ccc54f5b36b2e684370 AS runner
+FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS runner
 ENV NODE_ENV=production HATCH_RUNNER_CONFIG=/runner/runner.json TZ=UTC
 WORKDIR /app
 COPY --from=build /out/runner/hatch-runner.mjs ./
