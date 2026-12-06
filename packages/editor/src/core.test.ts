@@ -47,3 +47,18 @@ describe('mark shortcuts', () => {
     expect(type('`[[Note]]', '`')).toContain('[[Note]]')
   })
 })
+
+describe('inline code', () => {
+  it('can sit in a link, so re-reading a typed line from the page keeps the link', () => {
+    const link = schema.marks.link!.create({ href: '#y' })
+    const marks = schema.marks.code!.create().addToSet([link])
+    expect(marks.map((m) => m.type.name)).toEqual(['link', 'code'])
+    // Formatting still stays off it
+    expect(
+      schema.marks
+        .code!.create()
+        .addToSet([schema.marks.strong!.create()])
+        .map((m) => m.type.name),
+    ).toEqual(['code'])
+  })
+})

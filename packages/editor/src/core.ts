@@ -592,7 +592,8 @@ export const Marks = defineExtension({
     em: { parseDOM: [{ tag: 'em' }, { tag: 'i' }], toDOM: () => ['em', 0] },
     strike: { parseDOM: [{ tag: 's' }, { tag: 'del' }], toDOM: () => ['s', 0] },
     highlight: { parseDOM: [{ tag: 'mark' }], toDOM: () => ['mark', 0] },
-    code: { excludes: '_', code: true, parseDOM: [{ tag: 'code' }], toDOM: () => ['code', { class: 'h-inline-code' }, 0] },
+    // Formatting stays off inline code, but a link can hold it ([`name`](url)), so re-reading a typed line keeps the link
+    code: { excludes: 'strong em strike highlight raw code', code: true, parseDOM: [{ tag: 'code' }], toDOM: () => ['code', { class: 'h-inline-code' }, 0] },
     // Inline HTML, math, footnote refs and reference links, saved exactly as typed
     raw: { excludes: '_', inclusive: false, toDOM: () => ['span', { class: 'h-raw-inline' }, 0] },
   },
