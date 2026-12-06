@@ -16,7 +16,7 @@ Every note is a Markdown file in a folder on your computer. Hatch opens your Obs
 
 ## One memory for every agent
 
-Claude Code, Codex, Cursor and your own agents read and write the same vault over MCP, and follow the filing rules you write in it. The chat in the app shows each change it wants to make as a diff you keep or undo.
+Claude Code, Codex, Cursor and your own agents read and write the same vault through Hatch's agent server (MCP), following the filing rules you write in it. The chat in the app shows each change it wants to make as a diff you keep or undo.
 
 ```sh
 claude mcp add hatch -- npx -y @hatchmd/mcp ~/notes
@@ -24,7 +24,7 @@ claude mcp add hatch -- npx -y @hatchmd/mcp ~/notes
 
 ## Notes that do more
 
-Charts, tabs, steps and forms are fenced blocks that still read fine as text. Collections show notes as tables, boards and calendars, saved as Obsidian Bases.
+Charts, tabs, steps and forms are plain code blocks that still read fine as text. Collections show notes as tables, boards and calendars, saved as Obsidian Bases.
 
 ![A collection of projects as a board grouped by status](../images/app/collection-board-light.webp#gh-light-mode-only)
 ![A collection of projects as a board grouped by status](../images/app/collection-board-dark.webp#gh-dark-mode-only)

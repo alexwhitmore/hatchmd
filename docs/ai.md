@@ -4,7 +4,7 @@ Hatch has a chat panel in the right sidebar. It answers questions about your not
 
 ## Opening it
 
-- The chat icon in the side panel, `Mod-J`, or "Open chat" in the command palette.
+- The chat icon in the side panel, Ctrl+J (Cmd+J on a Mac), or "Open chat" in the command palette.
 - On a phone it opens as a full screen sheet.
 - Settings are at Settings, AI (`/settings/ai`).
 
@@ -67,7 +67,7 @@ The subscription credit note: using Claude Code from Hatch counts as programmati
 
 How an agent's changes reach you:
 
-- When the agent writes a file through Hatch (ACP `fs/write_text_file`), nothing is written. It becomes a proposed change with Accept and Reject, like any other.
+- When the agent proposes a file edit through Hatch, nothing saves to disk yet. It appears as a diff with Accept and Reject.
 - When the agent asks permission to use one of its own tools, the request shows in the chat with "Allow once" and "Reject". If the request carries a file change, you see it as a diff first.
 - After you allow it, the agent writes the file itself, straight to disk. A tool you allowed does not go through Hatch, so there is no Accept step for it and Hatch can't stop it.
 - Hatch saves what you are typing before each message to an agent. When the agent reports a changed file, the open note takes the new text at once and History gets an "AI edit" version. If you typed in that note meanwhile, both texts are kept: yours in the note, the agent's next to it as a conflict copy.
@@ -90,7 +90,7 @@ How an agent's changes reach you:
 
 Talk a note over with the assistant you already use, without copying and pasting.
 
-- Select text and press Send to AI in the toolbar over it (next to Ask AI), or pick Send to AI in the note's actions, the command palette, or `Mod-Shift-J`.
+- Select text and press Send to AI in the toolbar over it (next to Ask AI), or pick Send to AI from the note's ⋯ menu, the command palette, or Ctrl+Shift+J (Cmd+Shift+J on a Mac).
 - Pick an assistant. Hatch writes a prompt with the note (or the part you selected) and opens the assistant with it waiting in the message box. Nothing is sent until you press send there.
 - The assistant you used last comes first next time.
 
@@ -116,7 +116,7 @@ Links have a size limit. When the note is too long for the link, the prompt carr
 
 In Settings, AI, Send to AI: turn assistants on or off, and add one of your own as a web address with `{prompt}` where the prompt goes (`https://chat.example.com/?q={prompt}`). Only `https` addresses are taken, or `http` on this computer.
 
-What Hatch never does: talk to an assistant itself, see its sign-in, or send anything before you press send. Links that send at once (Perplexity's) are left out for that reason. The desktop app opens only the app links in the table, and only with your open vault as the folder (`isAppLink` in `packages/ai/src/sendTo.ts`, checked in the main process). Turning AI chat off in Settings, Features takes Send to AI away too.
+What Hatch never does: talk to an assistant itself, see its sign-in, or send anything before you press send. Links that send at once (Perplexity's) are left out for that reason. The desktop app opens only the app links in the table, and only with your open vault as the working folder. Turning AI chat off in Settings, Features takes Send to AI away too.
 
 ## Where keys live
 

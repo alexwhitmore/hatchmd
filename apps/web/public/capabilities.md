@@ -2,7 +2,7 @@
 
 Short answers to "can Hatch do X?". Each section says what Hatch does, what it doesn't (lines that start with **No**), and which guide has the details. Anything this page doesn't mention, Hatch doesn't do today.
 
-AI tools read this page through the `about_hatch` tool (in the MCP server and the app's chat), so keep each line short and true. `scripts/build-about.ts` turns it into `packages/about/src/capabilities.gen.ts` after every change.
+AI tools read this page through the `about_hatch` tool (in the MCP server and the app's chat), so agents answer questions about Hatch from the same list.
 
 ## What Hatch is
 A notes app for people and their agents. Notes are plain Markdown files in a folder the person owns.
@@ -64,7 +64,7 @@ Guides: [bases.md](https://github.com/alexwhitmore/hatchmd/blob/main/docs/bases.
 - Import Excel, CSV or a Google Sheets link as a collection, a table note or a CSV file.
 - CSV and TSV files open in a fast grid (a million rows): sort, filter, type in cells, copy and paste, add or delete rows and columns, undo. Changes save back to the file. The chat can propose cell edits too.
 - **No**: Excel formulas, charts inside the grid, or a map view.
-- **No**: property types from `.obsidian/types.json`.
+- Reads and keeps property types from `.obsidian/types.json`.
 
 ## Canvas
 Boards of cards, notes, pictures and links joined by arrows.
@@ -191,7 +191,7 @@ Guides: [sessions.md](https://github.com/alexwhitmore/hatchmd/blob/main/docs/ses
 - Corrections you keep repeating become rules for every agent. Banned commands can be blocked for Claude Code and Codex.
 - Notes you keep in Hatch reach new agent sessions at the start and when a prompt matches.
 - Only folders you choose are read, secrets are left out, and it stays on your computer.
-- **No**: on the web or phone apps. It doesn't start or drive agents.
+- **No**: web or phone support. It also doesn't start or control agents.
 
 ## Plugins and building apps on Hatch
 Extend Hatch, or build your own app on its packages.

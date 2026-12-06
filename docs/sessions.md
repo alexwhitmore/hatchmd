@@ -39,7 +39,7 @@ What was asked, what the agent said, and its steps folded into one line ("Ran 3 
 When you tell agents the same thing three times in at least two sessions in the last 30 days ("no, use pnpm"), it shows up worded as a rule.
 
 > [!details]- Details
-> - Once is enough when you word it as a standing rule ("never force-push to a shared branch", "from now on…", "every time…"): it says "Said once, as a standing rule".
+> - Once is enough when you word it as a standing rule ("never force-push to a shared branch", "from now on", "every time"): it says "Said once, as a standing rule".
 > - "Never mind" doesn't count, and neither does anything in a session's first prompt.
 > - Hatch looks daily, weekly (the default) or every two weeks, and keeps what it found until the next look, so the list doesn't change under you.
 > - "Look now" looks at once.
@@ -60,10 +60,10 @@ When a suggestion bans a command ("use pnpm, not npm"), "Block npm" stops Claude
 > - Each stop is noted in `guards.jsonl`, so the list shows how often each guard fired this week.
 > - Hatch then reads the session: when your next prompt after a stop waves the agent past it ("go ahead", "that's fine, just run it"), the stop counts as one you overrode, and the list says so, since a guard you keep overriding is blocking more than you meant.
 > - Only your words count, never the agent's.
-> - The read guard and the outbound check get the same count.
+> - The big-file read guard and the outbound check (both described below) track overrides the same way.
 > - An account added later is named until it gets the hook.
 > - Taking a guard out needs no dialog, and with the last one gone the hook comes out too.
-> - Codex gets the same hook in its `hooks.json` (in `$CODEX_HOME` when set, else `~/.codex`; Codex asks you to trust it in `/hooks`, and a Codex hooks file that isn't valid JSON is left alone), and a command Codex sends as its words (`["bash", "-lc", "npm i"]`) is read as one line.
+> - Codex gets the same hook in its `hooks.json` (in `$CODEX_HOME` or `~/.codex`, where Codex asks you to trust it in `/hooks`, and invalid JSON is left alone), and a command Codex sends as its words (`["bash", "-lc", "npm i"]`) is read as one line.
 > - The read guard is Claude Code's only, since Codex reads files with shell commands.
 > - Grok isn't guarded yet.
 
@@ -79,18 +79,18 @@ Replay real prompts tests whether a rule changes what agents do, by running your
 > - A run that hits its cap, errors or takes too long is counted as not finished, and the rest go on.
 > - If no finished run without the rule tries the command, it stops there and says the mistake didn't happen again, so there was nothing to test.
 > - One replay runs at a time, quitting Hatch stops it, results are kept in `replays.json` in Hatch's data folder, and replays aren't offered on Windows yet.
-> - Nothing the replayed agent does runs on your computer. Each case gets a plain copy of the repo at the last commit before that prompt (`git archive`, so no checkout and no git hooks, at most 300 MB, and both git and tar must finish cleanly), in a private `replay-work` folder in Hatch's data folder that is emptied before and after. Claude Code's settings files, `.mcp.json`, other agents' settings and every symlink are taken out of the copy. Claude Code gets only `--tools Read,Glob,Grep,Bash`, `--strict-mcp-config` (no MCP servers), `--setting-sources project` (none of your settings, hooks or personal CLAUDE.md), and settings that stop every Bash command with a PreToolUse hook (exit 2, noted) and also set Bash to ask, with `--permission-prompts none` so nobody answers. A run whose start message shows other tools, or where any Bash result lacks the hook's note, stops the whole replay. Each run is capped with `--max-budget-usd 0.50` (checked between turns, so a run can go a little over) and 3 minutes, and the prompt goes in on stdin, never as an argument.
-> - What it can't promise: the copy is the repo's committed state near that time, not your working tree then, and your personal CLAUDE.md isn't there, so runs can differ from the real sessions. Two runs per arm is a small sample, so the raw counts are shown rather than a score. Only commands the agent tried count, not ones it describes. Claude Code signs in as usual, but an `apiKeyHelper` or API key set in your Claude Code settings isn't used, since replays skip those settings. Whether `--setting-sources project` still loads the copy's CLAUDE.md should be checked on each new Claude Code version: if it stops, "with the rule" runs look like "without" ones.
+> - Nothing the replayed agent does runs on your computer. Each case gets a plain copy of the repo at the last commit before that prompt (`git archive`, so no checkout and no git hooks, at most 300 MB, and both git and tar must finish cleanly), in a private `replay-work` folder in Hatch's data folder that is emptied before and after. Claude Code's settings files, `.mcp.json`, other agents' settings and every symlink are taken out of the copy. Claude Code runs with only read, search and Bash tools, no MCP servers, and none of your personal settings or hooks, and settings that stop every Bash command with a PreToolUse hook (exit 2, noted) and also set Bash to ask, with `--permission-prompts none` so nobody answers. A run whose start message shows other tools, or where any Bash result lacks the hook's note, stops the whole replay. Each run is capped with `--max-budget-usd 0.50` (checked between turns, so a run can go a little over) and 3 minutes, and the prompt goes in on stdin, never as an argument.
+> - What it can't promise: the copy is the repo's committed state near that time, not your working tree then, and your personal CLAUDE.md isn't there, so runs can differ from the real sessions. Two runs per arm is a small sample, so the raw counts are shown rather than a score. Only commands the agent tried count, not ones it describes. Claude Code signs in as usual, but an `apiKeyHelper` or API key set in your Claude Code settings isn't used, since replays skip those settings. If a future Claude Code update stops loading the copy's CLAUDE.md, runs with and without the rule will look the same.
 
 ### Reading big files
 
-Stops Claude Code reading a whole file over 40 KB and tells it to search first. Off until you turn it on, on Usage.
+Stops Claude Code from reading whole files over 40 KB and tells it to search first. Turn it on in the Usage tab.
 
 > [!details]- Details
 > - On Usage, "Stop Claude Code reading big files whole" (off until you turn it on, after a system dialog) uses the same guard hook for Read: a read of a whole file over 40 KB (about 10K tokens) is stopped with "Search it first, then Read the lines you need with offset and limit".
 > - A read with an offset or limit, pictures and PDFs go through.
 > - Each stop is counted on Usage, so you can see whether it fires on the wrong things.
-> - For screenshots, the context table's fix says it: smaller screenshots, or the page's text when that's enough.
+> - For screenshots, use smaller captures or pass the page's text when that's enough.
 
 ### How sessions ended
 
@@ -108,17 +108,17 @@ Reminds Claude Code and Codex of what you decided before, and of other sessions 
 > [!details]- Details
 > - On Usage, "Remind agents of what you decided" (off until you turn it on, after a system dialog) adds a UserPromptSubmit hook to each Claude Code account, and to Codex's `~/.codex/hooks.json` when Codex is on this computer (Codex takes the same hook format and asks you to trust new hooks in `/hooks`).
 > - Codex has one account, so it gets decisions from Codex, Grok and the default Claude Code account.
-> - When it was on before Codex got it, Usage offers "Add to every agent".
+> - If you turned this on before installing Codex, Usage offers "Add to every agent".
 > - Hatch keeps your decisions from the last 90 days in `recall.json` in its data folder, readable only by your user and not encrypted (the hook runs while Hatch is closed, and the dialog says so), rewritten every half hour and at once when you forget or delete sessions.
 > - A decision is a sentence you typed in a short prompt that decides something ("let's go with", "always", "never", "use", a correction).
 > - Pastes, code, editor selections and an agent's words never count.
 > - When a prompt matches up to three of them from the same repo (the nearest folder with `.git`, so a nested repo keeps its own) and the same Claude Code account, the hook adds them with the session and date they came from, marked as notes that the current prompt overrides, at most 900 characters.
-> - It ranks with BM25 and needs two shared words covering a third of the decision, so an unrelated prompt gets nothing.
+> - It matches prompts by keyword overlap and requires at least two shared words covering a third of the decision, so unrelated prompts get nothing.
 > - The hook ignores anything older than 90 days even if the file wasn't refreshed, and logs only a hash of each decision it added.
 > - Usage shows how often it added something, the tokens added, how often the replies before your next prompt used most of a decision's words, and how often you asked an agent to recall an earlier session this week against the week before.
 > - Turning it off empties the file and the log, then takes the hook out.
-> - The same hook tells the agent about other sessions working in its repo now. While Hatch is open and the switch is on, it reads recent session files every 30 seconds and writes the sessions active in the last 30 minutes to `live.json` (readable only by your user): the tool, its repo (git's common directory, so every worktree of a repo counts), worktree, branch, title and up to 8 files it changed. On each prompt (not slash commands) the hook finds the repo of the folder it runs in the same way, leaves out its own session (by the `session_id` the tool passes), other Claude Code accounts' sessions, and anything that did nothing in the last 5 minutes, and adds up to three lines such as "Codex in another worktree `shop-fix`, branch `fix-login`, active 4m ago, changed `api/login.ts`", asking the agent to tell you before editing a file another session changed. No titles or other text from transcripts, and file and branch names keep only path characters, so none can read as Hatch's own words. The 30-second refresh starts only while the switch is on and Hatch has decisions or a brief to keep, and it runs in line with turning off. With Hatch closed the file ages out, so it says nothing rather than something stale. Turning the switch off empties it.
-> - The same switch adds a SessionStart hook running the same script, for a short brief when a new session starts (not a resumed or compacted one): the commands blocked there, the corrections you keep making there, and the last three sessions in that repo and account from the last 14 days: the first line you typed and the status from its Result line, with how many things it left open. Never the agent's own words, since a reply can repeat text written to steer agents. Corrections come from Hatch's last look, so writing the brief never starts one. Hatch writes it to `brief.json` beside `recall.json`, readable only by your user, refreshed with it. It's marked as notes about past work that the current request overrides, at most 900 characters with sessions dropped first, ignored by the hook when over 14 days old, and `brief.jsonl` logs only the time, session and length. If you turned recall on before the brief existed, Usage offers to add it.
+> - The same hook tells the agent about other sessions working in its repo now. While Hatch is open and the switch is on, it reads recent session files every 30 seconds and writes the sessions active in the last 30 minutes to `live.json` (readable only by your user): the tool, its repo (git's common directory, so every worktree of a repo counts), worktree, branch, title and up to 8 files it changed. On each prompt (not slash commands) the hook finds the repo of the folder it runs in the same way, leaves out its own session (by the `session_id` the tool passes), other Claude Code accounts' sessions, and anything that did nothing in the last 5 minutes, and adds up to three lines such as "Codex in another worktree `shop-fix`, branch `fix-login`, active 4m ago, changed `api/login.ts`", asking the agent to tell you before editing a file another session changed. No titles or other text from transcripts, and file and branch names keep only path characters, so none can read as Hatch's own words. The 30-second refresh runs only while the switch is on and stops cleanly when you turn it off. With Hatch closed the file ages out, so it says nothing rather than something stale. Turning the switch off empties it.
+> - The same switch adds a SessionStart hook running the same script, for a short brief when a new session starts (not a resumed or compacted one): the commands blocked there, the corrections you keep making there, and the last three sessions in that repo and account from the last 14 days: the first line you typed and the status from its Result line, with how many things it left open. Never the agent's own words, since a reply can repeat text written to steer agents. Corrections come from Hatch's last look, so writing the brief never starts one. Hatch writes it to `brief.json` beside `recall.json`, readable only by your user, refreshed with it. It's marked as notes about past work that the current request overrides, at most 900 characters with sessions dropped first, ignored by the hook when over 14 days old, and `brief.jsonl` logs only the time, session and length. If your recall hook doesn't include the start brief yet, Usage offers to add it.
 
 ### Notes your agents share
 
@@ -196,7 +196,7 @@ Asks your own Claude Code which suggestions are lasting rules and how to word th
 A kind of finding peer reviews keep making in one repo is offered as a check.
 
 > [!details]- Details
-> - Reviews saved by `scripts/peer-review.py` (or any tool writing the same JSON to `<git common dir>/peer-reviews/<reviewer>/*.json`, `meta.status` `done`, `findings: [{ severity, file, line, finding, why }]`) are read for the repos your included sessions worked in.
+> - Peer review files (saved as JSON to `<git common dir>/peer-reviews/<reviewer>/*.json`, `meta.status` `done`, `findings: [{ severity, file, line, finding, why }]`) are read for the repos your included sessions worked in.
 > - A kind of finding made at least 3 times across 2 reviews of one repo in 60 days is offered as a check ("Check before finishing: …") for that repo's section of "Agent rules", with the findings under it.
 > - Checks already in the note aren't offered again.
 > - Usage also scores each reviewer over the last 30 days (the sessions Hatch reads to follow up): its reviews, findings, high findings, how long a review took, and how many of the findings Hatch could follow an agent acted on.
@@ -238,7 +238,7 @@ Lists what is quietly broken in each agent's settings and hooks.
 
 > [!details]- Details
 > - On Usage, Hatch reads each Claude Code account's `settings.json` and `CLAUDE.md`, and the hooks files it writes for Codex and Grok (never `~/.claude.json`, which holds your sign-in), and lists what's quietly broken: a settings file that isn't valid JSON (the tool then ignores all of it, hooks and permissions included), a hook whose script isn't there (it fails on every event), a hook listed twice (it runs twice), and an `@file` import in `CLAUDE.md` that points nowhere (Claude Code skips it without saying so).
-> - Each finding says what to do; for Hatch's own hooks that's turning the switch off and on.
+> - Each finding tells you how to fix it. For Hatch's own hooks, turn the switch off and back on.
 > - It only reads, and "Check again" reads the files again.
 
 ### Errors agents keep hitting
@@ -248,14 +248,14 @@ Shows the commands that keep failing for Claude Code and Codex, with the line th
 > [!details]- Details
 > - Hatch keeps the telling line of a failed command's output (the first line that sounds like an error, else the last, redacted, at most 200 characters) for Claude Code and Codex.
 > - A command you turned down or a hook stopped doesn't count.
-> - When the same command (its first words, without `cd`, variables, flags, paths or pipes, or the script for `python3`, `node` and the like; chained commands are left out, since either could have failed) fails the same way in two or more sessions of one repo in 30 days, and in at least two of them the same other command got it working with no file edited in between (or the same command run another way, without a pipe), Corrections offers that as a rule for the repo's section of "Agent rules": "When `pnpm typecheck` fails, run `pnpm install` first, which fixed it before." The error line is command output and can say anything, so it's shown only as evidence under the card, never put in the rule, and you edit the rule before adding it.
+> - When the same command (its first words, without `cd`, variables, flags, paths or pipes, or the script for `python3`, `node` and the like, excluding chained commands) fails the same way in two or more sessions of one repo in 30 days, and in at least two of them the same other command got it working with no file edited in between (or the same command run another way, without a pipe), Corrections offers that as a rule for the repo's section of "Agent rules": "When `pnpm typecheck` fails, run `pnpm install` first, which fixed it before." The error line is command output and can say anything, so it's shown only as evidence under the card, never put in the rule, and you edit the rule before adding it.
 
 ### Usage
 
 A week of numbers: sessions, prompts, how long agents waited on you and how work ended.
 
 > [!details]- Details
-> - The 7 days before the last look: sessions, prompts, how long agents waited on you (from the agent's last reply to your next prompt, at most 30 minutes each time), how many sessions ended in a commit or pull request, and how many replies said something worked ("tests pass", "it's fixed") with no command run after the agent's last change to show it (plans like "I'll check the tests pass" and negations don't count) (and how many of those claims you answered with "still broken"), each compared with the week before.
+> - The 7 days before the last look: sessions, prompts, how long agents waited on you (from the agent's last reply to your next prompt, at most 30 minutes each time), how many sessions ended in a commit or pull request, and how many replies said something worked ("tests pass", "it's fixed") with no command run after the agent's last change to show it (plans and negations don't count), plus how many of those claims you answered with "still broken". Each number is compared with the week before.
 > - When more than one model made such claims, "Claims by model" shows each model's claims, how many had nothing run, and how many you said were still broken.
 > - Each reply counts for the model that wrote it, so a session that switched models splits fairly.
 > - Then each tool and Claude account with the tokens it wrote down, subagents included.
@@ -272,7 +272,7 @@ A week of numbers: sessions, prompts, how long agents waited on you and how work
 
 "Set up" on the Agent sessions page:
 
-- **Folders.** Hatch reads nothing until you include a folder. Each folder agents worked in is listed once, with how many sessions it has. A rule covers the folders inside it, and the longest matching rule wins. New folders are asked about, never read by default.
+- **Folders.** Hatch reads nothing until you include a folder. Each folder agents worked in is listed once, with how many sessions it has. Including or excluding a folder covers its subfolders too, and the most specific folder setting wins. New folders are asked about, never read by default.
 - **Claude Code accounts.** People with several subscriptions run each with its own `CLAUDE_CONFIG_DIR`. Hatch reads `~/.claude`, `$CLAUDE_CONFIG_DIR`, and folders next to `~/.claude` that hold sessions (`~/.claude-work`, `~/.claude-max2`). "Add a folder" adds any other. A session from another account shows as "Claude Code (work)", and its resume command sets `CLAUDE_CONFIG_DIR`. Hooks and rules go to every account.
 - **Hooks.** One switch per tool. With hooks on, each agent runs a small script when a turn starts or ends, or when it waits on a permission, so a session lands in Needs you the moment it stops. Without them the board goes by the transcript, which can't tell a finished turn from a paused one, so quiet sessions show as "Idle" instead of Needs you. Hatch shows the change to the settings file first, and the system asks again before anything is written. Codex asks you to trust new hooks in `/hooks` before it runs them. Hooks need a Unix shell, so Windows has none yet.
 - **Keep sessions for** 30 days, 90 days, a year (the default) or forever. Agents delete their own old sessions. Hatch's copy keeps them this long. Choosing a shorter time asks first, since it deletes the older sessions from Hatch's copy.
@@ -283,9 +283,9 @@ A week of numbers: sessions, prompts, how long agents waited on you and how work
 | What | Where |
 | --- | --- |
 | Claude Code sessions | `~/.claude/projects/<folder>/<id>.jsonl`, helpers in `<id>/subagents/`, and the same in each account's folder |
-| Codex sessions | `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` (or `$CODEX_HOME`). Newer Codex runs commands and edits from inside its `exec` tool; those come as `item_completed` events (`CommandExecution`, `FileChange`) and are read as steps. Checked against 72 real sessions on 2026-12-02 |
+| Codex sessions | `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` (or `$CODEX_HOME`). Newer Codex runs commands and edits inside its `exec` tool, which Hatch reads as steps. |
 | Grok sessions | `~/.grok/sessions/<folder>/<id>/` (or `$GROK_HOME`) |
-| OpenCode sessions | `~/.local/share/opencode/opencode.db` (or `$XDG_DATA_HOME/opencode`), one SQLite file for all sessions, opened read-only with Node's own `node:sqlite`. Only the `session`, `message` and `part` tables are read, never its account, credential or share tables. Each session lists as `<db>#<id>` with its own update time, and the list is read again only when the file or its write-ahead log changed. OpenCode has no hooks (it takes JavaScript plugins), so its sessions show on the board from their files alone and it isn't guarded. Checked against a 1.0.220 database with 14 sessions on 2026-12-02 |
+| OpenCode sessions | `~/.local/share/opencode/opencode.db` (or `$XDG_DATA_HOME/opencode`), one SQLite file for all sessions, opened read-only with Node's own `node:sqlite`. Only the `session`, `message` and `part` tables are read, never its account, credential or share tables. Each session lists as `<db>#<id>` with its own update time, and the list is read again only when the file or its write-ahead log changed. OpenCode has no hooks (it takes JavaScript plugins), so its sessions appear on the board from their files alone and it isn't guarded. |
 | Hooks | `settings.json` in each Claude Code account's folder, `~/.codex/hooks.json`, `~/.grok/hooks/hatch.json` |
 | Agent rules | The vault note `Agent rules.md`, copied between Hatch's markers into `CLAUDE.md` in each Claude Code account's folder, `AGENTS.md` in Codex's folder (`$CODEX_HOME` when set), `~/.grok/AGENTS.md` and `~/.config/opencode/AGENTS.md`, for each tool that's on this computer |
 | Hatch's copy | `sessions/` in the app's data folder: an encrypted index, one encrypted file per session, settings and the hook events (`events.jsonl`) |

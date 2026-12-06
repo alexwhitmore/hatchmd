@@ -49,7 +49,7 @@ The file can change while the note is open, for example when sync brings in a co
 - A thread you deleted stays deleted, even if it got a reply elsewhere. A thread deleted elsewhere stays deleted too.
 - When sync finishes, when files change on disk, and when you come back to the Hatch window, the open note's comments are read again and the panel updates.
 
-Hatch knows what you changed by keeping the file as it last read or wrote it (`base`) next to the copy with your changes. Nothing extra is written to the file.
+Hatch tracks your edits by comparing your working copy against the version it last read or saved. Nothing extra is written to the file.
 
 ## How a comment finds its text
 

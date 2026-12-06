@@ -1,6 +1,6 @@
 # Agent memory with the AI SDK
 
-`@hatchmd/ai-sdk` gives an agent built on Vercel's AI SDK a Hatch vault as its memory. The agent searches the vault before it answers and files what's worth keeping as Markdown notes. Your team reads and edits those notes in Hatch, Obsidian or any editor. When the agent and the people share the same files (a folder, or a vault synced to the bucket), the agent sees their edits on its next call.
+`@hatchmd/ai-sdk` gives an agent built on Vercel's AI SDK a Hatch vault as its memory. The agent searches the vault before it answers and files what's worth keeping as Markdown notes. Your team reads and edits those notes in Hatch, Obsidian or any editor. When your team and agent share the same folder or cloud storage bucket, the agent sees their edits on its next call.
 
 ```ts
 import { hatchTools } from '@hatchmd/ai-sdk'
@@ -28,7 +28,7 @@ They're the same tools the MCP server gives Claude Code and Cursor (see [mcp.md]
 | `search_notes`, `list_notes`, `query_notes`, `list_tags` | Find notes by text, folder, tag or property |
 | `read_note` | Read a note by path or name. Paths still work after a note is renamed or moved in Hatch |
 | `create_note`, `append_to_note`, `add_to_section`, `replace_in_note`, `add_to_daily_note`, `move_note` | Write. Edits are merged with whatever a person changed meanwhile |
-| `components`, `slides`, `site_look`, ... | Charts, slides and site styling, for agents that make pages |
+| `components`, `slides`, `site_look` and other page tools | Charts, slides and site styling, for agents that make pages |
 
 `hatch.instructions` tells the model how to use them. Pass it as `instructions` (with your own after it).
 

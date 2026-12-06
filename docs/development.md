@@ -55,7 +55,7 @@ Android works the same way with `add:android` and `android`.
 
 ## Layout
 
-Every package is standalone and could live in its own repo.
+Every package is standalone and could live in its own repo. Workspace packages use `@hatch/*` here and publish to npm as `@hatchmd/*`.
 
 | Package | What it does |
 | --- | --- |

@@ -1,6 +1,6 @@
 # Docs sites
 
-A site with kind `docs` reads like product docs: a header with the logo, search and links, optional tabs, a sidebar built from folders, "On this page", and previous and next at the bottom. The code is `packages/publish/src/docs.ts` (the page tree) and `docsTheme.ts` (header, article, styles, script). The browser suite is `scripts/e2e-docs.py`.
+A site with kind `docs` reads like product docs: a header with the logo, search and links, optional tabs, a sidebar built from folders, "On this page", and previous and next at the bottom.
 
 ## The sidebar comes from folders
 
@@ -9,7 +9,7 @@ A site with kind `docs` reads like product docs: a header with the logo, search 
 - The button by the site's name, or ⌘B (Ctrl+B elsewhere), hides the sidebar so the page takes its room. It stays hidden until shown again, and it's set before the page draws, so nothing moves. Phones use the menu instead.
 - A number in front of a folder's name orders it and is left out of its label and its address: `2 Guides` shows as Guides at `/guides/`.
 - A site published from one folder leaves that folder out of its addresses: `Acme docs/2 Guides/Writing.md` is at `/guides/writing/`.
-- `slug` in a note's properties keeps an address. `slug: /app/getting-started/installation` is the whole address, and `slug: start` names only the last part. A whole address counts only on a site published from the note's own folder. A home page's slug sends its old address home. Imported pages get the address they had on the original site whenever Hatch's own would differ, so inbound links and search ranking survive the move.
+- `slug` in a note's properties keeps an address. `slug: /app/getting-started/installation` is the whole address, and `slug: start` names only the last part. A full address applies only when the site publishes from that note's folder. Setting a slug on the home page redirects that old path to the site root. Imported pages get the address they had on the original site whenever Hatch's own would differ, so inbound links and search ranking survive the move.
 - Inside a folder, pages go by `order` in their properties, then by title. A folder's own note (`index.md`, `README.md`, or one named like the folder) comes first.
 - With `tabs` on, each top-level folder is a tab in the header with its own sidebar. Pages outside them go under Overview.
 - A folder's own note with the folder's name is listed as Overview under the folder's label.
@@ -48,9 +48,11 @@ The home page is part of the docs site, not a second project. It shares the them
 
 3. **Blocks.** A note with `layout: blank` is only its own text, at the landing's width, with no title, buttons or sections added. Columns, cards, tabs, steps, buttons and your own components lay it out, so the whole page is a note you and your agents can edit.
 
-4. **HTML.** `landing.html` names an HTML file in the vault, and that file is the home page, inside the site's theme. Its `<style>` blocks come with it, nested under the landing so they style only what's inside it (a block with `<`, unbalanced braces, an escape outside a string or `@import` is left out, with a warning), and nothing in it can paint over the header or footer. It goes through the same cleaning as HTML in a note, with the tags that lay a page out (`section`, `nav`, `header`, `footer`, `article`, `aside`) and `class`, `id` and `aria-*` kept for your CSS, so nothing in it runs: scripts and `on…` handlers are taken out, with a warning. Addresses that start with `/` are the site's own, and pictures beside the file are published with the site. A comment puts one of Hatch's parts where it sits: `<!-- hatch:sections -->`, `<!-- hatch:hero -->`, `<!-- hatch:text -->`, `<!-- hatch:ai -->` or `<!-- hatch:search -->` (the search field). Its pictures open in the picture viewer like any other, and a light and a dark copy of one picture count once.
+4. **HTML.** `landing.html` names an HTML file in the vault, and that file is the home page, inside the site's theme. Its `<style>` blocks come with it, nested under the landing so they style only what's inside it (a block with `<`, unbalanced braces, an escape outside a string or `@import` is left out, with a warning), and nothing in it can paint over the header or footer. It goes through the same cleaning as HTML in a note, with the tags that lay a page out (`section`, `nav`, `header`, `footer`, `article`, `aside`) and `class`, `id` and `aria-*` kept for your CSS, so nothing in it runs: scripts and `on…` handlers are taken out, with a warning. 
 
-Starlight's landing is changed by overriding its components, and some teams run a separate site for their home page to get full control. With these steps the landing and the docs stay one site: the docs can live under `/docs/` (`docsAt: "docs"` on a site published from one folder: that folder's own note becomes `/docs/`, and `/` is the `home` note you name outside it, or Hatch's own landing) while the home page at `/` is a blank note or an HTML file. The OpenCode-style example in `blog-looks` (`agent-docs/`, live at hatch-example-agent-docs.pages.dev) is built this way: an HTML home page with its header and footer off, `docsAt: "docs"`, tabs and one stylesheet.
+Addresses that start with `/` point to pages on your site, and pictures beside the file publish with it. A comment puts one of Hatch's parts where it sits: `<!-- hatch:sections -->`, `<!-- hatch:hero -->`, `<!-- hatch:text -->`, `<!-- hatch:ai -->` or `<!-- hatch:search -->` (the search field). Its pictures open in the picture viewer like any other, and a light and a dark copy of one picture count once.
+
+Starlight's landing is changed by overriding its components, and some teams run a separate site for their home page to get full control. With these steps the landing and the docs stay one site: the docs can live under `/docs/` (`docsAt: "docs"` on a site published from one folder: that folder's own note becomes `/docs/`, and `/` is the `home` note you name outside it, or Hatch's own landing) while the home page at `/` is a blank note or an HTML file. The live example at hatch-example-agent-docs.pages.dev is built this way: an HTML home page with its header and footer off, `docsAt: "docs"`, tabs and one stylesheet.
 
 ## On every docs page
 
@@ -61,7 +63,7 @@ Starlight's landing is changed by overriding its components, and some teams run 
 - Step titles are headings, so On this page lists them. It marks the heading you last scrolled past, and the last one at the bottom of the page.
 - Pictures open full screen with a click or Enter, the same viewer every published site has (see [Pictures](site-templates.md#pictures)). Pictures inside links, cards and demos don't.
 - Previous and next sit beside Copy page, and again at the bottom.
-- Search opens with ⌘K or `/`. The header has a light and dark switch, remembered on the reader's device. On phones the page list opens from the menu button in the header.
+- Search opens with Ctrl+K (Cmd+K on a Mac) or `/`. The header has a light and dark switch, remembered on the reader's device. On phones the page list opens from the menu button in the header.
 
 ## Settings
 
@@ -87,11 +89,11 @@ In `.hatch/site.json`, next to the usual fields. Publish shows them under Docs.
 | `lastUpdated` | Shows when each page last changed, from its `updated` property or the file's time. |
 | `redirects` | `{ from, to }` pairs. Each `from` becomes a small page that sends people on, keeping a `#section` in `to`. A real page is never replaced, and a redirect to itself, `..` or a script link is dropped. A Mintlify import brings its redirects, apart from wildcards. On a Hatch server, an old address with `.html` on the end (VitePress, Docusaurus) moves to the page’s clean one with a 301, so no redirects are needed for those. |
 
-When Hatch saves `.hatch/site.json` it starts it with `"$schema": "./site.schema.json"` and writes that schema next to it (`packages/publish/src/siteSchema.ts`). Editors like VS Code then autocomplete every key, explain it on hover and flag a misspelled one, and coding agents can read what the file takes. Adding a setting to `SiteConfig` without describing it in the schema is a type error.
+When Hatch saves `.hatch/site.json` it starts it with `"$schema": "./site.schema.json"` and writes that schema next to it (`packages/publish/src/siteSchema.ts`). Editors like VS Code then autocomplete every key, explain it on hover and flag a misspelled one, and coding agents can read what the file takes.
 
 ## Translations
 
-Type the language codes in Publish > Site > Languages, default first (`en, ja, de`), or set `languages` in `.hatch/site.json`: `["en", "ja", "de"]`. Under the field, Publish shows how many pages each language has translated. Then write each translation as a note beside the original, with the language before `.md`:
+Open Settings, Publish, Site and type the language codes in Languages, default first (`en, ja, de`), or set `languages` in `.hatch/site.json`: `["en", "ja", "de"]`. Under the field, Publish shows how many pages each language has translated. Then write each translation as a note beside the original, with the language before `.md`:
 
 ```
 Docs/
@@ -130,18 +132,20 @@ Put the spec in the vault (OpenAPI 3 or Swagger 2, JSON or YAML) and name it in 
 { "openapi": { "spec": "api/openapi.yaml", "folder": "9 API reference", "servers": ["https://api.acme.com"] } }
 ```
 
-Every build makes the reference from the spec as it is then, so the pages never drift from it. The code is `packages/publish/src/apiReference.ts`, and the writing is `@hatch/openapi` (`packages/openapi`), which the docs import uses too.
+Every build makes the reference from the spec as it is then, so the pages never drift from it.
 
 - An overview page (`index.md` of the folder) has the spec's description, the base URL, how to sign in and a list of every endpoint by tag.
 - Each tag is a folder, numbered in the spec's order, and each operation a page in it, named by its `summary` and ordered as the spec lists them. Its address comes from the `operationId` when there is one (`sites.update` under Sites is `/api-reference/sites/update/`), so rewording a summary doesn't break links.
 - A page shows the endpoint, how to sign in, path, query, header and cookie parameters, the request body's fields (nested fields fold under a "3 fields" toggle, one-of shapes are named, read-only fields left out), the response's fields and headers, other statuses, code samples, and an example for each status. On a wide screen the samples and examples stay in view beside the fields.
 - Code samples come in cURL, JavaScript, Python, Go, Ruby, PHP and Java. `languages` picks and orders them. The reader's pick is remembered across pages.
-- A Base URL field sits above the samples, filled with the first server. A reader who runs their own copy of the API types its address once and every sample on the site uses it; with several `servers` they pick one. It's kept in that browser's local storage and only changes the samples' text.
+- A Base URL field sits above the samples, filled with the first server. A reader who runs their own copy of the API types its address once and every sample uses it. With several `servers`, they pick one. It's kept in that browser's local storage and only changes the samples' text.
 - The pages are notes for the length of the build, so search, `llms.txt`, the `.md` copy of each page, Copy page, previous and next and the method beside each name in the sidebar all work on them. With `tabs` on, the folder is a tab.
 - The spec is copied to the site as `openapi.json` beside the overview and linked from `llms.txt`, so agents can read it. `publishSpec: false` keeps it off.
 - Operations marked `x-internal`, `x-hidden` or `x-excluded` get no page and are left out of the copied spec.
 - To write your own words around an endpoint, give any note `openapi: GET /users/{id}` in its properties (`openapi: other.yaml GET /users/{id}` with more than one spec). The operation follows the note's text and the reference makes no page of its own for it. A real note at a generated page's path wins too.
-- A Try it panel sits above each endpoint's samples when the spec (or `servers`) gives an absolute address. Readers fill in the parameters, the body and their own key, and the request goes from their browser straight to the API, so the API must allow the site's origin (CORS). The key stays in the page's memory only, never in storage, cookies or the address. Hatch sends nothing on the reader's behalf (no proxy), the page may call only the listed servers (the site's `connect-src`, from `api-connect.json` on a Hatch server or `_headers` from `hatch-site build`), and requests carry no cookies or referrer. The code is `packages/publish/src/apiTry.ts`. `tryIt: false` leaves it out. With `tryAnyServer: true` (Hatch's own docs use it) the panel sends to the Base URL field instead, so a reader calls their own server: the policy widens to `https:` plus `http://localhost:*` and `http://127.0.0.1:*`, the key still stays in memory, and the reader's server must list the docs site's address (for Hatch, in `HATCH_ORIGINS`).
+- A Try it panel sits above each endpoint's samples when the spec (or `servers`) gives an absolute address. Readers fill in the parameters, the body and their own key, and the request goes from their browser straight to the API, so the API must allow the site's origin (CORS). The key stays in the page's memory only, never in storage, cookies or the address. Hatch sends nothing on the reader's behalf (no proxy), the page may call only the listed servers (the site's `connect-src`, from `api-connect.json` on a Hatch server or `_headers` from `hatch-site build`), and requests carry no cookies or referrer. 
+
+Set `tryIt: false` to hide the Try it panel. With `tryAnyServer: true` (Hatch's own docs use it) the panel sends to the Base URL field instead, so a reader calls their own server: the policy widens to `https:` plus `http://localhost:*` and `http://127.0.0.1:*`, the key still stays in memory, and the reader's server must list the docs site's address (for Hatch, in `HATCH_ORIGINS`).
 - `openapi` can be a list, for several APIs, each with its own `folder`. A missing or broken spec is named in the publish warnings, and the rest of the site still builds.
 
 | Field | What it does |
@@ -163,7 +167,7 @@ Each page's head names its Markdown copy (`<link rel="alternate" type="text/mark
 
 ## Importing from Mintlify, Fumadocs, Docusaurus, Starlight and VitePress
 
-Import (`packages/import/src/docs.ts`) takes a .zip of the docs folder. To move a whole site in one step, with a report of what needs a look, see [migrate-docs.md](migrate-docs.md).
+Import accepts a .zip of your docs folder. To move a whole site in one step with a migration report, see [Migrating docs](migrate-docs.md).
 
 - MDX components become Hatch ones: callouts (`<Note>`, `<Warning>`, `<Callout type>`, `<Aside>`, `<Admonition>`, `:::tip`), `<Steps>` and Supabase's `<StepHikeCompact>`, `<Tabs>` with `<Tab>`, `<TabItem>` or `<TabPanel>`, `<CodeGroup>` (tabs of code), cards (`<CardGroup>`, `<CardGrid>`, `<Card>`, `<LinkCard>`, `<Tile>`), `<LinkButton>` (a button), `<FileTree>` and `<Tree>` (a file tree), `<Accordion>` and `<Details>` (folded callouts), page lists (`<DocCardList>`) and `<ParamField>` (a list item). Others keep their text and are named in the summary. The alias table is `docsMore.ts`.
 - Shared text comes in where it's used: Mintlify snippets imported into a page, and Supabase's `<$Partial>`.

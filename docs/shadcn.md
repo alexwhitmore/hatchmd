@@ -3,7 +3,7 @@
 Hatch's board, chat, search, editor and grid as shadcn components: the code lands in your project, you own it, and it reads and writes a Hatch vault (plain Markdown notes that agents, sync and Obsidian share).
 
 ```sh
-npx shadcn@4.23.1 add @hatchmd/board @hatchmd/chat @hatchmd/editor @hatchmd/grid @hatchmd/search
+npx shadcn@4.23.1 add @hatchmd/board @hatchmd/chat @hatchmd/editor @hatchmd/search
 ```
 
 > The grid needs `@hatchmd/app`, which isn't on npm (the app is built with Vite). Inside this repo it works as is (`apps/shadcn-demo`). The other items install from npm.
@@ -48,9 +48,9 @@ import { Board } from '@/components/hatch/board'
 
 Each item also gives the AI built into the browser its own tools while it's on screen (WebMCP): `board_read`, `board_add_card` and `board_move_card`, `chat_read` and `chat_post`, `search_vault` and `open_result`, `editor_read` and `editor_edit`. The agent calls them instead of reading the page and clicking. With two of one kind on a page, give each an `agentName` (`<Board project="Website" agentName="website_board" />`). See [webmcp.md](webmcp.md).
 
-The board, chat and search use Tailwind classes and shadcn's tokens (`bg-card`, `text-muted-foreground`, `ring-ring`), so they take your theme. The editor and grid draw Hatch's own controls; `shadcnTokens` (in `hatch-theme.ts`, installed with them) points Hatch's color tokens at yours, dark mode included. Their styles name only Hatch's own classes, so the rest of your page is untouched.
+The board, chat and search use Tailwind classes and shadcn's tokens (`bg-card`, `text-muted-foreground`, `ring-ring`), so they take your theme. The editor and grid use Hatch's own controls. The installed `shadcnTokens` helper maps Hatch's colors to your theme, dark mode included. Their styles name only Hatch's own classes, so the rest of your page is untouched.
 
-## Working on it
+## In the code
 
 - The components are in `apps/registry/src/hatch`, listed in `apps/registry/registry.json`.
 - After changing one, run `pnpm --filter @hatch/registry build`. It writes `apps/web/public/r`, and `apps/registry/src/registry.test.ts` fails while that's out of date.

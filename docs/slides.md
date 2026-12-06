@@ -61,7 +61,7 @@ Embedded notes (`![[Note]]`, `![[Note#Heading]]`) and collections (`![[Tasks.bas
 
 ## The Slides panel
 
-The Slides panel in the right panel shows every slide of the open note as a thumbnail, like the strip beside a deck in PowerPoint. The slide the caret is in is marked. Pressing one moves the note to it, and Present starts there. A slide that still holds too much with its text at the smallest size says "Too much for one slide", with a Split button that adds a --- line near its middle (before a heading where it can, never just after one, and between list items when the slide is one long list). The thumbnails follow edits a moment after typing stops. Turn the panel off in Settings, Plugins.
+The Slides panel on the right shows thumbnails for every slide in the open note, like the slide strip in PowerPoint. The slide the caret is in is marked. Pressing one moves the note to it, and Present starts there. A slide that still holds too much with its text at the smallest size says "Too much for one slide", with a Split button that adds a --- line near its middle (before a heading where it can, never just after one, and between list items when the slide is one long list). The thumbnails follow edits a moment after typing stops. Turn the panel off in Settings, Plugins.
 
 ## Export
 
@@ -76,9 +76,9 @@ On a site, a deck page shows one slide at a time with Previous, Next and Present
 
 Speaker notes are never published: not on the page, in site search, in the page's description or in email updates.
 
-## Assistants
+## Agents
 
-Hatch's MCP server has a `slides` tool: the format, the layouts, how much fits on a slide and how to turn a page into a deck. The server's instructions tell an assistant to call it before writing slides. Hatch's chat has the same guide as its `slides` tool. The text is `packages/blocks/src/slidesGuide.ts`.
+Hatch's MCP server has a `slides` tool: the format, the layouts, how much fits on a slide and how to turn a page into a deck. The server tells agents to call it before writing slides. Hatch's built-in chat includes the same `slides` tool.
 
 ## In the code
 

@@ -23,8 +23,8 @@ thanks: Thanks. We'll reply within a day.
 - A `*` makes a field required.
 - `(long)` is a big text box.
 - `(email)` checks that it's an email address.
-- `(checkbox)` is a tick box.
-- `(A | B | C)` is a list to choose from. Anything else in brackets stays part of the label.
+- `(checkbox)` is a checkbox.
+- `(A | B | C)` is a dropdown list. Anything else in parentheses stays part of the label.
 
 ## Where the form sits
 

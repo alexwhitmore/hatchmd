@@ -1,8 +1,10 @@
 # Crash reports
 
-When something breaks for someone, Hatch can send a short report so we can fix it. Reports are off until a DSN is set, and then still off for each person until they turn on **Send crash reports** in Settings, Privacy. Each report checks the switch first, so turning it off stops reports at once. The desktop app keeps the choice in main's `hatch.json` and the window asks main for it, so there is one copy. The web and mobile apps keep it in the device's local settings. They never hold anything from the person's notes. Hatch collects no usage data or analytics.
+When something breaks for someone, Hatch can send a short report so we can fix it. Reports stay off until a Sentry DSN is configured (see below) and you turn on **Send crash reports** in Settings, Privacy. Each report checks the switch first, so turning it off stops reports at once. 
 
-The code is `packages/errors`. It has no dependencies and adds about 2 KB (gzipped) to the app when turned on, and nothing when off.
+The desktop app stores your choice in `hatch.json`. The web and mobile apps keep it in the device's local settings. Crash reports never include anything from your notes. Hatch collects no usage data or analytics.
+
+Crash reporting is lightweight and adds nothing to the app when turned off.
 
 ## What a report holds
 
@@ -49,4 +51,4 @@ Community plugins run in sandboxed frames, so their errors are never reported.
 
 ## Not done yet
 
-Stacks from the built app are minified. Uploading source maps to the receiver at release time would make them readable. It needs an auth token in CI, so it waits until reports are flowing.
+Stacks from the built app are minified. Source maps aren't uploaded automatically yet, so stack traces from built apps stay minified.

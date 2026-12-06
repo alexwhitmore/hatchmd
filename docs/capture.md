@@ -13,9 +13,11 @@ In the desktop app, a shortcut that works in any app opens a small box over what
 
 Select some task lines and press ⇧⌘C (Ctrl+Shift+C), or run "Copy open tasks as a list" from the command palette. The open tasks are copied as a numbered list, ready to paste into ChatGPT, Claude or Cursor as one prompt. With nothing selected, every open task in the note goes. Done tasks stay behind, so you can check each one off once it's sent. This works in every version of Hatch, not only the desktop app.
 
-The rest of the note is never rewritten: a capture is added at the end of its section (never inside a code block) and every other line stays as it was, line endings included. If Inbox is open with typing not saved yet, Hatch saves it first, then shows the new line. A locked Inbox (the lock in the note's menu) takes no captures until it's unlocked.
+## How captures are saved
 
-## How it's built
+The rest of the note is never rewritten. A capture is added at the end of its section (never inside a code block) and every other line stays as it was, line endings included. If Inbox is open with typing not saved yet, Hatch saves it first, then shows the new line. A locked Inbox (the lock in the note's menu) takes no captures until it's unlocked.
+
+## In the code
 
 - `apps/desktop/main/capture.ts`: the global shortcut, the box's window and its two IPC channels. The box can only save one capture (`capture:save`) and hide itself (`capture:hide`), and main checks every call comes from the box's own page. Main writes the note through the open vault's file system.
 - `apps/desktop/main/captureText.ts`: what a capture adds to the note, `# Name` sections, and Hatch hotkeys written for Electron. Tested in `captureText.test.ts`.

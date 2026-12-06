@@ -1,6 +1,6 @@
 # Connect an agent
 
-Hatch ships an MCP server, so any agent that speaks MCP can search, read and write your notes. It runs on your computer, reads the vault folder directly and needs no account. The app doesn't have to be open.
+Hatch ships a Model Context Protocol (MCP) server, so any MCP-compatible agent can search, read and write your notes. It runs on your computer, reads the vault folder directly and needs no account. The app doesn't have to be open.
 
 ## Set it up
 
@@ -47,7 +47,9 @@ Write your filing rules in `AGENTS.md` at the vault root, or in `.hatch/AGENTS.m
 
 ## What slowed agents down
 
-When an agent has to guess (no rule for where meetings go, two notes with the same name, a template that doesn't fit), it can say so with `report_friction`. Each problem becomes one line in `Agent friction.md` at the vault root, listed once however many agents hit it. Fix the cause, usually a line in `AGENTS.md`, then delete the line. Until then, `vault_guide` shows the last ten to every agent so the next one doesn't trip on the same thing. Hide the note from agents to turn this off.
+When an agent has to guess (no rule for where meetings go, two notes with the same name, a template that doesn't fit), it can say so with `report_friction`. Each problem becomes one line in `Agent friction.md` at the vault root, listed once however many agents hit it. Fix the cause, usually a line in `AGENTS.md`, then delete the line. 
+
+Until you delete a line, `vault_guide` shows the last ten problems to every agent. To turn this off, hide the note from agents (see below).
 
 ## Tools
 
@@ -67,7 +69,9 @@ No write saves an API key, token or private key. Every agent and every synced co
 
 ## Turning repeat work into something that lasts
 
-The server offers one prompt, `find_repeat_work` (in Claude Code, type `/` and pick it from the hatch server). It asks the agent to look back over the last two weeks, or the number of days you give, for what you keep asking it to do by hand, and to propose a home for each chore that will last: a rule in `AGENTS.md`, a template, a collection, a component or a plugin. The agent does the repeat work, so it picks what's worth keeping. It lists what it would make and asks before writing anything.
+The server offers one prompt, `find_repeat_work` (in Claude Code, type `/` and pick it from the hatch server). It asks the agent to look back over the last two weeks, or the number of days you give, for what you keep asking it to do by hand, and to propose a home for each chore that will last: a rule in `AGENTS.md`, a template, a collection, a component or a plugin. 
+
+Because the agent has been doing that repeat work, it suggests what is worth keeping and asks before writing anything.
 
 ## Routines
 
@@ -75,13 +79,15 @@ A routine is a chore that runs on a schedule with no model in the loop: fetch a 
 
 ## Keeping a note from agents
 
-Drafts, scratch notes and opinion pieces can mislead an agent that takes them for the team's agreed view. Choose "Hide from agents" in a note's ⋯ menu, or give it the property `agents: false`. Every agent tool in Hatch then acts as if the note isn't there: this server, the AI SDK tools, the chat, the browser's tools (WebMCP) and the wiki's tools leave it out of search, lists, backlinks and the vault guide, and won't read or change it. People still see it as usual, and the property stays out of the list under the title. Choose the item again, or delete the property, to let agents see it.
+Drafts, scratch notes and opinion pieces can mislead an agent that takes them for the team's agreed view. Choose "Hide from agents" in a note's ⋯ menu, or give it the property `agents: false`. Every agent tool in Hatch then acts as if the note isn't there: this server, the AI SDK tools, the built-in chat and browser tools leave it out of search, lists, backlinks and the vault guide, and won't read or change it. People still see it as usual, and the property stays out of the list under the title. Choose the item again, or delete the property, to let agents see it.
 
 It covers Hatch's tools only. An agent that opens the vault folder itself, like Claude Code with file access, can still read the file. Put such notes outside the folders that agent works in.
 
 ## How fresh a note is
 
-Old pages served as current are how wikis give confident wrong answers. Every note an agent finds or reads comes with `updated`: the latest of when the file last changed and its `reviewed` or `updated` property (YYYY-MM-DD). A note nobody changed or reviewed in 180 days also comes with `stale`, a sentence telling the agent to check it against newer notes. When a page still holds, set `reviewed` to today's date to vouch for it without editing it. The chat and the wiki's tools say the same.
+Old pages served as current are how wikis give confident wrong answers. Every note an agent finds or reads comes with `updated`: the latest of when the file last changed and its `reviewed` or `updated` property (YYYY-MM-DD). A note nobody changed or reviewed in 180 days also comes with `stale`, a sentence telling the agent to check it against newer notes. 
+
+When a note is still accurate, set `reviewed` to today's date to vouch for it without editing it. The built-in chat follows the same rule.
 
 ## From your own code
 

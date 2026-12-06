@@ -9,7 +9,7 @@ Hatch keeps older versions of every note on this device. You can compare a versi
 - Click a version to see what changed since then. Removed lines are from that version. Added lines are in the note now.
 - "Restore this version" puts the old text back. The text you had is kept as a version first, and undo works too.
 - "Copy" copies that version as Markdown.
-- Notes you deleted in Hatch show under "Deleted notes". "Bring back this note" writes the last kept text to the same path, and puts the note's comments back (see `docs/comments.md`).
+- Notes you deleted in Hatch show under "Deleted notes". "Bring back this note" writes the last kept text to the same path, and puts the note's comments back (see [Comments](comments.md)).
 - With Git backup set up, the same panel also lists the note's GitHub backups in a second group.
 
 ## When a version is kept
@@ -27,7 +27,7 @@ Hatch keeps older versions of every note on this device. You can compare a versi
 - About 50 MB across all notes (counted in characters). Past that, the oldest versions go first, whichever note they belong to.
 - Versions follow a note when you rename it in Hatch.
 - Only notes (`.md`) have versions. Canvases, collections and attachments do not.
-- Versions stay on this device, in the browser's IndexedDB (`hatch-history`). They do not sync and are not in the vault. Clearing site data removes them. Use Git backup or sync for a copy somewhere else.
+- Local versions stay in storage on this device. They do not sync and are not stored in the vault. Clearing site data removes them. Use Git backup or sync for a copy somewhere else.
 - If the browser won't open IndexedDB (some private windows, storage turned off), versions are kept in memory instead. The panel then says "Versions are kept only until you close Hatch on this device".
 - Turning off the "Version history" plugin stops recording and hides the panel. Versions already kept stay.
 
@@ -41,7 +41,6 @@ When the vault syncs, the History panel also shows "Synced versions": every save
 - Moving to a plan with fewer days drops the versions past them on the next save.
 - Restoring writes the old text as a new save, and going back to text a file held before is always its own version, so it syncs to everyone and shows in the history as yours. Viewers can compare and copy, not restore.
 - End-to-end encrypted vaults keep their history encrypted too. The server lists versions by a keyed id and only the devices with the passphrase can open them.
-- Code: `sync_version` and `keepVersion` in `apps/server/src/sync.ts`, the `versions` and `version` routes, `SyncApi.versions` and `version` in `packages/sync` (opened by `encryptedApi` for encrypted vaults), `SharedVersions` in `packages/app/src/historyView.tsx`.
 
 ## In the code
 

@@ -13,11 +13,11 @@ The full list, area by area. The guides in the sidebar go deeper on each.
 - **Math and diagrams.** `$math$` renders with KaTeX and ```` ```mermaid ```` blocks become diagrams. Both are edited as source and loaded only when a note uses them.
 - **Components.** Charts, progress bars, tabs, buttons, a table of contents and forms, written as fenced blocks. Suggestions come up as you type, and problems are marked on their line. See [components](components.md).
 - **Templates.** Notes in a templates folder, filled in with `{{title}}`, `{{date}}` and `{{time}}`. Start a note from one, or insert one with `/template`. The folder setting is Obsidian's, so both apps share it. A collection's New button makes a note that already matches the view. The template gallery adds ready-made templates, collections (projects, reading list, contacts, habits, content) and pages.
-- **Themes.** Seven built in, and a theme studio for making your own from three colours. Themes are small JSON files, and Hatch keeps them readable (WCAG AA) automatically.
+- **Themes.** Seven built in, and a theme studio for making your own from three colors. Themes are small JSON files, and Hatch keeps them readable (WCAG AA) automatically.
 
 ## Organizing
 
-- **Collections.** Notes gathered by a rule, shown as a table, cards, a list, a board or a chart, with filters, formulas, sorting, grouping and summaries. Edit a note's properties right in the table. They're saved as Obsidian `.base` files, so Obsidian opens them too. See [bases](bases.md).
+- **Collections.** Notes gathered by a rule, shown as a table, cards, a list, a board, a calendar or a chart, with filters, formulas, sorting, grouping and summaries. Edit a note's properties right in the table. They're saved as Obsidian `.base` files, so Obsidian opens them too. See [bases](bases.md).
 - **Canvas.** Boards of cards, notes, images and links joined by arrows. They're saved as `.canvas` files (JSON Canvas), so they open in Obsidian too.
 - **Graph view.** See the notes around the one you're reading, or the whole vault. The graph also comes as a keyboard-friendly list.
 - **Version history.** Every note keeps older versions on this device. Compare, copy or restore one from the History panel. No setup needed. See [history](history.md).
@@ -28,14 +28,15 @@ The full list, area by area. The guides in the sidebar go deeper on each.
 
 - **Agents.** An MCP server gives Claude Code, Codex, Cursor and your own agents search, read and write over a vault, and they follow the filing rules in its `AGENTS.md`. See [Connect an agent](mcp.md).
 - **The chat.** Ask about your notes with your own key or a local coding agent. Every change it suggests is a diff you keep or undo. See [The chat](ai.md).
-- **Agent memory and browser agents.** Vault tools for apps built on Vercel's AI SDK ([ai-sdk.md](ai-sdk.md)), and tools for the AI built into the browser ([webmcp.md](webmcp.md)).
-- **Agent sessions** (desktop). A board of the Claude Code, Codex and Grok sessions running on your computer, with the ones waiting on you first and a warning when two change the same files. Search every session, copy a hand-off for the next agent, and turn corrections you keep repeating into rules for all of them. Read only from folders you choose, secrets left out, encrypted. See [sessions](sessions.md).
+- **Agent memory and browser agents.** Vault tools for apps built on Vercel's AI SDK ([AI SDK](ai-sdk.md)), and tools for browser-based AI ([WebMCP](webmcp.md)).
+- **Agent sessions** (desktop). A board of the Claude Code, Codex and Grok sessions running on your computer, with the ones waiting on you first and a warning when two change the same files. Search every session, copy a hand-off for the next agent, and turn corrections you keep repeating into rules for all of them. Hatch only reads the folders you choose. Secrets are stripped out, and saved session data is encrypted. See [sessions](sessions.md).
 
 ## Sync and sharing
 
 - **Optional accounts.** Writing never needs an account.
 - **End-to-end encrypted sync** (optional per vault). Sign in to keep a vault the same on every device. When two devices edit the same note, both versions are kept. Notes deleted on another device go to `.trash/`. If an unusually large number of files disappear at once, Hatch waits for you before deleting them anywhere else.
-- **Shared vaults.** Invite people by email to a synced vault, each as someone who can view, edit or manage (invite and remove editors and viewers). You get a link to send them, and they accept from their own account by opening it or after confirming their address, then read and edit it on their devices, live when you both have a note open. A workspace's owners and admins manage its vaults. Encrypted vaults stay encrypted: you tell them the passphrase. **Folder access** gives someone, or everyone, a different role in one folder (edit, view or hidden), and a **guest** sees only the folders opened to them. The server enforces it on every file, history and live note, and a renamed folder keeps its rules. Plain vaults only: in an encrypted one anyone with the passphrase reads every file. Apps on Hatch read the same people and roles with `vaultTeam` from `@hatch/sync`. (`team.roleFor(path)`, `team.rules()`, `team.setRule(...)`).
+- **Shared vaults.** Invite people by email to a synced vault, each as someone who can view, edit or manage (invite and remove editors and viewers). You get a link to send them, and they accept from their own account by opening it or after confirming their address, then read and edit it on their devices, live when you both have a note open. A workspace's owners and admins manage its vaults. Encrypted vaults stay encrypted: you share the passphrase separately.
+- **Folder access.** Give someone, or everyone, a different role in one folder (edit, view or hidden), and a **guest** sees only the folders opened to them. The server enforces it on every file, history and live note, and a renamed folder keeps its rules. Plain vaults only: in an encrypted one anyone with the passphrase reads every file. Apps built on Hatch can read the same people and roles through `@hatchmd/sync`.
 - **Live editing.** Open the same note on two devices and edit it together, with cursors. End-to-end encrypted when the vault is. See [live](live.md).
 
 ## Publishing
