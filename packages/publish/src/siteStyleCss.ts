@@ -25,8 +25,8 @@ const SELECTORS: Record<TypeRole, string> = {
   nav: '.top nav a,.top-slot',
   label: '.section-title',
   meta: '.meta,.posts time,.posts .year,.posts-table td:not(:first-child)',
-  postTitle: '.post-title',
-  postDesc: '.post-desc',
+  postTitle: '.post-title,.hb-cards.list .hb-card-title',
+  postDesc: '.post-desc,.hb-cards.list .hb-card-text',
   code: '.prose code,.prose pre',
 }
 
@@ -213,7 +213,9 @@ export function styleCss(s: SiteStyle): string {
       `@media (hover:hover) and (pointer:fine){${K} .pager a:hover{background:none;text-decoration:underline;text-decoration-color:var(--h-border-strong);text-underline-offset:3px}}`,
     )
   // The list of projects (cards with look: list) lines up with post lists
-  out.push(`${K} .prose ul.hb-cards.list{padding:0;margin:0 -16px}${K} .prose ul.posts{padding:0;margin-bottom:0}${K} .prose ul.posts li{margin:0}`)
+  // A post list placed in the home note keeps the row inset that lines its text up with the page's, which .prose ul would reset
+  const inset = s.posts === 'stacked' ? 16 : s.posts === 'rows' ? 0 : s.posts === 'list' ? 12 : null
+  out.push(`${K} .prose ul.hb-cards.list{padding:0;margin:0 -16px}${K} .prose ul.posts{padding:0;margin-bottom:0${inset === null ? '' : `;margin-inline:${-inset}px`}}${K} .prose ul.posts li{margin:0}`)
 
   // Pointing at a row in a list of posts or projects
   const rows = `:is(.posts a,.hb-cards.list a.hb-card,.posts-table tr)`
@@ -269,7 +271,7 @@ export function styleCss(s: SiteStyle): string {
   }
   // Phones: the column takes the screen, with the usual 16px edges
   out.push(
-    `@media (max-width:760px){:root{--s-space:${r2(Math.min(s.space, 1 + (s.space - 1) / 3))}}${K} .prose ul.hb-cards.list,${K} ul.posts{margin-inline:-12px}${K} :is(ul.posts,ul.hb-cards.list) a{padding-inline:12px}${K} .frame,${K} .top,${K} :is(.foot,.foot-slot){padding-inline:16px}${K} main{padding-top:calc(28px * var(--s-space))}${K} .top{padding-top:calc(${s.header === 'stacked' ? 32 : 16}px * var(--s-space))}}`,
+    `@media (max-width:760px){:root{--s-space:${r2(Math.min(s.space, 1 + (s.space - 1) / 3))}}${K} .prose ul.hb-cards.list,${K} :is(ul.posts,.prose ul.posts){margin-inline:-12px}${K} :is(ul.posts,ul.hb-cards.list) a{padding-inline:12px}${K} .frame,${K} .top,${K} :is(.foot,.foot-slot){padding-inline:16px}${K} main{padding-top:calc(28px * var(--s-space))}${K} .top{padding-top:calc(${s.header === 'stacked' ? 32 : 16}px * var(--s-space))}}`,
   )
   return out.join('\n') + '\n'
 }

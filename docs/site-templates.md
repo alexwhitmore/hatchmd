@@ -100,7 +100,7 @@ A Markdown table whose header cells are all empty shows without its header row, 
 
 The header slot note's text (see Header, footer and post slots) takes the `nav` text role, and `links: plain` applies to its links.
 
-Text roles: `title` (a post's title and the home heading), `h2`, `h3`, `body`, `homeBody` (text on the home page only), `brand` (the site name), `tagline`, `nav`, `label` (section titles), `meta` (dates), `postTitle`, `postDesc` (in post lists), `code`.
+Text roles: `title` (a post's title and the home heading), `h2`, `h3`, `body`, `homeBody` (text on the home page only), `brand` (the site name), `tagline`, `nav`, `label` (section titles), `meta` (dates), `postTitle`, `postDesc` (in post lists, and in a `cards` list with `look: list` so projects match posts), `code`.
 
 Pages cross-fading into each other is `"transitions": true` in site.json (Look panel, Details tab, "Fade between pages"). It's off by default, and readers who ask their device for less motion never see it.
 
