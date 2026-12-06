@@ -258,3 +258,16 @@ function wireVideo: (box: HTMLElement, o?: blocks/video:VideoOptions) => blocks/
 function wireVideos: (root?: Document | HTMLElement) => void
 function withPluginComponents: (own: readonly blocks/custom:ReadComponent[], fromPlugins?: readonly { name: string; source: string; }[], o?: blocks/custom:ReadOptions) => blocks/defs:BlockDef[]
 ```
+
+## ./video
+
+```ts
+interface VideoOptions
+  resumeKey?: string | null | undefined
+  chapters?: Chapter[] | undefined
+interface VideoPlayer
+  setChapters: (chapters: Chapter[]) => void
+  destroy: () => void
+function wireVideo: (box: HTMLElement, o?: VideoOptions) => VideoPlayer
+function wireVideos: (root?: Document | HTMLElement) => void
+```
