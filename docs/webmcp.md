@@ -1,6 +1,8 @@
 # Tools for the AI in the browser (WebMCP)
 
-Browsers are getting their own agents: you ask the browser to do something on a page and it does it. Without help, an agent reads the page (a screenshot or the accessibility tree), clicks and types, and reads the page again after every step. WebMCP lets the page hand the agent tools instead: `create_note`, `edit_note`, `board_move_card`. The agent calls them directly, with the right input, and gets a short answer back.
+Browsers are getting their own agents: you ask the browser to do something on a page and it does it.
+
+Without help, an agent reads the page (a screenshot or the accessibility tree), clicks and types, and reads the page again after every step. WebMCP lets the page hand the agent tools instead: `create_note`, `edit_note`, `board_move_card`. The agent calls them directly, with the right input, and gets a short answer back.
 
 Hatch gives tools from three places:
 
@@ -71,7 +73,9 @@ Good tools, from what we found writing these:
 
 ## With UI SDK
 
-[UI SDK](https://ui-sdk.dev) (Vercel's library of component behaviors) gives the browser's agent three tools for its components: `snapshot` lists the controls on screen with their values and actions, `query` lists a control's choices, and `act` sets values and presses buttons. Hatch's tools work on the vault, including notes that aren't open. The two kinds go on the same page side by side, so an agent can fill a form from your notes: search the vault with Hatch's tools, then set the fields with UI SDK's.
+[UI SDK](https://ui-sdk.dev) (Vercel's library of component behaviors) gives the browser's agent three tools for its components: `snapshot` lists the controls on screen with their values and actions, `query` lists a control's choices, and `act` sets values and presses buttons.
+
+Hatch's tools work on the vault, including notes that aren't open. The two kinds go on the same page side by side, so an agent can fill a form from your notes: search the vault with Hatch's tools, then set the fields with UI SDK's.
 
 ```ts
 import { createAgent, registerTools as registerPageTools } from '@ui-sdk/react/agent'
@@ -102,7 +106,9 @@ The browser side runs each call with `agent[toolName](input)` in `useChat`'s `on
 
 ## The benchmark
 
-`bench/webmcp` runs the same task in Hatch with Claude Code three ways: the usual browser tools (Playwright MCP) in a browser without WebMCP, the same browser tools in a browser with it (Playwright MCP then lists the page's tools too, as `webmcp_<name>`), and only Hatch's WebMCP tools. The task: make a note with a checklist in a folder, add a link to it at the end of another note, and switch to the dark theme. Every run starts from a fresh vault and is checked against the files afterwards.
+`bench/webmcp` runs the same task in Hatch with Claude Code three ways: the usual browser tools (Playwright MCP) in a browser without WebMCP, the same browser tools in a browser with it (Playwright MCP then lists the page's tools too, as `webmcp_<name>`), and only Hatch's WebMCP tools.
+
+The task: make a note with a checklist in a folder, add a link to it at the end of another note, and switch to the dark theme. Every run starts from a fresh vault and is checked against the files afterwards.
 
 Results on 2026-12-04, Claude Sonnet through Claude Code, medians of three runs each. Every run finished the task correctly. Tokens count everything the model read and wrote, cached reads included. The raw runs are in `bench/webmcp/results.json`.
 
@@ -114,9 +120,15 @@ Results on 2026-12-04, Claude Sonnet through Claude Code, medians of three runs 
 | Tokens | 458,689 | 126,208 | 29,475 |
 | Cost | $0.152 | $0.059 | $0.014 |
 
-With only WebMCP, the agent made 82% fewer tool calls, used 94% fewer tokens, cost 91% less and finished 85% sooner than with browser tools alone. Most of the browser runs went on reading the page again after each click (8 snapshots and 10 clicks a run). With both kinds of tools, the agent still took one page snapshot and a couple of clicks before it found the page's own tools, which is most of the gap between the last two columns.
+With only WebMCP, the agent made 82% fewer tool calls, used 94% fewer tokens, cost 91% less and finished 85% sooner than with browser tools alone.
 
-One task on one app, and a task Hatch's tools cover well (each step is one tool), so read it as a direction, not a law. A task the tools don't cover would leave the agent clicking for that part. Medians count only runs that finished the task correctly. Failed runs appear in the first row of the script's table. The same script runs any task: change `TASK` and `verify` in `run.mjs`.
+Most of the browser runs went on reading the page again after each click (8 snapshots and 10 clicks a run).
+
+With both kinds of tools, the agent still took one page snapshot and a couple of clicks before it found the page's own tools, which is most of the gap between the last two columns.
+
+One task on one app, and a task Hatch's tools cover well (each step is one tool), so read it as a direction, not a law. A task the tools don't cover would leave the agent clicking for that part.
+
+Medians count only runs that finished the task correctly. Failed runs appear in the first row of the script's table. The same script runs any task: change `TASK` and `verify` in `run.mjs`.
 
 To run it, build and serve the web app, then:
 

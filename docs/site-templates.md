@@ -45,7 +45,9 @@ A look can be saved as a template in the vault, one file per template in `.hatch
 }
 ```
 
-`base` is the built-in it starts from (leave it out for `hatch`) and `style` takes the same settings as site.json. A site picks it by its id: `"template": "small-and-plain"`. The site's own `style` still goes on top. The id is the file name: lowercase letters, numbers and dashes, never a built-in's id. In the Look panel, "Save this look as a template" writes the file and picks it. To use a look in another vault, copy the file.
+`base` is the built-in it starts from (leave it out for `hatch`) and `style` takes the same settings as site.json. A site picks it by its id: `"template": "small-and-plain"`. The site's own `style` still goes on top.
+
+The id is the file name: lowercase letters, numbers and dashes, never a built-in's id. In the Look panel, "Save this look as a template" writes the file and picks it. To use a look in another vault, copy the file.
 
 
 ### Looks from plugins
@@ -135,11 +137,17 @@ The site fills the component's keys, so it may only use the keys its part gives:
 | `posts` | `items` | `title`, `link`, `date`, `description`, `tags` |
 | `pager` | `prevTitle`, `prevLink`, `nextTitle`, `nextLink`, `title` | |
 
-In a `toc`, the link of the heading being read gets `aria-current="location"`, so `a[aria-current]` in the component's style marks it. Plugins bring blocks the same way: a component added with `ctx.site.addComponent` that has `part:` shows in the Blocks tab, marked From a plugin. A name that isn't a component shows the built-in block, with a publish warning.
+In a `toc`, the link of the heading being read gets `aria-current="location"`, so `a[aria-current]` in the component's style marks it.
+
+Plugins bring blocks the same way: a component added with `ctx.site.addComponent` that has `part:` shows in the Blocks tab, marked From a plugin. A name that isn't a component shows the built-in block, with a publish warning.
 
 ## The Look panel's preview
 
-The preview above the Look settings redraws as settings change. A click on a part of the page (the header, the post list, the footer, the text) opens the tab with that part's settings. Links in it open that page of the site in the preview, so post settings (reading time, drop cap, the post slot) can be seen on a post; the back button returns home. Desktop and Phone switch the width: Phone draws the page at 390px, so you can check your site's phone layout.
+The preview above the Look settings redraws as settings change. A click on a part of the page (the header, the post list, the footer, the text) opens the tab with that part's settings.
+
+Links in it open that page of the site in the preview, so post settings (reading time, drop cap, the post slot) can be seen on a post; the back button returns home.
+
+Desktop and Phone switch the width: Phone draws the page at 390px, so you can check your site's phone layout.
 
 ## Header, footer and post slots
 
@@ -149,11 +157,23 @@ Notes can show on every page of a blog or portfolio, or under every post, set in
 "slots": { "header": "Parts/Links.md", "footer": "Parts/Colophon.md", "post": "Parts/Under posts.md" }
 ```
 
-The header note sits beside the site name (one line of text, like `[twitter](https://…) / [github](https://…)`), and the footer note sits above the footer line. Links work as they do in pages, and a link that starts with `/`, like `[blog](/posts/)`, goes to that address on the site, for pages Hatch makes such as the post list. The notes themselves don't need to be published. The post note sits under every post's text, above "Linked from" and related posts: the place for an author card or a newsletter box. Your own components from `.hatch/components` work in all three, so an author card can be one component used in one note. In the Look panel they're "Words in the header" (Header tab), "Under each post" (Posts tab) and "Words above the footer" (Details tab).
+The header note sits beside the site name (one line of text, like `[twitter](https://…) / [github](https://…)`), and the footer note sits above the footer line.
+
+Links work as they do in pages, and a link that starts with `/`, like `[blog](/posts/)`, goes to that address on the site, for pages Hatch makes such as the post list. The notes themselves don't need to be published.
+
+The post note sits under every post's text, above "Linked from" and related posts: the place for an author card or a newsletter box.
+
+Your own components from `.hatch/components` work in all three, so an author card can be one component used in one note.
+
+In the Look panel they're "Words in the header" (Header tab), "Under each post" (Posts tab) and "Words above the footer" (Details tab).
 
 ## Tab icon
 
-Every site gets a tab icon. Without one picked, it's the site name's first letter on a rounded square in the site's accent color (`favicon.ts`), plus a 180px `apple-touch-icon` for iOS when the builder can draw pictures (the app, or `hatch-site build` with Playwright). To use your own, set `"favicon": "Brand/icon.svg"` (any picture in the vault) in site.json, or give the site a `logo`. `"favicon": false` leaves the tab without one.
+Every site gets a tab icon.
+
+Without one picked, it's the site name's first letter on a rounded square in the site's accent color (`favicon.ts`), plus a 180px `apple-touch-icon` for iOS when the builder can draw pictures (the app, or `hatch-site build` with Playwright).
+
+To use your own, set `"favicon": "Brand/icon.svg"` (any picture in the vault) in site.json, or give the site a `logo`. `"favicon": false` leaves the tab without one.
 
 ## Series
 
@@ -172,7 +192,9 @@ Two more properties show beside the date when a note has them, for digital garde
 
 ## Link previews
 
-Posts without a `cover` get a made picture for link previews (X, Slack, iMessage): the title, the site's name and the date, in the site's colors and heading font, saved beside the post as `card.<hash>.png` (a new name when the title changes, so previews update). Publishing or downloading from the app makes them, once the site has its address (`url`, which preview tags need); `"cards": false` in site.json turns them off. A post with a cover uses its cover.
+Posts without a `cover` get a made picture for link previews (X, Slack, iMessage): the title, the site's name and the date, in the site's colors and heading font, saved beside the post as `card.<hash>.png` (a new name when the title changes, so previews update).
+
+Publishing or downloading from the app makes them, once the site has its address (`url`, which preview tags need); `"cards": false` in site.json turns them off. A post with a cover uses its cover.
 
 ## Home pages
 
@@ -204,7 +226,9 @@ Find me on [GitHub](https://example.com/).
 
 ## Pictures
 
-Every published site (blog, portfolio, pages and docs) opens a picture full screen when the viewer would show it clearly bigger than the page does: 1.2 times or more, wide or tall, using the biggest file in its `srcset`. Click it or press Enter. A picture that wouldn't get bigger, like a wide screenshot on a phone, stays a plain picture, and this is checked again when the window changes size or the phone turns.
+Every published site (blog, portfolio, pages and docs) opens a picture full screen when the viewer would show it clearly bigger than the page does: 1.2 times or more, wide or tall, using the biggest file in its `srcset`.
+
+Click it or press Enter. A picture that wouldn't get bigger, like a wide screenshot on a phone, stays a plain picture, and this is checked again when the window changes size or the phone turns.
 
 - The picture grows out of the page and shrinks back into place, using the browser's View Transitions. Browsers without them, and readers who turned on reduced motion, get a plain fade or none.
 - With more than one picture on the page, the arrows, the arrow keys (Home and End for the first and last) or a swipe step through them, and "2 of 5" says where you are. Closing lands on the picture you ended on, scrolled into view.
@@ -223,7 +247,12 @@ npx -y -p @hatchmd/publish hatch-site measure <url> [--json]
 (Installed, the command is `hatch-site`.)
 
 - `preview` builds the vault's site, serves it at http://localhost:4321/ (this computer only, with clean addresses) and rebuilds on every change in the vault, reusing the pages of notes that didn't change. It prints publish warnings and style problems after each build.
-- `build` writes the site to a folder (`site/` in the vault unless `--out` says otherwise) for any static host, such as Cloudflare Pages, Netlify or GitHub Pages. It replaces an earlier build there and refuses a folder that holds anything else. It adds a `_headers` file, which Cloudflare Pages and Netlify read, with the same content security policy Hatch's server sends and a year of caching for files named by their content (`staticHeaders()` in `staticHost.ts`). `--url` sets the public address for this build (canonical links, feed, sitemap) without changing site.json. With a public address, a blog or portfolio also gets link preview pictures for the home page and every post without a cover, drawn with Playwright when it is installed. `--cloudflare-analytics` lets Cloudflare Web Analytics (free, no cookies) through that policy: turn Web Analytics on in the Pages project and Cloudflare adds its script. A site that shows view counts also gets a `_worker.js` and `_routes.json` for Cloudflare Pages ([view-counts.md](view-counts.md)). Forms, votes, newsletters and private sites need a Hatch server. A static copy includes pages, feeds, search and assets.
+- `build` writes the site to a folder for any static host, such as Cloudflare Pages, Netlify or GitHub Pages. It goes to `site/` in the vault unless `--out` says otherwise, replaces an earlier build there and refuses a folder that holds anything else.
+  - It adds a `_headers` file, which Cloudflare Pages and Netlify read, with the same content security policy Hatch's server sends and a year of caching for files named by their content (`staticHeaders()` in `staticHost.ts`).
+  - `--url` sets the public address for this build (canonical links, feed, sitemap) without changing site.json. With it, a blog or portfolio also gets link preview pictures for the home page and every post without a cover, drawn with Playwright when it is installed.
+  - `--cloudflare-analytics` lets Cloudflare Web Analytics (free, no cookies) through that policy. Turn Web Analytics on in the Pages project and Cloudflare adds its script.
+  - A site that shows view counts also gets a `_worker.js` and `_routes.json` for Cloudflare Pages ([view-counts.md](view-counts.md)).
+  - A static copy includes pages, feeds, search and assets. Forms, votes, newsletters and private sites need a Hatch server.
 - `measure` opens a live page in a browser (it needs Playwright), reads its colors, text font, size and line height, column width and position, headings and header, and prints a starting `style` for site.json. Everything is clamped to the settings' ranges, and what has no setting (a font Hatch doesn't have, a column narrower than 360px) is listed under "Not carried over". `--json` prints the raw numbers too. It only visits the address you give it.
 
 ## Checking

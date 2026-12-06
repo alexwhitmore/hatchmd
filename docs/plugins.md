@@ -71,7 +71,11 @@ Anything you register is removed when the plugin is turned off. Push your own cl
 
 Hatch can't have every feature. Like Vite, it has a few general hooks, and a chat, a task board or a tracker is a plugin built on them. The plan behind them is `docs/plans/extension-api.md`.
 
-Two complete apps, written to be read and copied (or handed to an agent): `examples/plugins/chat` and `examples/plugins/tasks`. Hatch lists both in every vault's Settings, Plugins, off until you turn them on (the showcase build starts with them on), so trying one takes a switch. To change one, copy its folder into a vault's `.hatch/plugins/`: the vault's copy takes the place of Hatch's. Share this page with your coding agent before asking it to build a plugin.
+Two complete apps, written to be read and copied (or handed to an agent): `examples/plugins/chat` and `examples/plugins/tasks`.
+
+Hatch lists both in every vault's Settings, Plugins, off until you turn them on (the showcase build starts with them on), so trying one takes a switch.
+
+To change one, copy its folder into a vault's `.hatch/plugins/`: the vault's copy takes the place of Hatch's. Share this page with your coding agent before asking it to build a plugin.
 
 ### A screen of your own
 

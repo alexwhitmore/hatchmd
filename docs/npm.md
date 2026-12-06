@@ -13,7 +13,11 @@ NPM_TOKEN=... npx tsx scripts/build-packages.ts --publish
 
 `--publish` skips any version npm already has, so a failed run can be started again. `--only vault,markdown` builds just those. Raise `version` in `scripts/publish.json` before each release: every package goes out at the same version, and Hatch's packages depend on each other at that version.
 
-Before each release, move the "Unreleased" entries in [changelog.md](changelog.md) under a heading for the new version (`## 0.2.0 (2026-12-20)`). `--publish` refuses to run without one. Each package's `api.md` (`npx tsx scripts/api-report.ts`) shows what its public API is, so the changelog can be checked against the diff of those files since the last release. [stability.md](stability.md) says which changes a patch or a minor may make, and how a public export is deprecated before it goes.
+Before each release, move the "Unreleased" entries in [changelog.md](changelog.md) under a heading for the new version (`## 0.2.0 (2026-12-20)`). `--publish` refuses to run without one.
+
+Each package's `api.md` (`npx tsx scripts/api-report.ts`) shows what its public API is, so the changelog can be checked against the diff of those files since the last release.
+
+[stability.md](stability.md) says which changes a patch or a minor may make, and how a public export is deprecated before it goes.
 
 npm needs a token with publish rights to the scope. Either sign in with `npm login`, or put `//registry.npmjs.org/:_authToken=${NPM_TOKEN}` in `~/.npmrc` and set `NPM_TOKEN`.
 
@@ -28,7 +32,11 @@ npm needs a token with publish rights to the scope. Either sign in with `npm log
 
 ## Docs for agents
 
-Each package ships `docs/llms.txt`: its name, description and version, the import path of every entry, its guides, then its README. The guides are copied beside it: `docs/<name>.md` when there is one, plus any listed for the package under `docs` in `scripts/publish.json` (React ships the WebMCP and live editing guides too). An agent reads them from `node_modules`, so it works from docs for the version installed rather than the website's newest. Links to a shipped guide stay relative. Every other relative link points to the repository, so none leads nowhere. [agents.md](agents.md) tells agents to read it.
+Each package ships `docs/llms.txt`: its name, description and version, the import path of every entry, its guides, then its README.
+
+The guides are copied beside it: `docs/<name>.md` when there is one, plus any listed for the package under `docs` in `scripts/publish.json` (React ships the WebMCP and live editing guides too).
+
+An agent reads them from `node_modules`, so it works from docs for the version installed rather than the website's newest. Links to a shipped guide stay relative. Every other relative link points to the repository, so none leads nowhere. [agents.md](agents.md) tells agents to read it.
 
 `@hatch/editor` keeps its own build (`scripts/build-editor-package.ts`): one bundle with Hatch's packages inside, plus its stylesheets. See `packages/editor/README.md`.
 

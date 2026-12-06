@@ -47,7 +47,9 @@ Write your filing rules in `AGENTS.md` at the vault root, or in `.hatch/AGENTS.m
 
 ## What slowed agents down
 
-When an agent has to guess (no rule for where meetings go, two notes with the same name, a template that doesn't fit), it can say so with `report_friction`. Each problem becomes one line in `Agent friction.md` at the vault root, listed once however many agents hit it. Fix the cause, usually a line in `AGENTS.md`, then delete the line. 
+When an agent has to guess (no rule for where meetings go, two notes with the same name, a template that doesn't fit), it can say so with `report_friction`.
+
+Each problem becomes one line in `Agent friction.md` at the vault root, listed once however many agents hit it. Fix the cause, usually a line in `AGENTS.md`, then delete the line.
 
 Until you delete a line, `vault_guide` shows the last ten problems to every agent. To turn this off, hide the note from agents (see below).
 
@@ -63,9 +65,13 @@ Until you delete a line, `vault_guide` shows the last ten problems to every agen
 
 `search_notes` ends with up to two notes the search didn't find but its top hits link to or are linked from, each marked `related` with the reason (`links to People/Dana.md`). An agent that finds a person's note also sees the decision it points at, without searching again. Notes kept from agents never show up there.
 
-Writes touch only what the tool names: `append_to_note` adds to the end, `replace_in_note` changes only the text it matches, and each write reads the note fresh first. If the note is open in Hatch at the time, the app merges the change into what's on screen. Plugins in the vault can add tools of their own (see [Writing a Hatch plugin](plugins.md)).
+Writes touch only what the tool names: `append_to_note` adds to the end, `replace_in_note` changes only the text it matches, and each write reads the note fresh first.
 
-No write saves an API key, token or private key. Every agent and every synced copy can read a note, so a write holding one (a GitHub token, an Anthropic or Stripe key, a private key block) is refused whole, and the agent is told to keep the key in a password manager and note where it's kept. Placeholders like `sk-ant-xxxx` and talk about keys go through.
+If the note is open in Hatch at the time, the app merges the change into what's on screen. Plugins in the vault can add tools of their own (see [Writing a Hatch plugin](plugins.md)).
+
+No write saves an API key, token or private key.
+
+Every agent and every synced copy can read a note, so a write holding one (a GitHub token, an Anthropic or Stripe key, a private key block) is refused whole, and the agent is told to keep the key in a password manager and note where it's kept. Placeholders like `sk-ant-xxxx` and talk about keys go through.
 
 ## Turning repeat work into something that lasts
 
@@ -79,13 +85,19 @@ A routine is a chore that runs on a schedule with no model in the loop: fetch a 
 
 ## Keeping a note from agents
 
-Drafts, scratch notes and opinion pieces can mislead an agent that takes them for the team's agreed view. Choose "Hide from agents" in a note's ⋯ menu, or give it the property `agents: false`. Every agent tool in Hatch then acts as if the note isn't there: this server, the AI SDK tools, the built-in chat and browser tools leave it out of search, lists, backlinks and the vault guide, and won't read or change it. People still see it as usual, and the property stays out of the list under the title. Choose the item again, or delete the property, to let agents see it.
+Drafts, scratch notes and opinion pieces can mislead an agent that takes them for the team's agreed view. Choose "Hide from agents" in a note's ⋯ menu, or give it the property `agents: false`.
+
+Every agent tool in Hatch then acts as if the note isn't there: this server, the AI SDK tools, the built-in chat and browser tools leave it out of search, lists, backlinks and the vault guide, and won't read or change it.
+
+People still see it as usual, and the property stays out of the list under the title. Choose the item again, or delete the property, to let agents see it.
 
 It covers Hatch's tools only. An agent that opens the vault folder itself, like Claude Code with file access, can still read the file. Put such notes outside the folders that agent works in.
 
 ## How fresh a note is
 
-Old pages served as current are how wikis give confident wrong answers. Every note an agent finds or reads comes with `updated`: the latest of when the file last changed and its `reviewed` or `updated` property (YYYY-MM-DD). A note nobody changed or reviewed in 180 days also comes with `stale`, a sentence telling the agent to check it against newer notes. 
+Old pages served as current are how wikis give confident wrong answers. Every note an agent finds or reads comes with `updated`: the latest of when the file last changed and its `reviewed` or `updated` property (YYYY-MM-DD).
+
+A note nobody changed or reviewed in 180 days also comes with `stale`, a sentence telling the agent to check it against newer notes.
 
 When a note is still accurate, set `reviewed` to today's date to vouch for it without editing it. The built-in chat follows the same rule.
 
