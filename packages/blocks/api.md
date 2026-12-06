@@ -254,8 +254,6 @@ function wireCharts: (root: HTMLElement | Document) => () => void
 function wireCopy: (root: Document) => void
 function wireScrollers: (root: HTMLElement | Document) => () => void
 function wireTabs: (root: HTMLElement | Document) => () => void
-function wireVideo: (box: HTMLElement, o?: blocks/video:VideoOptions) => blocks/video:VideoPlayer
-function wireVideos: (root?: Document | HTMLElement) => void
 function withPluginComponents: (own: readonly blocks/custom:ReadComponent[], fromPlugins?: readonly { name: string; source: string; }[], o?: blocks/custom:ReadOptions) => blocks/defs:BlockDef[]
 ```
 
