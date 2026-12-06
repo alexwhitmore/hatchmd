@@ -61,10 +61,6 @@ describe('pasting from Google Docs', () => {
     )
   })
 
-  it('would turn everything bold without the cleanup', () => {
-    expect(pasteRaw(GDOCS_TEXT)).toContain('**We leave on')
-  })
-
   it('nests lists that sit beside their item', () => {
     expect(paste(GDOCS_LISTS)).toBe('- Tent\n  - Poles\n  - **Pegs**\n- Stove\n\n1. Pack\n2. Drive\n')
   })

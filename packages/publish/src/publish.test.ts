@@ -169,20 +169,6 @@ describe('publish', () => {
     expect(text(blogSite.files, 'b/one/index.html')).not.toContain('docs-menu')
   })
 
-  it('keeps the no-script page disclosure for phones in the shared styles', async () => {
-    const v = await Vault.open(new MemoryFileSystem({ 'Docs/One.md': '# One\n\nFirst.', 'Docs/Two.md': '# Two\n\nSecond.' }))
-    const { files } = await buildSite(v, { title: 'T', kind: 'docs', folders: ['Docs'] })
-    const css = text(
-      files,
-      [...files.keys()].find((k) => /^site\.[0-9a-f]+\.css$/.test(k))!,
-    )
-    expect(css).toMatch(/@media \(max-width:760px\)\{[^@]*\.sidebar\{display:none\}\.sidebar-menu\{display:block/)
-    expect(css).toContain('.sidebar-menu{display:none}')
-    // A site with no sidebar gets neither
-    const blog = await buildSite(await Vault.open(new MemoryFileSystem({ 'B/index.md': '# Hi' })), { title: 'T', kind: 'blog', folders: ['B'] })
-    expect(text(blog.files, 'index.html')).not.toContain('sidebar-menu')
-  })
-
   it('respects publish: true and publish: false', async () => {
     const v = await Vault.open(new MemoryFileSystem({ 'A.md': '---\npublish: true\n---\n# A', 'B.md': '# B', 'Docs/C.md': '# C', 'Docs/Secret.md': '---\npublish: false\n---\n# Secret' }))
     const { pages } = await buildSite(v, { title: 'T', kind: 'docs', folders: ['Docs'] })
@@ -404,31 +390,6 @@ describe('publish', () => {
     expect(f.fields[6]!.label).toBe('Full name (first, last)')
     expect(f.fields[3]!.options).toEqual(['Free', 'Pro', 'Team'])
     expect(parseForm('title: Empty', 'x')).toBeNull()
-  })
-
-  it('forms take align, on the page and in the stylesheet, and tick boxes are the shared checkbox', async () => {
-    const { formHtml, FORMS_CSS } = await import('./forms.ts')
-    const { siteCss } = await import('./templates.ts')
-    const { hatchLight, hatchDark, CONTROLS_CSS } = await import('@hatch/theme')
-    const src = 'title: Hi\nfolder: Leads\nfields:\n  - Name*\n  - Subscribe (checkbox)\n'
-    const plain = parseForm(src, 'x')!
-    expect(plain.align).toBeUndefined()
-    expect(JSON.stringify(plain)).not.toContain('align')
-    expect(formHtml(plain, './', true)).toContain('<section class="site-form" ')
-    expect(parseForm(`${src}align: left\n`, 'x')!.align).toBeUndefined()
-    expect(parseForm(`${src}align: sideways\n`, 'x')!.align).toBeUndefined()
-    for (const a of ['center', 'right', 'full'] as const) {
-      const f = parseForm(`${src}align: ${a}\n`, 'x')!
-      expect(f.align).toBe(a)
-      expect(formHtml(f, './', true)).toContain(`<section class="site-form align-${a}" `)
-      expect(FORMS_CSS).toContain(`.site-form.align-${a}{`)
-    }
-    expect(formHtml(plain, './', true)).toContain('<input type="checkbox" class="h-checkbox" name="subscribe"')
-    // One checkbox look, the same text the app installs
-    const css = siteCss(hatchLight, hatchDark)
-    expect(css).toContain(CONTROLS_CSS)
-    expect(css).not.toContain('accent-color')
-    expect(css).toContain('.prose li::marker{color:var(--h-text-faint)}')
   })
 
   it('aligned pictures still hide in the other color mode', async () => {

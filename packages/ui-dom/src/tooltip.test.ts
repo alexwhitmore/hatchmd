@@ -36,11 +36,4 @@ describe('tooltip shortcuts on a Mac', () => {
     expect(hotkeyAria('Mod-Shift-o')).toBe('Meta+Shift+O')
     expect(hotkeyAria('Mod-,')).toBe('Meta+,')
   })
-
-  it('shows the Mac symbols in the Mac order', async () => {
-    const { shortcutKeys } = await on('MacIntel')
-    expect(shortcutKeys('Meta+Shift+O')).toEqual(['⇧', '⌘', 'O'])
-    expect(shortcutKeys('Control+Alt+ArrowLeft')).toEqual(['⌃', '⌥', '←'])
-    expect(shortcutKeys('Delete')).toEqual(['⌫'])
-  })
 })

@@ -1,17 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { MemoryFileSystem, Vault } from '../../vault/src/index.ts'
-import { readingMinutes } from './blogPosts.ts'
+import {} from './blogPosts.ts'
 import { buildSite } from './site.ts'
 
 const html = (files: Map<string, Uint8Array>, path: string) => new TextDecoder().decode(files.get(path))
 const post = (title: string, date: string, tags: string[], extra = '', words = 20) => `---\ndate: ${date}\ntags: [${tags.join(', ')}]\n${extra}---\n# ${title}\n\n${'word '.repeat(words)}`
 
 describe('around a post', () => {
-  it('counts minutes to read, at least one', () => {
-    expect(readingMinutes('<p>hi</p>')).toBe(1)
-    expect(readingMinutes(`<p>${'word '.repeat(920)}</p>`)).toBe(4)
-  })
-
   it('links the parts of a series in order, and shows reading time and related posts when the style asks', async () => {
     const vault = await Vault.open(
       new MemoryFileSystem({

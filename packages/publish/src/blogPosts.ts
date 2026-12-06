@@ -27,7 +27,7 @@ export interface PostExtras {
 const NONE: PostExtras = { top: '', meta: [], before: '', after: '' }
 
 /** Minutes to read at about 230 words a minute, at least 1 */
-export function readingMinutes(html: string): number {
+function readingMinutes(html: string): number {
   return Math.max(1, Math.round(htmlToText(html).split(/\s+/).filter(Boolean).length / 230))
 }
 

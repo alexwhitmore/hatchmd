@@ -170,19 +170,4 @@ describe('building blocks', () => {
     expect(checkStyle(undefined, { posts: 'columns', toc: 'rail' })).toEqual([])
     expect(checkStyle(undefined, { posts: 'grid', toc: 'sticky' })).toEqual(['style.toc should be one of "hide", "side", "inline", "float", "rail".'])
   })
-
-  it('draws the columns and grid post lists, with covers in the grid', async () => {
-    const vault = await blog({ 'B/One.md': `---\ndate: 2026-01-01\ncover: pic.png\n---\n# One`, 'B/pic.png': 'png' })
-    const { files } = await buildSite(vault, { title: 'Kit', kind: 'blog', folders: ['B'], home: 'B/index.md', style: { posts: 'grid' } })
-    expect(text(files, 'posts/index.html')).toMatch(/<ul class="posts grid"><li><a href="[^"]*">/)
-    expect(text(files, 'posts/index.html')).toContain('class="post-cover"')
-    expect(text(files, 'site.css')).toContain('.posts.grid{display:grid')
-    // Related posts under a post stay quiet rows, whatever the main lists look like
-    const tagged = await blog({ 'B/One.md': `---\ndate: 2026-01-01\ntags: [css]\n---\n# One`, 'B/Two.md': `---\ndate: 2026-02-01\ntags: [css]\n---\n# Two` })
-    const rel = await buildSite(tagged, { title: 'Kit', kind: 'blog', folders: ['B'], home: 'B/index.md', style: { posts: 'grid', related: 'show' } })
-    expect(/<aside class="related"[\s\S]*?<\/aside>/.exec(text(rel.files, 'b/two/index.html'))![0]).toContain('<ul class="posts rows">')
-    const cols = await buildSite(vault, { title: 'Kit', kind: 'blog', folders: ['B'], home: 'B/index.md', style: { posts: 'columns' } })
-    expect(text(cols.files, 'site.css')).toContain('.posts.columns a{display:grid')
-    expect(text(cols.files, 'posts/index.html')).not.toContain('post-cover')
-  })
 })

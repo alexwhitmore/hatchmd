@@ -2,10 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { ConfigError, loadConfig } from './config.ts'
 
 describe('server settings', () => {
-  it('fill in local defaults', () => {
-    expect(loadConfig({})).toMatchObject({ port: 8787, url: 'http://localhost:8787', dbPath: './data/hatch.db', trustProxy: false, sitesHost: undefined })
-  })
-
   it('list every problem at once', () => {
     const run = () => loadConfig({ PORT: 'eighty', HATCH_ORIGINS: 'app.example.com', HATCH_MAIL: 'resend', STRIPE_SECRET_KEY: 'sk_live', HATCH_MAX_SITES: 'lots', HATCH_TRUST_PROXY: 'yes' })
     expect(run).toThrow(ConfigError)

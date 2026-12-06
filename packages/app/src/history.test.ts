@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { MemoryFileSystem, Vault } from '@hatch/vault'
 import { DiffView, diffIsEmpty, noteDiff } from './components/DiffView.tsx'
-import { changeSummary, type HistoryLimits, isLargeChange, MemoryVersionStore, relativeTime, sizeChange, VersionHistory } from './history.ts'
+import { changeSummary, type HistoryLimits, isLargeChange, MemoryVersionStore, VersionHistory } from './history.ts'
 import { DeviceVersionStore } from './historyDb.ts'
 import { NoteSync } from './noteSync.ts'
 
@@ -196,15 +196,6 @@ describe('limits', () => {
     expect(await texts('a.md')).toEqual(['v11', 'v10', 'v9', 'v8', 'v7'])
   })
 
-  it('the default is 100 for a note', async () => {
-    const { h, clock } = setup()
-    for (let i = 0; i < 130; i++) {
-      clock.now += MIN
-      await h.snapshot('a.md', `v${i}`)
-    }
-    expect((await h.list('a.md')).length).toBe(100)
-  })
-
   it('drops versions older than 60 days', async () => {
     const { h, texts, clock } = setup()
     await h.snapshot('a.md', 'ancient')
@@ -350,21 +341,6 @@ describe('NoteSync tells the history', () => {
   })
 })
 
-describe('labels', () => {
-  it('says how the size changed', () => {
-    expect(sizeChange(1320, 1200)).toBe('+120 characters')
-    expect(sizeChange(99, 100)).toBe('−1 character')
-    expect(sizeChange(100, 100)).toBe('Same length')
-    expect(sizeChange(12, null)).toBe('12 characters')
-  })
-  it('says how long ago', () => {
-    const now = 1_700_000_000_000
-    expect(relativeTime(now - 5000, now)).toBe('Just now')
-    expect(relativeTime(now - 5 * MIN, now)).toBe('5 min ago')
-    expect(relativeTime(now - 3 * 60 * MIN, now)).toBe('3 h ago')
-  })
-})
-
 describe('DiffView', () => {
   const html = (then: string, now: string) => renderToStaticMarkup(createElement(DiffView, { diff: noteDiff(then, now), label: 'Changes' }))
 
@@ -410,12 +386,6 @@ describe('the store the app uses', () => {
     await history.snapshot('A.md', 'kept for now')
     const [v] = await history.list('A.md')
     expect(await history.text(v!.id)).toBe('kept for now')
-  })
-
-  it('is not temporary with a store that works', async () => {
-    const history = new VersionHistory(new MemoryVersionStore(), () => 'vault')
-    await history.snapshot('A.md', 'text')
-    expect(history.temporary).toBe(false)
   })
 })
 

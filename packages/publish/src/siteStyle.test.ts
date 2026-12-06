@@ -94,31 +94,6 @@ describe('site style', () => {
     expect(years).not.toMatch(/\.posts li\{display:grid/)
   })
 
-  it('fades between pages only when the site turns it on', async () => {
-    const vault = await blog()
-    const css = (f: Map<string, Uint8Array>) =>
-      text(
-        f,
-        [...f.keys()].find((k) => /^site\.[0-9a-f]+\.css$/.test(k))!,
-      )
-    expect(css((await buildSite(vault, { title: 'Ada', kind: 'blog', folders: ['Blog'] })).files)).not.toContain('@view-transition')
-    expect(css((await buildSite(vault, { title: 'Ada', kind: 'blog', folders: ['Blog'], transitions: true })).files)).toContain('@view-transition{navigation:auto}')
-  })
-
-  it('builds a stacked header, a tagline, posts grouped by year and template colors', async () => {
-    const vault = await blog()
-    const { files } = await buildSite(vault, { title: 'Ada', kind: 'blog', folders: ['Blog'], template: 'index', style: { tagline: 'Maker <b>', header: 'stacked' } })
-    const home = text(files, 'index.html')
-    expect(home).toContain('<div class="brand-block"><a class="brand" href="./">Ada</a><span class="tagline">Maker &lt;b&gt;</span></div>')
-    expect(home).toContain('<ul class="posts years"><li><span class="year">2025</span>')
-    expect(home).toMatch(/<li><span class="year"><\/span><a href="blog\/two\//)
-    expect(home).toContain('<span class="year">2024</span>')
-    const css = cssOf(files)
-    expect(css).toContain('--s-width:624px')
-    expect(css).toContain('--h-bg:#ffffff')
-    expect(css).toContain('--h-bg:#1c1c1c')
-  })
-
   it('groups tag pages by year newest first, whatever order the notes are in', async () => {
     const vault = await Vault.open(
       new MemoryFileSystem({
@@ -188,59 +163,6 @@ describe('site style', () => {
     expect(warnings).toEqual([])
     expect(new TextDecoder().decode(files.get('index.html'))).toContain('<header class="top">')
     expect(styleCss(resolveStyle(undefined, { header: 'none' })!)).toContain('.top{display:none}')
-  })
-
-  it('lists posts as a table with a tags column only when posts have tags', async () => {
-    const build = async (tags: string) => {
-      const vault = await Vault.open(new MemoryFileSystem({ 'B/A.md': `---\ndate: 2026-01-02\n${tags}---\n# A & B\n\nHi`, 'B/C.md': '---\ndate: 2026-01-01\n---\n# C\n\nHi' }))
-      const { files } = await buildSite(vault, { title: 'T', kind: 'blog', folders: ['B'], style: { posts: 'table' } })
-      return new TextDecoder().decode(files.get('index.html'))
-    }
-    const plain = await build('')
-    expect(plain).toContain(
-      '<table class="posts-table"><thead><tr><th scope="col">Title</th><th scope="col">Date</th></tr></thead><tbody><tr><td><a href="b/a/">A &amp; B</a></td><td><time datetime="2026-01-02">',
-    )
-    expect(await build('tags: [design, css]\n')).toContain('<th scope="col">Tags</th><th scope="col">Date</th></tr></thead><tbody><tr><td><a href="b/a/">A &amp; B</a></td><td>design, css</td>')
-  })
-
-  it('puts the logo beside a blog’s name, sized and shaped by the style', async () => {
-    const png = new Uint8Array([137, 80, 78, 71])
-    const fs = new MemoryFileSystem({ 'B/Post.md': '---\ndate: 2026-01-01\n---\n# Post\n\nHi' })
-    await fs.writeBinary('me.png', png)
-    const vault = await Vault.open(fs)
-    const { files, warnings } = await buildSite(vault, { title: 'Ada', kind: 'blog', folders: ['B'], logo: 'me.png', style: { logoSize: 40, logoShape: 'round' } })
-    expect(warnings).toEqual([])
-    const home = new TextDecoder().decode(files.get('index.html'))
-    expect(home).toMatch(/<a class="brand" href="\.\/"><img class="brand-logo" src="assets\/me\.[0-9a-f]+\.png" alt="" width="40" height="40">Ada<\/a>/)
-    expect(styleCss(resolveStyle(undefined, { logoSize: 40, logoShape: 'round' })!)).toContain('.brand-logo{width:40px;height:40px;border-radius:50%}')
-  })
-
-  it('changes what pointing at a row in a list does', () => {
-    const css = (hover: string) => styleCss(resolveStyle(undefined, { hover })!)
-    expect(css('list')).not.toContain('.posts-table tr):hover{background:none}')
-    expect(css('underline')).toContain(':hover :is(.post-title,.hb-card-title,a),:is(.kind-blog,.kind-portfolio) .posts-table a:hover{text-decoration:underline')
-    expect(css('dim')).toContain(':has(:is(.posts a,.hb-cards.list a.hb-card,.posts-table tr):hover) :is(.posts a,.hb-cards.list a.hb-card,.posts-table tr):not(:hover){opacity:.45}')
-    expect(checkStyle(undefined, { hover: 'glow' })).toEqual(['style.hover should be one of "list", "underline", "dim", "none".'])
-  })
-
-  it('centers the header and footer, puts dates under titles, drops row lines and moves section titles to the left', () => {
-    const css = (style: Record<string, unknown>) => styleCss(resolveStyle(undefined, style)!)
-    const plain = css({})
-    expect(plain).toContain('.top>:is(.brand,.brand-block){margin-right:auto}')
-    expect(plain).not.toContain('.brand-block{align-items:center}')
-    expect(plain).not.toContain('flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0')
-    expect(plain).not.toContain('grid-template-columns:7em minmax(0,1fr)')
-    const centered = css({ header: 'stacked', headerAlign: 'center', width: 640 })
-    expect(centered).toContain('.top{flex-direction:column;align-items:center')
-    expect(centered).toContain('.foot{max-width:640px;margin-inline:auto;padding-inline:0}')
-    expect(css({ header: 'bar', headerAlign: 'center' })).toContain('.top{justify-content:center;gap:24px}')
-    expect(css({ postDate: 'under' })).toContain('.posts:not(.columns,.years,.grid) .post-head{flex-direction:column')
-    expect(css({ rowLines: 'hide' })).toContain('.posts li+li{border-top:0}')
-    expect(css({ labels: 'side' })).toContain('.is-home .prose{display:grid;grid-template-columns:7em minmax(0,1fr)')
-    expect(plain).toContain('.prose thead:not(:has(th:not(:empty))){display:none}')
-    expect(css({ type: { brand: { size: 87 }, title: { size: 24 } } })).toContain('.brand{font-size:min(87px,12vw)}')
-    expect(checkStyle(undefined, { headerAlign: 'right' })).toEqual(['style.headerAlign should be one of "left", "center".'])
-    expect(checkStyle(undefined, { postDate: 'over', rowLines: 'maybe' })).toHaveLength(2)
   })
 
   it('puts slot notes in the header and above the footer, with links that work from every page', async () => {

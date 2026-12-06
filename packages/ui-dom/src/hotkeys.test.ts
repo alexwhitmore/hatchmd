@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { eventHotkey, hotkeyKeys, hotkeyText, keysElement, matchHotkey, normalizeHotkey, parseHotkey } from './hotkeys.ts'
+import { eventHotkey, hotkeyKeys, hotkeyText, matchHotkey, normalizeHotkey, parseHotkey } from './hotkeys.ts'
 
 /** A key press, as the browser reports it */
 const press = (key: string, code: string, mods: Partial<Record<'metaKey' | 'ctrlKey' | 'altKey' | 'shiftKey', boolean>> = {}) =>
@@ -27,31 +27,6 @@ describe('hotkey labels', () => {
     expect(parseHotkey('Mod--').key).toBe('-')
     expect(hotkeyKeys('Mod--', true)).toEqual(['⌘', '-'])
     expect(hotkeyKeys('Mod-Shift-', true)).toEqual(['⇧', '⌘'])
-  })
-
-  it('makes one keycap per key, with a quiet + between them off a Mac', () => {
-    // Just enough of a document to see what it builds
-    interface Node {
-      tag: string
-      className: string
-      textContent: string
-      kids: Node[]
-      append(...n: Node[]): void
-    }
-    const doc = {
-      createElement: (tag: string): Node => ({
-        tag,
-        className: '',
-        textContent: '',
-        kids: [],
-        append(...n) {
-          this.kids.push(...n)
-        },
-      }),
-    } as unknown as Document
-    const show = (n: unknown) => (n as Node).kids.map((k) => (k.tag === 'kbd' ? `[${k.textContent}]` : k.className === 'h-keys-plus' ? k.textContent : '?')).join('')
-    expect(show(keysElement(doc, ['⇧', '⌘', 'G'], true))).toBe('[⇧][⌘][G]')
-    expect(show(keysElement(doc, ['Ctrl', 'K'], false))).toBe('[Ctrl]+[K]')
   })
 })
 

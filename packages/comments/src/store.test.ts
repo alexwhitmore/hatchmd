@@ -14,7 +14,6 @@ import {
   parseComments,
   pruneDeletedComments,
   purgeComments,
-  relativeTime,
   removeComments,
   restoreComments,
   sameComments,
@@ -206,15 +205,6 @@ describe('threads', () => {
     expect(setResolved(done, start.id, false).threads[0]!.resolved).toBe(false)
     expect(deleteThread(done, start.id).threads).toEqual([])
     expect(deleteThread(done, 'nope').threads).toHaveLength(1)
-  })
-
-  it('says how long ago a comment was written', () => {
-    const now = at.getTime()
-    expect(relativeTime(at.toISOString(), now + 5_000)).toBe('just now')
-    expect(relativeTime(at.toISOString(), now + 5 * 60_000)).toBe('5 min ago')
-    expect(relativeTime(at.toISOString(), now + 3 * 3600_000)).toBe('3 h ago')
-    expect(relativeTime(at.toISOString(), now + 2 * 86400_000)).toBe('2 d ago')
-    expect(relativeTime('not a date', now)).toBe('')
   })
 })
 

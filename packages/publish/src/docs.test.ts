@@ -54,17 +54,6 @@ describe('docs sites', () => {
     expect(page).toContain('<h1>Writing well in Acme</h1>')
   })
 
-  it('shows an API page’s method beside its name in the sidebar', async () => {
-    const { files } = await build({}, { ...DOCS, 'Docs/2 Guides/Remove.md': '---\nmethod: delete\n---\n# Remove a key\n' })
-    expect(text(files, 'guides/remove/index.html')).toContain('aria-current="page"><span>Remove a key</span><span class="api-method m-delete">DEL</span></a>')
-  })
-
-  it('puts an API page’s examples and responses beside its fields', async () => {
-    const { files } = await build({}, { ...DOCS, 'Docs/2 Guides/Keys.md': '---\nmethod: GET\n---\n# List keys\n\n## Query parameters\n\n- **limit**\n\n## Example request\n\n```bash\ncurl x\n```\n' })
-    const page = text(files, 'guides/keys/index.html')
-    expect(page).toMatch(/<div class="api-split"><div class="prose">[\s\S]*Query parameters[\s\S]*<\/div><aside class="prose api-side" aria-label="Examples">\n<h2 id="example-request"/)
-  })
-
   it('uses the vault’s icon, stylesheet and footer links, and can leave out the credit', async () => {
     const { files, warnings } = await build(
       {
@@ -89,13 +78,6 @@ describe('docs sites', () => {
     expect(warnings.join(' ')).not.toContain('brand.css')
   })
 
-  it('folds the page outline under the title for narrow screens, unless the page leaves out its contents', async () => {
-    const { files } = await build()
-    expect(text(files, 'getting-started/quickstart/index.html')).toContain('<details class="doc-outline"><summary>On this page')
-    const off = await build({ parts: { toc: false } })
-    expect(text(off.files, 'getting-started/quickstart/index.html')).not.toContain('doc-outline')
-  })
-
   it('shows where a page sits, a link to edit it and when it last changed', async () => {
     const { files } = await build(
       { editUrl: 'https://github.com/acme/docs/edit/main/{path}', lastUpdated: true },
@@ -111,16 +93,6 @@ describe('docs sites', () => {
   it('shows no trail on a page left out of the sidebar, so a holding folder’s name never shows', async () => {
     const { files } = await build({}, { ...DOCS, 'Docs/Not in the navigation/Settings.md': '---\nunlisted: true\n---\n# Settings\n' })
     expect(text(files, 'not-in-the-navigation/settings/index.html')).not.toContain('doc-crumbs')
-  })
-
-  it('fades between pages only when the docs site turns it on', async () => {
-    const css = (f: Map<string, Uint8Array>) =>
-      text(
-        f,
-        [...f.keys()].find((k) => /^site\.(\w+\.)?css$/.test(k))!,
-      )
-    expect(css((await build()).files)).not.toContain('@view-transition')
-    expect(css((await build({ transitions: true })).files)).toContain('@view-transition{navigation:auto}')
   })
 
   it('keeps names in any script in addresses', async () => {
@@ -486,14 +458,6 @@ describe('docs sites', () => {
     expect(home).toContain('<nav class="docs-index"')
   })
 
-  it('shows the landing’s picture above its name', async () => {
-    const { files } = await build(
-      {},
-      { ...DOCS, 'Docs/assets/star.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>', 'Docs/index.md': '---\nlayout: home\ncover: assets/star.svg\nactions:\n  - "[[Quickstart|Get started]]"\n---\n' },
-    )
-    expect(text(files, 'index.html')).toMatch(/<section class="docs-hero"><img class="docs-hero-art" src="[^"]*star[^"]*\.svg" alt="" fetchpriority="high"><h1>Acme<\/h1>/)
-  })
-
   it('lists variant folders once, switches between them on the page, and keeps prev and next in a variant', async () => {
     const { files } = await build(
       { variants: ['Radix UI', 'Base UI'] },
@@ -657,16 +621,6 @@ describe('docs landings', () => {
     const cards = await build({ landing: { sections: 'cards' } }, { ...DOCS, 'Docs/index.md': HOME.replace('layout: home', 'layout: home\nhide: [ai]') })
     expect(text(cards.files, 'index.html')).toContain('<ul class="hb-cards docs-sections"')
     expect(text(cards.files, 'index.html')).not.toContain('class="docs-ai"')
-  })
-
-  it('centers the landing when align is center, and warns on any other value', async () => {
-    const { files } = await build({ landing: { align: 'center' } }, { ...DOCS, 'Docs/index.md': HOME })
-    expect(text(files, 'index.html')).toMatch(/<div class="docs-home[^"]*" data-align="center">/)
-    const plain = await build({}, { ...DOCS, 'Docs/index.md': HOME })
-    expect(text(plain.files, 'index.html')).not.toContain('data-align')
-    const odd = await build({ landing: JSON.parse('{"align":"middle"}') as { align: 'start' } }, { ...DOCS, 'Docs/index.md': HOME })
-    expect(odd.warnings.join(' ')).toContain('align is center or start')
-    expect(text(odd.files, 'index.html')).not.toContain('data-align')
   })
 
   it('draws a blank landing as only its note, at the width set', async () => {

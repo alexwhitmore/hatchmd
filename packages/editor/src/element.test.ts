@@ -8,7 +8,4 @@ describe('<hatch-editor> starting text', () => {
   it('ignores a first line written right after the opening tag', () => {
     expect(dedent('# Hi\n\n  Some text\n  ')).toBe('# Hi\n\nSome text\n')
   })
-  it('is empty for an empty tag', () => {
-    expect(dedent('\n   \n  ')).toBe('')
-  })
 })

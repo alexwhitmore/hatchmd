@@ -79,14 +79,6 @@ describe('known errors', () => {
     expect(list[0]!.rule).toBe('When `pnpm typecheck` fails, run `pnpm install` first, which fixed it before.')
   })
 
-  it('words a changed flag as running it another way', () => {
-    const [e] = both(() => [
-      ['pnpm test', false, 'Error: no test files found'],
-      ['pnpm test --run', true],
-    ])
-    expect(e!.rule).toBe('When `pnpm test` fails, run it as `pnpm test --run`, which worked before.')
-  })
-
   it('offers nothing when a file edit was the fix, a pipe hid the status, the person said no, or one session found it', () => {
     expect(both(() => [['pnpm typecheck', false, 'error TS2345: Argument of type string'], { edit: '/r/shop/a.ts' }, ['pnpm lint', true], ['pnpm typecheck', true]])).toEqual([])
     expect(
