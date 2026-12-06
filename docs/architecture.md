@@ -25,7 +25,7 @@ See `docs/tree.md` for the file tree (where new notes and folders go, empty fold
 1. The shell opens a folder and gives `@hatchmd/vault` a `FileSystem` (Node fs on desktop, the File System Access API or memory on web, Capacitor on mobile).
 2. `Vault` lists files and indexes every `.md` file: title, links, tags, frontmatter, search text.
 3. `NoteView` opens the note in the editor. `NoteSync` saves edits (debounced), notices outside changes by polling, and keeps both versions when it finds a real conflict.
-4. `@hatch/markdown` keeps unchanged blocks byte for byte, so opening and saving never reformats a file.
+4. `@hatch/markdown` keeps unchanged blocks byte for byte, so opening and saving never reformats a file. An edited block keeps the parts of its source the edit didn't touch (`reviseSource`).
 
 Canvas boards (`.canvas`) open in `CanvasView` instead, with their own save path.
 

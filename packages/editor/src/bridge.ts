@@ -2,7 +2,7 @@
 // source (`src`) and leading whitespace (`gap`) so untouched blocks are saved
 // byte for byte.
 
-import { type Block, type Inline, type Mark as MdMark, type MarkdownDocument, canonicalize, parseDocument, serializeBlock } from '@hatch/markdown'
+import { type Block, type Inline, type Mark as MdMark, type MarkdownDocument, canonicalize, parseDocument, reviseSource, serializeBlock } from '@hatch/markdown'
 import { Fragment, type Mark, type Node, type Schema } from 'prosemirror-model'
 
 // -- Markdown -> ProseMirror ---------------------------------------------------
@@ -258,7 +258,7 @@ function canon(src: string): string {
   return c
 }
 
-const blockCache = new WeakMap<Node, { block: Block; fresh: string; empty: boolean; verbatim: boolean }>()
+const blockCache = new WeakMap<Node, { block: Block; fresh: string; empty: boolean; verbatim: boolean; text: string }>()
 
 const SOAKS = new Set(['paragraph', 'list', 'blockquote', 'table'])
 
@@ -277,10 +277,12 @@ export function pmToMarkdown(doc: Node, meta: DocMeta): string {
       const block = blockFromPM(node)
       const fresh = isEmpty(block) ? '' : serializeBlock(block)
       const src: string = attrs(node).src ?? ''
-      hit = { block, fresh, empty: isEmpty(block), verbatim: !!src && !isEmpty(block) && canon(src) === fresh }
+      const verbatim = !!src && !isEmpty(block) && canon(src) === fresh
+      // A changed block keeps the lines and markers of its source that the change didn't touch
+      hit = { block, fresh, empty: isEmpty(block), verbatim, text: verbatim || !src || isEmpty(block) ? fresh : reviseSource(src, fresh) }
       blockCache.set(node, hit)
     }
-    const { block, fresh, verbatim } = hit
+    const { block, text, verbatim } = hit
     if (hit.empty) return
     const src: string = attrs(node).src ?? ''
     let gap: string = attrs(node).gap ?? ''
@@ -299,7 +301,7 @@ export function pmToMarkdown(doc: Node, meta: DocMeta): string {
     }
     const eol = meta.eol === '\r\n'
     // A gap written anew (after a block moved, say) takes the file's line endings, even beside an untouched block
-    out += (eol && (!verbatim || gap !== original) ? gap.replace(/\r?\n/g, '\r\n') : gap) + (verbatim ? src : eol ? fresh.replace(/\n/g, '\r\n') : fresh)
+    out += (eol && (!verbatim || gap !== original) ? gap.replace(/\r?\n/g, '\r\n') : gap) + (verbatim ? src : eol ? text.replace(/\n/g, '\r\n') : text)
     md.blocks.push({ block, src, gap })
     prevType = node.type.name
     prevVerbatim = verbatim
