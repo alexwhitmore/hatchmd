@@ -50,13 +50,19 @@
     "/api/me": {
       "get": {
         "operationId": "account.me",
-        "summary": "Who is signed in",
+        "summary": "Current user",
+        "description": "Who is signed in",
         "tags": [
           "Account"
         ],
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -86,6 +92,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -105,13 +119,19 @@
     "/api/sessions": {
       "get": {
         "operationId": "account.sessions",
-        "summary": "Where this account is signed in. Ids only: a session’s token never leaves the server.",
+        "summary": "List sessions",
+        "description": "Where this account is signed in. Ids only: a session’s token never leaves the server.",
         "tags": [
           "Account"
         ],
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -134,6 +154,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -153,7 +181,8 @@
     "/api/sessions/{session}": {
       "delete": {
         "operationId": "account.signOutSession",
-        "summary": "Sign out one of this account’s sessions",
+        "summary": "Revoke session",
+        "description": "Sign out one of this account’s sessions",
         "tags": [
           "Account"
         ],
@@ -170,6 +199,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -189,6 +223,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -208,13 +250,19 @@
     "/api/sessions/confirm": {
       "post": {
         "operationId": "account.confirmPassword",
-        "summary": "Confirm the password before adding a passkey. Lasts 10 minutes for this session.",
+        "summary": "Confirm password",
+        "description": "Confirm the password before adding a passkey. Lasts 10 minutes for this session.",
         "tags": [
           "Account"
         ],
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -234,6 +282,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -270,13 +326,19 @@
     "/api/ai-keys": {
       "get": {
         "operationId": "account.aiKeys",
-        "summary": "Whether this account keeps AI keys (the person turns it on), and the keys. Sealed on the server; only this account’s own sessions get them.",
+        "summary": "Get AI keys",
+        "description": "Whether this account keeps AI keys (the person turns it on), and the keys. Sealed on the server; only this account’s own sessions get them.",
         "tags": [
           "Account"
         ],
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -304,6 +366,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -321,13 +391,19 @@
       },
       "put": {
         "operationId": "account.keepAiKeys",
-        "summary": "Turn keeping AI keys in this account on or off. Off deletes the keys it kept.",
+        "summary": "Keep AI keys",
+        "description": "Turn keeping AI keys in this account on or off. Off deletes the keys it kept.",
         "tags": [
           "Account"
         ],
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -347,6 +423,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -382,7 +466,8 @@
     "/api/ai-keys/{name}": {
       "put": {
         "operationId": "account.setAiKey",
-        "summary": "Keep an AI key (anthropic or openai) in this account, sealed at rest. Refused while keeping keys is off.",
+        "summary": "Save AI key",
+        "description": "Keep an AI key (anthropic or openai) in this account, sealed at rest. Refused while keeping keys is off.",
         "tags": [
           "Account"
         ],
@@ -399,6 +484,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -418,6 +508,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -453,7 +551,8 @@
       },
       "delete": {
         "operationId": "account.removeAiKey",
-        "summary": "Take an AI key out of this account",
+        "summary": "Delete AI key",
+        "description": "Take an AI key out of this account",
         "tags": [
           "Account"
         ],
@@ -470,6 +569,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -489,6 +593,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -508,13 +620,19 @@
     "/api/account/export": {
       "get": {
         "operationId": "account.export",
-        "summary": "Download everything the server keeps about you",
+        "summary": "Export account data",
+        "description": "Download everything the server keeps about you",
         "tags": [
           "Account"
         ],
         "responses": {
           "200": {
             "description": "The file",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/octet-stream": {
                 "schema": {
@@ -526,6 +644,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -545,13 +671,19 @@
     "/api/billing": {
       "get": {
         "operationId": "billing.get",
-        "summary": "Your plan, and the plans there are",
+        "summary": "Get billing",
+        "description": "Your plan, and the plans there are",
         "tags": [
           "Billing"
         ],
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -562,6 +694,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -581,14 +721,19 @@
     "/api/billing/checkout": {
       "post": {
         "operationId": "billing.checkout",
-        "summary": "Start paying for a plan",
-        "description": "Answers the address of the payment page to send the person to.",
+        "summary": "Start checkout",
+        "description": "Start paying for a plan\n\nAnswers the address of the payment page to send the person to.",
         "tags": [
           "Billing"
         ],
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -609,6 +754,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -649,13 +802,19 @@
     "/api/billing/portal": {
       "post": {
         "operationId": "billing.portal",
-        "summary": "Open the billing portal",
+        "summary": "Open billing portal",
+        "description": "Open the billing portal",
         "tags": [
           "Billing"
         ],
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -676,6 +835,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -712,13 +879,19 @@
     "/api/sites": {
       "get": {
         "operationId": "sites.list",
-        "summary": "Your sites, and what this server can do for them",
+        "summary": "List sites",
+        "description": "Your sites, and what this server can do for them",
         "tags": [
           "Sites"
         ],
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -745,6 +918,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -762,13 +943,19 @@
       },
       "post": {
         "operationId": "sites.create",
-        "summary": "Make a site",
+        "summary": "Create site",
+        "description": "Make a site",
         "tags": [
           "Sites"
         ],
         "responses": {
           "201": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -788,6 +975,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -828,7 +1023,8 @@
     "/api/sites/{id}": {
       "patch": {
         "operationId": "sites.update",
-        "summary": "Change a site’s title, who can see it, or its invites",
+        "summary": "Update site",
+        "description": "Change a site’s title, who can see it, or its invites",
         "tags": [
           "Sites"
         ],
@@ -845,6 +1041,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -864,6 +1065,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -920,7 +1129,8 @@
       },
       "delete": {
         "operationId": "sites.delete",
-        "summary": "Delete a site",
+        "summary": "Delete site",
+        "description": "Delete a site",
         "tags": [
           "Sites"
         ],
@@ -937,6 +1147,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -947,6 +1162,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -966,8 +1189,8 @@
     "/api/sites/{id}/deploy": {
       "put": {
         "operationId": "sites.deploy",
-        "summary": "Publish a built site",
-        "description": "The body is a zip of the built site. Answers the site and how many files changed.",
+        "summary": "Deploy site",
+        "description": "Publish a built site\n\nThe body is a zip of the built site. Answers the site and how many files changed.",
         "tags": [
           "Sites"
         ],
@@ -984,6 +1207,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1007,6 +1235,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1037,7 +1273,8 @@
     "/api/sites/{id}/activity": {
       "get": {
         "operationId": "sites.activity",
-        "summary": "What happened to a site, newest first",
+        "summary": "Site activity",
+        "description": "What happened to a site, newest first",
         "tags": [
           "Sites"
         ],
@@ -1063,6 +1300,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1085,6 +1327,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1104,7 +1354,8 @@
     "/api/sites/{id}/vault": {
       "patch": {
         "operationId": "sites.vault",
-        "summary": "Link a site to a synced vault, or unlink it",
+        "summary": "Link site to vault",
+        "description": "Link a site to a synced vault, or unlink it",
         "tags": [
           "Sites"
         ],
@@ -1121,6 +1372,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1131,6 +1387,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1167,7 +1431,8 @@
     "/api/sites/{id}/stats": {
       "get": {
         "operationId": "sites.stats",
-        "summary": "Visits to a site",
+        "summary": "Site visits",
+        "description": "Visits to a site",
         "tags": [
           "Analytics"
         ],
@@ -1193,6 +1458,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1203,6 +1473,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1222,7 +1500,8 @@
     "/api/sites/{id}/votes": {
       "get": {
         "operationId": "sites.votes",
-        "summary": "Votes for each roadmap item",
+        "summary": "Roadmap votes",
+        "description": "Votes for each roadmap item",
         "tags": [
           "Roadmap"
         ],
@@ -1239,6 +1518,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1261,6 +1545,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1280,7 +1572,8 @@
     "/api/sites/{id}/domain": {
       "get": {
         "operationId": "domains.get",
-        "summary": "A site’s own domain and the DNS records it needs",
+        "summary": "Get domain",
+        "description": "A site’s own domain and the DNS records it needs",
         "tags": [
           "Domains"
         ],
@@ -1297,6 +1590,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1328,6 +1626,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1345,7 +1651,8 @@
       },
       "put": {
         "operationId": "domains.set",
-        "summary": "Give a site its own domain",
+        "summary": "Set domain",
+        "description": "Give a site its own domain",
         "tags": [
           "Domains"
         ],
@@ -1362,6 +1669,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1386,6 +1698,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1420,7 +1740,8 @@
       },
       "delete": {
         "operationId": "domains.remove",
-        "summary": "Stop using a site’s own domain",
+        "summary": "Remove domain",
+        "description": "Stop using a site’s own domain",
         "tags": [
           "Domains"
         ],
@@ -1437,6 +1758,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1447,6 +1773,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1466,7 +1800,8 @@
     "/api/sites/{id}/domain/check": {
       "post": {
         "operationId": "domains.check",
-        "summary": "Check a domain’s DNS records again",
+        "summary": "Check domain",
+        "description": "Check a domain’s DNS records again",
         "tags": [
           "Domains"
         ],
@@ -1483,6 +1818,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1507,6 +1847,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1526,7 +1874,8 @@
     "/api/sites/{id}/newsletter": {
       "get": {
         "operationId": "newsletter.get",
-        "summary": "A site’s subscribers and the issues it sent",
+        "summary": "Get newsletter",
+        "description": "A site’s subscribers and the issues it sent",
         "tags": [
           "Newsletter"
         ],
@@ -1543,6 +1892,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1593,6 +1947,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1612,7 +1974,8 @@
     "/api/sites/{id}/subscribers/{sid}": {
       "delete": {
         "operationId": "newsletter.removeSubscriber",
-        "summary": "Remove a subscriber",
+        "summary": "Remove subscriber",
+        "description": "Remove a subscriber",
         "tags": [
           "Newsletter"
         ],
@@ -1637,6 +2000,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1647,6 +2015,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1666,7 +2042,8 @@
     "/api/sites/{id}/issues": {
       "post": {
         "operationId": "newsletter.send",
-        "summary": "Email a page to subscribers, or a test to yourself",
+        "summary": "Send issue",
+        "description": "Email a page to subscribers, or a test to yourself",
         "tags": [
           "Newsletter"
         ],
@@ -1683,6 +2060,11 @@
         "responses": {
           "202": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1723,6 +2105,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1781,7 +2171,8 @@
     "/api/sites/{id}/submissions": {
       "get": {
         "operationId": "forms.list",
-        "summary": "Responses to a site’s forms",
+        "summary": "List form responses",
+        "description": "Responses to a site’s forms",
         "tags": [
           "Forms"
         ],
@@ -1798,6 +2189,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1820,6 +2216,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1839,7 +2243,8 @@
     "/api/sites/{id}/submissions/{sid}": {
       "delete": {
         "operationId": "forms.remove",
-        "summary": "Delete a form response",
+        "summary": "Delete form response",
+        "description": "Delete a form response",
         "tags": [
           "Forms"
         ],
@@ -1864,6 +2269,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1874,6 +2284,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1893,7 +2311,8 @@
     "/api/sites/{id}/webhook": {
       "get": {
         "operationId": "forms.webhook",
-        "summary": "A site’s form webhook, with its secret",
+        "summary": "Get form webhook",
+        "description": "A site’s form webhook, with its secret",
         "tags": [
           "Forms"
         ],
@@ -1910,6 +2329,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1936,6 +2360,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1953,7 +2385,8 @@
       },
       "put": {
         "operationId": "forms.setWebhook",
-        "summary": "Send new form responses to an address",
+        "summary": "Set form webhook",
+        "description": "Send new form responses to an address",
         "tags": [
           "Forms"
         ],
@@ -1970,6 +2403,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1989,6 +2427,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2023,7 +2469,8 @@
       },
       "delete": {
         "operationId": "forms.removeWebhook",
-        "summary": "Stop sending form responses",
+        "summary": "Remove form webhook",
+        "description": "Stop sending form responses",
         "tags": [
           "Forms"
         ],
@@ -2040,6 +2487,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2050,6 +2502,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2069,7 +2529,8 @@
     "/api/sites/{id}/webhook/test": {
       "post": {
         "operationId": "forms.testWebhook",
-        "summary": "Send a made-up response to the webhook now",
+        "summary": "Test form webhook",
+        "description": "Send a made-up response to the webhook now",
         "tags": [
           "Forms"
         ],
@@ -2086,6 +2547,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2096,6 +2562,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2115,7 +2589,8 @@
     "/api/sites/{id}/notifications": {
       "get": {
         "operationId": "notify.get",
-        "summary": "How the owner hears about new responses",
+        "summary": "Get notifications",
+        "description": "How the owner hears about new responses",
         "tags": [
           "Sites"
         ],
@@ -2132,6 +2607,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2142,6 +2622,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2159,7 +2647,8 @@
       },
       "put": {
         "operationId": "notify.set",
-        "summary": "Change how the owner hears about new responses",
+        "summary": "Set notifications",
+        "description": "Change how the owner hears about new responses",
         "tags": [
           "Sites"
         ],
@@ -2176,6 +2665,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2186,6 +2680,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2221,7 +2723,8 @@
     "/api/sites/{id}/applications": {
       "get": {
         "operationId": "careers.list",
-        "summary": "Applications to a careers site",
+        "summary": "List applications",
+        "description": "Applications to a careers site",
         "tags": [
           "Careers"
         ],
@@ -2238,6 +2741,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2260,6 +2768,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2279,7 +2795,8 @@
     "/api/sites/{id}/applications/{aid}/resume": {
       "get": {
         "operationId": "careers.resume",
-        "summary": "Download an applicant’s resume",
+        "summary": "Download resume",
+        "description": "Download an applicant’s resume",
         "tags": [
           "Careers"
         ],
@@ -2304,6 +2821,11 @@
         "responses": {
           "200": {
             "description": "The file",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/octet-stream": {
                 "schema": {
@@ -2315,6 +2837,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2334,7 +2864,8 @@
     "/api/sites/{id}/applications/{aid}": {
       "delete": {
         "operationId": "careers.remove",
-        "summary": "Delete an application",
+        "summary": "Delete application",
+        "description": "Delete an application",
         "tags": [
           "Careers"
         ],
@@ -2359,6 +2890,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2369,6 +2905,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2388,7 +2932,8 @@
     "/api/sync/vaults/{vault}/careers": {
       "get": {
         "operationId": "careers.forVault",
-        "summary": "The careers site a vault is linked to",
+        "summary": "Vault careers site",
+        "description": "The careers site a vault is linked to",
         "tags": [
           "Careers"
         ],
@@ -2405,6 +2950,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2451,6 +3001,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2470,13 +3028,19 @@
     "/api/sync/vaults": {
       "get": {
         "operationId": "vaults.list",
-        "summary": "Your synced vaults, and ones shared with you",
+        "summary": "List vaults",
+        "description": "Your synced vaults, and ones shared with you",
         "tags": [
           "Sync"
         ],
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2499,6 +3063,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2516,13 +3088,19 @@
       },
       "post": {
         "operationId": "vaults.create",
-        "summary": "Start syncing a vault",
+        "summary": "Create vault",
+        "description": "Start syncing a vault",
         "tags": [
           "Sync"
         ],
         "responses": {
           "201": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2542,6 +3120,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2582,7 +3168,8 @@
     "/api/sync/vaults/{vault}/name": {
       "patch": {
         "operationId": "vaults.rename",
-        "summary": "Rename a vault",
+        "summary": "Rename vault",
+        "description": "Rename a vault",
         "tags": [
           "Sync"
         ],
@@ -2599,6 +3186,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2609,6 +3201,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2645,7 +3245,8 @@
     "/api/sync/vaults/{vault}": {
       "delete": {
         "operationId": "vaults.delete",
-        "summary": "Delete a vault from the server, or leave one shared with you",
+        "summary": "Delete vault",
+        "description": "Delete a vault from the server, or leave one shared with you",
         "tags": [
           "Sync"
         ],
@@ -2662,6 +3263,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2672,6 +3278,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2691,7 +3305,8 @@
     "/api/sync/vaults/{vault}/activity": {
       "get": {
         "operationId": "vaults.activity",
-        "summary": "What happened in a vault, newest first",
+        "summary": "Vault activity",
+        "description": "What happened in a vault, newest first",
         "tags": [
           "Sync"
         ],
@@ -2717,6 +3332,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2739,6 +3359,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2758,8 +3386,8 @@
     "/api/sync/vaults/{vault}/changes": {
       "get": {
         "operationId": "vaults.changes",
-        "summary": "Files changed since a revision",
-        "description": "Only files you can read are listed. When `epoch` differs from the last one you saw, what you can read changed: list again from 0.",
+        "summary": "List changes",
+        "description": "Files changed since a revision\n\nOnly files you can read are listed. When `epoch` differs from the last one you saw, what you can read changed: list again from 0.",
         "tags": [
           "Sync"
         ],
@@ -2794,6 +3422,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2861,6 +3494,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2880,7 +3521,8 @@
     "/api/sync/vaults/{vault}/file": {
       "get": {
         "operationId": "vaults.readFile",
-        "summary": "A file’s bytes",
+        "summary": "Read file",
+        "description": "A file’s bytes",
         "tags": [
           "Sync"
         ],
@@ -2907,6 +3549,11 @@
         "responses": {
           "200": {
             "description": "The file",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/octet-stream": {
                 "schema": {
@@ -2918,6 +3565,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2935,8 +3590,8 @@
       },
       "put": {
         "operationId": "vaults.writeFile",
-        "summary": "Save a file",
-        "description": "The body is the file’s bytes. `base` is the hash this device last saw, so a change made elsewhere since is a 409, never lost.",
+        "summary": "Write file",
+        "description": "Save a file\n\nThe body is the file’s bytes. `base` is the hash this device last saw, so a change made elsewhere since is a 409, never lost.",
         "tags": [
           "Sync"
         ],
@@ -2982,6 +3637,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3010,6 +3670,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3038,7 +3706,8 @@
       },
       "delete": {
         "operationId": "vaults.deleteFile",
-        "summary": "Delete a file",
+        "summary": "Delete file",
+        "description": "Delete a file",
         "tags": [
           "Sync"
         ],
@@ -3084,6 +3753,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3112,6 +3786,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3131,8 +3813,8 @@
     "/api/sync/vaults/{vault}/versions": {
       "get": {
         "operationId": "vaults.versions",
-        "summary": "A file’s history, newest first",
-        "description": "Every saved version still kept, with who saved it. A burst of saves by one person is one version.",
+        "summary": "List file versions",
+        "description": "A file’s history, newest first\n\nEvery saved version still kept, with who saved it. A burst of saves by one person is one version.",
         "tags": [
           "Sync"
         ],
@@ -3159,6 +3841,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3238,6 +3925,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3257,7 +3952,8 @@
     "/api/sync/vaults/{vault}/version": {
       "get": {
         "operationId": "vaults.version",
-        "summary": "One older version’s bytes",
+        "summary": "Read file version",
+        "description": "One older version’s bytes",
         "tags": [
           "Sync"
         ],
@@ -3293,6 +3989,11 @@
         "responses": {
           "200": {
             "description": "The file",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/octet-stream": {
                 "schema": {
@@ -3304,6 +4005,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3323,8 +4032,8 @@
     "/api/sync/vaults/{vault}/people": {
       "get": {
         "operationId": "sharing.people",
-        "summary": "Who a vault is shared with, and open invites",
-        "description": "A guest gets only the owner and themselves.",
+        "summary": "List people",
+        "description": "Who a vault is shared with, and open invites\n\nA guest gets only the owner and themselves.",
         "tags": [
           "Sharing"
         ],
@@ -3341,6 +4050,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3394,6 +4108,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3413,7 +4135,8 @@
     "/api/sync/vaults/{vault}/invites": {
       "post": {
         "operationId": "sharing.invite",
-        "summary": "Invite someone to a vault by email",
+        "summary": "Invite person",
+        "description": "Invite someone to a vault by email",
         "tags": [
           "Sharing"
         ],
@@ -3430,6 +4153,11 @@
         "responses": {
           "201": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3449,6 +4177,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3495,8 +4231,8 @@
     "/api/sync/vaults/{vault}/people/{user}/role": {
       "put": {
         "operationId": "sharing.setRole",
-        "summary": "Change what someone a vault is shared with may do",
-        "description": "The owner sets any role. A manager sets editors and viewers.",
+        "summary": "Change role",
+        "description": "Change what someone a vault is shared with may do\n\nThe owner sets any role. A manager sets editors and viewers.",
         "tags": [
           "Sharing"
         ],
@@ -3521,6 +4257,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3531,6 +4272,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3573,8 +4322,8 @@
     "/api/sync/vaults/{vault}/rules": {
       "get": {
         "operationId": "sharing.rules",
-        "summary": "Folder rules: who may do what in which folder",
-        "description": "The owner and managers get every rule. Anyone else gets the rules that open or narrow folders for them, never the ones that hide a folder.",
+        "summary": "List folder rules",
+        "description": "Folder rules: who may do what in which folder\n\nThe owner and managers get every rule. Anyone else gets the rules that open or narrow folders for them, never the ones that hide a folder.",
         "tags": [
           "Sharing"
         ],
@@ -3591,6 +4340,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3617,6 +4371,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3634,8 +4396,8 @@
       },
       "put": {
         "operationId": "sharing.setRule",
-        "summary": "Give someone, or everyone, a role in one folder",
-        "description": "The deepest rule that applies wins (in one folder, a rule naming the person beats the one for everyone), then their vault role. Rules for everyone (*) don’t apply to managers. A role of null (or none given) takes the rule away. Owners and managers, plain vaults only.",
+        "summary": "Set folder rule",
+        "description": "Give someone, or everyone, a role in one folder\n\nThe deepest rule that applies wins (in one folder, a rule naming the person beats the one for everyone), then their vault role. Rules for everyone (*) don’t apply to managers. A role of null (or none given) takes the rule away. Owners and managers, plain vaults only.",
         "tags": [
           "Sharing"
         ],
@@ -3652,6 +4414,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3662,6 +4429,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3718,8 +4493,8 @@
     "/api/sync/vaults/{vault}/rules/move": {
       "post": {
         "operationId": "sharing.moveRules",
-        "summary": "A folder was renamed or moved: its rules go with it",
-        "description": "Send it before the renamed files sync, so they never show up unprotected.",
+        "summary": "Move folder rules",
+        "description": "A folder was renamed or moved: its rules go with it\n\nSend it before the renamed files sync, so they never show up unprotected.",
         "tags": [
           "Sharing"
         ],
@@ -3736,6 +4511,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3755,6 +4535,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3795,7 +4583,8 @@
     "/api/sync/vaults/{vault}/invites/{invite}": {
       "delete": {
         "operationId": "sharing.cancelInvite",
-        "summary": "Cancel an invite",
+        "summary": "Cancel invite",
+        "description": "Cancel an invite",
         "tags": [
           "Sharing"
         ],
@@ -3820,6 +4609,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3830,6 +4624,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3849,7 +4651,8 @@
     "/api/sync/vaults/{vault}/people/{user}": {
       "delete": {
         "operationId": "sharing.remove",
-        "summary": "Remove someone from a vault, or leave it",
+        "summary": "Remove person",
+        "description": "Remove someone from a vault, or leave it",
         "tags": [
           "Sharing"
         ],
@@ -3874,6 +4677,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3884,6 +4692,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3903,13 +4719,19 @@
     "/api/sync/invites": {
       "get": {
         "operationId": "sharing.myInvites",
-        "summary": "Invites waiting for you",
+        "summary": "List my invites",
+        "description": "Invites waiting for you",
         "tags": [
           "Sharing"
         ],
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3942,6 +4764,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3961,7 +4791,8 @@
     "/api/sync/invites/{invite}/accept": {
       "post": {
         "operationId": "sharing.accept",
-        "summary": "Join a vault you were invited to",
+        "summary": "Accept invite",
+        "description": "Join a vault you were invited to",
         "tags": [
           "Sharing"
         ],
@@ -3978,6 +4809,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4002,6 +4838,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4039,7 +4883,8 @@
     "/api/sync/invites/{invite}/decline": {
       "post": {
         "operationId": "sharing.decline",
-        "summary": "Turn an invite down",
+        "summary": "Decline invite",
+        "description": "Turn an invite down",
         "tags": [
           "Sharing"
         ],
@@ -4056,6 +4901,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4080,6 +4930,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4117,13 +4975,19 @@
     "/api/workspace-invites": {
       "get": {
         "operationId": "workspaces.invites",
-        "summary": "Invites to workspaces waiting for this account. Shown once its address is confirmed, when the server can confirm addresses.",
+        "summary": "List workspace invites",
+        "description": "Invites to workspaces waiting for this account. Shown once its address is confirmed, when the server can confirm addresses.",
         "tags": [
           "Workspaces"
         ],
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4175,6 +5039,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4194,7 +5066,8 @@
     "/api/workspaces/{workspace}": {
       "get": {
         "operationId": "workspaces.get",
-        "summary": "A workspace’s rules, email domains and vaults. Members only; admins also see the records to add.",
+        "summary": "Get workspace",
+        "description": "A workspace’s rules, email domains and vaults. Members only; admins also see the records to add.",
         "tags": [
           "Workspaces"
         ],
@@ -4211,6 +5084,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4230,6 +5108,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4247,7 +5133,8 @@
       },
       "patch": {
         "operationId": "workspaces.update",
-        "summary": "Change a workspace’s rules. Owners and admins.",
+        "summary": "Update workspace",
+        "description": "Change a workspace’s rules. Owners and admins.",
         "tags": [
           "Workspaces"
         ],
@@ -4264,6 +5151,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4283,6 +5175,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4324,7 +5224,8 @@
     "/api/workspaces/{workspace}/domains": {
       "post": {
         "operationId": "workspaces.domains.add",
-        "summary": "Start proving the workspace owns an email domain. Answers the TXT record to add.",
+        "summary": "Add email domain",
+        "description": "Start proving the workspace owns an email domain. Answers the TXT record to add.",
         "tags": [
           "Workspaces"
         ],
@@ -4341,6 +5242,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4360,6 +5266,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4396,7 +5310,8 @@
     "/api/workspaces/{workspace}/domains/{domain}/verify": {
       "post": {
         "operationId": "workspaces.domains.verify",
-        "summary": "Check the domain’s TXT record",
+        "summary": "Verify email domain",
+        "description": "Check the domain’s TXT record",
         "tags": [
           "Workspaces"
         ],
@@ -4421,6 +5336,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4440,6 +5360,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4459,7 +5387,8 @@
     "/api/workspaces/{workspace}/domains/{domain}": {
       "delete": {
         "operationId": "workspaces.domains.remove",
-        "summary": "Stop using an email domain",
+        "summary": "Remove email domain",
+        "description": "Stop using an email domain",
         "tags": [
           "Workspaces"
         ],
@@ -4484,6 +5413,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4503,6 +5437,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4522,7 +5464,8 @@
     "/api/workspaces/{workspace}/sso": {
       "get": {
         "operationId": "workspaces.sso.get",
-        "summary": "The workspace’s single sign-on, and the addresses to give its identity provider. Owners and admins.",
+        "summary": "Get SSO",
+        "description": "The workspace’s single sign-on, and the addresses to give its identity provider. Owners and admins.",
         "tags": [
           "Workspaces"
         ],
@@ -4539,6 +5482,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4592,6 +5540,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4609,7 +5565,8 @@
       },
       "put": {
         "operationId": "workspaces.sso.set",
-        "summary": "Set up or replace single sign-on for a verified domain. Owners, after entering their password.",
+        "summary": "Set up SSO",
+        "description": "Set up or replace single sign-on for a verified domain. Owners, after entering their password.",
         "tags": [
           "Workspaces"
         ],
@@ -4626,6 +5583,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4645,6 +5607,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4709,7 +5679,8 @@
       },
       "delete": {
         "operationId": "workspaces.sso.remove",
-        "summary": "Turn single sign-on off. Owners, after entering their password.",
+        "summary": "Turn off SSO",
+        "description": "Turn single sign-on off. Owners, after entering their password.",
         "tags": [
           "Workspaces"
         ],
@@ -4726,6 +5697,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4736,6 +5712,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4753,7 +5737,8 @@
       },
       "patch": {
         "operationId": "workspaces.sso.only",
-        "summary": "Make single sign-on the only way in for members in the domain. Owners who have signed in with it.",
+        "summary": "Require SSO",
+        "description": "Make single sign-on the only way in for members in the domain. Owners who have signed in with it.",
         "tags": [
           "Workspaces"
         ],
@@ -4770,6 +5755,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4780,6 +5770,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4815,7 +5813,8 @@
     "/api/workspaces/{workspace}/scim": {
       "get": {
         "operationId": "workspaces.scim.get",
-        "summary": "Whether the workspace’s directory provisions its people (SCIM), and the address to give it. Owners and admins.",
+        "summary": "Get SCIM",
+        "description": "Whether the workspace’s directory provisions its people (SCIM), and the address to give it. Owners and admins.",
         "tags": [
           "Workspaces"
         ],
@@ -4832,6 +5831,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4884,6 +5888,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4901,7 +5913,8 @@
       },
       "post": {
         "operationId": "workspaces.scim.token",
-        "summary": "Make the directory’s bearer token, replacing any old one. Shown once. Owners, after entering their password.",
+        "summary": "Create SCIM token",
+        "description": "Make the directory’s bearer token, replacing any old one. Shown once. Owners, after entering their password.",
         "tags": [
           "Workspaces"
         ],
@@ -4918,6 +5931,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4938,6 +5956,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4955,7 +5981,8 @@
       },
       "delete": {
         "operationId": "workspaces.scim.remove",
-        "summary": "Stop the directory provisioning people. Those it added stay. Owners, after entering their password.",
+        "summary": "Turn off SCIM",
+        "description": "Stop the directory provisioning people. Those it added stay. Owners, after entering their password.",
         "tags": [
           "Workspaces"
         ],
@@ -4972,6 +5999,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4982,6 +6014,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5001,13 +6041,19 @@
     "/api/sso/exchange": {
       "post": {
         "operationId": "sso.exchange",
-        "summary": "Trade the one-time code from a single sign-on for a session. The answer’s set-auth-token header holds the token.",
+        "summary": "Exchange SSO code",
+        "description": "Trade the one-time code from a single sign-on for a session. The answer’s set-auth-token header holds the token.",
         "tags": [
           "Account"
         ],
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5027,6 +6073,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5063,7 +6117,8 @@
     "/api/workspaces/{workspace}/activity": {
       "get": {
         "operationId": "workspaces.activity",
-        "summary": "Who joined, left, signed in and changed roles, and every change to the rules, newest first. Owners and admins.",
+        "summary": "Workspace activity",
+        "description": "Who joined, left, signed in and changed roles, and every change to the rules, newest first. Owners and admins.",
         "tags": [
           "Workspaces"
         ],
@@ -5132,6 +6187,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5154,6 +6214,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5173,7 +6241,8 @@
     "/api/workspaces/{workspace}/activity/export": {
       "get": {
         "operationId": "workspaces.activity.export",
-        "summary": "Download the workspace’s activity as CSV or JSON, with the same filters, up to 50,000 events. Owners and admins.",
+        "summary": "Export activity",
+        "description": "Download the workspace’s activity as CSV or JSON, with the same filters, up to 50,000 events. Owners and admins.",
         "tags": [
           "Workspaces"
         ],
@@ -5245,6 +6314,11 @@
         "responses": {
           "200": {
             "description": "The file",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/octet-stream": {
                 "schema": {
@@ -5256,6 +6330,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5275,7 +6357,8 @@
     "/api/workspaces/{workspace}/stream": {
       "get": {
         "operationId": "workspaces.stream.get",
-        "summary": "Where the workspace’s activity is sent as it happens (to a SIEM), if anywhere. Owners and admins; admins see only its origin.",
+        "summary": "Get activity stream",
+        "description": "Where the workspace’s activity is sent as it happens (to a SIEM), if anywhere. Owners and admins; admins see only its origin.",
         "tags": [
           "Workspaces"
         ],
@@ -5292,6 +6375,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5318,6 +6406,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5335,7 +6431,8 @@
       },
       "put": {
         "operationId": "workspaces.stream.set",
-        "summary": "Send each new activity event to this https address, signed like form webhooks. The signing secret is in the answer only when it’s new. Owners, after entering their password.",
+        "summary": "Set activity stream",
+        "description": "Send each new activity event to this https address, signed like form webhooks. The signing secret is in the answer only when it’s new. Owners, after entering their password.",
         "tags": [
           "Workspaces"
         ],
@@ -5352,6 +6449,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5375,6 +6477,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5409,7 +6519,8 @@
       },
       "delete": {
         "operationId": "workspaces.stream.remove",
-        "summary": "Stop sending activity. Owners, after entering their password.",
+        "summary": "Remove activity stream",
+        "description": "Stop sending activity. Owners, after entering their password.",
         "tags": [
           "Workspaces"
         ],
@@ -5426,6 +6537,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5436,6 +6552,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5455,7 +6579,8 @@
     "/api/workspaces/{workspace}/stream/test": {
       "post": {
         "operationId": "workspaces.stream.test",
-        "summary": "Send a test event now. Owners and admins.",
+        "summary": "Test activity stream",
+        "description": "Send a test event now. Owners and admins.",
         "tags": [
           "Workspaces"
         ],
@@ -5472,6 +6597,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5482,6 +6612,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5501,7 +6639,8 @@
     "/api/sync/vaults/{vault}/workspace": {
       "put": {
         "operationId": "vaults.workspace",
-        "summary": "Share a vault you made with a workspace you manage, or take it back (workspace: null)",
+        "summary": "Share vault with workspace",
+        "description": "Share a vault you made with a workspace you manage, or take it back (workspace: null)",
         "tags": [
           "Workspaces"
         ],
@@ -5518,6 +6657,11 @@
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5537,6 +6681,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5580,13 +6732,19 @@
     "/api/live/ticket": {
       "post": {
         "operationId": "live.ticket",
-        "summary": "A one-time ticket to open a live editing connection",
+        "summary": "Create live ticket",
+        "description": "A one-time ticket to open a live editing connection",
         "tags": [
           "Live editing"
         ],
         "responses": {
           "200": {
             "description": "It worked",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5607,6 +6765,14 @@
           },
           "4XX": {
             "description": "Refused, with a message to show the person",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -7130,6 +8296,22 @@
           "ssoOnly"
         ],
         "additionalProperties": false
+      }
+    },
+    "headers": {
+      "X-Request-Id": {
+        "description": "Names this request in the server log. Quote it when reporting a problem.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "b6f1c2d4-3a5e-4f7a-9c1d-2e8b0a6f4c3d"
+      },
+      "Retry-After": {
+        "description": "Seconds to wait before trying again, on a 429 (rate limited)",
+        "schema": {
+          "type": "integer"
+        },
+        "example": 30
       }
     },
     "securitySchemes": {

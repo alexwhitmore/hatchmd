@@ -102,4 +102,29 @@ describe('API reference from a spec in the vault', () => {
     expect(dec.decode(off.files.get('api-reference/users/get/index.html'))).not.toContain('data-api-try')
     expect(off.connect).toBeUndefined()
   })
+
+  it('puts a base URL row above the samples, offering the servers the samples name', async () => {
+    const site = await build({}, { openapi: { spec: 'api.json', servers: ['https://api.acme.dev', 'https://eu.acme.dev'], tryIt: false } })
+    const page = dec.decode(site.files.get('api-reference/users/get/index.html'))
+    expect(page).toContain('<input type="url"')
+    expect(page).toContain('value="https://api.acme.dev"')
+    expect(page).toContain('data-server="https://eu.acme.dev"')
+    expect(page).toMatch(/<script src="\.\.\/\.\.\/\.\.\/api-base\.[0-9a-f]{8}\.js" defer>/)
+    expect([...site.files.keys()].some((f) => /^api-base\.[0-9a-f]{8}\.js$/.test(f))).toBe(true)
+    // No http(s) server, no row
+    const none = await build({ 'Docs/api.json': JSON.stringify({ ...SPEC, servers: [{ url: '/v1' }] }) })
+    expect(dec.decode(none.files.get('api-reference/users/get/index.html'))).not.toContain('data-api-base')
+  })
+
+  it('aims Try it at the reader’s own server when asked, with a policy that allows it', async () => {
+    const site = await build({ 'Docs/api.json': JSON.stringify({ ...SPEC, servers: [] }) }, { openapi: { spec: 'api.json', tryAnyServer: true } })
+    const page = dec.decode(site.files.get('api-reference/users/get/index.html'))
+    expect(page).toContain('data-api-base')
+    expect(page).toContain('placeholder="https://your-server.example"')
+    expect(page).toContain('"any":true')
+    expect(site.connect).toEqual(['https:', 'http://localhost:*', 'http://127.0.0.1:*'])
+    expect(staticHeaders(site.files.keys(), { connect: site.connect })).toContain("connect-src 'self' https: http://localhost:* http://127.0.0.1:*;")
+    // Anything else a site writes stays out of the policy
+    expect(staticHeaders(site.files.keys(), { connect: ['https: data:', "'unsafe-eval'", 'http:'] })).toContain("connect-src 'self';")
+  })
 })

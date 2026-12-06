@@ -384,10 +384,31 @@ ${darkCss([
 .kind-docs .api-split>.prose ul:not([class]){padding-left:0;list-style:none}
 .kind-docs .api-split>.prose ul:not([class])>li{margin:0;padding:10px 0;border-top:1px solid var(--h-border);font-size:var(--h-text-sm)}
 .api-split>.prose ul>li:last-child{border-bottom:1px solid var(--h-border)}
-.kind-docs .api-split>.prose ul ul:not([class]){margin:8px 0 0;padding-left:14px;border-left:1px solid var(--h-border)}
-.kind-docs .api-split>.prose ul ul:not([class])>li{border-top:0;padding:6px 0}.api-split>.prose ul ul>li:last-child{border-bottom:0}
+/* Nested fields fold under a quiet toggle, closed at first, as Stripe, Scalar and Mintlify show them. Open, the toggle
+   heads a light box that holds the child fields as rows, so depth reads as a box, not stacked rules */
+.kind-docs .api-split>.prose ul ul:not([class]){margin:0;padding:0 12px}
+.kind-docs .api-split>.prose ul ul:not([class])>li{padding:8px 0}.api-split>.prose ul ul>li:last-child{border-bottom:0}
+.api-fields{width:fit-content;margin:8px 0 0;border:1px solid var(--h-border);border-radius:var(--h-radius);transition:background var(--h-dur-1) var(--h-ease)}
+.api-fields[open]{width:auto}
+.kind-docs .api-split>.prose .api-fields>ul>li:first-child{border-top:0}
+.api-fields>summary{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;color:var(--h-text-muted);font-size:var(--h-text-ui);list-style:none;cursor:pointer;user-select:none;border-radius:inherit;transition:color var(--h-dur-1) var(--h-ease)}
+.api-fields[open]>summary{border-bottom:1px solid var(--h-border);border-radius:var(--h-radius) var(--h-radius) 0 0}
+.api-fields>summary::-webkit-details-marker{display:none}
+.api-fields>summary::before{content:'';flex:none;width:12px;height:12px;background:currentColor;-webkit-mask:${CALLOUT_ICONS.chevron} center/12px no-repeat;mask:${CALLOUT_ICONS.chevron} center/12px no-repeat;transition:transform var(--h-dur-1) var(--h-ease)}
+.api-fields[open]>summary::before{transform:rotate(90deg)}
+.api-fields:not([open]) .api-hide,.api-fields[open]>summary>.api-show{display:none}
+@media (hover:hover){.api-fields>summary:hover{color:var(--h-text)}.api-fields:not([open]):hover{background:var(--h-bg-subtle)}}
+.api-fields>summary:focus-visible{outline:2px solid var(--h-accent);outline-offset:2px}
 .api-split>.prose :is(li>strong,li>p>strong):first-child{font-family:var(--h-font-mono);font-size:var(--h-text-sm)}
 .api-split>.prose :is(li>strong,li>p>strong):first-child+code{margin-left:6px;border:0;box-shadow:none;background:none;padding:0;color:var(--h-text-muted);font-size:var(--h-text-xs)}
+/* The base URL the samples use: one quiet field above them, and the spec's servers as choices when it lists several */
+.kind-docs .api-base.site-form{display:grid;gap:8px;max-width:none;margin:0 0 16px;padding:0;border:0;background:none;box-shadow:none}
+.api-base-label{display:grid;gap:4px;margin:0;font-size:var(--h-text-ui);color:var(--h-text-muted)}
+.kind-docs .api-base.site-form input{font-family:var(--h-font-mono);font-size:var(--h-text-sm)}
+.api-base-servers{display:flex;flex-wrap:wrap;gap:6px}
+.api-base-servers button{height:26px;padding:0 10px;border:1px solid var(--h-border);border-radius:var(--h-radius-sm);background:none;color:var(--h-text-muted);font:inherit;font-size:var(--h-text-ui);cursor:pointer}
+.api-base-servers button[aria-pressed=true]{border-color:var(--h-border-strong);background:var(--h-bg-subtle);color:var(--h-text)}
+.api-base-servers button:focus-visible{outline:none;box-shadow:var(--h-focus-ring)}
 /* Try it: a closed row above the examples, opening into the request's fields and the answer */
 .api-try{margin:0 0 24px;border:1px solid var(--h-border);border-radius:var(--h-radius-lg);background:var(--h-bg)}
 .api-try>summary{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 14px;font-weight:var(--h-weight-medium);cursor:pointer;list-style:none;border-radius:inherit}
@@ -406,7 +427,10 @@ ${darkCss([
 .kind-docs .prose .api-try-status{margin:0 0 8px;font-family:var(--h-font-mono)}.api-try-status.ok{color:var(--h-success)}.api-try-status.bad{color:var(--h-danger)}
 .api-try-out pre{max-height:360px;margin:0;overflow:auto}
 /* An API page's method beside its name, colored by what it does */
-.kind-docs :is(.sidebar,.sidebar-list) a:has(.api-method){display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kind-docs :is(.sidebar,.sidebar-list) a:has(.api-method){display:flex;align-items:center;gap:8px}
+/* An endpoint in the sidebar: its method in a fixed column on the left, then its name on one line, as Scalar and Mintlify list them */
+.kind-docs :is(.sidebar,.sidebar-list) a:has(.api-method)>.api-method{order:-1;width:3.2em;text-align:left}
+.kind-docs :is(.sidebar,.sidebar-list) a:has(.api-method)>span:not(.api-method){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .api-method{flex:none;font:var(--h-weight-medium) var(--h-text-xs)/1.4 var(--h-font-mono);letter-spacing:0;color:var(--h-text-muted)}
 .hb-endpoint{display:flex;align-items:center;gap:10px;margin:16px 0;padding:8px 12px;border:1px solid var(--h-border);border-radius:var(--h-radius-lg);background:var(--h-code-bg);overflow-x:auto}
 .hb-endpoint .api-method{font-size:var(--h-text-sm);font-weight:var(--h-weight-medium)}

@@ -137,6 +137,7 @@ interface RenderContext
   pages?: ((folder: string, depth: number) => blocks/pageTree:PageNode[] | string) | undefined
   collection?: ((target: string, o: { view: string | null; x: string | null; y: string | null; aggregate: string | null; }) => { labels: string[]; series: { title: string; data: number[]; }[]; } | string) | undefined
 function safeComponentUrl: (u: string, kind: "href" | "src") => boolean
+const sameTab: (title: string, name: string) => boolean
 function scopeCss: (name: string, css: string) => string
 const SCROLL_JS: string
 function setCustomBlocks: (list: blocks/defs:BlockDef[]) => void
@@ -154,7 +155,7 @@ interface Tab
   title: string
   body: string
 const TABS_JS: string
-function tabsHtml: (list: { title: string; html: string; }[], idPrefix: string, o?: { group?: boolean; sync?: string; }) => string
+function tabsHtml: (list: { title: string; html: string; }[], idPrefix: string, o?: { group?: boolean; sync?: string; open?: number; }) => string
 const TEMPLATE_ARIA: ReadonlySet<string>
 const TEMPLATE_ATTRS: ReadonlySet<string>
 const TEMPLATE_TAGS: ReadonlySet<string>

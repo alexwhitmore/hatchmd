@@ -68,3 +68,86 @@ describe('@hatch/openapi', () => {
     expect(performance.now() - started).toBeLessThan(1000)
   })
 })
+
+describe('nullable objects', () => {
+  it('lists the fields of a field that is an object or null, without a one-of row', () => {
+    const spec = parseSpec(
+      JSON.stringify({
+        openapi: '3.1.0',
+        info: { title: 'T', version: '1' },
+        paths: {
+          '/e': {
+            get: {
+              operationId: 'get',
+              responses: {
+                200: {
+                  description: 'ok',
+                  content: { 'application/json': { schema: { type: 'object', properties: { actor: { anyOf: [{ type: 'object', properties: { id: { type: 'string' } } }, { type: 'null' }] } } } } },
+                },
+              },
+            },
+          },
+        },
+      }),
+      't.json',
+    )
+    const page = referencePages(spec, { folder: 'API' }).find((p) => p.operation)!
+    expect(page.text).toContain('  - **id** `string`')
+    expect(page.text).not.toContain('One of')
+  })
+})
+
+describe('response headers', () => {
+  it('lists the headers an answer carries and shows them in its example', () => {
+    const spec = parseSpec(
+      JSON.stringify({
+        openapi: '3.1.0',
+        info: { title: 'T', version: '1' },
+        components: { headers: { Id: { description: 'Names the request', schema: { type: 'string' }, example: 'r-1' } } },
+        paths: {
+          '/e': {
+            get: {
+              operationId: 'get',
+              responses: {
+                200: { description: 'ok', headers: { 'X-Request-Id': { $ref: '#/components/headers/Id' }, 'Content-Type': { schema: { type: 'string' } } } },
+                429: { description: 'Slow down', headers: { 'Retry-After': { schema: { type: 'integer' } } } },
+              },
+            },
+          },
+        },
+      }),
+      't.json',
+    )
+    const text = referencePages(spec, { folder: 'API' }).find((p) => p.operation)!.text
+    expect(text).toContain('- **X-Request-Id** `string`: Names the request')
+    expect(text).toContain('**429**: Slow down. Headers: Retry-After')
+    expect(text).toContain('```http\nX-Request-Id: r-1\n```')
+    expect(text).toContain('```http\nRetry-After: 0\n```')
+    expect(text).not.toContain('Content-Type: ')
+  })
+})
+
+describe('rules on values', () => {
+  it('shows a length rule on what a caller sends, not on every field of the answer', () => {
+    const name = { type: 'string', maxLength: 300 }
+    const spec = parseSpec(
+      JSON.stringify({
+        openapi: '3.1.0',
+        info: { title: 'T', version: '1' },
+        paths: {
+          '/e': {
+            post: {
+              operationId: 'make',
+              requestBody: { content: { 'application/json': { schema: { type: 'object', properties: { name } } } } },
+              responses: { 200: { description: 'ok', content: { 'application/json': { schema: { type: 'object', properties: { title: name } } } } } },
+            },
+          },
+        },
+      }),
+      't.json',
+    )
+    const text = referencePages(spec, { folder: 'API' }).find((p) => p.operation)!.text
+    expect(text).toContain('- **name** `string`: At most 300 characters')
+    expect(text).toContain('- **title** `string`\n')
+  })
+})

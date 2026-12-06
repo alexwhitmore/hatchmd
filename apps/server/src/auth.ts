@@ -47,6 +47,11 @@ export interface AuthConfig {
    * nobody. The first account on an empty server can always be made, so a new server can be set up.
    */
   signups?: Signups
+  /**
+   * How passwords are hashed and checked. Leave it out: Better Auth's scrypt, built to be slow.
+   * Tests pass a cheap scrypt (testing.ts), since a real hash costs about 70 ms per sign-up or sign-in.
+   */
+  password?: { hash: (password: string) => Promise<string>; verify: (data: { hash: string; password: string }) => Promise<boolean> }
 }
 
 export type Signups = 'open' | 'invite' | 'closed'
@@ -190,6 +195,7 @@ export function createAuth(cfg: AuthConfig) {
       enabled: true,
       minPasswordLength: 8,
       autoSignIn: true,
+      ...(cfg.password ? { password: cfg.password } : {}),
       // A forgotten password is reset by email, on the server's own /reset page (passwordReset.ts).
       // Without a mailer the route answers RESET_PASSWORD_DISABLED and the app says so.
       ...(cfg.mailer?.configured

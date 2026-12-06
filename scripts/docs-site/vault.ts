@@ -26,7 +26,7 @@ type Nav = {
    * An API reference built from an OpenAPI spec in the repo, after the sections. `spec` is a path from the repo
    * root; the rest goes into site.json's `openapi` as it is (see docs/docs-sites.md)
    */
-  openapi?: { spec: string; title?: string; servers?: string[]; tryIt?: boolean; languages?: string[] }
+  openapi?: { spec: string; title?: string; servers?: string[]; tryIt?: boolean; tryAnyServer?: boolean; languages?: string[] }
 }
 
 export type DocsVault = { files: Map<string, string | Uint8Array>; problems: string[] }

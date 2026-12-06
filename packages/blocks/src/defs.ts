@@ -196,22 +196,29 @@ export const BLOCKS: BlockDef[] = [
   {
     name: 'tabs',
     title: 'Tabs',
-    doc: 'Content split into tabs. Each "tab: Name" line starts one.',
+    doc: 'Content split into tabs. Each "tab: Name" line starts one. Settings go on their own lines above the first tab.',
     glyph: '⊟',
     keywords: 'switch panels sections',
     body: 'tabs',
-    keys: [],
+    keys: [
+      {
+        name: 'sync',
+        type: 'text',
+        doc: "Which tabs switch together, remembering the reader's pick: every tabs block with the same name. off: these switch on their own. Default: tabs with the same tab names switch together",
+      },
+      { name: 'open', type: 'text', doc: 'The name of the tab shown first. Default: the first tab' },
+    ],
     example: 'tab: First\nWhat the first tab says.\n\ntab: Second\nWhat the second tab says.\n',
   },
   {
     name: 'steps',
     title: 'Steps',
-    doc: 'Numbered steps, each with a title and Markdown under it. Each "step: Title" line starts one.',
+    doc: 'Numbered steps, each with a title and Markdown under it. Each "step: Title" line starts one. Settings go on their own lines above the first step.',
     glyph: '①',
     keywords: 'guide tutorial howto install procedure numbered',
     body: 'tabs',
     marker: 'step',
-    keys: [],
+    keys: [{ name: 'start', type: 'number', doc: "The first step's number, to carry on from steps earlier on the page. Default: 1" }],
     example: 'step: Install the app\nDownload it and open it.\n\nstep: Make your first note\nPress **New note** and start typing.\n',
   },
   {

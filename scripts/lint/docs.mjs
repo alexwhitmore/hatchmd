@@ -6,6 +6,8 @@
 // - docs/em-dash: Hatch's own writing has no em dashes (the writing style in AGENTS.md).
 // - docs/stale-ref: a file path or browser suite named in an agent guide exists, so the maps
 //   in AGENTS.md, the package guides and Hatch's skills can't point at code that moved.
+// - docs/public-repo: links to Hatch's code name the public repo (alexwhitmore/hatchmd), never
+//   the private one it's copied from, since site footers, npm pages and docs ship them.
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -83,8 +85,28 @@ export function docsDiagnostics(file, text) {
 }
 
 /** Whole-repo problems: stray write-ups at the root, guides missing from docs/README.md */
+/** The private repo's name, where the public one (alexwhitmore/hatchmd) belongs */
+const PRIVATE_REPO = 'alexwhitmore/hatch($|[^a-z0-9-])'
+
 export function repoDocsDiagnostics() {
   const out = []
+  let hits = ''
+  try {
+    hits = execFileSync('git', ['grep', '-nIE', PRIVATE_REPO, '--', '.', ':!scripts/lint/docs.mjs'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
+  } catch {
+    // git grep exits 1 when nothing matches
+  }
+  for (const hit of hits.split('\n').filter(Boolean)) {
+    const [filename = '', line = '1'] = hit.split(':')
+    out.push({
+      code: 'docs/public-repo',
+      message: 'Link to the public repo, github.com/alexwhitmore/hatchmd. The private one is only where it is copied from.',
+      severity: 'error',
+      filename,
+      line: Number(line),
+      column: 1,
+    })
+  }
   for (const name of readdirSync('.')) {
     if (name.endsWith('.md') && !ROOT_DOCS.has(name)) {
       out.push({ code: 'docs/root-files', message: 'Write-ups go in docs/ (see the table in AGENTS.md), not at the repo root.', severity: 'error', filename: name, line: 1, column: 1 })

@@ -143,6 +143,14 @@ export function DocsSettings({ config, files, update }: { config: SiteConfig; fi
           description="Readers call the API from their browser with their own key, which is never saved."
         />
       )}
+      {ref && ref.tryIt !== false && (
+        <SwitchRow
+          checked={!!ref.tryAnyServer}
+          onChange={(on) => update({ openapi: { ...ref, tryAnyServer: on || undefined } })}
+          label="Readers use their own server"
+          description="Try it sends to the Base URL a reader types, for an API people host themselves."
+        />
+      )}
       <SwitchRow
         checked={!!config.lastUpdated}
         onChange={(on) => update({ lastUpdated: on || undefined })}

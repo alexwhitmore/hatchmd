@@ -37,6 +37,16 @@ export interface Media {
   example?: unknown
   examples?: Record<string, { value?: unknown; summary?: string; $ref?: string }>
 }
+/** A header an answer carries */
+export interface ResponseHeader {
+  description?: string
+  required?: boolean
+  deprecated?: boolean
+  schema?: Schema
+  example?: unknown
+  $ref?: string
+}
+
 export interface Operation {
   operationId?: string
   summary?: string
@@ -46,7 +56,7 @@ export interface Operation {
   parameters?: Param[]
   security?: Record<string, string[]>[]
   requestBody?: { description?: string; required?: boolean; content?: Record<string, Media>; $ref?: string }
-  responses?: Record<string, { description?: string; content?: Record<string, Media>; $ref?: string }>
+  responses?: Record<string, { description?: string; content?: Record<string, Media>; headers?: Record<string, ResponseHeader>; $ref?: string }>
   'x-hidden'?: boolean
   'x-excluded'?: boolean
   'x-internal'?: boolean
@@ -235,15 +245,19 @@ const range = (lo: number | undefined, hi: number | undefined, unit: string) =>
         : ''
 
 /** What a field says and the rules on its value: its description, then default, length, range and pattern */
-export function about(spec: Spec, s: Schema | undefined, description?: string): string {
+export function about(spec: Spec, s: Schema | undefined, description?: string, withRules = true): string {
   const d = s ? flatten(spec, s) : {}
-  const rules = [
-    d.default !== undefined ? `Default \`${JSON.stringify(d.default)}\`` : '',
-    range(d.minLength, d.maxLength, 'character'),
-    range(d.minimum, d.maximum, ''),
-    range(d.minItems, d.maxItems, 'item'),
-    d.pattern ? `Matches \`${d.pattern}\`` : '',
-  ].filter(Boolean)
+  const rules = (
+    withRules
+      ? [
+          d.default !== undefined ? `Default \`${JSON.stringify(d.default)}\`` : '',
+          range(d.minLength, d.maxLength, 'character'),
+          range(d.minimum, d.maximum, ''),
+          range(d.minItems, d.maxItems, 'item'),
+          d.pattern ? `Matches \`${d.pattern}\`` : '',
+        ]
+      : []
+  ).filter(Boolean)
   const text = oneLine(description ?? d.description)
   return [text && !/[.!?:]$/.test(text) && rules.length ? `${text}.` : text, rules.join('. ')].filter(Boolean).join(' ')
 }
@@ -263,9 +277,11 @@ function variantName(spec: Spec, s: Schema, i: number): string {
 /**
  * Fields as a Markdown list: - **name** `type` (required): what it is. Objects inside go one level in, so a body
  * reads as a tree without running on forever. `skip` leaves out read-only fields in a request and write-only ones
- * in a response, as the spec means
+ * in a response, as the spec means. A response leaves out the rules on values (length, range, pattern): they tell a
+ * caller what to send, and on every field of an answer they are noise
  */
 export function fieldList(spec: Spec, s: Schema, o: { indent?: string; depth?: number; skip?: 'readOnly' | 'writeOnly' } = {}): string[] {
+  const rules = o.skip !== 'writeOnly'
   const indent = o.indent ?? ''
   const depth = o.depth ?? 0
   const d = flatten(spec, s)
@@ -274,11 +290,13 @@ export function fieldList(spec: Spec, s: Schema, o: { indent?: string; depth?: n
   return Object.entries(props).flatMap(([name, p]) => {
     const f = flatten(spec, p)
     if (o.skip && f[o.skip]) return []
-    const line = `${indent}- **${name}** \`${typeName(spec, p)}\`${d.required?.includes(name) ? ' (required)' : ''}${f.deprecated && !/^deprecated\b/i.test(oneLine(f.description)) ? ' (deprecated)' : ''}${about(spec, p) ? `: ${about(spec, p)}` : ''}`
+    const line = `${indent}- **${name}** \`${typeName(spec, p)}\`${d.required?.includes(name) ? ' (required)' : ''}${f.deprecated && !/^deprecated\b/i.test(oneLine(f.description)) ? ' (deprecated)' : ''}${about(spec, p, undefined, rules) ? `: ${about(spec, p, undefined, rules)}` : ''}`
     if (depth >= 2) return [line]
     const alt = (f.oneOf ?? f.anyOf)?.filter((a) => flatten(spec, a).properties)
     const next = { ...o, indent: `${indent}    `, depth: depth + 1 }
     // A field that takes one of several shapes lists each, named, with its own fields
+    // A nullable object (one shape or null) lists its fields as an object would
+    if (alt?.length === 1) return [line, ...fieldList(spec, alt[0]!, { ...o, indent: `${indent}  `, depth: depth + 1 })]
     if (alt?.length) return [line, ...alt.flatMap((a, i) => [`${indent}  - One of: **${variantName(spec, a, i)}**`, ...fieldList(spec, a, next)])]
     return [line, ...(f.properties || (f.items && flatten(spec, f.items).properties) ? fieldList(spec, f, { ...o, indent: `${indent}  `, depth: depth + 1 }) : [])]
   })

@@ -33,7 +33,13 @@ export interface StaticOptions {
 }
 
 /** Origins safe to name in a policy: scheme, host and port only, nothing a policy would read as another directive */
-const policyOrigins = (list: readonly unknown[] = []) => list.filter((o): o is string => typeof o === 'string' && /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i.test(o)).slice(0, 10)
+/** Sources a page may call: plain origins, or the three a Try it panel aimed at the reader's own server needs */
+export const ANY_SERVER = ['https:', 'http://localhost:*', 'http://127.0.0.1:*'] as const
+const policyOrigins = (list: readonly unknown[] = []) => {
+  // The wide sources come only as the whole set a tryAnyServer build writes, never one by one
+  const wide = ANY_SERVER.every((o) => list.includes(o))
+  return [...list.filter((o): o is string => typeof o === 'string' && /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i.test(o)).slice(0, 10), ...(wide ? ANY_SERVER : [])]
+}
 
 /** The site policy, with Cloudflare Web Analytics (free, no cookies) let through when asked: Pages adds its beacon script, which loads from and reports to Cloudflare */
 const cspFor = (opts: StaticOptions) => {

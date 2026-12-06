@@ -130,11 +130,13 @@ describe('published sites', () => {
     const v = await Vault.open(new MemoryFileSystem({ 'Docs/index.md': '# Welcome\n' }))
     const { files } = await buildSite(v, { title: 'Docs', kind: 'docs', folders: ['Docs'] })
     // A site writes its own files: one that tries to slip another directive in gets only the plain origin through
-    files.set('api-connect.json', new TextEncoder().encode(JSON.stringify(['https://api.acme.dev', 'https://x.dev; script-src *', 'javascript:alert(1)'])))
+    files.set('api-connect.json', new TextEncoder().encode(JSON.stringify(['https://api.acme.dev', 'https://x.dev; script-src *', 'javascript:alert(1)', 'https:', 'http:', 'data:'])))
     await sites.deploy(site.id, writeZip(Object.fromEntries(files)))
     const csp = (await browser()('http://alex-api.sites.test/')).headers.get('content-security-policy')!
+    // https: alone isn't the set a tryAnyServer build writes, so it stays out
     expect(csp).toContain("connect-src 'self' https://api.acme.dev;")
     expect(csp).not.toContain('x.dev')
+    expect(csp).not.toContain('https: data:')
     expect(csp).not.toContain('javascript:')
   })
 

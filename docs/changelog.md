@@ -12,16 +12,23 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- `tabs` and `steps` blocks take settings on their own lines above the first tab or step: tabs `sync: <name>` or `sync: off` and `open: <tab>`, steps `start: <n>` ([components.md](components.md)). `tabsHtml` takes `open`, and `sameTab` matches a tab by name.
 - `@hatchmd/mcp` and the AI SDK tools: `search_notes` adds up to two notes linked with its top hits, marked `related` ([mcp.md](mcp.md#tools)).
 - `@hatchmd/mcp`: the prompt `find_repeat_work` has an agent propose a lasting home for chores it keeps redoing by hand ([mcp.md](mcp.md#turning-repeat-work-into-something-that-lasts)). `repeatWorkPrompt` is its text.
 - `@hatchmd/mcp`: `report_friction` notes what slowed an agent down as one line in `Agent friction.md`, and `vault_guide` returns the last ten as `friction` ([mcp.md](mcp.md#what-slowed-agents-down)). `FRICTION_NOTE` names the note.
 - Encrypted sync: a delete carries a proof sealed by the deleting device (`proof` on `DELETE /api/sync/vaults/:vault/file` and on deleted entries in `changes`, `SyncApi.remove(path, base, proof?)`). Devices keep a file whose delete has no valid proof. `encryptedApi` returns an `EncryptedSyncApi` with `takeProblems()` (`IntegrityProblems`), and `SyncStatus` has `untrusted` and `unconfirmedDeletes`, shown in Settings, Sync until dismissed (`dismissWarnings`). Deletes from older versions of Hatch in an encrypted vault show there too.
 - `@hatchmd/mcp` and the AI SDK tools: a write that holds an API key, token or private key is refused whole ([mcp.md](mcp.md#tools)). `secretsIn` in `@hatchmd/sessions` names the kinds of key in a text.
+- API reference pages: child fields open in a light box under "Show 3 fields", and fields of an answer leave out length and range rules (they stay on what a caller sends).
+- API reference sidebars list each endpoint by a short name on one line, with its method in a fixed column on the left. Hatch's own API gives every route a short title (`TITLES` in `@hatch/api`); the route's summary opens its page.
+- API reference setting `tryAnyServer`: Try it sends to the Base URL a reader types, so people can call their own self-hosted server. Hatch's own docs turn it on.
 - `@hatchmd/webmcp`: when another script on the page already took a tool's name, `registerTools` says which name and how to fix it. `UI_SDK_TOOLS` lists the names UI SDK's components use. [webmcp.md](webmcp.md#with-ui-sdk) shows Hatch's tools and UI SDK's on one page.
 - `@hatchmd/platform`: `capture` (the desktop's quick capture switch and hotkey, `CaptureChoice` with its `defaultHotkey`), `onFilesChanged` and `onBeforeFileChange` on `Platform`.
 - Publish settings: Languages, with how many pages each language has translated. `languageName`, `siteLanguages`, `translationOf` and `WORD_LANGUAGES` in `@hatchmd/publish`.
+- API reference pages have a Base URL field above the code samples: a reader types their own server once (or picks one of the spec's servers) and every sample on the site uses it. Kept in that browser only.
+- API reference pages list the headers each answer carries and show them in its example. Hatch's own API documents `X-Request-Id` on every answer and `Retry-After` on refusals.
 - Every `@hatchmd` package ships `docs/llms.txt` and its guides, so coding agents read docs for the installed version from `node_modules` ([npm.md](npm.md#docs-for-agents)).
 - Site setting `words`, and the site's own words (Search, On this page, Previous, Copy page, Last updated) in each page's language: Japanese, Chinese, Korean, Spanish, French, German, Portuguese, Italian and Russian built in. A site in one language other than English needs only `languages: ["fr"]` ([docs-sites.md](docs-sites.md#the-sites-own-words)).
+- Docs sites: nested fields on API reference pages fold under a "3 fields" toggle, the API overview lists endpoints instead of a table, and two-column tables stack on phones.
 - `@hatch/app/ui`: `InviteLinkField` (Join with an invite link) and `readInviteLink`, for apps built on Hatch. The team app's Sync with a vault and the wiki's Team and sync take an invite link.
 - Site setting `image`: a picture in the vault that link previews show, as a large card, for every page without its own cover or card ([docs-sites.md](docs-sites.md)).
 - Site setting `languages`: sites in more than one language, from translations named `Guide.ja.md` or kept in a `ja/` folder, with a language menu, `hreflang` links and the original shown where a translation is missing ([docs-sites.md](docs-sites.md#translations)). Pages get `sortTitle`.

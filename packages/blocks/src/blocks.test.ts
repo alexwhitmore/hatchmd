@@ -333,6 +333,26 @@ describe('docs blocks', () => {
     expect(html).toContain('<p class="hb-step-title">Open it</p><p>Press **Start**.</p>')
   })
 
+  it('reads settings above the first tab or step: sync, open and start', () => {
+    const two = 'tab: Mac\nbrew\ntab: Linux\napt'
+    // By default, blocks with the same tab names switch together
+    expect(renderBlock('tabs', two, ctx)).toContain('data-hb-sync="Mac|Linux"')
+    expect(renderBlock('tabs', `sync: off\n${two}`, ctx)).not.toContain('data-hb-sync')
+    expect(renderBlock('tabs', `sync: pm\n${two}`, ctx)).toContain('data-hb-sync="pm"')
+    const opened = renderBlock('tabs', `open: linux\n\n${two}`, ctx)
+    expect(opened).toContain('aria-selected="false" tabindex="-1">Mac<')
+    expect(opened).toContain('aria-selected="true" tabindex="0">Linux<')
+    expect(parseBlock('tabs', `sync: off\n${two}`).diagnostics).toEqual([])
+    expect(parseBlock('tabs', `open: BSD\n${two}`).diagnostics[0]?.message).toBe('No tab is called "BSD". Tabs here: Mac, Linux')
+    expect(parseBlock('tabs', `colour: red\n${two}`).diagnostics[0]?.severity).toBe('warning')
+    // Text above the first tab is still a mistake, not a setting
+    expect(parseBlock('tabs', `Some words\n${two}`).diagnostics[0]?.message).toBe('Start each tab with a "tab: Name" line')
+    const steps = renderBlock('steps', 'start: 4\nstep: Deploy\nPush it.', ctx)
+    expect(steps).toContain('<ol class="hb-steps" start="4">')
+    expect(steps).toContain('<span class="hb-step-n" aria-hidden="true">4</span>')
+    expect(componentGuide(['tabs'])).toContain('- sync (text): Which tabs switch together')
+  })
+
   it('shows `code` in a step title as code, and lists the title without the marks', () => {
     const seen: string[] = []
     const html = renderBlock('steps', 'step: Option A: `tsconfig.json` <paths>', { ...ctx, heading: (text: string) => (seen.push(text), { id: 'a', level: 3 }) })
@@ -365,7 +385,7 @@ describe('docs blocks', () => {
   })
 
   it('suggests step: in a steps block', () => {
-    expect(labels('steps', 'st|')).toEqual(['step:'])
+    expect(labels('steps', 'st|')).toEqual(['step:', 'start'])
   })
 
   it('draws linked cards and checks cols', () => {

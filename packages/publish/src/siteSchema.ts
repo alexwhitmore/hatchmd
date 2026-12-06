@@ -30,6 +30,7 @@ const OPENAPI = {
     languages: { type: 'array', items: { enum: ['curl', 'javascript', 'python', 'go', 'ruby', 'php', 'java'] }, description: 'Code sample languages, in order. Default all seven' },
     publishSpec: bool('Copy the spec to the site beside the overview as openapi.json, linked from llms.txt. On unless false'),
     tryIt: bool('A Try it panel on each endpoint’s page that calls the API from the reader’s browser, with their own key kept in memory only. On unless false'),
+    tryAnyServer: bool('Try it sends to the Base URL field, so readers can call their own server (a self-hosted API). The site may then call any https address. Off unless true'),
   },
   required: ['spec'],
   additionalProperties: false,

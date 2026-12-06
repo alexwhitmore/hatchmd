@@ -39,8 +39,15 @@ export function complete(name: string, src: string, offset: number, explicit = f
   if (def.body === 'tabs') {
     const word = def.marker ?? 'tab'
     const m = /^(\w*)$/.exec(before)
-    if (m && (m[1]!.length >= 1 || explicit) && starts(word, m[1]!) && m[1]!.toLowerCase() !== word) return result(lineStart, [{ label: `${word}:`, insert: `${word}: `, doc: `Starts a new ${word}` }])
-    return null
+    if (!m || !(m[1]!.length >= 1 || explicit)) return null
+    const items: Suggestion[] = starts(word, m[1]!) && m[1]!.toLowerCase() !== word ? [{ label: `${word}:`, insert: `${word}: `, doc: `Starts a new ${word}` }] : []
+    // Settings go above the first part
+    const first = lines.findIndex((l) => new RegExp(`^${word}:`, 'i').test(l))
+    if (first < 0 || lineNo < first) {
+      const used = new Set(lines.map((l, i) => (i === lineNo ? '' : (/^([^\s:#-][^:]*?)\s*:/.exec(l)?.[1] ?? ''))))
+      for (const k of def.keys) if (!used.has(k.name) && starts(k.name, m[1]!) && k.name !== m[1]) items.push({ label: k.name, insert: keyInsert(k, ''), doc: k.doc })
+    }
+    return result(lineStart, items)
   }
 
   // A key at the top level

@@ -243,7 +243,16 @@ function blockView(options: EditorOptions) {
       if (html === lastHtml) return
       lastHtml = html
       out.innerHTML = html
-      showTab(out, Math.max(0, open))
+      // The first time, the tab the block asks for ("open: Linux")
+      showTab(
+        out,
+        open >= 0
+          ? open
+          : Math.max(
+              0,
+              [...out.querySelectorAll('.hb-tablist [role=tab]')].findIndex((t) => t.getAttribute('aria-selected') === 'true'),
+            ),
+      )
       // Pictures from the vault inside columns, tabs or a component
       fillLater(out, options)
       if (own) {

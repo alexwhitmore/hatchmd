@@ -1,6 +1,6 @@
 import { highlightHtml } from '@hatch/highlight'
 import type { YamlMap, YamlValue } from '@hatch/yaml'
-import { columnShare, MAX_COLUMNS, parseBlock, type Tab } from './check.ts'
+import { columnShare, MAX_COLUMNS, parseBlock, sameTab, type Tab } from './check.ts'
 import { customPart, drawCustom } from './custom.ts'
 import { type BlockDef, blockDef, formAlign } from './defs.ts'
 import type { PageNode } from './pageTree.ts'
@@ -75,9 +75,9 @@ function draw(name: string, title: string, src: string, ctx: RenderContext): str
     case 'pages':
       return pagesTree(d, ctx)
     case 'tabs':
-      return tabs(p.tabs, ctx)
+      return tabs(p.tabs, d, ctx)
     case 'steps':
-      return steps(p.tabs, ctx)
+      return steps(p.tabs, d, ctx)
     case 'columns':
       return columns(p.tabs, ctx)
     case 'demo':
@@ -288,26 +288,44 @@ const onlyCode = (md: string) => {
   return !!m && !blockDef(m[2]!.trim().split(/\s/)[0] ?? '') && !md.trim().slice(m[1]!.length).includes(`\n${m[1]}\n`)
 }
 
-function tabs(list: Tab[], ctx: RenderContext): string {
+/** A tabs block's `sync` setting that keeps it to itself */
+const SYNC_OFF = new Set(['off', 'false', 'no', 'none'])
+
+function tabs(list: Tab[], d: YamlMap, ctx: RenderContext): string {
   // The same code in several languages: one code box, with the tab names along its top
   const group = list.length > 1 && list.every((t) => onlyCode(t.body))
+  const named = str(d.sync).trim()
+  // By default tabs with the same names switch together, like Composition API and Options API all down a page.
+  // "sync: name" picks the blocks that switch together, "sync: off" leaves this one on its own
+  const sync = SYNC_OFF.has(named.toLowerCase()) ? undefined : named || (list.length > 1 ? list.map((t) => t.title).join('|') : undefined)
+  const open = str(d.open).trim()
   return tabsHtml(
     // Every tab's headings are in the page's contents, and only the open tab's show there (TABS_JS). Going to one opens its tab
     list.map((t) => ({ title: t.title, html: ctx.markdown(t.body, true) })),
     ctx.id,
-    // Tabs with the same names switch together, like Composition API and Options API all down a page
-    { group, sync: list.length > 1 ? list.map((t) => t.title).join('|') : undefined },
+    {
+      group,
+      sync,
+      open: open
+        ? Math.max(
+            0,
+            list.findIndex((t) => sameTab(t.title, open)),
+          )
+        : 0,
+    },
   )
 }
 
 /**
  * Tabs from ready HTML. `group` draws them as one code box. Tabs with the same `sync` name switch
- * together across the page, and the reader's choice is remembered (pnpm or npm, say)
+ * together across the page, and the reader's choice is remembered (pnpm or npm, say). Tabs in a preview are an example, so they switch alone
  */
-export function tabsHtml(list: { title: string; html: string }[], idPrefix: string, o: { group?: boolean; sync?: string } = {}): string {
+export function tabsHtml(list: { title: string; html: string }[], idPrefix: string, o: { group?: boolean; sync?: string; open?: number } = {}): string {
   const id = esc(idPrefix)
+  // The tab shown first, unless the reader picked another one in a synced set before
+  const first = o.open && o.open < list.length ? o.open : 0
   const heads = list
-    .map((t, i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(t.title)}</button>`)
+    .map((t, i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === first}" tabindex="${i === first ? 0 : -1}">${esc(t.title)}</button>`)
     .join('')
   // In a code box the tab names the file, so a title that only repeats it goes. One that says more (app/layout.tsx under TypeScript) stays
   const html = (t: { title: string; html: string }) => (o.group ? t.html.replace(`<figcaption class="code-title">${esc(t.title)}</figcaption>`, '') : t.html)
@@ -316,16 +334,17 @@ export function tabsHtml(list: { title: string; html: string }[], idPrefix: stri
   return `<div class="hb-tabs${o.group ? ' hb-codegroup' : ''}" data-hb-tabs${sync}><div role="tablist" aria-label="${o.group ? 'Code' : 'Tabs'}" class="hb-tablist">${heads}</div>${panels}</div>`
 }
 
-function steps(list: Tab[], ctx: RenderContext): string {
+function steps(list: Tab[], d: YamlMap, ctx: RenderContext): string {
+  const first = Math.max(0, Math.floor(num(d.start))) || 1
   const items = list.map((t, i) => {
     // On a published page each step's title is a heading, so it shows under "On this page"
     // A title can hold `code`, as in Option A: `tsconfig.json` paths. The contents list it without the marks
     const h = ctx.heading?.(t.title.replace(/`([^`]+)`/g, '$1'))
     const text = esc(t.title).replace(/`([^`]+)`/g, '<code>$1</code>')
     const title = h ? `<h${h.level} class="hb-step-title" id="${esc(h.id)}">${text}</h${h.level}>` : `<p class="hb-step-title">${text}</p>`
-    return `<li class="hb-step"><span class="hb-step-n" aria-hidden="true">${i + 1}</span><div class="hb-step-body">${title}${t.body ? ctx.markdown(t.body) : ''}</div></li>`
+    return `<li class="hb-step"><span class="hb-step-n" aria-hidden="true">${first + i}</span><div class="hb-step-body">${title}${t.body ? ctx.markdown(t.body) : ''}</div></li>`
   })
-  return `<ol class="hb-steps">${items.join('')}</ol>`
+  return `<ol class="hb-steps"${first === 1 ? '' : ` start="${first}"`}>${items.join('')}</ol>`
 }
 
 /** Content side by side. Each column's share of the width comes from its "column: 2" line */
@@ -495,4 +514,4 @@ export function wireTabs(root: HTMLElement | Document): () => void {
 }
 
 /** wireTabs for published sites, as a script file (sites allow only same-origin scripts) */
-export const TABS_JS = `(()=>{const tabsOf=b=>[...b.querySelectorAll(':scope>.hb-tablist>[role=tab]')];const pick=t=>{const b=t.closest('[data-hb-tabs]');tabsOf(b).forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;const p=document.getElementById(x.getAttribute('aria-controls'));if(p)p.hidden=!on});toc()};const toc=()=>{if(typeof CSS==='undefined')return;document.querySelectorAll('[role=tabpanel] :is(h2,h3,h4)[id]').forEach(h=>{const off=!!h.closest('[role=tabpanel][hidden]');document.querySelectorAll('a[href="#'+CSS.escape(h.id)+'"]').forEach(a=>{if(!a.closest('[role=tabpanel]')){const li=a.closest('li');if(li)li.hidden=off}})})};const saved=s=>{try{return localStorage.getItem('hb-tab:'+s)}catch(e){return null}};const choose=t=>{pick(t);const s=t.closest('[data-hb-tabs]').getAttribute('data-hb-sync');if(!s)return;const name=t.textContent;document.querySelectorAll('[data-hb-tabs][data-hb-sync]').forEach(o=>{if(o.getAttribute('data-hb-sync')!==s)return;const m=tabsOf(o).find(x=>x.textContent===name);if(m)pick(m)});try{localStorage.setItem('hb-tab:'+s,name)}catch(e){}};document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-hb-tabs] [role=tab]');if(t)choose(t)});document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[data-hb-tabs] [role=tab]');if(!t||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const a=[...t.parentElement.querySelectorAll('[role=tab]')],i=a.indexOf(t),k=e.key;const n=a[k==='Home'?0:k==='End'?a.length-1:(i+(k==='ArrowRight'?1:-1)+a.length)%a.length];e.preventDefault();choose(n);n.focus()});document.querySelectorAll('[data-hb-tabs]').forEach(b=>{const a=tabsOf(b),s=b.getAttribute('data-hb-sync'),w=s&&saved(s);const t=a.find(x=>w&&x.textContent===w)||a[0];if(t)pick(t)});const reveal=()=>{let id='';try{id=decodeURIComponent(location.hash.slice(1))}catch(e){}const el=id&&document.getElementById(id);if(!el)return;let moved=false;for(let p=el.closest('[role=tabpanel]');p;p=p.parentElement&&p.parentElement.closest('[role=tabpanel]')){if(p.hidden){const t=document.querySelector('[role=tab][aria-controls="'+p.id+'"]');if(t){choose(t);moved=true}}}if(moved)el.scrollIntoView()};if(typeof location!=='undefined'&&typeof addEventListener==='function'){addEventListener('hashchange',reveal);reveal()}})();`
+export const TABS_JS = `(()=>{const tabsOf=b=>[...b.querySelectorAll(':scope>.hb-tablist>[role=tab]')];const pick=t=>{const b=t.closest('[data-hb-tabs]');tabsOf(b).forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;const p=document.getElementById(x.getAttribute('aria-controls'));if(p)p.hidden=!on});toc()};const toc=()=>{if(typeof CSS==='undefined')return;document.querySelectorAll('[role=tabpanel] :is(h2,h3,h4)[id]').forEach(h=>{const off=!!h.closest('[role=tabpanel][hidden]');document.querySelectorAll('a[href="#'+CSS.escape(h.id)+'"]').forEach(a=>{if(!a.closest('[role=tabpanel]')){const li=a.closest('li');if(li)li.hidden=off}})})};const saved=s=>{try{return localStorage.getItem('hb-tab:'+s)}catch(e){return null}};const demo=b=>!!b.closest('.hb-preview-stage');const choose=t=>{pick(t);const b=t.closest('[data-hb-tabs]'),s=b.getAttribute('data-hb-sync');if(!s||demo(b))return;const name=t.textContent;document.querySelectorAll('[data-hb-tabs][data-hb-sync]').forEach(o=>{if(o.getAttribute('data-hb-sync')!==s||demo(o))return;const m=tabsOf(o).find(x=>x.textContent===name);if(m)pick(m)});try{localStorage.setItem('hb-tab:'+s,name)}catch(e){}};document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-hb-tabs] [role=tab]');if(t)choose(t)});document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[data-hb-tabs] [role=tab]');if(!t||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const a=[...t.parentElement.querySelectorAll('[role=tab]')],i=a.indexOf(t),k=e.key;const n=a[k==='Home'?0:k==='End'?a.length-1:(i+(k==='ArrowRight'?1:-1)+a.length)%a.length];e.preventDefault();choose(n);n.focus()});document.querySelectorAll('[data-hb-tabs]').forEach(b=>{const a=tabsOf(b),s=b.getAttribute('data-hb-sync'),w=s&&!demo(b)&&saved(s);const t=a.find(x=>w&&x.textContent===w)||a.find(x=>x.getAttribute('aria-selected')==='true')||a[0];if(t)pick(t)});const reveal=()=>{let id='';try{id=decodeURIComponent(location.hash.slice(1))}catch(e){}const el=id&&document.getElementById(id);if(!el)return;let moved=false;for(let p=el.closest('[role=tabpanel]');p;p=p.parentElement&&p.parentElement.closest('[role=tabpanel]')){if(p.hidden){const t=document.querySelector('[role=tab][aria-controls="'+p.id+'"]');if(t){choose(t);moved=true}}}if(moved)el.scrollIntoView()};if(typeof location!=='undefined'&&typeof addEventListener==='function'){addEventListener('hashchange',reveal);reveal()}})();`

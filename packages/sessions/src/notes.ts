@@ -12,7 +12,7 @@ import { clip, type Session, type Tool, TOOL_NAMES } from './types.ts'
  * (by the recall hook, see recall.ts):
  *
  *   ---
- *   repo: github.com/alexwhitmore/hatch
+ *   repo: github.com/alexwhitmore/hatchmd
  *   folder: ~/dev/hatch
  *   ---
  *   # Notes for hatch

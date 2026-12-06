@@ -132,15 +132,16 @@ Put the spec in the vault (OpenAPI 3 or Swagger 2, JSON or YAML) and name it in 
 
 Every build makes the reference from the spec as it is then, so the pages never drift from it. The code is `packages/publish/src/apiReference.ts`, and the writing is `@hatch/openapi` (`packages/openapi`), which the docs import uses too.
 
-- An overview page (`index.md` of the folder) has the spec's description, the base URL, how to sign in and a table of every endpoint by tag.
+- An overview page (`index.md` of the folder) has the spec's description, the base URL, how to sign in and a list of every endpoint by tag.
 - Each tag is a folder, numbered in the spec's order, and each operation a page in it, named by its `summary` and ordered as the spec lists them. Its address comes from the `operationId` when there is one (`sites.update` under Sites is `/api-reference/sites/update/`), so rewording a summary doesn't break links.
-- A page shows the endpoint, how to sign in, path, query, header and cookie parameters, the request body's fields (nested, with one-of shapes named, read-only fields left out), the response's fields, other statuses, code samples, and an example for each status. On a wide screen the samples and examples stay in view beside the fields.
+- A page shows the endpoint, how to sign in, path, query, header and cookie parameters, the request body's fields (nested fields fold under a "3 fields" toggle, one-of shapes are named, read-only fields left out), the response's fields and headers, other statuses, code samples, and an example for each status. On a wide screen the samples and examples stay in view beside the fields.
 - Code samples come in cURL, JavaScript, Python, Go, Ruby, PHP and Java. `languages` picks and orders them. The reader's pick is remembered across pages.
+- A Base URL field sits above the samples, filled with the first server. A reader who runs their own copy of the API types its address once and every sample on the site uses it; with several `servers` they pick one. It's kept in that browser's local storage and only changes the samples' text.
 - The pages are notes for the length of the build, so search, `llms.txt`, the `.md` copy of each page, Copy page, previous and next and the method beside each name in the sidebar all work on them. With `tabs` on, the folder is a tab.
 - The spec is copied to the site as `openapi.json` beside the overview and linked from `llms.txt`, so agents can read it. `publishSpec: false` keeps it off.
 - Operations marked `x-internal`, `x-hidden` or `x-excluded` get no page and are left out of the copied spec.
 - To write your own words around an endpoint, give any note `openapi: GET /users/{id}` in its properties (`openapi: other.yaml GET /users/{id}` with more than one spec). The operation follows the note's text and the reference makes no page of its own for it. A real note at a generated page's path wins too.
-- A Try it panel sits above each endpoint's samples when the spec (or `servers`) gives an absolute address. Readers fill in the parameters, the body and their own key, and the request goes from their browser straight to the API, so the API must allow the site's origin (CORS). The key stays in the page's memory only, never in storage, cookies or the address. Hatch sends nothing on the reader's behalf (no proxy), the page may call only the listed servers (the site's `connect-src`, from `api-connect.json` on a Hatch server or `_headers` from `hatch-site build`), and requests carry no cookies or referrer. The code is `packages/publish/src/apiTry.ts`. `tryIt: false` leaves it out.
+- A Try it panel sits above each endpoint's samples when the spec (or `servers`) gives an absolute address. Readers fill in the parameters, the body and their own key, and the request goes from their browser straight to the API, so the API must allow the site's origin (CORS). The key stays in the page's memory only, never in storage, cookies or the address. Hatch sends nothing on the reader's behalf (no proxy), the page may call only the listed servers (the site's `connect-src`, from `api-connect.json` on a Hatch server or `_headers` from `hatch-site build`), and requests carry no cookies or referrer. The code is `packages/publish/src/apiTry.ts`. `tryIt: false` leaves it out. With `tryAnyServer: true` (Hatch's own docs use it) the panel sends to the Base URL field instead, so a reader calls their own server: the policy widens to `https:` plus `http://localhost:*` and `http://127.0.0.1:*`, the key still stays in memory, and the reader's server must list the docs site's address (for Hatch, in `HATCH_ORIGINS`).
 - `openapi` can be a list, for several APIs, each with its own `folder`. A missing or broken spec is named in the publish warnings, and the rest of the site still builds.
 
 | Field | What it does |
@@ -152,6 +153,7 @@ Every build makes the reference from the spec as it is then, so the pages never 
 | `languages` | Code sample languages, in order: `curl`, `javascript`, `python`, `go`, `ruby`, `php`, `java`. |
 | `publishSpec` | `false` keeps the spec off the site. |
 | `tryIt` | `false` leaves out the Try it panel. |
+| `tryAnyServer` | `true` sends Try it to the Base URL a reader types, for an API people host themselves. The site's policy then allows any `https:` address and `localhost`. |
 
 ## For AI tools
 

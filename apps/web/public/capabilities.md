@@ -38,7 +38,8 @@ Guides: [components.md](https://github.com/alexwhitmore/hatchmd/blob/main/docs/c
 - Built in: chart, progress, tabs, steps, columns, cards, button, toc (table of contents), form, posts (a list of posts), pages (a folder's notes as nested links that follow the folder), files, preview and demo. Each is a fenced block, with suggestions as you type and problems marked on their line.
 - Your own components (a carousel, a pull quote) as YAML files in `.hatch/components/`. They are data with checked CSS, never code.
 - Charts can read their numbers from a collection instead of copied values.
-- **No**: components that run your own JavaScript.
+- Built-in components have settings for the common changes, so a near fit needs a setting, not a new component: tabs `sync` (which tabs switch together, or `off`) and `open` (the tab shown first), steps `start`, cards `look` and `cols`, pages `look`, chart `type`, button `style`, form `align`. The `components` tool lists every setting.
+- **No**: components that run your own JavaScript, or settings that pass in behavior (code) for a built-in one.
 
 ## Files, folders and search
 The file tree, moving things safely, and fast search.

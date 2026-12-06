@@ -1,5 +1,6 @@
 import { ApiError, type Route, routes } from './routes.ts'
 import { type JsonSchema, NAMED } from './schema.ts'
+import { TITLES } from './titles.ts'
 
 /**
  * The API as an OpenAPI 3.1 document, from the same routes the server and the
@@ -11,6 +12,7 @@ export function toOpenApi(opts: { version?: string; server?: string } = {}): Jso
   const paths: Record<string, Record<string, JsonSchema>> = {}
   const tags = new Set<string>()
   const errorRef = ApiError.json()
+  const requestIdRef = { $ref: '#/components/headers/X-Request-Id' }
   for (const r of Object.values(routes) as Route[]) {
     tags.add(r.tag)
     const path = r.path.replace(/:([A-Za-z]+)/g, '{$1}')
@@ -19,17 +21,22 @@ export function toOpenApi(opts: { version?: string; server?: string } = {}): Jso
       ...Object.entries(r.query).map(([name, q]) => ({ name, in: 'query', required: !q.optional, schema: q.json() })),
     ]
     const ok = r.download
-      ? { description: 'The file', content: { 'application/octet-stream': { schema: { type: 'string', format: 'binary' } } } }
-      : { description: 'It worked', content: { 'application/json': { schema: r.out.json() } } }
+      ? { description: 'The file', headers: { 'X-Request-Id': requestIdRef }, content: { 'application/octet-stream': { schema: { type: 'string', format: 'binary' } } } }
+      : { description: 'It worked', headers: { 'X-Request-Id': requestIdRef }, content: { 'application/json': { schema: r.out.json() } } }
     const op: JsonSchema = {
       operationId: r.id,
-      summary: r.summary,
-      ...(r.description ? { description: r.description } : {}),
+      // A short name for the sidebar; the route's own words open its page
+      summary: TITLES[r.id] ?? r.summary,
+      description: [TITLES[r.id] ? r.summary : '', r.description ?? ''].filter(Boolean).join('\n\n') || undefined,
       tags: [r.tag],
       ...(parameters.length ? { parameters } : {}),
       responses: {
         [String(r.status)]: ok,
-        '4XX': { description: 'Refused, with a message to show the person', content: { 'application/json': { schema: errorRef } } },
+        '4XX': {
+          description: 'Refused, with a message to show the person',
+          headers: { 'X-Request-Id': requestIdRef, 'Retry-After': { $ref: '#/components/headers/Retry-After' } },
+          content: { 'application/json': { schema: errorRef } },
+        },
       },
       ...(r.auth === 'session' ? { security: [{ session: [] }] } : r.auth === 'none' ? { security: [] } : {}),
     }
@@ -58,6 +65,10 @@ export function toOpenApi(opts: { version?: string; server?: string } = {}): Jso
     paths,
     components: {
       schemas,
+      headers: {
+        'X-Request-Id': { description: 'Names this request in the server log. Quote it when reporting a problem.', schema: { type: 'string' }, example: 'b6f1c2d4-3a5e-4f7a-9c1d-2e8b0a6f4c3d' },
+        'Retry-After': { description: 'Seconds to wait before trying again, on a 429 (rate limited)', schema: { type: 'integer' }, example: 30 },
+      },
       securitySchemes: {
         session: { type: 'http', scheme: 'bearer', description: 'The session token from signing in (or the session cookie in a browser on the same origin).' },
       },

@@ -1,3 +1,4 @@
+import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 import { type Api, createApi, type UserId } from '@hatch/api'
 import { createAccountClient, type HatchAccountClient as AccountClient } from '../../../packages/account/src/index.ts'
 import { type AppOptions, createApp } from './app.ts'
@@ -30,6 +31,25 @@ import { createAuditStore } from './audit.ts'
 
 export const API = 'http://localhost:8787'
 
+/**
+ * Real scrypt with a salt, so a wrong password still fails, but at the lowest cost: Better Auth's
+ * own settings take about 70 ms a hash, most of every server test. Production never passes this,
+ * and tests that build their own auth (server.test.ts, storage.test.ts) keep the real one.
+ */
+const cheapPasswords: NonNullable<AuthConfig['password']> = {
+  hash: (password) => {
+    const salt = randomBytes(16)
+    return Promise.resolve(`${salt.toString('hex')}:${scryptSync(password.normalize('NFKC'), salt, 32, { N: 16, r: 1, p: 1 }).toString('hex')}`)
+  },
+  verify: ({ hash, password }) => {
+    const [salt, key] = hash.split(':')
+    if (!salt || !key) return Promise.resolve(false)
+    const got = scryptSync(password.normalize('NFKC'), Buffer.from(salt, 'hex'), 32, { N: 16, r: 1, p: 1 })
+    const want = Buffer.from(key, 'hex')
+    return Promise.resolve(want.length === got.length && timingSafeEqual(got, want))
+  },
+}
+
 export interface TestWorld {
   db: ReturnType<typeof openDb>
   blobs: ReturnType<typeof memoryBlobs>
@@ -56,6 +76,7 @@ export async function testApp<S extends AppOptions & { sync?: SyncStore; sites?:
     originCheck: o.originCheck,
     signups: o.signups,
     mailer: o.confirmEmail ? mailer : undefined,
+    password: cheapPasswords,
   })
   await migrate(auth)
   const stores = make({ db, blobs, mailer, origins })

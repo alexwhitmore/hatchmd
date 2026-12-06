@@ -100,7 +100,7 @@
     "spec": "apps/server/openapi.json",
     "title": "Server API",
     "servers": ["https://your-hatch-server"],
-    "tryIt": false
+    "tryAnyServer": true
   },
   "internal": [
     "README.md",

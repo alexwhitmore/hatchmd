@@ -60,7 +60,7 @@ export function parseBlock(name: string, src: string): Parsed {
 /** parseBlock with a definition in hand, for one not registered yet (a component being written) */
 export function parseWith(def: BlockDef, src: string): Parsed {
   const out: Parsed = { data: {}, tabs: [], diagnostics: [] }
-  if (def.body === 'tabs') return def.name === 'columns' ? checkColumns(parseTabs(src, out, 'column'), src) : parseTabs(src, out, def.marker ?? 'tab')
+  if (def.body === 'tabs') return def.name === 'columns' ? checkColumns(parseTabs(src, out, 'column', def), src) : parseTabs(src, out, def.marker ?? 'tab', def)
   if (def.body === 'markdown') {
     out.tabs = [{ title: '', body: src.trim() }]
     return out
@@ -204,8 +204,10 @@ function checkColumns(out: Parsed, src: string): Parsed {
   return out
 }
 
-function parseTabs(src: string, out: Parsed, marker: string): Parsed {
+function parseTabs(src: string, out: Parsed, marker: string, def: BlockDef): Parsed {
   const lines = src.split('\n')
+  const head = settingsLines(lines, marker, def)
+  if (head) readSettings(def, lines.slice(0, head), out)
   let cur: { title: string; body: string[] } | null = null
   const tabs: { title: string; body: string[] }[] = []
   const word = marker[0]!.toUpperCase() + marker.slice(1)
@@ -218,6 +220,7 @@ function parseTabs(src: string, out: Parsed, marker: string): Parsed {
       if (fence === null) fence = f[1]!
       else if (f[1]![0] === fence[0] && f[1]!.length >= fence.length && !l.trim().slice(f[1]!.length).trim()) fence = null
     }
+    if (i < head) return
     const m = fence === null || f ? start.exec(l) : null
     if (m && !f) {
       cur = { title: m[1]!.trim() || `${word} ${tabs.length + 1}`, body: [] }
@@ -227,7 +230,44 @@ function parseTabs(src: string, out: Parsed, marker: string): Parsed {
   })
   if (!tabs.length && !out.diagnostics.length) out.diagnostics.push({ line: 0, message: `Add a "${marker}: Name" line to start a ${marker}`, severity: 'error' })
   out.tabs = tabs.map((t) => ({ title: t.title, body: t.body.join('\n').trim() }))
+  const at = (k: string) => topKeyLines(lines).get(k) ?? 0
+  const open = scalarText(out.data.open).trim()
+  if (open && out.tabs.length && !out.tabs.some((t) => sameTab(t.title, open)))
+    out.diagnostics.push({ line: at('open'), message: `No tab is called "${open}". Tabs here: ${out.tabs.map((t) => t.title).join(', ')}`, severity: 'warning' })
+  if (out.data.start !== undefined && out.data.start !== null && !(Number.isInteger(Number(out.data.start)) && Number(out.data.start) >= 0))
+    out.diagnostics.push({ line: at('start'), message: '"start" should be a whole number, like 4', severity: 'warning' })
   return out
+}
+
+/** Whether a tab's name matches one written in a setting, ignoring case */
+export const sameTab = (title: string, name: string): boolean => title.trim().toLowerCase() === name.trim().toLowerCase()
+
+/**
+ * How many lines at the top of a tabs-style block are its settings ("sync: off" above the
+ * first "tab:" line). 0 when the block takes none, or the top isn't all "key: value" lines
+ */
+function settingsLines(lines: string[], marker: string, def: BlockDef): number {
+  if (!def.keys.length) return 0
+  const start = new RegExp(`^${marker}:`, 'i')
+  const first = lines.findIndex((l) => start.test(l) || /^\s*(`{3,}|~{3,})/.test(l))
+  const head = first < 0 ? lines.length : first
+  const top = lines.slice(0, head)
+  return top.some((l) => l.trim()) && top.every((l) => !l.trim() || /^[A-Za-z][\w-]*\s*:(?:\s|$)/.test(l)) ? head : 0
+}
+
+function readSettings(def: BlockDef, lines: string[], out: Parsed) {
+  const err = (line: number, message: string, severity: Diagnostic['severity'] = 'error') => out.diagnostics.push({ line: Math.max(0, Math.min(line, lines.length - 1)), message, severity })
+  let raw: YamlValue
+  try {
+    raw = parseYaml(lines.join('\n'))
+  } catch (e) {
+    if (e instanceof YamlError) err(e.line - 1, e.message.replace(/ \(line \d+\)$/, ''))
+    return
+  }
+  if (!isMap(raw)) return
+  out.data = raw
+  const top = topKeyLines(lines)
+  checkMap(def, def.keys, raw, (k) => top.get(k) ?? 0, lines.length - 1, err, def.title.toLowerCase())
 }
 
 /** Line of each top-level key */

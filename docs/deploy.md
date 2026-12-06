@@ -222,7 +222,7 @@ The server checks these when it starts and stops with a list of anything wrong. 
 | Variable | What it does |
 |---|---|
 | `HATCH_URL` | The server's own address |
-| `HATCH_ORIGINS` | Web app addresses allowed to call it, comma separated. Single sign-on returns people to the web address they started from, or the first one listed, so list the main web app first and leave development addresses out in production. |
+| `HATCH_ORIGINS` | Web app addresses allowed to call it, comma separated. Single sign-on returns people to the web address they started from, or the first one listed, so list the main web app first and leave development addresses out in production. Add `https://hatch-docs.pages.dev` to call your server from the API reference's Try it. |
 | `HATCH_SITES_HOST` | The domain sites live under. Must differ from the API's. |
 | `HATCH_DOMAINS_TARGET` | Where owners point their own domains. `cname.<HATCH_SITES_HOST>` by default. |
 | `HATCH_AUTH_SECRET` | Signs sessions and seals the secrets the server keeps (single sign-on, webhooks, SIEM streams). Keep it secret, never change it, and restore a backup with the same one. |

@@ -16,6 +16,7 @@ Everything planned but not built yet, so nothing gets lost. Move items to done b
 - More blocks: callout cards, columns, embeds (video, maps, Figma), timeline, kanban from tasks.
 - Keep the last good preview while a block has an error, instead of only the error.
 - Leftovers from `reviews/review-components-1.md`: Mermaid in published tabs, a macOS suggestion shortcut, keyboard access to tab buttons in the editor, incremental diagnostics.
+- Behavior hooks for built-in components (events a site's own script listens for), only once settings can't express a repeated request. See [component-hooks.md](component-hooks.md).
 
 ## AI chat and custom components
 

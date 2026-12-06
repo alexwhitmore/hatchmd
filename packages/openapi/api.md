@@ -32,7 +32,7 @@ interface Operation
   parameters?: openapi/spec:Param[] | undefined
   security?: Record<string, string[]>[] | undefined
   requestBody?: { description?: string; required?: boolean; content?: Record<string, openapi/spec:Media>; $ref?: string; } | undefined
-  responses?: Record<string, { description?: string; content?: Record<string, openapi/spec:Media>; $ref?: string; }> | undefined
+  responses?: Record<string, { description?: string; content?: Record<string, openapi/spec:Media>; headers?: Record<string, openapi/spec:ResponseHeader>; $ref?: string; }> | undefined
   x-hidden?: boolean | undefined
   x-excluded?: boolean | undefined
   x-internal?: boolean | undefined
@@ -66,6 +66,13 @@ interface ReferencePage
   text: string
   operation: string | null
 function referencePages: (spec: openapi/spec:Spec, o: openapi/reference:ReferenceOptions) => openapi/reference:ReferencePage[]
+interface ResponseHeader
+  description?: string | undefined
+  required?: boolean | undefined
+  deprecated?: boolean | undefined
+  schema?: openapi/spec:Schema | undefined
+  example?: unknown
+  $ref?: string | undefined
 function sample: (spec: openapi/spec:Spec, s: openapi/spec:Schema, depth?: number, skip?: "readOnly" | "writeOnly", seen?: ReadonlySet<string>) => unknown
 const sampleCode: (lang: openapi/samples:Language, r: openapi/samples:SampleRequest) => string
 interface SampleRequest

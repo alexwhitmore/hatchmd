@@ -213,7 +213,7 @@ ${s.body}
 </main>
 ${s.docs && s.sidebar ? docsToc(toc) : toc.length > 1 ? `<nav class="toc" aria-label="On this page"><p>On this page</p><ul>${toc.map((h) => `<li class="l${h.level}"><a href="#${h.id}">${esc(h.text)}</a></li>`).join('')}</ul></nav>` : ''}
 </div>
-${s.site.subscribe ? subscribeForm(r, s.site.title) : ''}${s.site.slots?.footer ? `<div class="foot-slot">${s.site.slots.footer.replaceAll(ROOT_MARK, r)}</div>` : ''}${s.chrome?.footer === false ? (s.site.hosted ? `<footer class="foot foot-min"><span></span><span><a href="${r}__report" rel="nofollow">Report</a></span></footer>` : '') : `<footer class="foot"><span>${s.site.author ? `© ${esc(s.site.author)}` : ''}</span>${footLinks(s.site.footer?.links ?? [], r)}<span>${s.site.footer?.credit === false ? '' : `Made with <a href="https://github.com/alexwhitmore/hatch" rel="noopener">Hatch</a>`}${s.site.hosted ? `${s.site.footer?.credit === false ? '' : ' · '}<a href="${r}__report" rel="nofollow">Report</a>` : ''}</span></footer>`}
+${s.site.subscribe ? subscribeForm(r, s.site.title) : ''}${s.site.slots?.footer ? `<div class="foot-slot">${s.site.slots.footer.replaceAll(ROOT_MARK, r)}</div>` : ''}${s.chrome?.footer === false ? (s.site.hosted ? `<footer class="foot foot-min"><span></span><span><a href="${r}__report" rel="nofollow">Report</a></span></footer>` : '') : `<footer class="foot"><span>${s.site.author ? `© ${esc(s.site.author)}` : ''}</span>${footLinks(s.site.footer?.links ?? [], r)}<span>${s.site.footer?.credit === false ? '' : `Made with <a href="https://github.com/alexwhitmore/hatchmd" rel="noopener">Hatch</a>`}${s.site.hosted ? `${s.site.footer?.credit === false ? '' : ' · '}<a href="${r}__report" rel="nofollow">Report</a>` : ''}</span></footer>`}
 ${popupOn(s) ? popupHtml(s.site.popup!, r) : ''}${(s.site.announcement && (s.site.announcement.dismissible !== false || s.site.announcement.until)) || popupOn(s) ? `<script src="${r}announce.js" defer></script>` : ''}${s.search ? `<script src="${r}search.js" defer></script>` : ''}${s.docs ? `<script src="${r}docs.js" defer></script>` : ''}${s.deck ? `<script src="${r}slides.js" defer></script>` : ''}${s.body.includes(' data-toc>') ? `<script src="${r}toc.js" defer></script>` : ''}${/data-hb-tabs|data-hb-chart|data-hb-custom|<pre/.test(s.body) ? `<script src="${r}blocks.js" defer></script>` : ''}${s.body.includes('data-hb-video') ? `<script src="${r}video.js" defer></script>` : ''}${/<article class="(?:note|doc)[ "]|<div class="docs-home is-html"/.test(s.body) && s.body.includes('<img') ? `<script src="${r}pictures.js" defer></script>` : ''}${(s.site.hosted || s.site.seen) && s.path !== null ? `<script src="${r}seen.js" defer></script>` : ''}
 </body>
 </html>
@@ -441,6 +441,8 @@ main{min-width:0;padding:48px 0 72px;outline:none;overflow-wrap:break-word}
 @media (hover:none),(max-width:760px){.anchor{display:none}}
 .prose p,.prose ul,.prose ol{margin:0 0 1em}
 .prose li{margin:.25em 0}
+/* A step's line stops as far above the next number as it starts below its own, so list spacing stays out of steps */
+.prose .hb-steps>.hb-step{margin:0}
 .prose :is(.hb-button-row,.hb-steps,.hb-cards,.hb-files,p:has(>img:only-child)){margin-block:var(--prose-gap)}
 .prose .hb-files ul{margin:0}
 /* Bullets and numbers step back a little. The words stay full strength */

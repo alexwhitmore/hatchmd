@@ -85,6 +85,10 @@ Install with apt.
 ```
 ````
 
+Settings go on their own lines above the first tab:
+- `sync`: which tabs switch together. By default, tabs blocks with the same tab names switch together and remember the reader's pick, so choosing Linux once shows Linux all down the page. `sync: off` keeps a block to itself. `sync: os` links the blocks that share that name, whatever their tabs are called. `sync: pm` joins the pnpm, npm, yarn and bun tabs that docs sites draw for install commands.
+- `open`: the name of the tab shown first, like `open: Linux`. A reader's earlier pick in a synced set still wins.
+
 When every tab holds only a code block, the tabs become one code box with the names along its top. Write the outer fence with four backticks so the inner one doesn't close it.
 
 `````preview
@@ -113,6 +117,8 @@ step: Make your first note
 Press **New note** and start typing.
 ```
 ````
+
+- `start`: the first step's number, above the first step line, like `start: 4`. For steps that carry on after a paragraph or a picture.
 
 ### Columns
 
@@ -292,6 +298,8 @@ The quickest way is to ask the chat. Open Settings, then Your components, pick M
 - Change the file and every note using it redraws.
 - Nothing ships pre-made. You make the ones you want.
 
+Before making one because a built-in component almost fits, look at its settings: they cover the common changes (tabs that don't switch together, cards as a list, steps that start at 4). Agents are told the same, so they reach for a setting before writing a new component.
+
 ### What a component file holds
 
 ````yaml
@@ -392,7 +400,7 @@ Paste as usual. Hatch keeps the structure and drops the clutter those apps put o
 ## For agents
 
 Agents get the exact syntax from the Hatch MCP server, so they don't have to guess:
-- `components` returns the rules and every key of every component, with an example each. Pass `names` for just the ones you need.
+- `components` returns the rules and every key and setting of every component, with an example each. Pass `names` for just the ones you need. The rules tell agents to try a component's settings before making a new one.
 - `check_component` checks a block the way the editor does and lists any problems.
 - `make_component` explains how to make a new component, and `save_component` checks one and saves it to `.hatch/components/`. The chat in the app has the same guide, and proposes the file (`propose_component`) for the person to accept.
 

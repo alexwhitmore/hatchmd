@@ -21,6 +21,8 @@ export interface TryData {
   method: string
   path: string
   servers: string[]
+  /** Sends to the page's Base URL field, the reader's own server (tryAnyServer) */
+  any?: boolean
   auth: { name: string; kind: 'bearer' | 'basic' | 'apiKey'; param?: string; in?: 'header' | 'query' | 'cookie' }[]
   params: { name: string; in: 'path' | 'query' | 'header'; required: boolean; value: string; hint: string }[]
   body?: { type: string; text: string }
@@ -48,12 +50,12 @@ const callable = (servers: string[]) =>
 export const originsOf = (servers: string[]) => [...new Set(callable(servers).map((s) => new URL(s).origin))]
 
 /** What the panel needs for one operation, or null when there's nothing it can call */
-export function tryData(spec: Spec, method: string, path: string, servers?: string[]): TryData | null {
+export function tryData(spec: Spec, method: string, path: string, servers?: string[], any = false): TryData | null {
   const op = spec.paths?.[path]?.[method.toLowerCase() as 'get']
   // A path that doesn't start at the server's root could name another host ("@evil.example/x")
   if (!op || !path.startsWith('/')) return null
   const list = callable(servers?.length ? servers : (Array.isArray(spec.servers) ? spec.servers : []).map(serverUrl))
-  if (!list.length) return null
+  if (!list.length && !any) return null
   const ways = authWays(spec, op).filter((w) => w.in !== 'cookie')
   const params = paramsOf(spec, path, op)
     .filter((p): p is typeof p & { in: 'path' | 'query' | 'header' } => p.in === 'path' || p.in === 'query' || p.in === 'header')
@@ -73,6 +75,7 @@ export function tryData(spec: Spec, method: string, path: string, servers?: stri
     method: method.toUpperCase(),
     path,
     servers: list,
+    ...(any ? { any: true } : {}),
     auth: ways.map((w) => ({ name: w.name, kind: w.kind, ...(w.param ? { param: w.param, in: w.in } : {}) })),
     params,
     ...(body && /json|text|xml|form-urlencoded/i.test(body.type)
@@ -95,11 +98,16 @@ var uid=0;
 function build(box){
   var d=JSON.parse(box.querySelector('.api-try-data').textContent),body=box.querySelector('.api-try-body'),f=h('form',{novalidate:'','class':'site-form'}),fields=[],id=function(){return 'api-try-'+(++uid)};
   var row=function(label,input,hint){var w=h('div',{'class':'api-try-row'}),i=id();input.id=i;var l=h('label',{'for':i},label);w.appendChild(l);w.appendChild(input);if(hint)w.appendChild(h('span',{'class':'api-try-hint'},hint));f.appendChild(w);return input};
-  var server;if(d.servers.length>1){server=h('select');d.servers.forEach(function(s){server.appendChild(h('option',{value:s},s))});row('Server',server)}else{server={value:d.servers[0]};var p=h('p',{'class':'api-try-hint'},d.servers[0]);f.appendChild(p)}
+  var server,base=d.any&&document.querySelector('[data-api-base] input');
+  if(base){server={get value(){return base.value.trim().replace(/\\/+$/,'')}};f.appendChild(h('p',{'class':'api-try-hint'},'Sends to the Base URL above. Your server must allow this site to call it (CORS).'))}
+  else if(d.servers.length>1){server=h('select');d.servers.forEach(function(s){server.appendChild(h('option',{value:s},s))});row('Server',server)}else{server={value:d.servers[0]};var p=h('p',{'class':'api-try-hint'},d.servers[0]);f.appendChild(p)}
   var auth=null;if(d.auth.length){var a=d.auth[0];auth={way:a,input:row(a.kind==='apiKey'?a.param:a.kind==='basic'?'Username:password':'Token',h('input',{type:'password',autocomplete:'off','data-1p-ignore':'','data-lpignore':'true',spellcheck:'false',placeholder:a.kind==='apiKey'?'Your API key':'Your token'}),'Kept on this page only, never saved.')}}
   d.params.forEach(function(p){fields.push({p:p,input:row(p.name+(p.required?'':' (optional)'),h('input',{value:p.value,spellcheck:'false'}),p.hint)})});
   var ta=null;if(d.body){ta=row('Body',h('textarea',{rows:String(Math.min(14,Math.max(4,d.body.text.split('\\n').length))),spellcheck:'false'}));ta.value=d.body.text}
-  var send=h('button',{type:'submit','class':'btn primary'},'Send '+d.method),out=h('div',{'class':'api-try-out',role:'status','aria-live':'polite'});
+  var send=h('button',{type:'submit','class':'btn primary'},'Send '+d.method);
+  // Sent to the reader's own server, the button names where the key goes
+  if(base){var name=function(){var t='Send '+d.method;try{var u=new URL(server.value);if(/^https?:$/.test(u.protocol))t+=' to '+u.host}catch(e){}send.textContent=t};name();base.addEventListener('input',name);base.closest('[data-api-base]').addEventListener('api-base',name)}
+  var out=h('div',{'class':'api-try-out',role:'status','aria-live':'polite'});
   f.appendChild(send);body.appendChild(f);body.appendChild(out);
   f.addEventListener('submit',function(e){e.preventDefault();
     var path=d.path,q=new URLSearchParams(),hd=new Headers(),miss=[];
@@ -108,7 +116,7 @@ function build(box){
     if(auth&&auth.input.value){var k=auth.input.value,w=auth.way;try{if(w.kind==='bearer')hd.set('Authorization','Bearer '+k);else if(w.kind==='basic')hd.set('Authorization','Basic '+btoa(k));else if(w.in==='query')q.set(w.param,k);else hd.set(w.param,k)}catch(err){out.textContent='That key has characters a header can\\'t carry.';return}}
     var init={method:d.method,headers:hd,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',mode:'cors',redirect:'error'};
     if(ta&&ta.value&&d.method!=='GET'&&d.method!=='HEAD'){hd.set('Content-Type',d.body.type);init.body=ta.value}
-    var qs=q.toString(),url=server.value+path+(qs?'?'+qs:''),t0=performance.now();try{if(new URL(url).origin!==new URL(server.value).origin)throw 0}catch(err){out.textContent='That address leaves the API\\u2019s server.';return}
+    var qs=q.toString(),url=server.value+path+(qs?'?'+qs:''),t0=performance.now();try{var o=new URL(server.value);if(!/^https?:$/.test(o.protocol)||new URL(url).origin!==o.origin)throw 0}catch(err){out.textContent=base?'Put your server\\u2019s address in Base URL, like https://notes.example.com.':'That address leaves the API\\u2019s server.';return}
     send.disabled=true;out.textContent='Sending\\u2026';
     fetch(url,init).then(function(r){return r.text().then(function(t){
       var ms=Math.round(performance.now()-t0),txt=t;try{txt=JSON.stringify(JSON.parse(t),null,2)}catch(err){}if(txt.length>200000)txt=txt.slice(0,200000)+'\\n\\u2026';

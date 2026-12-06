@@ -162,6 +162,9 @@ a.hb-card:focus-visible { outline: 2px solid var(--h-focus, var(--h-accent)); ou
 .hb-preview-stage > :is(.hb-chart, .hb-progress, .hb-tabs, .hb-steps, .hb-columns, .hb-files, .hb-cards, figure.code, pre, table) { width: 100%; }
 .hb-preview-stage > :first-child { margin-top: 0; }
 .hb-preview-stage > :last-child { margin-bottom: 0; }
+/* A block that fills the width starts at the top: centering it in the stage's height leaves a gap above short tabs or steps */
+.hb-preview-stage:has(> :where(.hb-chart, .hb-progress, .hb-tabs, .hb-steps, .hb-columns, .hb-files, .hb-cards, figure.code, pre, table)) { place-items: start stretch; min-height: 0; padding: 28px 24px; }
+@media (max-width: 640px) { .hb-preview > .hb-preview-stage { padding: 24px 16px; } }
 .hb-preview-code { border-top: 1px solid var(--h-border); background: var(--h-code-bg, var(--h-bg-subtle)); }
 .hb-preview-code > summary { display: flex; align-items: center; justify-content: center; height: 40px; list-style: none; cursor: pointer; font: 500 13px var(--h-font-ui, system-ui, sans-serif); color: var(--h-text-muted); }
 .hb-preview-code > summary::-webkit-details-marker { display: none; }
@@ -184,6 +187,7 @@ a.hb-card:focus-visible { outline: 2px solid var(--h-focus, var(--h-accent)); ou
 .hb-tablist [role=tab][aria-selected=true] { color: var(--h-text); box-shadow: inset 0 -2px 0 var(--h-text); }
 .hb-tablist [role=tab]:focus-visible { outline: 2px solid var(--h-focus, var(--h-accent)); outline-offset: -2px; border-radius: 6px; }
 .hb-tabs [role=tabpanel] { padding-top: 4px; }
+.hb-tabs [role=tabpanel] > :last-child { margin-bottom: 0; }
 .hb-tabs [role=tabpanel]:focus-visible { outline: 2px solid var(--h-focus, var(--h-accent)); outline-offset: 2px; border-radius: 4px; }
 .hb-form { display: grid; gap: 12px; max-width: 480px; padding: 16px; border: 1px solid var(--h-border); border-radius: var(--h-radius-xl, 12px); background: var(--h-bg-subtle, transparent); }
 .hb-form.hb-align-center { margin-inline: auto; }

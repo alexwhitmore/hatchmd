@@ -1,7 +1,10 @@
-import { type Language, operationMarkdown, parseSpec, pickLanguages, referencePages, type Spec } from '@hatch/openapi'
+import { type Language, operationMarkdown, parseSpec, pickLanguages, referencePages, serverUrl, type Spec } from '@hatch/openapi'
 import { indexNote, normalizePath as strictPath, type NoteMeta, type Vault } from '@hatch/vault'
 import type { SiteConfig } from './config.ts'
 import type { BuiltSite } from './buildTypes.ts'
+import { BASE_JS, baseHtml } from './apiBase.ts'
+import { collapseFields } from './apiFields.ts'
+import { ANY_SERVER } from './staticHost.ts'
 import { originsOf, TRY_JS, type TryData, tryData, tryHtml } from './apiTry.ts'
 
 /**
@@ -29,6 +32,11 @@ export interface ApiReferenceConfig {
   publishSpec?: boolean
   /** A Try it panel on each endpoint's page, calling the API from the reader's browser. On unless false (see apiTry.ts) */
   tryIt?: boolean
+  /**
+   * Try it sends to the address in the page's Base URL field, so a reader can call their own server (a self-hosted
+   * API). The site's policy then lets pages call any https address and local ones. Off unless true
+   */
+  tryAnyServer?: boolean
 }
 
 /** Operations a note of the site's own shows: openapi: "GET /path", or "file.json GET /path" when there are several specs */
@@ -74,12 +82,15 @@ export async function apiReference(vault: Vault, config: SiteConfig): Promise<Ap
   const specs: { overview: string; spec: Spec }[] = []
   // Pages that get a Try it panel, by note path
   const tries = new Map<string, TryData>()
+  // The servers each page's samples name, for its base URL row, and the reference it belongs to
+  const bases = new Map<string, { servers: string[]; key: string }>()
   const notes = vault.allNotes()
   const referenceOf = (ref: ApiReferenceConfig, path: string, spec: Spec) => {
     const out = {
       extra: new Map<string, { meta: NoteMeta; text: string }>(),
       filled: new Map<string, Filled>(),
       tries: new Map<string, TryData>(),
+      bases: new Map<string, { servers: string[]; key: string }>(),
       publicSpec: null as { overview: string; spec: Spec } | null,
       skipped: [] as string[],
     }
@@ -106,7 +117,7 @@ export async function apiReference(vault: Vault, config: SiteConfig): Promise<Ap
     const addTry = (note: string, method: string, opPath: string) => {
       let d: TryData | null = null
       try {
-        d = ref.tryIt === false ? null : tryData(spec, method, opPath, servers)
+        d = ref.tryIt === false ? null : tryData(spec, method, opPath, servers, ref.tryAnyServer === true)
       } catch {
         d = null
       }
@@ -115,6 +126,10 @@ export async function apiReference(vault: Vault, config: SiteConfig): Promise<Ap
     for (const [note, op] of own) addTry(note, op.method, op.path)
     const folder = normalizePath([base, typeof ref.folder === 'string' ? ref.folder : 'API reference'].filter(Boolean).join('/'))
     if (!folder || folder === base) throw new Error(`the folder "${ref.folder}" isn't a folder inside the site`)
+    // The samples name the first of these, so the row starts there
+    const named = servers?.length ? servers : (Array.isArray(spec.servers) ? spec.servers : []).map(serverUrl)
+    const baseOf = { servers: named, key: folder }
+    for (const note of own.keys()) out.bases.set(note, baseOf)
     const pages = referencePages(spec, { folder, title: ref.title, languages, servers, skip, skipped: out.skipped })
     for (const p of pages) {
       if (vault.has(p.path) || extra.has(p.path) || out.extra.has(p.path)) continue
@@ -122,6 +137,7 @@ export async function apiReference(vault: Vault, config: SiteConfig): Promise<Ap
       const text = p.text.replace(/^---\n/, '---\npublish: true\n')
       out.extra.set(p.path, { meta: indexNote(p.path, text, mtime, text.length), text })
       if (p.operation) addTry(p.path, p.operation.split(' ')[0]!, p.operation.slice(p.operation.indexOf(' ') + 1))
+      if (p.operation) out.bases.set(p.path, baseOf)
     }
     if (ref.publishSpec !== false) out.publicSpec = { overview: `${folder}/index.md`, spec: publicSpec(spec, servers) }
     return out
@@ -146,6 +162,7 @@ export async function apiReference(vault: Vault, config: SiteConfig): Promise<Ap
       for (const [k, v] of made.extra) extra.set(k, v)
       for (const [k, v] of made.filled) filled.set(k, v)
       for (const [k, v] of made.tries) tries.set(k, v)
+      for (const [k, v] of made.bases) bases.set(k, v)
       if (made.publicSpec) specs.push(made.publicSpec)
       if (made.skipped.length)
         warnings.push(`"${ref.spec}": no page for ${made.skipped.slice(0, 5).join(', ')}${made.skipped.length > 5 ? ` and ${made.skipped.length - 5} more` : ''}, which couldn't be read.`)
@@ -215,22 +232,37 @@ export async function apiReference(vault: Vault, config: SiteConfig): Promise<Ap
       // Each endpoint page's Try it panel goes first beside its fields, with the one script that runs them all
       const script = `api-try.${hash(TRY_JS)}.js`
       let used = false
+      const baseScript = `api-base.${hash(BASE_JS)}.js`
+      let usedBase = false
       for (const p of site.pages) {
-        const d = tries.get(p.path)
+        if (!extra.has(p.path) && !filled.has(p.path)) continue
         const file = `${p.url}index.html`
-        const html = d && site.files.get(file)
+        const html = site.files.get(file)
         if (!html) continue
-        const text = new TextDecoder().decode(html)
+        let text = new TextDecoder().decode(html)
+        const split = text.indexOf('<div class="api-split">')
         const at = text.indexOf('<aside class="prose api-side" aria-label="Examples">')
-        if (at < 0) continue
-        const open = text.indexOf('>', at) + 1
+        if (split < 0 || at < split) continue
+        // Nested fields fold away under a toggle, in the fields column only
+        text = collapseFields(text, split, at)
+        // Above the samples: the base URL row, then Try it, each with its one script
+        const d = tries.get(p.path)
+        const b = bases.get(p.path)
+        const row = b ? baseHtml(b.servers, b.key, d?.any) : ''
         const root = '../'.repeat(p.url.split('/').filter(Boolean).length)
-        site.files.set(file, enc.encode(`${text.slice(0, open)}\n${tryHtml(d)}${text.slice(open)}`.replace('</body>', `<script src="${root}${script}" defer></script></body>`)))
-        used = true
+        const side = text.indexOf('<aside class="prose api-side" aria-label="Examples">')
+        const open = text.indexOf('>', side) + 1
+        const scripts = [row ? `<script src="${root}${baseScript}" defer></script>` : '', d ? `<script src="${root}${script}" defer></script>` : ''].join('')
+        if (row || d) text = `${text.slice(0, open)}\n${row}${d ? tryHtml(d) : ''}${text.slice(open)}`.replace('</body>', `${scripts}</body>`)
+        if (row) usedBase = true
+        if (d) used = true
+        site.files.set(file, enc.encode(text))
       }
+      if (usedBase) site.files.set(baseScript, enc.encode(BASE_JS))
       if (used) {
         site.files.set(script, enc.encode(TRY_JS))
-        site.connect = originsOf([...tries.values()].flatMap((d) => d.servers))
+        const anyServer = [...tries.values()].some((d) => d.any)
+        site.connect = [...originsOf([...tries.values()].flatMap((d) => d.servers)), ...(anyServer ? ANY_SERVER : [])]
         // A Hatch server reads this to let the pages call those origins (apps/server/src/sites.ts)
         site.files.set('api-connect.json', enc.encode(JSON.stringify(site.connect)))
       }

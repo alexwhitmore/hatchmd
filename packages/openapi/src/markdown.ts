@@ -16,6 +16,7 @@ import {
   paramsOf,
   sample,
   serverUrl,
+  type ResponseHeader,
   type Spec,
   typeName,
 } from './spec.ts'
@@ -98,9 +99,18 @@ export function operationMarkdown(spec: Spec, method: string, path: string, o: O
     const ok = responses.find(([s]) => s.startsWith('2'))
     const okMedia = ok ? mediaOf(ok[1].content) : undefined
     const fields = okMedia?.media.schema ? fieldList(spec, okMedia.media.schema, { skip: 'writeOnly' }) : []
-    const others = responses.filter((r) => r !== ok).map(([s, r]) => `- **${s}**${oneLine(r.description) ? `: ${oneLine(r.description)}` : ''}`)
+    const others = responses
+      .filter((r) => r !== ok)
+      .map(([s, r]) => {
+        const named = headersOf(spec, r).map(([n]) => n)
+        return `- **${s}**${oneLine(r.description) ? `: ${oneLine(r.description)}` : ''}${named.length ? `${oneLine(r.description) ? '. ' : ': '}Headers: ${named.join(', ')}` : ''}`
+      })
     const okLine = ok ? `**${ok[0]}**${oneLine(ok[1].description) ? `: ${oneLine(ok[1].description)}` : ''}` : ''
-    out.push(`${h} Response\n\n${[okLine, fields.join('\n'), others.length ? `Other answers:\n\n${others.join('\n')}` : ''].filter(Boolean).join('\n\n')}`)
+    const okHeaders = ok ? headersOf(spec, ok[1]) : []
+    const headerList = okHeaders.length
+      ? `Headers:\n\n${okHeaders.map(([n, x]) => `- **${n}** \`${x.schema ? typeName(spec, x.schema) : 'string'}\`${x.required ? ' (required)' : ''}${about(spec, x.schema, x.description) ? `: ${about(spec, x.schema, x.description)}` : ''}`).join('\n')}`
+      : ''
+    out.push(`${h} Response\n\n${[okLine, fields.join('\n'), headerList, others.length ? `Other answers:\n\n${others.join('\n')}` : ''].filter(Boolean).join('\n\n')}`)
   }
   // A request to copy: required query parameters filled in, the path's left as written
   const server = (o.server ?? serverUrl(list(spec.servers)[0] ?? {})).replace(/\/$/, '')
@@ -122,11 +132,27 @@ export function operationMarkdown(spec: Spec, method: string, path: string, o: O
     const parts = responses.map(([status, r]) => {
       const m = mediaOf(r.content)
       const ex = m ? exampleOf(spec, m.media, 'writeOnly') : undefined
-      return `tab: ${status}\n${[ex !== undefined ? `\`\`\`json\n${json(ex)}\n\`\`\`` : oneLine(r.description) || 'No body.'].join('\n\n')}`
+      // The headers it carries come first, as the answer arrives
+      const head = headersOf(spec, r).map(([n, x]) => `${n}: ${headerValue(spec, x)}`)
+      return `tab: ${status}\n${[head.length ? `\`\`\`http\n${head.join('\n')}\n\`\`\`` : '', ex !== undefined ? `\`\`\`json\n${json(ex)}\n\`\`\`` : oneLine(r.description) || 'No body.'].filter(Boolean).join('\n\n')}`
     })
     out.push(`${h} Example response\n\n${tabs(parts)}`)
   }
   return out.join('\n\n')
+}
+
+/** The headers an answer carries, by name. Content-Type is left out, as OpenAPI says (the media type gives it) */
+function headersOf(spec: Spec, r: { headers?: Record<string, ResponseHeader> }): [string, ResponseHeader][] {
+  return Object.entries(r.headers ?? {})
+    .filter(([n]) => n.toLowerCase() !== 'content-type')
+    .map(([n, x]) => [oneLine(n).replace(/[^A-Za-z0-9._-]/g, ''), deref(spec, x)] as [string, ResponseHeader])
+    .filter(([n]) => n)
+}
+
+/** A header's example on one line, or a value of its type */
+function headerValue(spec: Spec, x: ResponseHeader): string {
+  const v = x.example !== undefined ? x.example : x.schema ? sample(spec, x.schema) : 'string'
+  return oneLine(typeof v === 'string' ? v : JSON.stringify(v))
 }
 
 /** One operation, with what a page needs to list and name it */
