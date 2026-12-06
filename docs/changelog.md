@@ -8,6 +8,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Breaking
 
+- `@hatchmd/editor` is unstyled: `createEditor` and `HatchEditor` no longer put CSS in the page. Add `import '@hatchmd/editor/style.css'` for the editor's look (or `theme.css`, `ui.css`, `editor.css` for parts of it). `<hatch-editor>` still brings its styles unless it has `unstyled`, and `installEditorStyles()` does it from JavaScript where CSS can't be imported. The `styles` option is ignored. A bundle that doesn't call `installEditorStyles` leaves the stylesheet out of its JavaScript (13 KB gzip).
 - Server: accepting or declining a vault invite needs a confirmed address or the code from the invite's link (`code` in the body). Invites made by the sharing API return that code once as `link`. Without mail, invites no longer list for unconfirmed accounts, and workspace invites are refused (`mail-required`).
 
 ### Added

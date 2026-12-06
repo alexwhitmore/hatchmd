@@ -8,8 +8,9 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      // The editor as people install it from npm: one bundle that puts its own styles in the page (built by predev and prebuild)
+      // The editor as people install it from npm: one bundle and its stylesheet (built by predev and prebuild)
       '@hatch/editor/react': fileURLToPath(new URL('../../packages/editor/dist/react.js', import.meta.url)),
+      '@hatch/editor/style.css': fileURLToPath(new URL('../../packages/editor/dist/style.css', import.meta.url)),
     },
   },
   server: { port: 5185, fs: { allow: ['../..'] } },

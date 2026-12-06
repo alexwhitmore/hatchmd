@@ -15,7 +15,6 @@ import { focusVideo } from './videoFocus.ts'
 import { collab, cursorsPlugin, getVersion, receiveTransaction, type RemoteCursor, sendableSteps, setCursorsMeta, stepsFromJSON } from './collab.ts'
 import type { CommandFactory, CommandsOf, EditorOptions, Extension, ExtensionContext } from './extension.ts'
 import { cleanPastedHtml, pastedHtmlHasText } from './pasteClean.ts'
-import { installEditorStyles } from './styles.ts'
 
 /** Options for `createEditor`: where to mount, the starting Markdown, extensions and callbacks. Also takes every `EditorOptions` host callback. */
 export interface CreateEditorConfig<E extends readonly Extension[]> extends EditorOptions {
@@ -33,7 +32,10 @@ export interface CreateEditorConfig<E extends readonly Extension[]> extends Edit
   onChange?: (editor: Editor) => void
   /** Fires when the caret or selection moves */
   onSelectionChange?: (editor: Editor) => void
-  /** Set false to bring your own CSS instead of the styles the installed package puts in the page */
+  /**
+   * @deprecated Ignored since 0.2.0: the editor no longer puts CSS in the page.
+   * Import `@hatchmd/editor/style.css`, or call `installEditorStyles()` where you can't import CSS.
+   */
   styles?: boolean
 }
 
@@ -168,7 +170,6 @@ function buildSchema(exts: readonly Extension[]): Schema {
  */
 export function createEditor<const E extends readonly Extension[] = []>(config: CreateEditorConfig<E>): Editor<CommandsOf<typeof coreExtensions> & CommandsOf<E>> {
   const exts = [...(config.replaceCore ? [] : coreExtensions), ...(config.extensions ?? [])].sort((a, b) => (b.priority ?? 100) - (a.priority ?? 100))
-  if (config.styles !== false) installEditorStyles(config.mount.ownerDocument)
   const schema = buildSchema(exts)
   const options: EditorOptions = config
   const ctx: ExtensionContext = { schema, options }

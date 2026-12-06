@@ -1,6 +1,7 @@
 'use client'
 
 import { HatchEditor } from '@hatch/editor/react'
+import '@hatch/editor/style.css'
 import { registerTools } from '@hatch/webmcp'
 import { useEffect, useRef } from 'react'
 import { shadcnTokens } from './hatch-theme'
