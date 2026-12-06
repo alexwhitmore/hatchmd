@@ -1,6 +1,6 @@
 import { Plugin, PluginKey, type EditorState } from 'prosemirror-state'
 import { Decoration, DecorationSet } from 'prosemirror-view'
-import { codeBlockView, doneButton, ownsEditing } from './blocks.ts'
+import { blockHooks, codeBlockView, ownsEditing } from './codeBlocks.ts'
 import { defineExtension } from './extension.ts'
 import { renderedBlock, renderMath } from './rendered.ts'
 
@@ -61,7 +61,7 @@ export const RichRender = defineExtension({
     }),
   ],
   nodeViews: ({ options }) => ({
-    math_block: (node, view, getPos) => renderedBlock('math', ownsEditing(view.state) ? doneButton : undefined)(node, view, getPos),
+    math_block: (node, view, getPos) => renderedBlock('math', ownsEditing(view.state) ? blockHooks(options)?.done : undefined)(node, view, getPos),
     code_block: codeBlockView(options, 'mermaid'),
   }),
 })

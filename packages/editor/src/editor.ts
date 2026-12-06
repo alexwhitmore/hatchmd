@@ -1,4 +1,4 @@
-import { VIDEO_FILE } from '@hatch/blocks'
+import { isVideo } from '@hatch/markdown'
 import { baseKeymap } from 'prosemirror-commands'
 import { dropCursor } from 'prosemirror-dropcursor'
 import { gapCursor } from 'prosemirror-gapcursor'
@@ -8,7 +8,7 @@ import { keymap } from 'prosemirror-keymap'
 import { DOMParser, Fragment, type MarkSpec, type Node as PMNode, type NodeSpec, Schema, Slice } from 'prosemirror-model'
 import { type Command, EditorState, type Plugin, Selection, TextSelection, type Transaction } from 'prosemirror-state'
 import { EditorView, type NodeViewConstructor } from 'prosemirror-view'
-import { addPicturesToBlock, pictureBlockAt } from './blocks.ts'
+import { blockHooks } from './codeBlocks.ts'
 import { type DocMeta, fragmentToMarkdown, markdownToFragment, markdownToPM, pmToMarkdown } from './bridge.ts'
 import { coreExtensions } from './core.ts'
 import { focusVideo } from './videoFocus.ts'
@@ -262,7 +262,7 @@ export function createEditor<const E extends readonly Extension[] = []>(config: 
       if (!files.length || !options.onFiles) return false
       const at = v.posAtCoords({ left: event.clientX, top: event.clientY })
       // Dropped on a component that shows pictures (a carousel): they join it
-      const into = at ? pictureBlockAt(v, at.inside >= 0 ? at.inside : at.pos) : null
+      const into = at ? (blockHooks(options)?.pictureAt(v, at.inside >= 0 ? at.inside : at.pos) ?? null) : null
       if (into && files.every((f) => f.type.startsWith('image/'))) void addFilesToBlock(v, files, into.pos)
       else void insertFiles(v, files, at?.pos ?? null)
       return true
@@ -272,7 +272,7 @@ export function createEditor<const E extends readonly Extension[] = []>(config: 
   fileInserters.set(view, (files) => {
     if (!options.onFiles) return Promise.resolve()
     // With the caret in a component that shows pictures (a carousel), they join it
-    const into = pictureBlockAt(view, null)
+    const into = blockHooks(options)?.pictureAt(view, null) ?? null
     return into && files.every((f) => f.type.startsWith('image/')) ? addFilesToBlock(view, files, into.pos) : insertFiles(view, files, null)
   })
 
@@ -285,7 +285,7 @@ export function createEditor<const E extends readonly Extension[] = []>(config: 
     const saved = results.flatMap((r) => (r ? [r.src] : []))
     if (v.isDestroyed || !saved.length) return
     // The note changed while they saved and the component isn't there now: they go in as pictures
-    if (!addPicturesToBlock(v, Math.min(pos, v.state.doc.content.size), saved)) placeImages(v, results, null)
+    if (!blockHooks(options)?.addPictures(v, Math.min(pos, v.state.doc.content.size), saved)) placeImages(v, results, null)
   }
 
   /** Never rejects: a failed save is the host's to report, and a paste or drop has nobody to tell */
@@ -306,11 +306,11 @@ export function createEditor<const E extends readonly Extension[] = []>(config: 
       if (!r) continue
       const node = schema.nodes.image!.create({ src: r.src, alt: r.alt })
       // A video takes a line of its own, never the middle of a sentence
-      tr = tr.replaceSelectionWith(VIDEO_FILE.test(r.src) ? schema.nodes.paragraph!.create(null, node) : node)
+      tr = tr.replaceSelectionWith(isVideo(r.src) ? schema.nodes.paragraph!.create(null, node) : node)
     }
     v.dispatch(tr.scrollIntoView())
     // A new video's player takes the keys, so "K to play" works straight after adding it
-    const last = results.findLast((r) => r && VIDEO_FILE.test(r.src))
+    const last = results.findLast((r) => r && isVideo(r.src))
     const spot = last ? videoNear(v.state.doc, last.src, v.state.selection.from) : -1
     if (spot >= 0) focusVideo(v.nodeDOM(spot))
   }
