@@ -552,7 +552,8 @@ export function serializeInline(nodes: Inline[]): string {
     active = want
   }
 
-  for (const node of nodes) {
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i]!
     switch (node.type) {
       case 'text': {
         setMarks(node.marks)
@@ -581,11 +582,16 @@ export function serializeInline(nodes: Inline[]): string {
         out += node.style === 'spaces' ? '  \n' : '\\\n'
         lineStart = true
         break
-      case 'softBreak':
-        setMarks([])
+      case 'softBreak': {
+        // Marks the next run carries stay open over a soft break: closing them would turn
+        // one link that wraps onto the next line into two links
+        const after = nodes[i + 1]
+        const carried = after && after.type !== 'hardBreak' && after.type !== 'softBreak' ? after.marks : []
+        setMarks(active.filter((a) => carried.some((m) => markEq(a, m))))
         out += '\n'
         lineStart = true
         break
+      }
     }
   }
   setMarks([])

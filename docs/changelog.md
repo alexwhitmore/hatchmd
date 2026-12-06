@@ -12,6 +12,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+
 - Routines read RSS and Atom feeds as well as JSON: `parseFeed` and `looksLikeFeed` in `@hatchmd/routines`. `deploy/Dockerfile` has a `runner` target, and `deploy/runner.compose.yml` runs it on its own ([routines.md](routines.md#with-docker)).
 - Site style settings `headerAlign` (`left`, `center`), `postDate` (`side`, `under`), `rowLines` (`show`, `hide`) and `labels: side` for blogs and portfolios ([site-templates.md](site-templates.md#style)). A Markdown table with an empty header row shows without it on sites.
 - `tabs` and `steps` blocks take settings on their own lines above the first tab or step: tabs `sync: <name>` or `sync: off` and `open: <tab>`, steps `start: <n>` ([components.md](components.md)). `tabsHtml` takes `open`, and `sameTab` matches a tab by name.
@@ -57,6 +58,8 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 - Plugin API: manifests can name the plugin API they were written for (`"api": 1`). A plugin that needs a newer version doesn't load. `LocalVaultReader` and `localVault()` give built-in plugins the vault's synchronous queries.
 
 ### Fixed
+
+- `@hatchmd/markdown`: a link, bold or italic that wraps onto the next line is written back as one, not split in two at the line break.
 
 - Server: every rate limit (forms, votes, follows, newsletters, invites, domain checks, exports, live tickets) counts in the database in production, so a restart doesn't start them over. Each account's first 4 MB of live editing memory comes from its own reserve, so a few accounts at their limit no longer pause live editing for everyone.
 - Server: wrong passwords for one account from one address no longer lock the account out everywhere. Sign-in counts per account and address (10 in 15 minutes), and the account-wide count (50 an hour) leaves out addresses the account signed in from in the last 30 days.

@@ -355,3 +355,10 @@ describe('property names', () => {
     expect(setFrontmatterField('---\ntags:\n- a\n\n- b\ntitle: t\n---\n', 'tags', ['c'])).toBe('---\ntags:\n  - c\ntitle: t\n---\n')
   })
 })
+
+describe('soft breaks', () => {
+  it('keeps a link that wraps onto the next line one link', () => {
+    for (const src of ['we have a [code of\nconduct](http://c.org/) that applies', 'a **b\nc** d', 'a *b*\nc', 'a [b](u)\nc', '*a\nb* c', '[a\n**b**](u)'])
+      expect(serializeBlock(parseDocument(src).blocks[0]!.block)).toBe(src)
+  })
+})
