@@ -6,6 +6,8 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ## Unreleased
 
+## 0.2.0 (2026-12-06)
+
 ### Breaking
 
 - `@hatchmd/editor` is unstyled: `createEditor` and `HatchEditor` no longer put CSS in the page. Add `import '@hatchmd/editor/style.css'` for the editor's look (or `theme.css`, `ui.css`, `editor.css` for parts of it). `<hatch-editor>` still brings its styles unless it has `unstyled`, and `installEditorStyles()` does it from JavaScript where CSS can't be imported. The `styles` option is ignored. A bundle that doesn't call `installEditorStyles` leaves the stylesheet out of its JavaScript (13 KB gzip).
