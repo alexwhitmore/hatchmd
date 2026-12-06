@@ -52,7 +52,7 @@ Guides: [tree.md](https://github.com/alexwhitmore/hatchmd/blob/main/docs/tree.md
 - Drag to move notes and folders. Renaming or moving updates links, and old links and paths keep working afterwards (`.hatch/moves.jsonl`).
 - Ranked full-text search across titles, tags and text, and a command palette (Ctrl or Cmd K).
 - Tag colors, folder icons, an Attachments panel that finds unused files.
-- Every keyboard shortcut can be changed in Settings, Hotkeys.
+- Every keyboard shortcut can be changed in Settings, Hotkeys. Picking one that another app takes for the whole system (1Password, Raycast, Alfred, Spotlight) is allowed, with a warning. Toggle sidebar is ⌃⌘S on a Mac and Ctrl+Shift+\ elsewhere, since 1Password owns ⌘\ and Ctrl+\.
 - Every open note, panel and search is in the address, so back, forward and shared links work.
 
 ## Collections, boards and spreadsheets
