@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ChatItem } from './conversations.ts'
-import { current, layout, summarize } from './steps.ts'
+import { layout } from './steps.ts'
 
 let n = 0
 const tool = (name: string, status: 'running' | 'done' | 'failed' = 'done'): ChatItem => ({ kind: 'tool', id: `t${++n}`, call: `c${n}`, name, label: `${name} done`, doing: `${name} now`, status })
@@ -27,18 +27,6 @@ describe('steps', () => {
     expect(shape([user('u1'), tool('read_note'), edit, tool('read_note'), a])).toEqual(['u1', 'steps', a.id, 'e'])
     // It stays in its own turn
     expect(shape([user('u1'), edit, a, user('u2')])).toEqual(['u1', a.id, 'e', 'u2'])
-  })
-
-  it('says what was done in one line', () => {
-    const steps = [tool('read_note'), tool('search_notes'), tool('read_note'), tool('search_notes'), tool('read_note'), tool('mystery'), tool('backlinks', 'failed')]
-    expect(summarize(steps as never)).toBe('Read 3 notes, searched twice, looked up links, 1 other step, 1 did not work')
-    expect(summarize([tool('execute'), tool('execute'), tool('fetch')] as never)).toBe('Ran 2 commands, opened a page')
-  })
-
-  it('names the step under way in the present tense', () => {
-    expect(current([tool('read_note'), tool('search_notes', 'running')] as never)).toBe('search_notes now')
-    expect(current([tool('read_note'), thought()] as never)).toBe('Thinking')
-    expect(current([tool('read_note'), tool('read_note')] as never)).toBe(null)
   })
 })
 

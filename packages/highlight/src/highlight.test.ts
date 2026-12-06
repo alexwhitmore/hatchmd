@@ -43,46 +43,6 @@ describe('highlight', () => {
       ).toBe(code)
   })
 
-  it('colors TypeScript', () => {
-    const code = "import { open } from 'larkspur'\nconst q: Queue = open('app.db', { retries: 3 })\nq.work() // go\n"
-    expect(of(code, 'ts', 'keyword')).toEqual(['import', 'from', 'const'])
-    expect(of(code, 'ts', 'string')).toEqual(["'larkspur'", "'app.db'"])
-    expect(of(code, 'ts', 'type')).toEqual(['Queue'])
-    expect(of(code, 'ts', 'function')).toEqual(['open', 'work'])
-    expect(of(code, 'ts', 'property')).toEqual(['retries'])
-    expect(of(code, 'ts', 'number')).toEqual(['3'])
-    expect(of(code, 'ts', 'comment')).toEqual(['// go'])
-  })
-
-  it('does not color words inside other words', () => {
-    expect(of('const important = classify(x)', 'ts', 'keyword')).toEqual(['const'])
-  })
-
-  it('colors shell commands, flags and variables', () => {
-    const code = 'npm install larkspur --save\nexport PATH="$HOME/bin" # note'
-    expect(of(code, 'bash', 'function')).toEqual(['npm'])
-    expect(of(code, 'bash', 'type')).toEqual(['--save'])
-    expect(of(code, 'bash', 'keyword')).toEqual(['export'])
-    expect(of(code, 'bash', 'property')).toEqual(['PATH'])
-    expect(of(code, 'bash', 'comment')).toEqual(['# note'])
-  })
-
-  it('colors JSON keys apart from values', () => {
-    const code = '{ "name": "hatch", "private": true, "n": 2 }'
-    expect(of(code, 'json', 'property')).toEqual(['"name"', '"private"', '"n"'])
-    expect(of(code, 'json', 'string')).toEqual(['"hatch"'])
-    expect(of(code, 'json', 'number')).toEqual(['true', '2'])
-  })
-
-  it('colors YAML and HTML', () => {
-    expect(of('title: Hello\nitems:\n  - name: x # c\n', 'yaml', 'property')).toEqual(['title', 'items', 'name'])
-    const html = '<a href="/x" target=_blank>go</a>'
-    expect(of(html, 'html', 'keyword')).toEqual(['<a', '>', '</a', '>'])
-    expect(of(html, 'html', 'property')).toEqual(['href', 'target'])
-    expect(of('<input\n  type="text"\n  required>', 'html', 'property')).toEqual(['type', 'required'])
-    expect(of(html, 'html', 'string')).toEqual(['"/x"'])
-  })
-
   it('handles the cases a review found', () => {
     // A member named like a keyword
     expect(of('m = re.match(p, s)', 'python', 'keyword')).toEqual([])
@@ -135,20 +95,6 @@ describe('highlight', () => {
       }
     }
     expect(tokenize('x'.repeat(MAX_HIGHLIGHT + 1), 'ts')).toHaveLength(1)
-  })
-})
-
-describe('bicep', () => {
-  it('colors decorators, keywords, strings, types and comments', () => {
-    const code =
-      "@description('Location')\nparam location string = resourceGroup().location\nresource sa 'Microsoft.Storage/storageAccounts@2023-01-01' = {\n  name: 'st$" +
-      "{uniqueString(x)}'\n}\nvar multi = '''\nline\n''' // done\n"
-    expect(of(code, 'bicep', 'function')).toContain('@description')
-    expect(of(code, 'bicep', 'keyword')).toEqual(expect.arrayContaining(['param', 'resource', 'var']))
-    expect(of(code, 'bicep', 'type')).toContain('string')
-    expect(of(code, 'bicep', 'string')).toEqual(expect.arrayContaining(["'Microsoft.Storage/storageAccounts@2023-01-01'", "'''\nline\n'''"]))
-    expect(of(code, 'bicep', 'comment')).toEqual(['// done'])
-    expect(of(code, 'bicep', 'property')).toEqual(expect.arrayContaining(['name']))
   })
 })
 

@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { button, iconButton, menuItem, menuSeparator, segmented } from '@hatch/ui-dom'
-import { Button, IconButton, Segmented } from './components/ui.tsx'
+import { iconButton, menuItem, menuSeparator, segmented } from '@hatch/ui-dom'
+import { IconButton, Segmented } from './components/ui.tsx'
 import { Icon } from './components/Icon.tsx'
 
 /**
@@ -96,19 +96,6 @@ describe('controls built without React match the React components', () => {
   })
   afterAll(() => {
     g.document = before
-  })
-
-  it('button: every variant and size, with an icon, and busy', () => {
-    for (const variant of ['default', 'primary', 'accent', 'flat', 'ghost', 'danger', 'on-image'] as const) {
-      for (const size of ['sm', 'md', 'lg'] as const) {
-        expect(dom(button({ label: 'Save', variant, size }))).toBe(react(createElement(Button, { variant, size }, 'Save')))
-      }
-    }
-    expect(dom(button({ label: 'Publish', icon: 'cloud', variant: 'primary' }))).toBe(react(createElement(Button, { icon: 'cloud', variant: 'primary' }, 'Publish')))
-    expect(dom(button({ label: 'Save', loading: true }))).toBe(react(createElement(Button, { loading: true }, 'Save')))
-    expect(dom(button({ label: 'Done', size: 'sm', className: 'h-block-done', title: 'Close' }))).toBe(
-      react(createElement(Button, { size: 'sm', className: 'h-block-done', tooltip: 'Close' }, 'Done')),
-    )
   })
 
   it('icon button: the markup the app writes for .h-icon-btn', () => {

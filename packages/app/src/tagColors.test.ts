@@ -1,4 +1,4 @@
-import { autoTagColor, builtinThemes, contrast, hatchDark, hatchLight, TAG_COLORS, tagPalette } from '@hatch/theme'
+import { autoTagColor, builtinThemes, contrast, hatchLight, TAG_COLORS, tagPalette } from '@hatch/theme'
 import { MemoryFileSystem, Vault } from '@hatch/vault'
 import { describe, expect, it } from 'vitest'
 import { cssString, emptyTagFile, parseTagFile, serializeTagFile, tagAttrs, TagColors, tagColorCss, tagColorOf, tagKey, TAGS_FILE, withTagColor } from './tagColors.ts'
@@ -35,10 +35,6 @@ describe('tag palette', () => {
     const used = new Set(names.map((n) => autoTagColor(n)))
     expect(used.has('gray')).toBe(false)
     expect(used.size).toBe(TAG_COLORS.length - 1)
-  })
-
-  it('gives light and dark themes different shades', () => {
-    expect(tagPalette(hatchLight).red!.text).not.toBe(tagPalette(hatchDark).red!.text)
   })
 })
 
@@ -89,20 +85,6 @@ describe('tag color stylesheet', () => {
     expect(css).toContain('[data-tag="über"]{')
     expect(css).not.toContain(' i]')
     expect(tagKey('Über')).toBe('über')
-  })
-  it('defines the palette and one rule per tag', () => {
-    const css = tagColorCss({ work: 'red', book: 'teal' }, hatchLight)
-    const palette = tagPalette(hatchLight)
-    expect(css).toContain(`--h-tagc-red:${palette.red!.text};--h-tagc-red-bg:${palette.red!.bg}`)
-    expect(css).toContain('[data-tag="work"]{--h-tag:var(--h-tagc-red);--h-tag-bg:var(--h-tagc-red-bg)}')
-    expect(css).toContain('[data-tag="book"]{--h-tag:var(--h-tagc-teal);--h-tag-bg:var(--h-tagc-teal-bg)}')
-    expect(css.split('\n').filter(Boolean)).toHaveLength(1 + TAG_COLORS.length + 2)
-  })
-
-  it('has only the palette and the starting colors when no tag has a color', () => {
-    const lines = tagColorCss({}, hatchDark).trim().split('\n')
-    expect(lines).toHaveLength(1 + TAG_COLORS.length)
-    expect(lines).toContain('[data-tagc=green]{--h-tag:var(--h-tagc-green);--h-tag-bg:var(--h-tagc-green-bg)}')
   })
 
   it('puts picked colors after the starting ones, so they win', () => {

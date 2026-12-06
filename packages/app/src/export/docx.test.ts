@@ -41,13 +41,6 @@ describe('a note as a Word document', () => {
     expect((await build('# Hello\n', { title: 'My note' })).xml).not.toContain('My note')
   })
 
-  it('uses plain defaults: Calibri 11 and black headings', async () => {
-    const { styles } = await build('# A\n')
-    expect(styles).toContain('w:ascii="Calibri"')
-    expect(styles).toContain('<w:sz w:val="22"/>')
-    expect(styles).not.toMatch(/2E74B5|1F4D78/i)
-  })
-
   it('writes marks as run formatting', async () => {
     const { xml, rels } = await build('Plain **bold** *italic* ~~gone~~ `code` ==marked== [site](https://example.com/x) [[Other note|alias]] and [[Folder/Deep note]]\n')
     const p = para(xml, 'Plain')
@@ -91,16 +84,6 @@ describe('a note as a Word document', () => {
     expect(para(xml, 'open')).not.toContain('w:numPr')
   })
 
-  it('draws quotes with a line and callouts as a shaded box with a bold title', async () => {
-    const { xml } = await build('> Quoted\n\n> [!warning] Mind the gap\n> Body text\n\n> [!note]\n> Untitled\n')
-    expect(para(xml, 'Quoted')).toMatch(/<w:pBdr><w:left /)
-    const box = /<w:tbl>[\s\S]*?<\/w:tbl>/.exec(xml)![0]
-    expect(box).toContain('w:fill="F2F2F2"')
-    expect(run(para(box, 'Mind the gap'), 'Mind the gap')).toContain('<w:b/>')
-    expect(run(para(box, 'Body text'), 'Body text')).not.toContain('<w:b/>')
-    expect(textOf(xml)).toContain('Note')
-  })
-
   it('writes code in monospace on shading, one line per line', async () => {
     const { xml } = await build('```js\nconst a = 1\nconst b = 2\n```\n')
     const p = para(xml, 'const a = 1')
@@ -121,10 +104,6 @@ describe('a note as a Word document', () => {
     expect(rows[1]!.match(/<w:tc>/g)).toHaveLength(2)
     expect(tbl).toMatch(/<w:tblBorders>[\s\S]*<w:insideH w:val="single"/)
     expect(para(rows[1]!, '3')).toContain('<w:jc w:val="right"/>')
-  })
-
-  it('writes a rule as a bottom border', async () => {
-    expect((await build('A\n\n---\n\nB\n')).xml).toMatch(/<w:pBdr><w:bottom w:val="single"/)
   })
 
   it('embeds vault images scaled to the page, and skips missing ones', async () => {

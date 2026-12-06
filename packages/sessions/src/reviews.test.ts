@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { asCheck, readReview, reviewPatterns } from './reviews.ts'
+import { readReview, reviewPatterns } from './reviews.ts'
 
 const review = (date: string, findings: object[], status = 'done', branch = `feat-${date}`) => JSON.stringify({ meta: { status, reviewer: 'codex', branch, date }, findings, searched: 'x' })
 const f = (finding: string, severity = 'medium') => ({ severity, file: 'a.tsx', line: 3, finding, why: 'Keyboard users lose their place.' })
@@ -42,9 +42,5 @@ describe('peer review findings', () => {
       readReview(review(d, [f('The dialog close button has no visible focus ring')], 'done', 'one'), `codex/${i}.json`, '/r/.git', 0),
     )
     expect(reviewPatterns(all, 0)).toEqual([])
-  })
-
-  it('words a finding as a check', () => {
-    expect(asCheck('The close button has no focus ring.')).toBe('Check before finishing: the close button has no focus ring.')
   })
 })

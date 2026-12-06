@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BLOCKS, BLOCKS_CSS, claims, componentGuide, webEmbed, webEmbedHtml, complete, completeBlockName, parseBlock, renderBlock, type RenderContext } from './index.ts'
+import { BLOCKS, claims, componentGuide, webEmbed, webEmbedHtml, complete, completeBlockName, parseBlock, renderBlock, type RenderContext } from './index.ts'
 
 const ctx: RenderContext = {
   link: (t) => (t === 'Gone' ? null : `/${t.toLowerCase()}`),
@@ -173,27 +173,6 @@ describe('embed origins', () => {
     expect(form).toContain('data-hb-preview-send')
   })
 
-  it('forms take an align key, and tick boxes are the shared checkbox', () => {
-    const src = (align: string) => `folder: Ideas\nfields:\n  - Name\n  - Keep me posted (checkbox)\n${align}`
-    expect(renderBlock('form', src(''), ctx)).toContain('<div class="hb-form">')
-    expect(renderBlock('form', src('align: left'), ctx)).toContain('<div class="hb-form">')
-    for (const a of ['center', 'right', 'full']) expect(renderBlock('form', src(`align: ${a}`), ctx)).toContain(`<div class="hb-form hb-align-${a}">`)
-    // Anything else is a problem, shown in place of the form like any other wrong value
-    expect(renderBlock('form', src('align: middle'), ctx)).toContain('hb-error')
-    expect(renderBlock('form', src('align: middle'), ctx)).not.toContain('hb-align-')
-    expect(parseBlock('form', src('align: middle')).diagnostics.map((d) => d.line)).toEqual([4])
-    expect(parseBlock('form', src('align: full')).diagnostics).toEqual([])
-    expect(labels('form', 'align: |')).toEqual(['left', 'center', 'right', 'full'])
-    expect(componentGuide(['form'])).toContain('align (one of: left, center, right, full)')
-    expect(renderBlock('form', src(''), ctx)).toContain('<input type="checkbox" class="h-checkbox">')
-    for (const a of ['center', 'right', 'full']) expect(BLOCKS_CSS).toContain(`.hb-form.hb-align-${a}`)
-  })
-
-  it('progress bars take a title', () => {
-    expect(renderBlock('progress', 'title: Chapters\nvalue: 3\n', ctx)).toContain('Chapters')
-    expect(parseBlock('progress', 'title: Chapters\nvalue: 3\n').diagnostics).toEqual([])
-  })
-
   it('the agent guide and the docs cover every component and key', async () => {
     const { readFileSync } = await import('node:fs')
     const docs = readFileSync(new URL('../../../docs/components.md', import.meta.url), 'utf8')
@@ -325,14 +304,6 @@ describe('block styles', () => {
 })
 
 describe('docs blocks', () => {
-  it('draws steps in order, with Markdown under each title', () => {
-    const html = renderBlock('steps', 'step: Install\nRun the installer.\n\nstep: Open it\nPress **Start**.', ctx)
-    expect(html).toContain('<ol class="hb-steps">')
-    expect(html.match(/class="hb-step"/g)).toHaveLength(2)
-    expect(html).toContain('<span class="hb-step-n" aria-hidden="true">2</span>')
-    expect(html).toContain('<p class="hb-step-title">Open it</p><p>Press **Start**.</p>')
-  })
-
   it('reads settings above the first tab or step: sync, open and start', () => {
     const two = 'tab: Mac\nbrew\ntab: Linux\napt'
     // By default, blocks with the same tab names switch together
@@ -358,17 +329,6 @@ describe('docs blocks', () => {
     const html = renderBlock('steps', 'step: Option A: `tsconfig.json` <paths>', { ...ctx, heading: (text: string) => (seen.push(text), { id: 'a', level: 3 }) })
     expect(html).toContain('<h3 class="hb-step-title" id="a">Option A: <code>tsconfig.json</code> &lt;paths&gt;</h3>')
     expect(seen).toEqual(['Option A: tsconfig.json <paths>'])
-  })
-
-  it('shows **bold** and `code` in a file tree’s comment', () => {
-    expect(renderBlock('files', '- a.mjs # an **important** `x` <b>', ctx)).toContain('<span class="hb-files-note">an <strong>important</strong> <code>x</code> &lt;b&gt;</span>')
-  })
-
-  it('draws columns side by side, each with its share of the width', () => {
-    const html = renderBlock('columns', 'column: 2\n![[cabin.png]]\n\ncolumn:\nThe porch faces **south**.', ctx)
-    expect(html).toContain('<div class="hb-columns" style="--hb-columns:minmax(0, 2fr) minmax(0, 1fr)">')
-    expect(html.match(/class="hb-column"/g)).toHaveLength(2)
-    expect(parseBlock('columns', 'column:\na\ncolumn:\nb').diagnostics).toEqual([])
   })
 
   it("warns about a column word that isn't a width, and about a fifth column", () => {

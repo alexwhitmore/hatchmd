@@ -113,6 +113,6 @@ Proving a fix and keeping a test are different things. Every fix needs proof in 
 1. It catches a mistake that types, lint and the tests we already have would miss.
 2. People would hit it and we'd drop everything to fix it, or it guards something that's costly to get wrong: the user's files (round-trip, never rewriting what they didn't change), sync, sharing and roles, sign-in, server input, stored formats and migrations, or a perf budget.
 
-Leave out tests of wording, spacing, order and other looks, of what types already guarantee, and of rare edge cases with harmless outcomes. Proof for those is a screenshot.
+Leave out tests of wording, spacing, order and other looks, of what types already guarantee, and of rare edge cases with harmless outcomes. Proof for those is a screenshot. That includes tests that check class names, CSS text, colors or exact labels, snapshots, "was it called" checks, tests of a constant or a one-line helper, and a second test of a path another test already covers. If you can't name the bug a test would catch, delete it rather than rewrite it.
 
 Browser suites are the slow part of `scripts/check.sh`. Add to an existing suite before starting a new `e2e-*.py`, and test logic with a unit test beside the code, not through the browser. When a shared helper fixes several places, test one of them.

@@ -405,7 +405,7 @@ function Passkeys() {
 // -- Signed-in devices --------------------------------------------------------------------------
 
 /** "Chrome on Mac" from a user agent. Rough on purpose: it's a label, not a fingerprint. */
-export function describeDevice(agent: string): string {
+function describeDevice(agent: string): string {
   const app = /Electron\//.test(agent)
     ? 'Hatch for desktop'
     : /Edg\//.test(agent)

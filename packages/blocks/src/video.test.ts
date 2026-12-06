@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { buildVideoJs, file, source } from '../../../scripts/build-video-js.mjs'
 import { videoHtml } from './videoMarkup.ts'
-import { formatTime, parseChapters, parseTime, VIDEO_FILE, videoType } from './videoText.ts'
+import { formatTime, parseChapters, parseTime } from './videoText.ts'
 
 describe('video player', () => {
   it('reads times', () => {
@@ -27,14 +27,6 @@ describe('video player', () => {
     expect(parseChapters('0:00 Intro\n0:00 Again')).toEqual([])
     expect(parseChapters('0:00 Intro')).toEqual([])
     expect(parseChapters('0:00 Intro\nSome words')).toEqual([])
-  })
-
-  it('knows video files', () => {
-    expect(VIDEO_FILE.test('clip.MP4')).toBe(true)
-    expect(VIDEO_FILE.test('clip.mov')).toBe(true)
-    expect(VIDEO_FILE.test('clip.png')).toBe(false)
-    expect(videoType('a/clip.mov')).toBe('video/quicktime')
-    expect(videoType('clip.webm')).toBe('video/webm')
   })
 
   it('plays without its script, and escapes what it is given', () => {

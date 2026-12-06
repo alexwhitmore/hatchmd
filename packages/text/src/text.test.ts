@@ -122,14 +122,6 @@ describe('markdownToHtml', () => {
     expect(html).toContain('alt="center" loading')
   })
 
-  it('marks lines, diff rows and Shiki notation, and numbers lines on request', () => {
-    const { html } = markdownToHtml('```ts app.ts {1}\nconst a = 1\nconst b = 2 // [!code ++]\n```\n\n```diff\n+ x\n- y\n```\n\n```js lines\nz\n```')
-    expect(html).toContain('<span class="line hl"><span class="tok-keyword">const</span> a = <span class="tok-number">1</span>\n</span><span class="line add">')
-    expect(html).not.toContain('[!code')
-    expect(html).toContain('<span class="line add"><span class="tok-string">+ x</span>\n</span><span class="line del">')
-    expect(html).toContain('<pre data-lang="js" class="numbered"><code class="language-js"><span class="line">z\n</span></code></pre>')
-  })
-
   it('a notation comment alone on its line marks the next line, and :N marks N lines', () => {
     const { html } = markdownToHtml('```json\n{\n  // [!code ++]\n  "type": "module"\n}\n```\n\n```js\na // [!code --:2]\nb\nc\n```')
     expect(html).toContain('<span class="line">{\n</span><span class="line add">')
