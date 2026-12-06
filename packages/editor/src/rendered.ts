@@ -47,7 +47,15 @@ export function whenDrawn(): Promise<boolean> {
   })
 }
 
-const dark = () => document.documentElement.dataset.appearance === 'dark'
+/** Whether `el` shows dark: the app's appearance, or the package's `.dark`, `data-theme="dark"` or `data-theme="system"` on an ancestor */
+const dark = (el: HTMLElement) => {
+  if (document.documentElement.dataset.appearance === 'dark') return true
+  const themed = el.closest('.dark, [data-theme]')
+  if (!themed) return false
+  const mode = themed.getAttribute('data-theme')
+  if (mode === 'system') return matchMedia('(prefers-color-scheme: dark)').matches
+  return mode === 'dark' || (mode === null && themed.classList.contains('dark'))
+}
 let mermaidTheme: string | null = null
 let mermaidSeq = 0
 /** Diagram ids differ from one load to the next: the last frame shown over a reload (in the app) holds the last load's diagrams, ids and all, and a diagram must never pick up another's styles */
@@ -157,7 +165,7 @@ function holdSpace(el: HTMLElement, kind: 'math' | 'mermaid', src: string) {
 
 async function drawMermaid(el: HTMLElement, src: string) {
   const m = await mermaid()
-  const theme = dark() ? 'dark' : 'neutral'
+  const theme = dark(el) ? 'dark' : 'neutral'
   if (mermaidTheme !== theme) {
     // strict: no scripts, no clicks, labels escaped
     m.initialize({ startOnLoad: false, securityLevel: 'strict', theme, fontFamily: 'var(--h-font-ui)' })

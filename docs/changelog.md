@@ -60,6 +60,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Fixed
 
+- `@hatchmd/editor`: diagrams are drawn dark under `.dark`, `data-theme="dark"` or `data-theme="system"` in dark mode, not only inside the Hatch app.
 - `@hatchmd/markdown`: a link, bold or italic that wraps onto the next line is written back as one, not split in two at the line break.
 
 - Server: every rate limit (forms, votes, follows, newsletters, invites, domain checks, exports, live tickets) counts in the database in production, so a restart doesn't start them over. Each account's first 4 MB of live editing memory comes from its own reserve, so a few accounts at their limit no longer pause live editing for everyone.
