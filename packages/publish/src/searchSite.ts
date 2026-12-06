@@ -46,7 +46,7 @@ if (btn) {
   const ic = (p: string) => `<svg class="i" viewBox="0 0 16 16" aria-hidden="true">${p}</svg>`
   const PAGE = ic('<path d="M9 2.5H4.75a.75.75 0 0 0-.75.75v9.5c0 .41.34.75.75.75h6.5a.75.75 0 0 0 .75-.75V5.5z"/><path d="M9 2.5v3h3"/>')
   const HASH = ic('<path d="M6 2.5 4.5 13.5M11.5 2.5 10 13.5M2.5 6h11M2 10.5h11"/>')
-  d.innerHTML = `<div class="search-box"><label class="search-input">${ic('<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>')}<input type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Search" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="sr" aria-autocomplete="list"></label><p class="search-group" id="sr-h"></p><ul id="sr" role="listbox" aria-labelledby="sr-h"></ul></div><div class="search-foot" aria-hidden="true"><span><kbd>↵</kbd>Go to page</span><span><kbd>↑</kbd><kbd>↓</kbd>Move</span><span><kbd>esc</kbd>Close</span></div>`
+  d.innerHTML = `<div class="search-box"><label class="search-input">${ic('<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>')}<input type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Search" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="sr" aria-autocomplete="list"><button type="button" class="search-close" aria-label="Close search">Cancel</button></label><p class="search-group" id="sr-h"></p><ul id="sr" role="listbox" aria-labelledby="sr-h"></ul></div><div class="search-foot" aria-hidden="true"><span><kbd>↵</kbd>Go to page</span><span><kbd>↑</kbd><kbd>↓</kbd>Move</span><span><kbd>esc</kbd>Close</span></div>`
   document.body.append(d)
   const input = d.querySelector('input')!
   const list = d.querySelector('ul')!
@@ -115,7 +115,7 @@ if (btn) {
     if (d.open) d.close()
   })
   list.addEventListener('click', (e) => {
-    if ((e.target as Element).closest?.('a')) d.close()
+    if ((e.target as Element).closest?.('a, .search-close')) d.close()
   })
   addEventListener('keydown', (e) => {
     const el = document.activeElement as HTMLElement | null
