@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { build, type Plugin } from 'esbuild'
+import { build, type Plugin, transform } from 'esbuild'
 import { CONTROLS_CSS, FOUNDATION, FOUNDATION_DARK, hatchDark, hatchLight, themeToCss } from '../packages/theme/src/index.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -110,8 +110,11 @@ function splitSelectors(list: string): string[] {
   return out.filter(Boolean)
 }
 
-function ownRules(css: string): string {
-  const own = (sel: string) => /\.h-|hatch-editor/.test(sel)
+function ownRules(css: string, drawn: (cls: string) => boolean = () => true): string {
+  // A rule for one of Hatch's classes, and only when the editor's code can draw every Hatch class it names
+  // Classes inside :is(...) or :where(...) are alternatives, so those stay
+  const outside = (sel: string) => sel.replace(/\((?:[^()]|\([^()]*\))*\)/g, '')
+  const own = (sel: string) => /\.h-|hatch-editor/.test(sel) && [...outside(sel).matchAll(/\.(h-[\w-]+)/g)].every((m) => drawn(m[1]!))
   let out = ''
   let i = 0
   const text = css.replace(/\/\*[\s\S]*?\*\//g, '')
@@ -130,7 +133,7 @@ function ownRules(css: string): string {
     const body = text.slice(open + 1, j - 1)
     if (head.startsWith('@keyframes') || head.startsWith('@font-face')) out += `${head} {${body}}\n`
     else if (head.startsWith('@')) {
-      const inner = ownRules(body)
+      const inner = ownRules(body, drawn)
       if (inner.trim()) out += `${head} {\n${inner}}\n`
     } else {
       const kept = splitSelectors(head).filter(own)
@@ -159,9 +162,33 @@ html body :where(${ownControls} input, ${ownControls} textarea) { font: inherit;
 .h-editor ol { list-style-type: decimal; }
 .h-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 `
+// The app's stylesheets have rules for its whole interface (graph, settings, pickers). A dry build lists
+// every source file the package reaches, and only rules whose Hatch classes appear in them are kept
+const entryPoints = { index: join(pkgDir, 'src/index.ts'), element: join(pkgDir, 'src/element.ts'), react: join(pkgDir, 'src/react.ts') }
+const dry = await build({
+  entryPoints,
+  outdir: dist,
+  bundle: true,
+  splitting: true,
+  format: 'esm',
+  write: false,
+  metafile: true,
+  external: [...external, 'react'],
+  define: { __HATCH_EDITOR_CSS__: '""' },
+  plugins: [sharedKatexCss, inlineCss],
+  logLevel: 'silent',
+})
+const sources = Object.keys(dry.metafile.inputs)
+  .filter((f) => /\.[cm]?[jt]sx?$/.test(f) && !f.includes('node_modules'))
+  .map((f) => readFileSync(resolve(f), 'utf8'))
+  .join('\n')
+// Class names put together in code, like `h-pin-${side}` or 'h-wikilink' + kind
+const builtFrom = [...sources.matchAll(/(h-[\w-]*?)(?:\$\{|['"`]\s*\+)/g)].map((m) => m[1]!).filter((p) => p.length > 3)
+const drawn = (cls: string) => sources.includes(cls) || builtFrom.some((p) => cls.startsWith(p))
 const appStyles = (f: string) => readFileSync(join(root, 'packages/app/src/styles', f), 'utf8')
 const uiCss = `/* The controls the editor draws. The same rules as the Hatch app, only the ones for its own elements. */\n${controlsReset}\n${ownRules(
   [CONTROLS_CSS, appStyles('01-buttons.css'), appStyles('08-menus.css'), appStyles('28-live.css'), readFileSync(join(root, 'packages/plugins/src/plugins.css'), 'utf8')].join('\n'),
+  drawn,
 )}`
 const editorCss = readFileSync(join(pkgDir, 'src/editor.css'), 'utf8')
 writeFileSync(join(dist, 'theme.css'), themeCss)
@@ -169,11 +196,12 @@ writeFileSync(join(dist, 'ui.css'), uiCss)
 writeFileSync(join(dist, 'editor.css'), editorCss)
 // Not in cascade layers: a host page's layered reset (Tailwind's base) would beat any layer of ours.
 // Every rule is scoped to Hatch's classes, and the styles go first in <head>, so the page's own rules for those classes still win
-const styleCss = `/* Everything @hatch/editor needs: tokens, controls and the note */\n${themeCss}\n${uiCss}\n${editorCss}`
-writeFileSync(join(dist, 'style.css'), styleCss)
+// Minified: it rides in the JS (below) and most pages link it as is
+const styleCss = (await transform(`${themeCss}\n${uiCss}\n${editorCss}`, { loader: 'css', minify: true, target: ['chrome111', 'firefox113', 'safari16.4'] })).code
+writeFileSync(join(dist, 'style.css'), `/* Everything @hatch/editor needs: tokens, controls and the note */\n${styleCss}`)
 
 const result = await build({
-  entryPoints: { index: join(pkgDir, 'src/index.ts'), element: join(pkgDir, 'src/element.ts'), react: join(pkgDir, 'src/react.ts') },
+  entryPoints,
   outdir: dist,
   bundle: true,
   splitting: true,
