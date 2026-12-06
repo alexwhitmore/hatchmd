@@ -337,6 +337,51 @@ style: |
 - Problems show in Settings with the bad line marked and a Fix with the chat button. A block using a broken component says what's wrong instead of drawing.
 - The chat and the MCP server won't save a component with problems, including design ones like a picture without alt text or bold text above 500.
 
+### Live data
+
+A component can show current numbers from any public JSON address: a repo's stars, a package's downloads, a status page. This card reads GitHub every hour:
+
+````preview
+```github-stars
+repo: vitejs/vite
+```
+````
+
+Add `data` to the component's file. It says where to read, how often, and which values to take from the answer:
+
+```yaml
+keys:
+  repo:
+    type: text
+    required: true
+data:
+  url: https://api.github.com/repos/{{repo}}
+  every: 1h
+  keys:
+    stars:
+      type: number
+      from: stargazers_count
+template: |
+  <p>{{#if @data}}{{stars.short}} stars{{else}}Stars show once loaded{{/if}}</p>
+```
+
+- `url`: `https://` and the host written out. `{{key}}` holes after the host take the block's own values.
+- `every`: `5m`, `15m`, `30m`, `1h` (the default), `6h`, `12h` or `1d`.
+- `keys`: each value's `type` (`text`, `number`, `boolean`, `date`, `link`, `list` or `items`) and `from`, its place in the answer, like `owner.login` or `items.0.name`.
+- The template reads them like any key. `{{#if @data}}` is true once they've arrived.
+- Numbers read short or grouped: `{{stars.short}}` is 74.2k, `{{stars.grouped}}` is 74,213.
+
+> [!note]- When values are read
+> - In a note, when it opens, from your device. They're kept until they're due again.
+> - On a published site, when it's built, so pages show them with no script and nothing moves.
+> - On Cloudflare Pages, again as pages go out, once they're older than `every`. The `_worker.js` that `hatch-site build` writes does it. Readers never wait on a slow source, and one that fails keeps the last values.
+> - Sites hosted by Hatch show the values from when they were published, for now.
+
+> [!note]- Sources that need a key
+> Keys never go in the vault. Put the key in an environment variable whose name starts with `HATCH_DATA_`, and name that variable in `token`, like `token: HATCH_DATA_GITHUB`. `hatch-site build` reads it from your shell, and on Cloudflare Pages set it as a secret of the project. It's sent only to the component's own host. The app never sends one, and components from plugins can't ask for one.
+>
+> GitHub's API answers 60 reads an hour without a key, and on Cloudflare that allowance is shared with other sites, so give a site that matters a `HATCH_DATA_GITHUB` token (a fine-grained one with no permissions is enough). Without one, a refused read keeps the last values.
+
 ### What a component can't do
 
 Nothing in a component runs, so one from someone else's vault is as safe as a note.
@@ -346,6 +391,7 @@ Nothing in a component runs, so one from someone else's vault is as safe as a no
 - CSS is scoped to the component, can't load anything (`url()`, `@import`) and can't use colors outside the theme.
 - A component is clipped to its own box, so it can never cover the app or the page around it.
 - The one behavior is scrolling: a button with `data-hb-scroll="prev"` or `"next"` scrolls the element with `data-hb-track`, like a carousel's arrows.
+- Live data comes only from public `https://` hosts named in the file, never from addresses on your network. Values are checked against their type before they show.
 
 The chat and the MCP server get the full rules, built from the checker's own lists so they can't drift.
 

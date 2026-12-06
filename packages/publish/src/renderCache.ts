@@ -29,9 +29,11 @@ export interface BuildCache {
   docs: Map<string, { doc: Doc; gen: number }>
   /** By parsed text, then by note and key: notes with the same text can link differently */
   drawn: WeakMap<Doc, Map<string, Drawn>>
+  /** Live components' values by address, kept until they're due again (siteData.ts) */
+  data?: import('./siteData.ts').DataCache
 }
 
-export const createBuildCache = (): BuildCache => ({ gen: 0, docs: new Map(), drawn: new WeakMap() })
+export const createBuildCache = (): BuildCache => ({ gen: 0, docs: new Map(), drawn: new WeakMap(), data: new Map() })
 
 /** Starts a build: returns a parser that reuses unchanged notes, and a function to call when the build ends */
 export function startCache(cache: BuildCache | undefined): { parse(source: string): Doc; done(): void } {

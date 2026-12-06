@@ -52,7 +52,33 @@ interface CustomPart
   template: ({ t: "textstringelstringtextstringeach"; key: string; kids: ({ t: "textstringif"; key: string; yes: ({ t: "textstringtextstringif"; key: string; yes: ({ t: "textstringtextstringeach"; key: string; kids: ({ t: "textstringelstringtextstringif"; key: string; yes: ({ t: "textstringtextstringif"; key: string; yes: ({ t: "textstringtextstringif"; key: string; yes: ({ t: "textstringelstringtextstringif"; key: string; yes: ({ t: "textstringtextstringeach"; key: string; kids: ({ t: "textstringif"; key: string; yes: ({ t: "textstringtextstringtextstringelstringtextstringif"; key: string; yes: ({ t: "textstringtextstringeach"; key: string; kids: ({ t: "textstringif"; key: string; yes: ({ t: "textstringtext"; parts: ({ lit: string; } | { expr: string; })[]; } | any | any | any)[]; })[]; } | any)[]; })[]
   css: string
   part?: "toc" | "posts" | "pager" | "landing" | undefined
+  data?: blocks/liveData:DataSpec | undefined
+  source?: { text: string; plugin: boolean; } | undefined
 const customVersion: number
+const DATA_EVERY: Readonly<Record<string, number>>
+const DATA_LIMITS: { bytes: number; timeout: number; url: number; text: number; }
+const DATA_TYPES: readonly blocks/defs:KeyType[]
+const dataKey: (url: string, spec: blocks/liveData:DataSpec) => string
+interface DataKey
+  from: string
+  itemKeys?: blocks/liveData:DataKey[] | undefined
+  name: string
+  type: blocks/defs:KeyType
+  doc: string
+  required?: boolean | undefined
+  values?: string[] | undefined
+  listValues?: { label: string; doc: string; }[] | undefined
+  default?: string | undefined
+interface DataSpec
+  url: string
+  host: string
+  every: number
+  keys: blocks/liveData:DataKey[]
+  token?: string | undefined
+function dataUrl: (spec: blocks/liveData:DataSpec, values: yaml/index:YamlMap, keys: blocks/defs:KeySpec[]) => string | null
+interface DataValues
+  values: yaml/index:YamlMap
+  at: number
 const DATE_PARTS: readonly string[]
 function dayNumber: (v: string) => number | null
 interface Diagnostic
@@ -65,6 +91,8 @@ interface DrawContext
   id: string
   now?: Date | undefined
   pageAnchors?: boolean | undefined
+  data?: ((url: string, spec: blocks/liveData:DataSpec) => blocks/liveData:DataValues | null | undefined) | undefined
+  live?: boolean | undefined
 function drawCustom: (def: blocks/defs:BlockDef, data: yaml/index:YamlMap, ctx: blocks/custom:DrawContext) => string
 const EMBED_ORIGINS: string[]
 function errorLine: (source: string, message: string) => number | null
@@ -93,8 +121,24 @@ interface KeySpec
   default?: string | undefined
 type KeyType = blocks/defs:KeyType
 function linkUrl: (raw: string, ctx: Pick<blocks/render:RenderContext, "link">) => string | null
+const LIVE_BLOCK: RegExp
+const LIVE_CLOSE: "<!--/hb-live-->"
+interface LiveMark
+  c: string
+  v: yaml/index:YamlMap
+  id: string
+  l: Record<string, string>
+  t: number
+const liveOpen: (m: blocks/liveData:LiveMark) => string
+function loadData: (url: string, spec: blocks/liveData:DataSpec, o?: blocks/liveData:LoadOptions) => Promise<yaml/index:YamlMap | null>
+interface LoadOptions
+  fetch?: { (input: RequestInfo | URL, init?: RequestInit): Promise<Response>; (input: string | URL | Request, init?: RequestInit): Promise<Response>; } | undefined
+  token?: string | null | undefined
+  timeout?: number | undefined
+  headers?: Record<string, string> | undefined
 const MAX_COLUMNS: 4
 const MAX_COMPONENTS: 50
+const NUMBER_PARTS: readonly string[]
 function onCustomBlocks: (fn: () => void) => () => void
 interface PageNode
   title: string
@@ -111,9 +155,11 @@ interface Parsed
 function parseTime: (t: string) => number | null
 function parseWith: (def: blocks/defs:BlockDef, src: string) => blocks/check:Parsed
 function partProblem: (raw: unknown, keys: readonly blocks/defs:KeySpec[]) => string | null
+function pickData: (spec: blocks/liveData:DataSpec, json: unknown) => yaml/index:YamlMap
 function pictureSlot: (def: blocks/defs:BlockDef | undefined) => { list: string; key: string; } | { key: string; } | null
 function pluginComponents: (components: readonly { name: string; source: string; }[] | undefined, files: readonly { path: string; }[]) => { path: string; text: string; }[]
 const POSTS_SLOT: RegExp
+function publicHost: (host: string) => boolean
 function readComponent: (path: string, source: string, o?: blocks/custom:ReadOptions) => { def: blocks/defs:BlockDef | null; error: string | null; }
 interface ReadComponent
   file: string
@@ -121,8 +167,11 @@ interface ReadComponent
   error: string | null
   frame?: blocks/codeFrame:FrameLine[] | undefined
 function readComponents: (files: { path: string; text: string | null; }[], o?: blocks/custom:ReadOptions) => blocks/custom:ReadComponent[]
+function readData: (raw: yaml/index:YamlValue | undefined, keys: blocks/defs:KeySpec[], plugin?: boolean) => blocks/liveData:DataSpec
+function readLiveMark: (s: string) => blocks/liveData:LiveMark | null
 interface ReadOptions
   reserved?: ((name: string) => boolean) | undefined
+  plugin?: boolean | undefined
 function renderBlock: (name: string, src: string, ctx: blocks/render:RenderContext) => string
 interface RenderContext
   link: (target: string) => string | null
@@ -135,6 +184,8 @@ interface RenderContext
   frame?: ((src: string) => string | null) | undefined
   now?: Date | undefined
   pages?: ((folder: string, depth: number) => blocks/pageTree:PageNode[] | string) | undefined
+  data?: ((url: string, spec: blocks/liveData:DataSpec) => blocks/liveData:DataValues | null | undefined) | undefined
+  live?: boolean | undefined
   collection?: ((target: string, o: { view: string | null; x: string | null; y: string | null; aggregate: string | null; }) => { labels: string[]; series: { title: string; data: number[]; }[]; } | string) | undefined
 function safeComponentUrl: (u: string, kind: "href" | "src") => boolean
 const sameTab: (title: string, name: string) => boolean

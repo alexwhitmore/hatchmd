@@ -75,7 +75,8 @@
     "packages/publish": {
       "entry": [
         "src/searchSite.ts",
-        "src/tocSite.ts"
+        "src/tocSite.ts",
+        "src/liveWorker.ts"
       ]
     },
     "packages/vault": {

@@ -1,6 +1,8 @@
 import { resolveLang } from '@hatch/highlight'
 import { parseYaml, YamlError, type YamlMap, type YamlValue } from '@hatch/yaml'
 import { dayNumber, parseWith } from './check.ts'
+import { DATE_PARTS, datePart, itemsPart, NUMBER_PARTS, numberPart } from './customParts.ts'
+import { type DataSpec, type DataValues, dataUrl, LIVE_CLOSE, liveOpen, readData } from './liveData.ts'
 import { BLOCKS, type BlockDef, type KeySpec, type KeyType } from './defs.ts'
 import { partProblem, type SitePart } from './siteParts.ts'
 import { LIMITS, scopeCss, TemplateError } from './customCss.ts'
@@ -29,6 +31,7 @@ import { codeFrame, codeFrameText, errorLine, type FrameLine } from './codeFrame
  */
 
 export { scopeCss, THEME_TOKENS } from './customCss.ts'
+export { DATE_PARTS, ITEMS_PARTS, NUMBER_PARTS } from './customParts.ts'
 export { addPictures, pictureSlot, setFlag } from './customEdit.ts'
 
 /** Where components live in a vault */
@@ -58,6 +61,10 @@ export interface CustomPart {
   css: string
   /** The part of a published site it can stand in for (`part: toc`), from SITE_PARTS */
   part?: SitePart
+  /** Where its live values come from (liveData.ts) */
+  data?: DataSpec
+  /** For live components: the file as written and whether a plugin brought it, so a site's worker can read it again */
+  source?: { text: string; plugin: boolean }
 }
 
 /** Tags a template may use */
@@ -70,63 +77,6 @@ export const TEMPLATE_ARIA: ReadonlySet<string> = new Set(['aria-label', 'aria-h
 /** Attributes that name other elements: their ids get the block's prefix, so two blocks never clash */
 const IDREFS = new Set(['id', 'aria-controls', 'aria-labelledby', 'aria-describedby'])
 const VARS = new Set(['@index', '@number', '@count', '@first', '@last', 'this'])
-
-/**
- * What Hatch works out from a date key, as {{when.daysLeft}} and so on. Worked
- * out when the block is drawn (opening the note, or publishing a site), from
- * the viewer's own today.
- */
-export const DATE_PARTS: readonly string[] = ['date', 'weekday', 'daysLeft', 'daysAgo', 'days', 'relative', 'past', 'today', 'future']
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-function datePart(value: string, part: string, now: Date): YamlValue | undefined {
-  const day = dayNumber(value)
-  if (day === null) return undefined
-  const diff = day - Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000)
-  const d = new Date(day * 86_400_000)
-  const n = Math.abs(diff)
-  switch (part) {
-    case 'date':
-      return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`
-    case 'weekday':
-      return WEEKDAYS[d.getUTCDay()]
-    case 'daysLeft':
-      return Math.max(0, diff)
-    case 'daysAgo':
-      return Math.max(0, -diff)
-    case 'days':
-      return n === 1 ? 'day' : 'days'
-    case 'relative':
-      return diff === 0 ? 'today' : diff === 1 ? 'tomorrow' : diff === -1 ? 'yesterday' : diff > 0 ? `in ${n} days` : `${n} days ago`
-    case 'past':
-      return diff < 0
-    case 'today':
-      return diff === 0
-    case 'future':
-      return diff > 0
-  }
-  return undefined
-}
-
-/**
- * What Hatch counts in an items key, as {{tasks.count}}. For each boolean item
- * key (done), also {{tasks.doneCount}} and {{tasks.donePercent}}: how many
- * items have it ticked, and that as a whole percent of all of them.
- */
-export const ITEMS_PARTS: readonly string[] = ['count', '<flag>Count', '<flag>Percent']
-function itemsPart(list: YamlValue[], part: string, spec: KeySpec | undefined): YamlValue | undefined {
-  if (part === 'count') return list.length
-  const m = /^(\w+)(Count|Percent)$/.exec(part)
-  const flag = m && spec?.itemKeys?.find((k) => k.name === m[1] && k.type === 'boolean')
-  if (!m || !flag) return undefined
-  const on = list.filter((it) => {
-    const v = isMap(it) ? it[flag.name] : undefined
-    return v === undefined || v === null || v === '' ? flag.default === 'true' : v === true
-  }).length
-  return m[2] === 'Count' ? on : list.length ? Math.round((on / list.length) * 100) : 0
-}
-
-
 
 const decode = (s: string) =>
   s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (_, e: string) => {
@@ -161,7 +111,7 @@ function holes(text: string, line: () => number): Part[] {
  * Read a template into a tree, checking every tag, attribute and hole.
  * `scope` is what each {{name}} may refer to: the component's keys, then each item's keys inside {{#each}}.
  */
-function compile(src: string, keys: KeySpec[]): TNode[] {
+function compile(src: string, keys: KeySpec[], live = false): TNode[] {
   if (src.length > LIMITS.template) throw new TemplateError(`The template is too long (over ${LIMITS.template / 1000}k characters)`)
   let i = 0
   const line = () => src.slice(0, i).split('\n').length
@@ -172,6 +122,10 @@ function compile(src: string, keys: KeySpec[]): TNode[] {
   const scopes = () => stack.map((f) => f.scope)
   const inEach = () => stack.some((f) => f.kind === 'each')
   const known = (name: string) => {
+    if (name === '@data') {
+      if (!live) throw new TemplateError(`Line ${line()}: {{@data}} is for components with "data": it says whether their values have arrived`)
+      return
+    }
     if (VARS.has(name)) {
       if (!inEach()) throw new TemplateError(`Line ${line()}: {{${name}}} only works inside {{#each}}`)
       return
@@ -190,7 +144,11 @@ function compile(src: string, keys: KeySpec[]): TNode[] {
         if (part !== 'label') throw new TemplateError(`Line ${line()}: "${name}": an enum key has one part, .label`)
         return
       }
-      if (k.type !== 'date') throw new TemplateError(`Line ${line()}: "${name}": only date, items and enum keys have parts, like .daysLeft, .count or .label`)
+      if (k.type === 'number') {
+        if (!NUMBER_PARTS.includes(part)) throw new TemplateError(`Line ${line()}: "${part}" isn't a part of a number. Use one of: ${NUMBER_PARTS.join(', ')}`)
+        return
+      }
+      if (k.type !== 'date') throw new TemplateError(`Line ${line()}: "${name}": only date, number, items and enum keys have parts, like .daysLeft, .short, .count or .label`)
       if (!DATE_PARTS.includes(part)) throw new TemplateError(`Line ${line()}: "${part}" isn't a part of a date. Use one of: ${DATE_PARTS.join(', ')}`)
       return
     }
@@ -303,7 +261,7 @@ function compile(src: string, keys: KeySpec[]): TNode[] {
         if (an === 'href' && tag !== 'a') throw new TemplateError(`Line ${line()}: only <a> takes href`)
         if (an === 'data-hb-check') {
           if (tag !== 'button') throw new TemplateError(`Line ${line()}: data-hb-check goes on a <button>`)
-          if (!literal || spec(raw)?.type !== 'boolean') throw new TemplateError(`Line ${line()}: data-hb-check names a boolean key, like data-hb-check="done" (no {{ }})`)
+          if (!literal || spec(raw)?.type !== 'boolean' || 'from' in spec(raw)!) throw new TemplateError(`Line ${line()}: data-hb-check names a boolean key, like data-hb-check="done" (no {{ }})`)
           if (attrs.some((x) => x.name === 'role')) throw new TemplateError(`Line ${line()}: a data-hb-check button gets its role from Hatch, so leave role out`)
         }
         if (an === 'role' && attrs.some((x) => x.name === 'data-hb-check')) throw new TemplateError(`Line ${line()}: a data-hb-check button gets its role from Hatch, so leave role out`)
@@ -343,7 +301,7 @@ const isMap = (v: YamlValue | undefined): v is YamlMap => !!v && typeof v === 'o
 const text = (v: YamlValue | undefined, max: number) => (typeof v === 'string' || typeof v === 'number' ? String(v).trim().slice(0, max) : '')
 const scalar = (v: YamlValue | undefined) => (v === null || v === undefined || typeof v === 'object' ? undefined : String(v))
 
-const FILE_FIELDS = ['title', 'description', 'icon', 'keywords', 'part', 'keys', 'example', 'template', 'style']
+const FILE_FIELDS = ['title', 'description', 'icon', 'keywords', 'part', 'keys', 'data', 'example', 'template', 'style']
 const KEY_FIELDS = ['type', 'doc', 'description', 'required', 'default', 'values', 'keys']
 /** Whether a is b with one or two letters wrong, missing, extra or swapped */
 function typo(a: string, b: string): boolean {
@@ -408,6 +366,8 @@ function readKeys(raw: YamlValue | undefined, where: string, nested: boolean): K
 export interface ReadOptions {
   /** Names already taken by something else. Code languages ("js") and mermaid always are */
   reserved?(name: string): boolean
+  /** A plugin's component: it may read data but never send a key */
+  plugin?: boolean
 }
 
 /**
@@ -451,7 +411,11 @@ export function readComponent(path: string, source: string, o: ReadOptions = {})
     def.example = typeof raw.example === 'string' ? raw.example.slice(0, 4000) : ''
     if (def.example && !def.example.endsWith('\n')) def.example += '\n'
     if (typeof raw.template !== 'string' || !raw.template.trim()) throw new TemplateError('Add a "template:" with the HTML to show')
-    def.custom.template = compile(raw.template, def.keys)
+    if (raw.data !== undefined) {
+      def.custom.data = readData(raw.data, def.keys, o.plugin)
+      def.custom.source = { text: source, plugin: !!o.plugin }
+    }
+    def.custom.template = compile(raw.template, [...def.keys, ...(def.custom.data?.keys ?? [])], !!def.custom.data)
     def.custom.css = typeof raw.style === 'string' ? scopeCss(name, raw.style) : ''
     return { def, error: null }
   } catch (e) {
@@ -489,6 +453,10 @@ export interface DrawContext {
   now?: Date
   /** #links point at the page's own headings (a site's On this page), not at ids in the block */
   pageAnchors?: boolean
+  /** Values for a component's live data, by address: null when they failed, undefined when not there yet */
+  data?(url: string, spec: DataSpec): DataValues | null | undefined
+  /** Mark live blocks so a site's worker can draw them again with newer values (liveData.ts) */
+  live?: boolean
 }
 
 type Scope = { data: YamlMap; specs: KeySpec[]; item?: YamlValue; index?: number; count?: number; path: string }
@@ -498,21 +466,31 @@ export function drawCustom(def: BlockDef, data: YamlMap, ctx: DrawContext): stri
   const custom = def.custom
   if (!custom) return ''
   let size = 0
+  const spec = custom.data
+  const url = spec ? dataUrl(spec, data, def.keys) : null
+  const got = url && spec ? ctx.data?.(url, spec) : undefined
+  // What the worker needs to draw it again the same: the links this block resolved. A picture from the vault keeps it as built
+  const links: Record<string, string> = {}
+  let frozen = false
   // Addresses the host gave for pictures. They may use its own schemes (blob:
   // in the app, an export's placeholder), so <img src> takes them as they are
   const hosted = new Set<string>()
   const resolve = (spec: KeySpec | undefined, v: string) => {
-    if (spec?.type === 'link') return ctx.link(v) ?? ''
+    // Data values were checked when picked (web addresses only) and never resolve as vault paths
+    if (spec && 'from' in spec) return v
+    if (spec?.type === 'link') return (links[v] = ctx.link(v) ?? '')
     if (spec?.type === 'image') {
-      const url = ctx.asset(v) ?? ''
-      if (url) hosted.add(url)
-      return url
+      const src = ctx.asset(v) ?? ''
+      if (src) hosted.add(src)
+      if (src && !/^https?:/i.test(src)) frozen = true
+      return src
     }
     return v
   }
   const lookup = (scopes: Scope[], name: string): { value: YamlValue | undefined; spec: KeySpec | undefined } => {
     const inner = scopes.findLast((s) => s.index !== undefined)
     if (name === 'this') return { value: inner?.item, spec: undefined }
+    if (name === '@data') return { value: !!got, spec: undefined }
     if (name === '@index') return { value: inner?.index ?? 0, spec: undefined }
     if (name === '@number') return { value: (inner?.index ?? 0) + 1, spec: undefined }
     if (name === '@count') return { value: inner?.count ?? 0, spec: undefined }
@@ -523,6 +501,7 @@ export function drawCustom(def: BlockDef, data: YamlMap, ctx: DrawContext): stri
       const { value, spec } = lookup(scopes, name.slice(0, dot))
       const part = name.slice(dot + 1)
       if (Array.isArray(value)) return { value: itemsPart(value, part, spec), spec: undefined }
+      if (typeof value === 'number') return { value: numberPart(value, part), spec: undefined }
       // An enum's value read as words: on-track is "On track"
       if (spec?.type === 'enum') return { value: part === 'label' && typeof value === 'string' && value ? value[0]!.toUpperCase() + value.slice(1).replace(/-/g, ' ') : undefined, spec: undefined }
       return { value: typeof value === 'string' ? datePart(value, part, ctx.now ?? new Date()) : undefined, spec: undefined }
@@ -620,7 +599,16 @@ export function drawCustom(def: BlockDef, data: YamlMap, ctx: DrawContext): stri
       })
       .join('')
 
-  return `<div class="hb-custom hb-x-${def.name}" data-hb-custom="${esc(def.name)}">${walk(custom.template, [{ data, specs: def.keys, path: '' }])}</div>`
+  // A block can't set its data keys: they come from the source only
+  const root: YamlMap = { ...data }
+  for (const k of spec?.keys ?? []) delete root[k.name]
+  const html = `<div class="hb-custom hb-x-${def.name}" data-hb-custom="${esc(def.name)}">${walk(custom.template, [{ data: { ...root, ...got?.values }, specs: [...def.keys, ...(spec?.keys ?? [])], path: '' }])}</div>`
+  if (!ctx.live || !url || frozen) return html
+  // Only the values the template or address reads go in the mark: the rest of the block stays out of the page
+  const used = namesUsed(custom.template)
+  for (const [, n] of spec!.url.matchAll(/\{\{\s*([^}]*?)\s*\}\}/g)) used.add(n!)
+  const v = Object.fromEntries(Object.entries(data).filter(([k]) => used.has(k) && def.keys.some((x) => x.name === k)))
+  return liveOpen({ c: def.name, v, id: ctx.id, l: links, t: got?.at ?? 0 }) + html + LIVE_CLOSE
 }
 
 /** The custom part of a block definition, when it is one of the vault's own */
@@ -768,7 +756,7 @@ export function withPluginComponents(own: readonly ReadComponent[], fromPlugins:
       fromPlugins,
       own.map((c) => ({ path: c.file })),
     ),
-    o,
+    { ...o, plugin: true },
   )
   return [...own, ...extra].flatMap((c) => (c.def ? [c.def] : []))
 }

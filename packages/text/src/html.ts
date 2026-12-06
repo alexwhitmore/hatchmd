@@ -154,6 +154,10 @@ export interface RenderHooks {
   mermaid?(src: string): string | null
   /** A ```form block: the form's HTML, or null to show it as code */
   form?(src: string): string | null
+  /** Values for custom components' live data, by address (see liveData.ts in @hatch/blocks) */
+  data?: RenderContext['data']
+  /** Mark live blocks for a site's worker, which draws them again with newer values */
+  liveMarks?: boolean
   /** A ```base block (a collection): its HTML, or null to show it as code */
   base?(src: string): string | null
   /** "link" shows videos and maps as plain links (inside the app, where nothing loads until clicked) */
@@ -542,6 +546,8 @@ function renderBlockList(blocks: Block[], h: RenderHooks, headings: Heading[], i
               pages: h.pages,
               asset: h.asset,
               frame: h.frame,
+              ...(h.data ? { data: h.data } : {}),
+              ...(h.liveMarks ? { live: true } : {}),
             })
           }
           // ```js app.js or ```js title="app.js": the language, then a file name shown above the code

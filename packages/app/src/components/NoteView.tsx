@@ -14,6 +14,7 @@ import { NoteSync } from '../noteSync.ts'
 import { embedFor, fileEmbedFor } from '../embeds.tsx'
 import { useAutosize, useDraft } from '../hooks.ts'
 import { collectionChartFor } from '../collectionCharts.ts'
+import { liveData, onLiveData } from '../liveData.ts'
 import { pageTreeFor } from '../pageTrees.ts'
 import { askAi } from '../ai/askAi.ts'
 import { openSendTo } from '../ai/sendTo.ts'
@@ -39,6 +40,8 @@ export function NoteView() {
   const editorRef = useRef<Editor | null>(null)
   /** The open note's live room, when the vault syncs */
   const liveRef = useRef<LiveNote | null>(null)
+  // Components with live data: redraw this note's blocks when their values arrive
+  useEffect(() => onLiveData(() => editorRef.current && refreshBlocks(editorRef.current.view)), [])
   const remoteId = useAppState((s) => s.cloud.remote?.id ?? null)
   const cloudOn = useAppState((s) => s.cloud.status !== 'off' && s.cloud.status !== 'locked')
   const stopLive = () => {
@@ -156,6 +159,8 @@ export function NoteView() {
       embedBlock: embedFor(store, () => sync.path),
       embedFile: fileEmbedFor(store, () => sync.path),
       pageTree: pageTreeFor(store, () => sync.path),
+      // Components with live data: values read from this device, kept for every note
+      liveData,
       collectionChart: collectionChartFor(
         store,
         () => sync.path,

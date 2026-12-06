@@ -18,6 +18,7 @@ interface BuildCache
   gen: number
   docs: Map<string, { doc: markdown/ast:MarkdownDocument; gen: number; }>
   drawn: WeakMap<markdown/ast:MarkdownDocument, Map<string, Drawn>>
+  data?: publish/siteData:DataCache | undefined
 interface BuildOptions
   themes?: theme/index:Theme[] | undefined
   mermaid?: ((src: string) => Promise<string>) | undefined
@@ -28,12 +29,14 @@ interface BuildOptions
   looks?: readonly publish/siteStyle:OwnTemplate[] | undefined
   cache?: publish/renderCache:BuildCache | undefined
   now?: Date | undefined
+  dataToken?: ((name: string) => string | null) | undefined
 function buildSite: (vault: vault/vault:Vault, config: publish/config:SiteConfig, opts?: publish/buildTypes:BuildOptions) => Promise<publish/buildTypes:BuiltSite>
 interface BuiltSite
   files: Map<string, Uint8Array<ArrayBufferLike>>
   pages: publish/templates:Page[]
   warnings: string[]
   connect?: string[] | undefined
+  live?: Record<string, { file: string; source: string; plugin: boolean; }> | undefined
 type CardRaster = publish/socialCards:CardRaster
 function cardSvg: (o: { title: string; site: string; date: string | null; theme: theme/index:Theme; font: string; }) => string
 function checkStyle: (template: unknown, style: unknown, own?: readonly publish/siteStyle:OwnTemplate[]) => string[]

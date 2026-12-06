@@ -208,6 +208,9 @@ export function buildDocsVault(root: string): DocsVault {
     ...(openapi ? { openapi } : {}),
   }
   files.set('.hatch/site.json', `${JSON.stringify(site, null, 2)}\n`)
+  // Components the pages show (docs/site/components), like the live GitHub card on the components page
+  const own = join(docs, 'site/components')
+  if (existsSync(own)) for (const f of readdirSync(own).filter((n) => n.endsWith('.yaml'))) files.set(`.hatch/components/${f}`, read(`site/components/${f}`))
   return { files, problems }
 }
 

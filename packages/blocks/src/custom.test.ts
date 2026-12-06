@@ -99,7 +99,7 @@ describe('custom components', () => {
     expect(at('2026-12-01', '2026-06-14')).toContain('passed 170 days ago')
     expect(renderBlock('countdown', 'event: Party\nwhen: June 14\n', ctx)).toMatch(/should be a date like 2026-06-14/)
     expect(checkComponent('.hatch/components/countdown.yaml', src).errors).toEqual([])
-    expect(error('<p>{{title.daysLeft}}</p>')).toMatch(/only date, items and enum keys have parts/)
+    expect(error('<p>{{title.daysLeft}}</p>')).toMatch(/only date, number, items and enum keys have parts/)
     expect(error('<p>{{tone.label}}</p>')).toBeNull()
     expect(error('<p>{{tone.name}}</p>')).toMatch(/an enum key has one part/)
     expect(readComponent(FILE, src.replace('when.weekday', 'when.month')).error).toMatch(/"month" isn't a part of a date/)

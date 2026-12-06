@@ -218,8 +218,10 @@ function blockView(options: EditorOptions) {
     const draw = () => {
       const src = node.textContent
       const heads = lang === 'toc' ? headingsOf(view.state.doc).map(({ level, text, id }) => ({ level, text, id })) : []
-      const own = !!customPart(blockDef(lang))
-      const k = `${src}\n${JSON.stringify(heads)}\n${lang === 'chart' || lang === 'pages' ? (dataVersion.get(view) ?? 0) : ''}\n${own ? customVersion : ''}`
+      const own = customPart(blockDef(lang))
+      // Charts follow their collection, and live components their values
+      const follows = lang === 'chart' || lang === 'pages' || !!own?.data
+      const k = `${src}\n${JSON.stringify(heads)}\n${follows ? (dataVersion.get(view) ?? 0) : ''}\n${own ? customVersion : ''}`
       if (k === last) return
       last = k
       // Keep the open tab across redraws
@@ -238,6 +240,7 @@ function blockView(options: EditorOptions) {
         // Page tree links are notes, opened like [[links]]
         ...(options.pageTree ? { pages: (folder: string, depth: number) => linkTree(options.pageTree!(folder, depth)) } : {}),
         asset: assetFor(options),
+        ...(options.liveData ? { data: options.liveData } : {}),
       })
       // Same picture: leave the DOM alone, so a click in progress isn't lost
       if (html === lastHtml) return
@@ -276,7 +279,7 @@ function blockView(options: EditorOptions) {
       unlisten()
     }
     // Contents follow the headings, and charts follow their collection
-    if (lang === 'toc' || lang === 'chart' || lang === 'pages') {
+    if (lang === 'toc' || lang === 'chart' || lang === 'pages' || customPart(blockDef(lang))?.data) {
       if (!tocs.has(view)) tocs.set(view, new Set())
       tocs.get(view)!.add(draw)
     }

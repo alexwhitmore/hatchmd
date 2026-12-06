@@ -1,4 +1,5 @@
 import { COMPONENTS_DIR, DATE_PARTS, ITEMS_PARTS, KEY_TYPES, TEMPLATE_ARIA, TEMPLATE_ATTRS, TEMPLATE_TAGS, THEME_TOKENS } from './custom.ts'
+import { DATA_EVERY, DATA_TYPES } from './liveData.ts'
 import { SITE_PARTS } from './siteParts.ts'
 
 /**
@@ -187,7 +188,37 @@ A date key (type: date, written 2026-06-14) has parts Hatch works out when the b
 - {{#if when.past}}, {{#if when.today}}, {{#if when.future}}: which side of today it is.
 A countdown is a date key plus these: {{#if when.past}}...{{else}}{{#if when.today}}...{{else}}{{when.daysLeft}} {{when.days}} left{{/if}}{{/if}}. Always cover the past and today, never show a negative or stale number, and use <time datetime="{{when}}">{{when.date}}</time> for the date itself. The parts are worked out when a note opens, and on a published site when it is published, so they don't tick live.
 
-Nothing else is worked out: beyond date parts and item counts, no adding up numbers, sorting, filtering or timers. Values show exactly as written. Anything else that needs code (tabs, accordions, menus, timers, counters) isn't possible. If someone asks for one, say so and offer a static version, such as every panel shown one after another. Built-in blocks already cover tabs (\`\`\`tabs) and forms (\`\`\`form).
+## Numbers
+
+A number key has two parts: {{n.grouped}} is 12,345 and {{n.short}} is 12.3k (also 1.3M, 2B). {{n}} alone is the number as it is.
+
+## Live data
+
+A component can show current values from any public JSON address, like a GitHub repo's stars, a package's downloads or a status page. Add "data" to the file:
+
+  keys:
+    repo:
+      type: text
+      required: true
+      doc: The repository, like vitejs/vite
+  data:
+    url: https://api.github.com/repos/{{repo}}
+    every: 1h
+    keys:
+      stars:
+        type: number
+        from: stargazers_count
+      pushed:
+        type: date
+        from: pushed_at
+
+- url: https:// and the host written out. {{key}} holes after the host take the block's own text, number or enum keys (a / stays a /, so owner/name works). Never a key or password in the address: if the source needs one, name an environment variable that starts with HATCH_DATA_ in "token" (token: HATCH_DATA_GITHUB). The key itself never goes in the vault.
+- every: how often values are read again: ${Object.keys(DATA_EVERY).join(', ')} (1h when left out).
+- keys: what to read from the answer. Each has a type (${list(DATA_TYPES)}) and "from", a dot path into the JSON (owner.login, items.0.name; the key's own name when left out). An items key lists its item keys with paths inside each item. A data key never shares a name with the component's keys, and a block can't set it.
+- The template reads data keys like any key. {{#if @data}} is true once values have arrived: always give the else part words for before then (Stars show once loaded), never an empty box or a 0.
+- Values are read when a note opens, when the site is built (so pages show them with no script), and on Cloudflare Pages again as pages go out, once they're older than every. A source that fails keeps the last values.
+
+Nothing else is worked out: beyond date parts, number parts and item counts, no adding up numbers, sorting, filtering or timers. Values show exactly as written. Anything else that needs code (tabs, accordions, menus, timers, counters) isn't possible. If someone asks for one, say so and offer a static version, such as every panel shown one after another. Built-in blocks already cover tabs (\`\`\`tabs) and forms (\`\`\`form).
 
 ## Style
 

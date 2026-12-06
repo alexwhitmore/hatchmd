@@ -16,7 +16,8 @@ import type { CardRaster } from './socialCards.ts'
 import { buildSite } from './site.ts'
 import { checkStyle } from './siteStyle.ts'
 import { pageHeaders, staticHeaders } from './staticHost.ts'
-import { viewsRoutes, viewsWorker } from './viewCounts.ts'
+import { siteWorker } from './liveSite.ts'
+import { viewsRoutes } from './viewCounts.ts'
 import { type Measured, styleFromMeasure } from './styleMeasure.ts'
 
 const args = process.argv.slice(2)
@@ -121,7 +122,9 @@ async function buildTo(dir: string) {
     console.log('No link preview pictures: drawing them needs Playwright (npm i -g playwright && npx playwright install chromium).')
   let site: Awaited<ReturnType<typeof buildSite>>
   try {
-    site = await buildSite(vault, conf, cards ? { cards: cards.raster } : {})
+    // Keys for live components come from the environment, never the vault (HATCH_DATA_... only)
+    const dataToken = (name: string) => (/^HATCH_DATA_[A-Z0-9_]+$/.test(name) ? (process.env[name] ?? null) : null)
+    site = await buildSite(vault, conf, { dataToken, ...(cards ? { cards: cards.raster } : {}) })
   } finally {
     await cards?.close()
   }
@@ -131,8 +134,9 @@ async function buildTo(dir: string) {
   if (!files.has('_headers')) files.set('_headers', new TextEncoder().encode(staticHeaders(site.files.keys(), hostOpts)))
   // View counts on a static host: a worker Cloudflare Pages runs in front of the pages fills them in (docs/view-counts.md)
   const views = !conf.hosted && [...site.files].some(([p, d]) => p.endsWith('.html') && new TextDecoder().decode(d).includes('data-views="'))
-  if (views && !files.has('_worker.js')) {
-    files.set('_worker.js', new TextEncoder().encode(viewsWorker(pageHeaders(hostOpts))))
+  // Live components on a static host: the same worker draws them again with current values (docs/components.md, Live data)
+  if ((views || site.live) && !files.has('_worker.js')) {
+    files.set('_worker.js', new TextEncoder().encode(siteWorker({ views, ...(site.live ? { live: site.live } : {}), headers: pageHeaders(hostOpts) })))
     files.set('_routes.json', new TextEncoder().encode(viewsRoutes(site.files.keys())))
   }
   for (const [path, data] of files) {
@@ -140,6 +144,7 @@ async function buildTo(dir: string) {
     await mkdir(dirname(to), { recursive: true })
     await writeFile(to, data)
   }
+  if (site.live) console.log('Live components: on Cloudflare Pages, the worker keeps their values current. Elsewhere they show the values from this build.')
   if (views) console.log('View counts: on Cloudflare Pages, bind a D1 database to the project as VIEWS (docs/view-counts.md). Elsewhere the counts stay empty.')
   const problems = [...new Set([...site.warnings, ...(config.style || config.template ? checkStyle(config.template, config.style ?? {}) : [])])]
   console.log(`Wrote ${files.size} files to ${out}${problems.length ? `, ${problems.length} to look at:\n${problems.map((p) => `  - ${p}`).join('\n')}` : '.'}`)

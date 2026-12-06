@@ -29,6 +29,11 @@ export interface BuildOptions {
   cache?: import('./renderCache.ts').BuildCache
   /** Today, for announcements with a last day. Defaults to now */
   now?: Date
+  /**
+   * The key in an environment variable a live component names (`data.token`, always HATCH_DATA_...), or null.
+   * Only `hatch-site build` passes one: keys never come from the vault
+   */
+  dataToken?(name: string): string | null
 }
 
 export interface BuiltSite {
@@ -37,4 +42,6 @@ export interface BuiltSite {
   warnings: string[]
   /** Origins the site's pages call from the reader's browser (API reference Try it panels), for the host's connect-src */
   connect?: string[]
+  /** Live components the pages use, by name (their files as written), for a worker that keeps values current */
+  live?: Record<string, { file: string; source: string; plugin: boolean }>
 }

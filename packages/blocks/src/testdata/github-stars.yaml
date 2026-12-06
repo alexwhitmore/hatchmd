@@ -1,0 +1,41 @@
+title: GitHub stars
+description: A GitHub repository with its current star count.
+icon: ★
+keywords: github repo stars stargazers open source
+keys:
+  repo:
+    type: text
+    required: true
+    doc: The repository, like vitejs/vite
+data:
+  url: https://api.github.com/repos/{{repo}}
+  every: 1h
+  keys:
+    stars:
+      type: number
+      from: stargazers_count
+      doc: How many people starred it
+    about:
+      type: text
+      from: description
+      doc: The repository's one line
+    pushed:
+      type: date
+      from: pushed_at
+      doc: The day of the last push
+    site:
+      type: link
+      from: homepage
+      doc: Its website
+example: |
+  repo: vitejs/vite
+template: |
+  <article class="card">
+    <h3>{{repo}}</h3>
+    {{#if about}}<p class="about">{{about}}</p>{{/if}}
+    <p class="stars">{{#if @data}}<strong>{{stars.grouped}}</strong> stars, last push {{pushed.relative}}{{else}}Stars show once loaded{{/if}}</p>
+    {{#if site}}<a href="{{site}}">Website</a>{{/if}}
+  </article>
+style: |
+  .card { padding: 16px; border: 1px solid var(--h-border); border-radius: var(--h-radius-lg); }
+  .about { color: var(--h-text-muted); }

@@ -1,0 +1,47 @@
+title: GitHub repo
+description: A GitHub repository with its current stars and last push.
+icon: ★
+keywords: github repo repository stars stargazers open source
+keys:
+  repo:
+    type: text
+    required: true
+    doc: The repository, like vitejs/vite
+data:
+  url: https://api.github.com/repos/{{repo}}
+  every: 1h
+  keys:
+    stars:
+      type: number
+      from: stargazers_count
+      doc: How many people starred it
+    forks:
+      type: number
+      from: forks_count
+      doc: How many forks it has
+    about:
+      type: text
+      from: description
+      doc: The repository's one line
+    pushed:
+      type: date
+      from: pushed_at
+      doc: The day of the last push
+example: |
+  repo: vitejs/vite
+template: |
+  <a class="repo" href="https://github.com/{{repo}}">
+    <span class="name">{{repo}}</span>
+    {{#if about}}<span class="about">{{about}}</span>{{/if}}
+    <span class="facts">
+      {{#if @data}}<span class="stars">{{stars.short}} stars</span><span>{{forks.short}} forks</span><span>Updated {{pushed.relative}}</span>{{else}}<span>Stars show once loaded</span>{{/if}}
+    </span>
+  </a>
+style: |
+  .repo { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--h-border); border-radius: var(--h-radius-lg); background: var(--h-surface); color: var(--h-text); text-decoration: none; transition: border-color var(--h-dur-1); }
+  .repo:hover { border-color: var(--h-border-strong); }
+  .repo:focus-visible { outline: 2px solid var(--h-focus); outline-offset: 2px; }
+  .name { font-weight: 500; }
+  .about { color: var(--h-text-muted); font-size: var(--h-text-sm); }
+  .facts { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--h-text-muted); font-size: var(--h-text-sm); font-variant-numeric: tabular-nums; }
+  .stars::before { content: "★"; margin-right: 4px; color: var(--h-accent); }

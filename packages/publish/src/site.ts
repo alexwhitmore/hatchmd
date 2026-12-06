@@ -2,6 +2,7 @@ import { type BaseContext, type BaseDoc, collectionChart, findCollection, type F
 import { fingerprint } from './fingerprint.ts'
 import { BLOCKS_CSS, BLOCKS_JS, VIDEO_JS, POSTS_SLOT, customBlocksCss } from '@hatch/blocks'
 import { componentsKey, withSiteComponents } from './siteComponents.ts'
+import { siteData } from './siteData.ts'
 import { drawCached, startCache } from './renderCache.ts'
 import { type Block, type Frontmatter, headingId, parseDocument, parseFrontmatter, isImage } from '@hatch/markdown'
 import { builtinThemes } from '@hatch/theme'
@@ -180,6 +181,7 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
     }
     walk(doc.blocks.map((s) => s.block))
   }
+  const live = await siteData([...parsed.values()].map((d) => d.blocks.map((s) => s.block)), opts, warnOnce) // Live components' values, read before pages are drawn so first paint has them
   for (const src of svgs.keys()) {
     try {
       svgs.set(src, await opts.mermaid!(src))
@@ -198,10 +200,9 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
   }
 
   // -- render pages -----------------------------------------------------------
-  // What else a drawn page depends on, for build caches (renderCache.ts)
-  // Today too: components can count days to a date
+  // What else a drawn page depends on, for build caches (renderCache.ts). Today too: components can count days to a date
   const madeOf = componentsKey()
-  const drawKey = JSON.stringify([config.kind, madeOf, !!opts.mermaid, (opts.now ?? new Date()).toDateString()])
+  const drawKey = JSON.stringify([config.kind, madeOf, !!opts.mermaid, (opts.now ?? new Date()).toDateString(), live.key])
   const pages: Page[] = []
   const forms: FormSpec[] = []
   let embedDepth = 0
@@ -277,6 +278,7 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
       packageTabs: config.kind === 'docs',
       link: linkFrom(n.path),
       asset: assetFrom(n.path),
+      data: live.get, liveMarks: !config.hosted, // Hatch's server doesn't draw live blocks again yet: its pages keep the values from publishing
       frame: (src) => {
         const path = vault.resolveLink(safeDecode(src.replace(/^\.\//, '')), n.path)
         const url = path ? frameUrl(path) : null
@@ -722,9 +724,8 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
     if (page && !hash.startsWith('^') && !page.html.includes(`id="${id}"`)) broken(from, `links to "${stripExt(basename(to))}#${hash}", a section that page doesn't have`)
   }
   if (seenBroken.size > 20) warnings.push(`${seenBroken.size - 20} more links go nowhere on the site (${seenBroken.size} in all).`)
-  return { files, pages, warnings }
+  return { files, pages, warnings, ...(pages.some((p) => p.html.includes('<!--hb-live ')) ? { live: live.components } : {}) }
 }
-
 
 
 

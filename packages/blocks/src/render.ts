@@ -30,6 +30,10 @@ export interface RenderContext {
   now?: Date
   /** The notes a page tree lists: `folder` as written in the block (empty for the note's own folder). A string is a problem to show. Without it, the tree says where it shows */
   pages?(folder: string, depth: number): PageNode[] | string
+  /** Values for a custom component's live data, by address (see liveData.ts). Without it, components show what they show before values arrive */
+  data?(url: string, spec: import('./liveData.ts').DataSpec): import('./liveData.ts').DataValues | null | undefined
+  /** Mark live blocks for a site's worker, which draws them again with newer values */
+  live?: boolean
   /** Numbers from a collection, for a chart. A string is a problem to show instead */
   collection?(target: string, o: { view: string | null; x: string | null; y: string | null; aggregate: string | null }): { labels: string[]; series: { title: string; data: number[] }[] } | string
 }
@@ -115,6 +119,8 @@ function custom(def: BlockDef, src: string, ctx: RenderContext): string {
       return ctx.asset?.(t) ?? null
     },
     ...(ctx.now ? { now: ctx.now } : {}),
+    ...(ctx.data ? { data: ctx.data } : {}),
+    ...(ctx.live ? { live: true } : {}),
   })
 }
 
