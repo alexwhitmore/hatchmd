@@ -45,6 +45,10 @@ const BEARER = /\b(Bearer|token|Basic)\s+([A-Za-z0-9._~+/=-]{16,})|(Authorizatio
 const CLI_PASSWORD = /(\s(?:-u|--user)\s+[^\s:'"]+:)([^\s'"]{3,})|(\b(?:mysql|mysqldump|mariadb)\b[^\n]*?\s-p)([^\s'"-][^\s'"]{2,})/g
 const URL_PASSWORD = /\b([a-z][a-z0-9+.-]*:\/\/[^\s:/@]+:)([^\s@/]{3,})@/gi
 
+/** A key in an address's query: `?api_key=...`, `&token=...` */
+const QUERY_KEY = /[?&](?:[a-z0-9_.-]*(?:key|token|secret|password|passwd|auth|signature|sig|credential)s?)=([^&#\s"'`]{8,})/gi
+const PLACEHOLDER = /^(?:x+|\*+|<[^>]*>|\$\{?\w+\}?|\{\{[^}]*\}\}|your[_-]?\w*|changeme)$/i
+
 /** A word that looks random enough to be a key: long, mixed case and digits, high entropy */
 const WORDLIKE = /[A-Za-z0-9+/_-]{32,}={0,2}/g
 
@@ -72,11 +76,19 @@ function looksRandom(word: string): boolean {
  * The kinds of key in `text` that have a known shape (a GitHub token, a private
  * key block...), one entry per kind. Stricter than `redact`: only shapes that
  * are never prose, and placeholders like `sk-ant-xxxxxxxxxxxxxxxxxxxxxxxx` or a bare
- * `BEGIN PRIVATE KEY` line don't count, so a tool can refuse to write them without stopping normal notes.
+ * `BEGIN PRIVATE KEY` line don't count. `headers` adds bearer headers and
+ * passwords in addresses, for config files that should hold neither, so a tool can refuse to write them without stopping normal notes.
  */
-export function secretsIn(text: string): string[] {
+export function secretsIn(text: string, o: { headers?: boolean } = {}): string[] {
   const kinds = new Set<string>()
   if (!text) return []
+  // Config files (routines, plugin settings) are stricter: a bearer header or a password in an address is a key too
+  if (o.headers) {
+    for (const m of text.matchAll(/\b(?:Bearer|token)\s+([A-Za-z0-9._~+/=-]{16,})/gi)) if (entropy(m[1]!) >= 3.5) kinds.add('token')
+    for (const m of text.matchAll(/\bBasic\s+([A-Za-z0-9+/]{8,}={0,2})/gi)) if (entropy(m[1]!) >= 3) kinds.add('password')
+    for (const m of text.matchAll(QUERY_KEY)) if (!PLACEHOLDER.test(m[1]!) && entropy(m[1]!) >= 3) kinds.add('key in an address')
+    for (const m of text.matchAll(URL_PASSWORD)) if (!/^(?:pass(?:word)?|secret|x+|\*+|<[^>]*>|\$\{?\w+\}?)$/i.test(m[2]!)) kinds.add('password')
+  }
   for (const [re, kind] of KNOWN) {
     for (const m of text.matchAll(re)) {
       // A real key is random: a run of one letter, or a short repeat like 1234, is a placeholder

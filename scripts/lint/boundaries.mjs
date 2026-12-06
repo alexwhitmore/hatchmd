@@ -21,7 +21,7 @@ const CODE = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/
 const EXEMPT = /\.test\.(ts|tsx|mts|js|mjs)$|(^|\/)testing\.ts$|(^|\/)vite\.config\.ts$/
 
 /** Packages that must stay free of UI, so they run in a server, a worker or the CLI */
-const HEADLESS = new Set(['account', 'ai', 'bases', 'errors', 'git-backup', 'import', 'markdown', 'mcp', 'publish', 'sync', 'vault', 'yaml', 'server'])
+const HEADLESS = new Set(['account', 'ai', 'bases', 'errors', 'git-backup', 'import', 'markdown', 'mcp', 'net', 'publish', 'routines', 'runner', 'sync', 'vault', 'yaml', 'server'])
 /** Packages that promise no third-party dependencies (their guides and READMEs say so). They run everywhere */
 const NO_DEPS = new Set(['api', 'errors', 'import', 'markdown'])
 /** UI packages a headless one may never import */

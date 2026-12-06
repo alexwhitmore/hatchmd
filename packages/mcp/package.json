@@ -20,6 +20,7 @@
     "@hatch/content": "workspace:*",
     "@hatch/markdown": "workspace:*",
     "@hatch/publish": "workspace:*",
+    "@hatch/routines": "workspace:*",
     "@hatch/sessions": "workspace:*",
     "@hatch/vault": "workspace:*",
     "@hatch/wiki-model": "workspace:*",

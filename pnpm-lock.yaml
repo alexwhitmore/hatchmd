@@ -795,6 +795,9 @@ importers:
       '@hatch/publish':
         specifier: workspace:*
         version: link:../publish
+      '@hatch/routines':
+        specifier: workspace:*
+        version: link:../routines
       '@hatch/sessions':
         specifier: workspace:*
         version: link:../sessions
@@ -936,6 +939,24 @@ importers:
       react:
         specifier: ^19.0.0
         version: 19.3.1
+
+  packages/routines:
+    dependencies:
+      '@hatch/content':
+        specifier: workspace:*
+        version: link:../content
+      '@hatch/markdown':
+        specifier: workspace:*
+        version: link:../markdown
+      '@hatch/sessions':
+        specifier: workspace:*
+        version: link:../sessions
+      '@hatch/vault':
+        specifier: workspace:*
+        version: link:../vault
+      '@hatch/yaml':
+        specifier: workspace:*
+        version: link:../yaml
 
   packages/search: {}
 

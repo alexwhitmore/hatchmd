@@ -58,6 +58,11 @@ OWN = {
     '@hatch/ai': ['e2e-ai'],
     '@hatch/starter': ['e2e', 'e2e-instant', 'e2e-steady'],
     '@hatch/yaml': [],
+    # Routines: no browser suite, their unit tests cover them
+    '@hatch/routines': [],
+    '@hatch/runner': [],
+    # Public-only fetch: the server's webhooks use it
+    '@hatch/net': SERVER,
     # The shared UI: every package it depends on feeds it, so they all select LOCAL
     '@hatch/app': LOCAL,
     '@hatch/server': SERVER,
