@@ -574,6 +574,7 @@ dialog.search::backdrop{background:var(--h-overlay)}
 .search-box{display:flex;flex-direction:column;min-height:0;flex:1}
 .search-input{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-radius:var(--h-radius-lg);background:var(--h-bg-subtle);box-shadow:inset 0 0 0 1px var(--h-border);color:var(--h-text-muted)}
 .search-input:focus-within{box-shadow:inset 0 0 0 1px var(--h-border-strong)}
+.search-input .i{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 dialog.search input{flex:1;min-width:0;height:100%;padding:0;font:inherit;font-size:var(--h-text-md);border:0;background:transparent;color:var(--h-text);outline:none}
 .search-group{margin:0;padding:12px 10px 4px;color:var(--h-text-faint);font-size:var(--h-text-sm);font-weight:var(--h-weight-medium)}
 .search-group:empty{display:none}
