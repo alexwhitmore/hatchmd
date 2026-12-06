@@ -193,7 +193,9 @@ for (const file of walk(types).filter((f) => f.endsWith('.d.ts'))) {
 }
 const entryTypes = (name: string) => `./types/editor/src/${name}.d.ts`
 
-const deps = Object.fromEntries(external.map((d) => [d, pkg.dependencies[d]!]))
+// Libraries an app often has already get the wider range publish.json lists, so npm shares the app's copy
+const compatible = (JSON.parse(readFileSync(join(root, 'scripts/publish.json'), 'utf8')) as { compatible?: Record<string, string> }).compatible ?? {}
+const deps = Object.fromEntries(external.map((d) => [d, compatible[d] ?? pkg.dependencies[d]!]))
 writeFileSync(
   join(dist, 'package.json'),
   JSON.stringify(

@@ -31,6 +31,8 @@ const config = JSON.parse(readFileSync(join(root, 'scripts/publish.json'), 'utf8
   skip: Record<string, string>
   /** Guides in docs/ shipped with a package, besides docs/<name>.md */
   docs?: Record<string, string[]>
+  /** Published ranges for libraries an app often has already, wider than the repo's own */
+  compatible?: Record<string, string>
 }
 const args = process.argv.slice(2)
 const packDir = args.includes('--pack') ? resolve(args[args.indexOf('--pack') + 1] ?? '') : null
@@ -140,7 +142,7 @@ function fixTypes(file: string, from: string, dir: string): string {
   })
 }
 
-const depsOf = (p: Pkg) => Object.fromEntries(Object.entries(p.dependencies ?? {}).map(([k, v]) => (v.startsWith('workspace:') ? [scoped(k), `^${config.version}`] : [k, v])))
+const depsOf = (p: Pkg) => Object.fromEntries(Object.entries(p.dependencies ?? {}).map(([k, v]) => (v.startsWith('workspace:') ? [scoped(k), `^${config.version}`] : [k, config.compatible?.[k] ?? v])))
 
 const common = (p: Pkg) => ({
   version: config.version,
