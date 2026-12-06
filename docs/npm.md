@@ -25,7 +25,7 @@ npm needs a token with publish rights to the scope. Either sign in with `npm log
 
 - Plain ESM JavaScript, one file per entry in the package's `exports`, with shared code in chunks. Not minified.
 - Type declarations in `types/`, and `exports` points at them. Imports between Hatch's packages name the scoped package.
-- Its dependencies stay imports. Hatch's own are pinned to the release version.
+- Its dependencies stay imports. Hatch's own are pinned to the release version. Heavy libraries an app often has already (Mermaid, KaTeX) are published with the wider range under `compatible` in `scripts/publish.json`, so npm shares the app's copy instead of installing a second one. Widen a range only after the editor renders with that version.
 - `bin` entries (`hatch-mcp`, `hatch-site`, `hatch-migrate`) run with plain Node.
 - The MIT license and the package's `README.md`, when it has one.
 - `docs/llms.txt` and the package's guides, for coding agents. See below.
