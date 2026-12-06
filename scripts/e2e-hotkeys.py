@@ -84,6 +84,14 @@ with sync_playwright() as pw:
     check('Use it here moves it', wait_true(p, f"(h => h['app:new'] === 'Mod-Shift-g' && h['graph:open'] === null)({overrides.replace('JSON.stringify', '')})"), p.evaluate(overrides))
     check('the other command shows none', row(p, 'Open graph').locator('.h-hotkey-hint').count() == 1)
 
+    # A key another app takes for the whole system: saved, with a warning
+    btn.click()
+    p.keyboard.press('Control+Backslash')
+    msg = row(p, 'New note').locator('.h-hotkey-msg')
+    check('a key 1Password takes is saved', wait_true(p, "__hatch.state.prefs.hotkeys['app:new'] === 'Mod-\\\\'"), p.evaluate(overrides))
+    check('with a warning that names 1Password', msg.count() == 1 and '1Password' in msg.text_content(), msg.all_text_contents())
+    if SHOTS: p.screenshot(path=f'{SHOTS}/hotkeys-global.png')
+
     # Backspace takes it away; Reset all puts everything back
     btn.click(); p.keyboard.press('Backspace')
     check('Backspace takes a shortcut away', wait_true(p, "__hatch.state.prefs.hotkeys['app:new'] === null"), p.evaluate(overrides))
@@ -108,22 +116,22 @@ with sync_playwright() as pw:
     p.reload(); p.wait_for_selector('.h-editor')
     check('it stays after a reload', p.evaluate("__hatch.state.prefs.hotkeys['app:new']") == 'Mod-Alt-n')
 
-    # Toggle sidebar (Ctrl+\\): from the note, behind Settings, and on a layout where that key types something else
+    # Toggle sidebar (Ctrl+Shift+\\, since 1Password takes Ctrl+\\): from the note, behind Settings, and on a layout where that key types something else
     sidebar = "__hatch.state.sidebarOpen"
     p.locator('.ProseMirror p').first.click()
     was = p.evaluate(sidebar)
-    p.keyboard.press('Control+Backslash')
-    check('Ctrl+\\ toggles the sidebar from inside a note', wait_true(p, f"{sidebar} === {str(not was).lower()}"))
-    p.keyboard.press('Control+Backslash')
+    p.keyboard.press('Control+Shift+Backslash')
+    check('Ctrl+Shift+\\ toggles the sidebar from inside a note', wait_true(p, f"{sidebar} === {str(not was).lower()}"))
+    p.keyboard.press('Control+Shift+Backslash')
     check('and back', wait_true(p, f"{sidebar} === {str(was).lower()}"))
     open_hotkeys(p)
-    p.keyboard.press('Control+Backslash')
+    p.keyboard.press('Control+Shift+Backslash')
     check('it works with Settings open', wait_true(p, f"{sidebar} === {str(not was).lower()}"))
-    p.keyboard.press('Control+Backslash')
+    p.keyboard.press('Control+Shift+Backslash')
     p.evaluate("__hatch.closeSettings()")
-    p.evaluate("dispatchEvent(new KeyboardEvent('keydown', { key: '#', code: 'Backslash', ctrlKey: true, bubbles: true }))")
+    p.evaluate("dispatchEvent(new KeyboardEvent('keydown', { key: '#', code: 'Backslash', ctrlKey: true, shiftKey: true, bubbles: true }))")
     check('it goes by the key, not what it types (a German keyboard types #)', wait_true(p, f"{sidebar} === {str(not was).lower()}"))
-    p.evaluate("dispatchEvent(new KeyboardEvent('keydown', { key: '#', code: 'Backslash', ctrlKey: true, bubbles: true }))")
+    p.evaluate("dispatchEvent(new KeyboardEvent('keydown', { key: '#', code: 'Backslash', ctrlKey: true, shiftKey: true, bubbles: true }))")
 
     # Search
     open_hotkeys(p)

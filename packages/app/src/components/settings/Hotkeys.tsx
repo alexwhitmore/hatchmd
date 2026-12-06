@@ -2,7 +2,7 @@ import { eventHotkey, hotkeyText, isModifierKey, normalizeHotkey } from '@hatch/
 import { type KeyboardEvent, useId, useState } from 'react'
 import { appCommands } from '../../commands.ts'
 import { hotkeyOf, setHotkey } from '../../hotkeys.ts'
-import { type BindableCommand, EDITOR_KEYS, hotkeyOwner, hotkeyProblem } from './hotkeyRules.ts'
+import { type BindableCommand, EDITOR_KEYS, hotkeyOwner, hotkeyProblem, hotkeyWarning } from './hotkeyRules.ts'
 import { type Store, useAppState, useExternal, useStore } from '../../store.ts'
 import { Icon } from '../Icon.tsx'
 import { Button, IconButton, Keys } from '../ui.tsx'
@@ -74,6 +74,12 @@ export function Hotkeys() {
     setClash(null)
   }
 
+  /** Give `c` a shortcut someone picked, saying so when another app may take it first */
+  const take = (c: BindableCommand, hotkey: string) => {
+    assign(c, hotkey)
+    const warning = hotkeyWarning(hotkey, isMac)
+    setProblem(warning ? { id: c.id, text: warning } : null)
+  }
   const onKey = (c: BindableCommand, e: KeyboardEvent<HTMLElement>) => {
     if (recording !== c.id) return
     const bare = !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey
@@ -99,11 +105,12 @@ export function Hotkeys() {
       setHeld('')
       return
     }
-    setProblem(null)
     stop()
     const owner = hotkeyOwner(hotkey, c.id, cmds, isMac)
-    if (owner) setClash({ id: c.id, hotkey, owner })
-    else assign(c, hotkey)
+    if (owner) {
+      setProblem(null)
+      setClash({ id: c.id, hotkey, owner })
+    } else take(c, hotkey)
   }
 
   return (
@@ -187,8 +194,8 @@ export function Hotkeys() {
                             variant="primary"
                             onClick={() => {
                               assign(clashHere.owner, null)
-                              assign(c, clashHere.hotkey)
                               setClash(null)
+                              take(c, clashHere.hotkey)
                             }}
                           >
                             Use it here

@@ -8,6 +8,13 @@ import type { Store } from './store.ts'
 import { sidebarCards } from './guides.ts'
 import { boardFolder, isBoard, isSessions, sessionsHere } from './views.ts'
 
+/**
+ * Toggle sidebar's shortcut. On a Mac it is ⌃⌘S, the one Finder, Mail and Notes
+ * use: ⌘\\ is 1Password's fill shortcut, which takes the key before the app sees it.
+ * Elsewhere Ctrl+\\ is 1Password's too, so it is Ctrl+Shift+\\
+ */
+export const sidebarHotkey = (store: Pick<Store, 'platform'>) => (store.platform.os === 'mac' || store.platform.os === 'ios' ? 'Ctrl-Mod-s' : 'Mod-Shift-\\')
+
 export interface AppCommand {
   id: string
   title: string
@@ -47,7 +54,7 @@ export function appCommands(store: Store, listing = false): AppCommand[] {
     // Sites send form responses and job applications here, unless Publishing is turned off (Settings, Features)
     ...(s.features.publish ? inboxCommands(store) : []),
     { id: 'app:search', title: 'Search notes', icon: 'search', hotkey: 'Mod-k', anywhere: true, run: () => store.openPalette() },
-    { id: 'app:sidebar', title: 'Toggle sidebar', icon: 'sidebar', hotkey: 'Mod-\\', anywhere: true, run: () => store.toggleSidebar() },
+    { id: 'app:sidebar', title: 'Toggle sidebar', icon: 'sidebar', hotkey: sidebarHotkey(store), anywhere: true, run: () => store.toggleSidebar() },
     { id: 'note:duplicate', title: 'Duplicate note', icon: 'copy', run: () => void (store.state.activePath && store.duplicateNote(store.state.activePath)) },
     {
       id: 'note:lock',

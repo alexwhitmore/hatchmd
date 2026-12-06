@@ -17,6 +17,7 @@ import { SitesButton } from './Sites.tsx'
 import { MovePicker } from './MovePicker.tsx'
 import { PANEL_SIZE, ResizeHandle } from './ResizeHandle.tsx'
 import { boardFolder, isBoard, isPluginView, isSessions } from '../views.ts'
+import { sidebarHotkey } from '../commands.ts'
 import { parseViewPath } from '@hatch/plugin-api'
 import { usePluginViewTitle } from './PluginView.tsx'
 import { openSendTo } from '../ai/sendTo.ts'
@@ -160,7 +161,7 @@ export function TopBar() {
           onClick={() => store.toggleSidebar()}
           label="Sidebar"
           tooltip={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
-          hotkey={hotkeyOf(hotkeys, 'app:sidebar', 'Mod-\\')}
+          hotkey={hotkeyOf(hotkeys, 'app:sidebar', sidebarHotkey(store))}
           aria-expanded={sidebarOpen}
           aria-controls="h-sidebar"
         />
