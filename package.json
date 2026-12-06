@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "type": "module",
-  "packageManager": "pnpm@10.28.0",
+  "packageManager": "pnpm@10.34.9",
   "scripts": {
     "dev": "pnpm --filter @hatch/web dev",
     "dev:desktop": "pnpm --filter @hatch/desktop dev",
