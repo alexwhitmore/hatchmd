@@ -621,8 +621,8 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
   } catch {
     // Not an address: the host's root
   }
-  const missing = docNav ? docsNotFound(docNav.sections) : `<section class="hero"><h1>Not found</h1><p>That page isn’t here. <a href="./">Go home</a>.</p></section>`
-  put('404.html', layout({ site, root: '', path: null, title: 'Page not found', description: '', body: missing, search: !!docNav && search, docs: docsShell(null) }).replace('<head>', `<head>${base}`))
+  const missing = docNav ? docsNotFound(docNav.sections) : `<section class="hero"><h1>Not found</h1><p>That page isn’t here. <a href="./">Go home</a>${posts.length && (kind === 'blog' || kind === 'portfolio') ? ' or see <a href="posts/">all posts</a>' : ''}.</p></section>`
+  put('404.html', layout({ site, root: '', path: null, title: 'Page not found', description: '', body: missing, search, docs: docsShell(null) }).replace('<head>', `<head>${base}`))
   if (docNav) {
     put('docs.js', DOCS_JS)
     put('side.js', DOCS_SIDE_JS)
