@@ -295,6 +295,7 @@ const unb64 = (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s.rep
 
 /** Opens a live block. The mark is base64, so nothing in it can end the comment */
 export const liveOpen = (m: LiveMark) => `<!--hb-live ${b64(JSON.stringify(m))}-->`
+/** Ends a live block */
 export const LIVE_CLOSE = '<!--/hb-live-->'
 /** Every live block in a page: its mark, then the HTML drawn at build */
 export const LIVE_BLOCK = /<!--hb-live ([A-Za-z0-9_-]{1,20000})-->([\s\S]*?)<!--\/hb-live-->/g
