@@ -25,6 +25,7 @@ const BLOCKS_JS: string
 interface Chapter
   time: number
   title: string
+function chartData: (d: yaml/index:YamlMap) => { spec: blocks/liveData:DataSpec; url: string; titles: string[]; } | string
 const CHARTS_JS: string
 function checkComponent: (path: string, source: string, o?: blocks/custom:ReadOptions) => { def: blocks/defs:BlockDef | null; errors: string[]; warnings: string[]; }
 function claims: (name: string, src: string) => boolean
@@ -62,6 +63,8 @@ const dataKey: (url: string, spec: blocks/liveData:DataSpec) => string
 interface DataKey
   from: string
   itemKeys?: blocks/liveData:DataKey[] | undefined
+  first?: number | undefined
+  last?: number | undefined
   name: string
   type: blocks/defs:KeyType
   doc: string
@@ -123,6 +126,9 @@ type KeyType = blocks/defs:KeyType
 function linkUrl: (raw: string, ctx: Pick<blocks/render:RenderContext, "link">) => string | null
 const LIVE_BLOCK: RegExp
 const LIVE_CLOSE: "<!--/hb-live-->"
+const LIVE_PER_PAGE: 10
+function liveChart: (d: yaml/index:YamlMap, id: string, got: blocks/liveData:DataValues | null | undefined) => string
+type LiveComponents = blocks/liveRedraw:LiveComponents
 interface LiveMark
   c: string
   v: yaml/index:YamlMap
@@ -130,6 +136,7 @@ interface LiveMark
   l: Record<string, string>
   t: number
 const liveOpen: (m: blocks/liveData:LiveMark) => string
+type LiveValues = blocks/liveRedraw:LiveValues
 function loadData: (url: string, spec: blocks/liveData:DataSpec, o?: blocks/liveData:LoadOptions) => Promise<yaml/index:YamlMap | null>
 interface LoadOptions
   fetch?: { (input: RequestInfo | URL, init?: RequestInit): Promise<Response>; (input: string | URL | Request, init?: RequestInit): Promise<Response>; } | undefined
@@ -172,6 +179,7 @@ function readLiveMark: (s: string) => blocks/liveData:LiveMark | null
 interface ReadOptions
   reserved?: ((name: string) => boolean) | undefined
   plugin?: boolean | undefined
+function redrawLive: (html: string, components: blocks/liveRedraw:LiveComponents, values: blocks/liveRedraw:LiveValues) => Promise<string | null>
 function renderBlock: (name: string, src: string, ctx: blocks/render:RenderContext) => string
 interface RenderContext
   link: (target: string) => string | null

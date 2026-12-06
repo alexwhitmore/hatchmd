@@ -40,7 +40,8 @@ Guides: [components.md](components.md)
 - Charts can read their numbers from a collection instead of copied values.
 - Built-in components have settings for the common changes, so a near fit needs a setting, not a new component: tabs `sync` (which tabs switch together, or `off`) and `open` (the tab shown first), steps `start`, cards `look` and `cols`, pages `look`, chart `type`, button `style`, form `align`. The `components` tool lists every setting.
 - Live data: your own components can show current values from any public JSON address (a repo's stars, a status page), read in notes, at build, and again on Cloudflare Pages as pages go out (`data:` in the component file, `every: 1h`). Keys stay in environment variables, never the vault.
-- **No**: charts reading live data yet (only your own components do), and sites hosted by Hatch keep the values from when they were published.
+- Charts read live data too: `url` plus `x` and `y` paths into the answer, like a package's daily downloads, with `last: 30` to keep the latest part of a long list.
+- **No**: sites hosted by Hatch keep the values from when they were published.
 - **No**: components that run your own JavaScript, or settings that pass in behavior (code) for a built-in one.
 
 ## Files, folders and search

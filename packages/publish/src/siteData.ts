@@ -1,4 +1,4 @@
-import { blockDef, customPart, dataKey, type DataSpec, type DataValues, dataUrl, loadData, parseBlock } from '@hatch/blocks'
+import { blockDef, chartData, customPart, dataKey, type DataSpec, type DataValues, dataUrl, loadData, parseBlock } from '@hatch/blocks'
 import { type Block, parseDocument } from '@hatch/markdown'
 import type { BuildOptions } from './buildTypes.ts'
 
@@ -44,6 +44,12 @@ export async function siteData(blocks: Iterable<Block[]>, o: DataOptions, warn: 
           parseDocument(b.text).blocks.map((x) => x.block),
           depth + 1,
         )
+      // A chart that reads a url
+      if (def?.name === 'chart') {
+        const c = chartData(parseBlock('chart', b.text).data)
+        if (typeof c !== 'string') wanted.set(dataKey(c.url, c.spec), { url: c.url, spec: c.spec })
+        continue
+      }
       const part = customPart(def)
       if (!def || !part?.data || part.error) continue
       const url = dataUrl(part.data, parseBlock(def.name, b.text).data, def.keys)

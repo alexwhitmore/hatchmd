@@ -38,11 +38,11 @@ describe('blocks', () => {
 
   it('suggests keys, values, item keys and form field types', () => {
     expect(labels('chart', 'ty|')).toEqual(['type'])
-    expect(labels('chart', 'type: bar\n|', true)).toEqual(['labels', 'series', 'title', 'beginAtZero', 'collection', 'view', 'x', 'y', 'aggregate'])
+    expect(labels('chart', 'type: bar\n|', true)).toEqual(['labels', 'series', 'title', 'beginAtZero', 'collection', 'view', 'x', 'y', 'aggregate', 'url', 'every', 'last'])
     expect(labels('chart', 'type: |', true)).toEqual(['bar', 'line', 'pie'])
     expect(labels('chart', 'type: l|')).toEqual(['line'])
     expect(labels('chart', 'series:\n  - title: x\n    d|')).toEqual(['data'])
-    expect(labels('chart', 'series:\n  - |', true)).toEqual(['title', 'data'])
+    expect(labels('chart', 'series:\n  - |', true)).toEqual(['title', 'data', 'y'])
     expect(labels('form', 'fields:\n  - Email (|')).toEqual(['long', 'email', 'checkbox', 'A | B | C'])
     expect(labels('form', 'fields:\n  - Email (em|')).toEqual(['email'])
     expect(labels('form', 'fields:\n- Email (em|')).toEqual(['email'])
@@ -110,7 +110,7 @@ describe('blocks', () => {
     expect(html).toContain('<td>412</td>')
     expect(renderBlock('chart', src, ctx)).toContain('show inside Hatch')
     expect(renderBlock('chart', src, { ...ctx, collection: () => 'No collection called Books.base' })).toContain('No collection called')
-    expect(parseBlock('chart', 'type: bar').diagnostics[0]!.message).toContain('or a "collection"')
+    expect(parseBlock('chart', 'type: bar').diagnostics[0]!.message).toContain('a "collection", or a "url"')
     expect(parseBlock('chart', 'type: bar\ncollection: B.base\nlabels: [a]').diagnostics[0]!.severity).toBe('warning')
   })
 

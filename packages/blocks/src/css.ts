@@ -93,6 +93,7 @@ a.hb-card:focus-visible { outline: 2px solid var(--h-focus, var(--h-accent)); ou
   --hb-c5: #8a5cc7; --hb-c6: #d0567a; --hb-c7: #4aa3a8; --hb-c8: #7a7a7a;
 }
 .hb-chart-title { font-weight: 500; margin-bottom: 8px; }
+.hb-chart-wait { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--h-text-muted); font-size: var(--h-text-sm); pointer-events: none; }
 .hb-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .hb-pie { max-width: 220px; margin: 0 auto; }
 .hb-svg .hb-grid { stroke: var(--h-border); stroke-width: 1; }

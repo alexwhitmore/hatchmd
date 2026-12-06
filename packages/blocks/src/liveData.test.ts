@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { checkComponent, drawCustom, readComponent } from './custom.ts'
 import { numberPart } from './customParts.ts'
-import { dataUrl, LIVE_BLOCK, loadData, pickData, publicHost, readData, readLiveMark } from './liveData.ts'
+import { chartData, dataUrl, LIVE_BLOCK, loadData, pickData, publicHost, readData, readLiveMark } from './liveData.ts'
 
 const STARS = readFileSync(new URL('./testdata/github-stars.yaml', import.meta.url), 'utf8')
 const PATH = '.hatch/components/github-stars.yaml'
@@ -84,6 +84,41 @@ describe('live data in components', () => {
       __proto__: { n: 1 },
     })
     expect(got).toEqual({ n: 42, t: 'y', d: '2026-12-05', ok: 'https://vite.dev', rows: [{ name: 'one' }, {}] })
+  })
+
+  it('takes the first or last part of a list, so a long daily feed can fill a weeks grid', () => {
+    const days = Array.from({ length: 400 }, (_, i) => ({ date: `d${i}`, count: i }))
+    const spec = readData(
+      {
+        url: 'https://api.github.com/x',
+        keys: {
+          recent: { type: 'items', from: 'days', last: 98, keys: { date: { type: 'text' }, count: { type: 'number' } } },
+          counts: { type: 'list', from: 'days.*.count', first: 3 },
+        },
+      },
+      repoKey,
+    )
+    const got = pickData(spec, { days }) as { recent: { date: string }[]; counts: number[] }
+    expect(got.recent).toHaveLength(98)
+    expect(got.recent[0]!.date).toBe('d302')
+    expect(got.recent.at(-1)!.date).toBe('d399')
+    expect(got.counts).toEqual(['0', '1', '2'])
+    expect(err({ url: 'https://api.github.com/x', keys: { l: { type: 'list', from: 'a', first: 2, last: 2 } } })).toContain('not both')
+    expect(err({ url: 'https://api.github.com/x', keys: { l: { type: 'list', from: 'a', last: 0 } } })).toContain('"last"')
+  })
+
+  it('reads a live chart: labels and one list per series, from public sites only', () => {
+    const c = chartData({ url: 'https://api.npmjs.org/downloads/range/last-week/vite', x: 'downloads.*.day', y: 'downloads.*.downloads', last: 5 })
+    if (typeof c === 'string') throw new Error(c)
+    expect(c.spec.keys.map((k) => [k.name, k.from, k.last])).toEqual([
+      ['labels', 'downloads.*.day', 5],
+      ['s0', 'downloads.*.downloads', 5],
+    ])
+    const days = Array.from({ length: 7 }, (_, i) => ({ day: `2026-12-0${i + 1}`, downloads: i * 10 }))
+    expect(pickData(c.spec, { downloads: days })).toEqual({ labels: days.slice(2).map((d) => d.day), s0: ['20', '30', '40', '50', '60'] })
+    expect(chartData({ url: 'https://localhost/x', x: 'a', y: 'b' })).toContain('public')
+    expect(chartData({ url: 'https://api.example.com/x?token=abc', x: 'a', y: 'b' })).toContain('key')
+    expect(chartData({ url: 'https://api.example.com/x', x: 'a' })).toContain('"y"')
   })
 
   it('draws values, says whether they arrived, and shows fetched links as they are', () => {

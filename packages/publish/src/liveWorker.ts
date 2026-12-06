@@ -13,31 +13,18 @@
  * and newer ones are read in the background. Only when there are none yet does a
  * page wait, for at most 1.5 seconds. A source that fails leaves the page as built.
  */
-import { type BlockDef, dataKey, type DataSpec, type DataValues, drawCustom, LIVE_BLOCK, loadData, readComponent, readLiveMark, safeComponentUrl, dataUrl } from '@hatch/blocks'
+import { dataKey, type DataSpec, type DataValues, type LiveComponents, loadData, redrawLive } from '@hatch/blocks'
 
 type Fetcher = { fetch(req: Request, env: Env, ctx: Ctx): Promise<Response> }
 type Env = Record<string, unknown> & { ASSETS: { fetch(req: Request): Promise<Response> } }
 type Ctx = { waitUntil(p: Promise<unknown>): void }
-type Components = Record<string, { file: string; source: string; plugin: boolean }>
 
-/** At most this many addresses read for one page */
-const PER_PAGE = 10
 const UA = { 'user-agent': 'hatch-site (live components)' }
-const defs = new Map<string, BlockDef | null>()
 const memo = new Map<string, DataValues>()
 const failed = new Map<string, number>()
 /** When a page last waited for a source with nothing to show yet: once a minute at most, so a source that's down never slows every page */
 const waited = new Map<string, number>()
 const loading = new Map<string, Promise<DataValues | null>>()
-
-function defOf(components: Components, name: string): BlockDef | null {
-  if (!defs.has(name)) {
-    const c = Object.hasOwn(components, name) ? components[name] : undefined
-    const def = c ? readComponent(c.file, c.source, { plugin: c.plugin }).def : null
-    defs.set(name, def?.custom?.data && !def.custom.error ? def : null)
-  }
-  return defs.get(name) ?? null
-}
 
 /** A short name for an entry in the Cache API. The entry keeps its whole key too, so a clash never shows another source's values */
 function short(key: string): string {
@@ -110,40 +97,11 @@ async function valuesFor(url: string, spec: DataSpec, built: number, origin: str
 }
 
 /** A page on its way out: its live blocks drawn again with current values */
-export async function refresh(res: Response, origin: string, env: Env, ctx: Ctx, components: Components, headers: Record<string, string>): Promise<Response> {
+export async function refresh(res: Response, origin: string, env: Env, ctx: Ctx, components: LiveComponents, headers: Record<string, string>): Promise<Response> {
   if (res.status !== 200 || !(res.headers.get('content-type') ?? '').startsWith('text/html')) return res
   const html = await res.text()
-  if (!html.includes('<!--hb-live ')) return new Response(html, res)
-  const blocks = [...html.matchAll(LIVE_BLOCK)].map((m) => {
-    const mark = readLiveMark(m[1]!)
-    const def = mark ? defOf(components, mark.c) : null
-    const url = mark && def ? dataUrl(def.custom!.data!, mark.v, def.keys) : null
-    return mark && def && url ? { mark, def, url, key: dataKey(url, def.custom!.data!) } : null
-  })
-  // One read per address and the values picked from it
-  const keys = [...new Set(blocks.flatMap((b) => (b ? [b.key] : [])))].slice(0, PER_PAGE)
-  const got = new Map<string, DataValues | null>()
-  await Promise.all(
-    keys.map(async (k) => {
-      const mine = blocks.filter((b) => b?.key === k)
-      const built = Math.min(...mine.map((b) => b!.mark.t))
-      got.set(k, await valuesFor(mine[0]!.url, mine[0]!.def.custom!.data!, built, origin, env, ctx))
-    }),
-  )
-  let i = 0
-  const out = html.replace(LIVE_BLOCK, (whole, mark: string) => {
-    const b = blocks[i++]
-    const values = b ? got.get(b.key) : null
-    // Values no newer than the build's: the page is right as it is
-    if (!b || !values || values.at <= b.mark.t) return whole
-    const drawn = drawCustom(b.def, b.mark.v, {
-      id: b.mark.id,
-      link: (raw) => (Object.hasOwn(b.mark.l, raw) ? b.mark.l[raw]! : /^https?:/i.test(raw) && safeComponentUrl(raw, 'href') ? raw : null),
-      asset: (raw) => (/^https:\/\//i.test(raw) ? raw : null),
-      data: () => values,
-    })
-    return `<!--hb-live ${mark}-->${drawn}<!--/hb-live-->`
-  })
+  const out = await redrawLive(html, components, (url, spec, built) => valuesFor(url, spec, built, origin, env, ctx))
+  if (out === null) return new Response(html, res)
   const h = new Headers(res.headers)
   for (const [k, v] of Object.entries(headers)) if (!h.has(k)) h.set(k, v)
   h.delete('etag')
@@ -157,7 +115,7 @@ export async function refresh(res: Response, origin: string, env: Env, ctx: Ctx,
  * then their live blocks drawn again. Conditional requests are made plain, so
  * a browser's copy never stands in for a page with newer values
  */
-export function worker(components: Components, headers: Record<string, string>, views: Fetcher | null): Fetcher {
+export function worker(components: LiveComponents, headers: Record<string, string>, views: Fetcher | null): Fetcher {
   return {
     async fetch(req, env, ctx) {
       const url = new URL(req.url)

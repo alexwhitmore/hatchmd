@@ -3,6 +3,7 @@ import type { YamlMap, YamlValue } from '@hatch/yaml'
 import { columnShare, MAX_COLUMNS, parseBlock, sameTab, type Tab } from './check.ts'
 import { customPart, drawCustom } from './custom.ts'
 import { type BlockDef, blockDef, formAlign } from './defs.ts'
+import { chartData, type DataValues, LIVE_CLOSE, liveOpen } from './liveData.ts'
 import type { PageNode } from './pageTree.ts'
 
 /** What `renderBlock` needs from the host, so the same code draws in the editor and on published sites. */
@@ -62,6 +63,13 @@ function draw(name: string, title: string, src: string, ctx: RenderContext): str
   const d = p.data
   switch (def.name) {
     case 'chart': {
+      if (d.url !== undefined && d.url !== null) {
+        const c = chartData(d)
+        if (typeof c === 'string') return `<div class="hb-error" role="note">Chart: ${esc(c)}</div>`
+        const got = ctx.data?.(c.url, c.spec)
+        const html = liveChart(d, ctx.id, got)
+        return ctx.live ? liveOpen({ c: '@chart', v: d, id: ctx.id, l: {}, t: got?.at ?? 0 }) + html + LIVE_CLOSE : html
+      }
       if (d.collection === undefined || d.collection === null) return chart(d, ctx.id)
       const target = str(d.collection).replace(/^\[\[|\]\]$/g, '')
       const got = ctx.collection?.(target, { view: str(d.view) || null, x: str(d.x) || null, y: str(d.y) || null, aggregate: str(d.aggregate) || null }) ?? 'Charts from collections show inside Hatch'
@@ -128,6 +136,21 @@ function custom(def: BlockDef, src: string, ctx: RenderContext): string {
 
 const COLORS = 8
 const color = (i: number) => `var(--hb-c${(i % COLORS) + 1})`
+
+/**
+ * A chart whose numbers come from a web address (`url`, see chartData), drawn
+ * with the values read for it. Before they arrive it keeps a chart's shape,
+ * empty, saying so, so nothing moves when they do. Sites' workers draw it again
+ * with newer values
+ */
+export function liveChart(d: YamlMap, id: string, got: DataValues | null | undefined): string {
+  const c = chartData(d)
+  if (typeof c === 'string') return `<div class="hb-error" role="note">Chart: ${esc(c)}</div>`
+  const v = got?.values ?? {}
+  const labels = Array.isArray(v.labels) ? v.labels : []
+  const html = chart({ ...d, labels, series: c.titles.map((title, i) => ({ title, data: Array.isArray(v[`s${i}`]) ? v[`s${i}`]! : [] })) }, id)
+  return got && labels.length ? html : html.replace(/<\/figure>$/, `<p class="hb-chart-wait">${got === null ? 'The numbers couldn’t be read' : 'Numbers show once loaded'}</p></figure>`)
+}
 
 function chart(d: YamlMap, id: string): string {
   const labels = (Array.isArray(d.labels) ? d.labels : []).map(str)
