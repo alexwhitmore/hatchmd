@@ -60,7 +60,7 @@ addEventListener('load',function(){n0=document.body.children.length;new Mutation
 /** The switch, for the header */
 export const MODE_BUTTON = `<button type="button" class="mode-toggle" data-theme-toggle aria-label="Switch between light and dark"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor" stroke="none"/></svg></button>`
 
-export const MODE_CSS = `.mode-toggle{display:inline-grid;place-items:center;flex:none;width:var(--h-control);height:var(--h-control);padding:0;border:0;border-radius:var(--h-radius-sm);background:none;color:var(--h-text-muted);cursor:pointer}
+export const MODE_CSS = `.top>.mode-toggle:last-child{margin-right:calc((14px - var(--h-control)) / 2)}.mode-toggle{display:inline-grid;place-items:center;flex:none;width:var(--h-control);height:var(--h-control);padding:0;border:0;border-radius:var(--h-radius-sm);background:none;color:var(--h-text-muted);cursor:pointer}
 .mode-toggle .i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5}
 @media (hover:hover) and (pointer:fine){.mode-toggle:hover{background:color-mix(in srgb,var(--h-text) 6%,transparent);color:var(--h-text)}}
 `

@@ -215,7 +215,9 @@ export function styleCss(s: SiteStyle): string {
   // The list of projects (cards with look: list) lines up with post lists
   // A post list placed in the home note keeps the row inset that lines its text up with the page's, which .prose ul would reset
   const inset = s.posts === 'stacked' ? 16 : s.posts === 'rows' ? 0 : s.posts === 'list' ? 12 : null
-  out.push(`${K} .prose ul.hb-cards.list{padding:0;margin:0 -16px}${K} .prose ul.posts{padding:0;margin-bottom:0${inset === null ? '' : `;margin-inline:${-inset}px`}}${K} .prose ul.posts li{margin:0}`)
+  out.push(
+    `${K} .prose ul.hb-cards.list{padding:0;margin:0 -16px}${K} .prose ul.posts{padding:0;margin-bottom:0${inset === null ? '' : `;margin-inline:${-inset}px`}}${K} .prose ul.posts li{margin:0}`,
+  )
 
   // Pointing at a row in a list of posts or projects
   const rows = `:is(.posts a,.hb-cards.list a.hb-card,.posts-table tr)`
@@ -244,7 +246,7 @@ export function styleCss(s: SiteStyle): string {
   if (s.italic === 'serif') out.push(`${K} .prose em{font-family:${FONT_STACKS.book};font-size:1em;line-height:1}`)
   if (s.code === 'outline')
     out.push(
-      `${K} .prose :not(pre)>code{padding:.12em .26em;border:1px solid var(--h-border);border-radius:calc(var(--h-radius-lg) * .6);background:var(--h-bg-subtle);color:var(--h-text)}${K} .prose :is(pre,figure.code,div.hb-pre){background:var(--h-bg)}${K} .prose pre{border-color:var(--h-border)}`,
+      `${K} .prose :not(pre)>code{padding:.12em .26em;border:1px solid var(--h-border);border-radius:calc(var(--h-radius-lg) * .6);background:var(--h-bg-subtle);color:var(--h-text)}${K} .prose :is(pre,figure.code,div.hb-pre){--pre-bg:var(--h-bg);background:var(--h-bg)}${K} .prose pre{background:linear-gradient(to right,var(--pre-bg) 40%,transparent) left/24px 100% no-repeat local,linear-gradient(to left,var(--pre-bg) 40%,transparent) right/24px 100% no-repeat local,linear-gradient(to right,color-mix(in srgb,var(--h-text) 14%,transparent),transparent) left/12px 100% no-repeat scroll,linear-gradient(to left,color-mix(in srgb,var(--h-text) 14%,transparent),transparent) right/12px 100% no-repeat scroll,var(--pre-bg)}${K} .prose pre{border-color:var(--h-border)}`,
     )
 
   for (const role of TYPE_ROLES) {
