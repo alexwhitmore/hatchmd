@@ -16,9 +16,9 @@ Then:
 - **Background jobs and scheduled tasks** are the server's own work, so they're traced.
 - **A person's requests** are traced only when they turn on "Send performance traces" in Settings, Privacy, and only while signed in. Their app then sends `X-Hatch-Trace: 1` with each request to the server. Without it, nothing about their requests is recorded, not even child spans like sync. At most 50 request traces a second are kept.
 
-The server says on every answer that it traces (`X-Hatch-Tracing: 1`). The switch shows only then, so an app never sends the header to a server that would refuse it. It's off until turned on, stays on that device, and turns off at sign-out.
+The server advertises tracing in every response (`X-Hatch-Tracing: 1`). The Privacy switch appears only when that header is present, so an app never sends the header to a server that would refuse it. It's off until turned on, stays on that device, and turns off at sign-out.
 
-Limits: background jobs a person's action started (a SIEM delivery, an email) are the server's own work and traced whenever a collector is set. Live editing runs over a WebSocket, which can't carry the header, so it isn't traced. A request's span ends when its handler returns, not when a long download finishes.
+Limits: background jobs triggered by your actions (like sending an email or streaming activity logs) are traced whenever a collector is set. Live editing runs over a WebSocket, which can't carry the header, so it isn't traced. A request's span ends when its handler returns, not when a long download finishes.
 
 ## What a span holds
 

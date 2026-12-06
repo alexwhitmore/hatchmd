@@ -24,7 +24,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 - `@hatchmd/mcp` and the AI SDK tools: a write that holds an API key, token or private key is refused whole ([mcp.md](mcp.md#tools)). `secretsIn` in `@hatchmd/sessions` names the kinds of key in a text.
 - API reference Try it: the Token field says how to get one (the scheme's description), and Send waits while Base URL is a placeholder like `your-server` or `*.example`. Tabs show keyboard focus with the site's own ring, and disabled site buttons fade.
 - API reference pages: child fields open in a light box under "Show 3 fields", and fields of an answer leave out length and range rules (they stay on what a caller sends).
-- API reference sidebars list each endpoint by a short name on one line, with its method in a fixed column on the left. Hatch's own API gives every route a short title (`TITLES` in `@hatch/api`); the route's summary opens its page.
+- API reference sidebars list each endpoint by a short name on one line, with its method in a fixed column on the left. Hatch's own API gives every route a short title (`TITLES` in `@hatchmd/api`). The route's summary opens its page.
 - API reference setting `tryAnyServer`: Try it sends to the Base URL a reader types, so people can call their own self-hosted server. Hatch's own docs turn it on.
 - `@hatchmd/webmcp`: when another script on the page already took a tool's name, `registerTools` says which name and how to fix it. `UI_SDK_TOOLS` lists the names UI SDK's components use. [webmcp.md](webmcp.md#with-ui-sdk) shows Hatch's tools and UI SDK's on one page.
 - `@hatchmd/platform`: `capture` (the desktop's quick capture switch and hotkey, `CaptureChoice` with its `defaultHotkey`), `onFilesChanged` and `onBeforeFileChange` on `Platform`.
@@ -33,14 +33,14 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 - API reference pages list the headers each answer carries and show them in its example. Hatch's own API documents `X-Request-Id` on every answer and `Retry-After` on refusals.
 - Every `@hatchmd` package ships `docs/llms.txt` and its guides, so coding agents read docs for the installed version from `node_modules` ([npm.md](npm.md#docs-for-agents)).
 - Site setting `words`, and the site's own words (Search, On this page, Previous, Copy page, Last updated) in each page's language: Japanese, Chinese, Korean, Spanish, French, German, Portuguese, Italian and Russian built in. A site in one language other than English needs only `languages: ["fr"]` ([docs-sites.md](docs-sites.md#the-sites-own-words)).
-- Docs sites: nested fields on API reference pages fold under a "3 fields" toggle, the API overview lists endpoints instead of a table, and two-column tables stack on phones.
-- `@hatch/app/ui`: `InviteLinkField` (Join with an invite link) and `readInviteLink`, for apps built on Hatch. The team app's Sync with a vault and the wiki's Team and sync take an invite link.
+- Docs sites: the API overview lists endpoints instead of a table, and two-column tables stack on phones.
+- Shared UI: `InviteLinkField` (Join with an invite link) and `readInviteLink` let apps built on Hatch accept invite links. The team app's Sync with a vault and the wiki's Team and sync take an invite link.
 - Site setting `image`: a picture in the vault that link previews show, as a large card, for every page without its own cover or card ([docs-sites.md](docs-sites.md)).
 - Site setting `languages`: sites in more than one language, from translations named `Guide.ja.md` or kept in a `ja/` folder, with a language menu, `hreflang` links and the original shown where a translation is missing ([docs-sites.md](docs-sites.md#translations)). Pages get `sortTitle`.
 - `pages` block (Page tree): a folder's notes as nested links with their descriptions, or as cards, live in the editor and on sites. `pageTree` and `treeFolder` in `@hatchmd/blocks`, `pageTree` in the editor's options. Docs import turns `<DocsCategory>` and `<DocCardList>` into one.
 - Server: `HATCH_SIGNUPS` (`open`, `invite` or `closed`) says who can make an account. The first account can always be made.
 - Docs sites: Publish warns about links to a section a page doesn't have (`[[Guide#Setup]]`).
-- `@hatch/openapi`: reads an OpenAPI 3 or Swagger 2 spec (JSON or YAML) and writes API reference pages as Markdown, with code samples in seven languages.
+- `@hatchmd/openapi`: reads an OpenAPI 3 or Swagger 2 spec (JSON or YAML) and writes API reference pages as Markdown, with code samples in seven languages.
 - Site setting `openapi`: docs sites build an API reference from a spec in the vault on every build ([docs-sites.md](docs-sites.md#api-reference-from-an-openapi-spec)).
 - `packages/<name>/api.md`: each published package's public API, written by `scripts/api-report.ts` and checked before every push.
 - Docs sites: a page asked for with `Accept: text/markdown` on a Hatch server answers with its Markdown, each top-level folder gets its own `llms-full.txt`, `llms.txt` lists pages by folder in sidebar order, and each page's head links its `.md` copy.
@@ -51,13 +51,13 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 - `scripts/registry-install.ts`: installs every shadcn item into a new app with the pinned shadcn CLI and type-checks it against the published packages.
 - `@hatchmd/blocks`: components can say `part: toc`, `posts` or `pager` (`SITE_PARTS`, `isSitePart`, `partProblem`), and `DrawContext.pageAnchors` keeps a component's `#heading` links pointing at the page.
 - `@hatchmd/publish`: site building blocks. `style.toc` (`side`, `inline`, `float`, `rail`), post lists `columns` and `grid`, site.json `parts` for blogs and portfolios, and `blockChoices`, `BLOCK_PARTS`, `tocBlock`, `tocHeadings` for listing and drawing them.
-- Plugin API: manifests can name the plugin API they were written for (`"api": 1`); a plugin that needs a newer one doesn't load. `LocalVaultReader` and `localVault()` give built-in plugins the vault's synchronous queries.
+- Plugin API: manifests can name the plugin API they were written for (`"api": 1`). A plugin that needs a newer version doesn't load. `LocalVaultReader` and `localVault()` give built-in plugins the vault's synchronous queries.
 
 ### Fixed
 
 - Server: every rate limit (forms, votes, follows, newsletters, invites, domain checks, exports, live tickets) counts in the database in production, so a restart doesn't start them over. Each account's first 4 MB of live editing memory comes from its own reserve, so a few accounts at their limit no longer pause live editing for everyone.
 - Server: wrong passwords for one account from one address no longer lock the account out everywhere. Sign-in counts per account and address (10 in 15 minutes), and the account-wide count (50 an hour) leaves out addresses the account signed in from in the last 30 days.
-- `@hatchmd/text`: inline HTML in a note can't break out of an attribute; character references (`&nbsp;`, `&#8212;`) show as their characters; line diffs and three-way merges use a Myers diff, so big notes merge instead of conflicting.
+- `@hatchmd/text`: inline HTML in a note can't break out of an attribute. Character references (`&nbsp;`, `&#8212;`) show as their characters. Line diffs and three-way merges use a Myers diff, so big notes merge instead of conflicting.
 - `@hatchmd/markdown`: parsing stays fast on text full of unclosed openers, nesting is capped at 64 levels without losing text, bold around a link writes back as written, and property names that YAML would read differently are quoted.
 - `@hatchmd/highlight`: stays fast on code written to be slow.
 - `@hatchmd/publish`: tag pages work for tags in any script, nested tags and tags with `#`, and tags that differ only in such letters get pages of their own.
@@ -65,7 +65,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 - Server: setting up single sign-on refuses a provider whose token, key or user info address resolves into a private network.
 - Server: a directory (SCIM) linking an account nobody confirmed, on a server without mail or single sign-on, no longer marks its address confirmed.
 - Server: site webhook and SIEM stream secrets are sealed in the database (AES-256-GCM, bound to their site or workspace). Rows saved before are sealed at start-up, so an older server can't sign with them after this one has run.
-- Server: every API request body is limited; `HATCH_MAIL=log` sends nothing in production; live editing ends a socket when its session is signed out or runs out, and bounds the memory rooms hold.
+- Server: every API request body has a size limit. `HATCH_MAIL=log` sends nothing in production. Live editing closes a socket when its session signs out or expires, and bounds the memory rooms hold.
 
 ## 0.1.0 (2026-12-05)
 

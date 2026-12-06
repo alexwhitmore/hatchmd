@@ -12,7 +12,7 @@ Hatch has a few parts. Only the first is needed.
 |---|---|
 | The app | Write, link and organize notes. Runs on the web, on the desktop (Mac, Windows, Linux) and on phones |
 | The vault | A plain folder of Markdown files. Hatch calls it a vault, the way Obsidian does, and Obsidian opens it too |
-| Agents | An MCP server gives any agent search, read and write over a vault. The chat in the app proposes edits instead of making them |
+| Agents | A local MCP (Model Context Protocol) server lets any agent search, read and write notes in a vault. The chat in the app proposes edits instead of making them |
 | Publishing | Any folder becomes a docs site, blog or portfolio. Host it anywhere as static files, or on your own Hatch server |
 | The server | Optional. Accounts, end-to-end encrypted sync, shared vaults, live editing and hosted sites |
 | The packages | The editor, the vault, sync, publishing and more, on npm under `@hatchmd`, for building your own apps |

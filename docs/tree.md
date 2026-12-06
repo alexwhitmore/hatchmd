@@ -64,13 +64,13 @@ How it is built:
 - `Vault.move(from, to)` moves a file or a folder. It asks the file system to rename the folder in one step (`FileSystem.movesFolders`: desktop, mobile, memory). The browser's file system can't do that, so there each file is moved (never over a file already at the new path) and the old folders removed only once they are empty (`FileSystem.removeDir`). The index is moved, not read again.
 - `Vault.syncFolder(path)` reads one folder from the disk again. Deleting a folder uses it before it asks.
 - `Vault.planLinkFixes(moves)` works out the link changes before anything moves, while every link can still be followed.
-- `moveWithLinks` in `packages/vault/src/moves.ts` puts the link fixes together with canvas cards and any `FileRewriter` a package adds. The MCP server's `move_note` uses it too. `folderRefsRewriter` in `packages/bases` follows a renamed or moved folder in collection filters (`file.inFolder("Old")`, `file.folder == "Old"`), in `.base` files and in ```` ```base ```` blocks.
+- Renaming or moving a folder updates links, canvas cards and collection filters that point to it. The MCP server's `move_note` uses it too. `folderRefsRewriter` in `packages/bases` follows a renamed or moved folder in collection filters (`file.inFolder("Old")`, `file.folder == "Old"`), in `.base` files and in ```` ```base ```` blocks.
 - `packages/app/src/fileMoves.ts` adds comments and deleting. `store.renameNote`, `store.renameFolder` and `store.moveTo` all go through one method, `relocateNow`.
 - `packages/app/src/treeDrag.ts` is the drag and drop. `components/MovePicker.tsx` is the folder picker.
 
 Limits to know about:
 
-- Sync sends a move as the old files going and new ones arriving. Other devices move the old copies to `.trash/` and download the new ones. The old folder is removed there once it is empty. A file that only moved is not counted as a suspicious mass delete, so a big folder moves without the "held deletions" question. A folder you delete in the app is not asked about twice either.
+- Sync sends a move as the old files going and new ones arriving. Other devices move the old copies to `.trash/` and download the new ones. The old folder is removed there once it is empty. Moving a large folder does not trigger sync's mass-delete safety prompt, because Hatch sees that the files moved rather than vanished. A folder you delete in the app is not asked about twice either.
 - On another device, a note that moved shows up in History under Deleted notes at its old path, because History is kept per device. If that device had the note open, it switches to another note.
 - A collection whose folder name can't be changed where it is written (an odd YAML escape, say) is left as it was and counted in the "could not be updated" toast. Change it in the collection's filters.
 - Dragging needs a mouse. On a touch screen use "Move to folder".
@@ -83,7 +83,7 @@ Limits to know about:
 - In a note a tag is text: a click puts the caret in it, so you can type. To open its menu ("Show notes with #tag", the ten colors and Default), rest the pointer on the tag and press the Color button that shows above it, or Cmd-click (Ctrl-click on Windows and Linux), or right-click. The menu key and Shift+F10 open it for the tag the caret is in. A tag in a note's properties or the Tags panel opens the menu with a click.
 - The colors are in the order Notion uses. Default is the theme's own tag color.
 - Anything that draws a tag writes `tagAttrs(name)` from `packages/app/src/tagColors.ts` (`data-tag` and `data-tagc`). The editor writes the same two attributes itself.
-- The ten colors are in `packages/theme/src/tag-colors.ts`. `tagPalette(theme)` tunes them to the theme in use, so the text reads on its chip (4.5:1) in light and dark.
+- The ten colors adjust to your current theme so tag labels stay easy to read in both light and dark mode.
 - Choices are saved in the vault at `.hatch/tags.json`, so they travel with your notes:
 
   ```json

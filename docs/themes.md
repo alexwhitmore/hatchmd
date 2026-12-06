@@ -26,11 +26,11 @@ When the system asks for more contrast (`prefers-contrast: more`), hints use the
 
 - Every theme carries two extra tokens for this: `borderHc` and `borderStrongHc`.
 - Hatch works them out from your `borderStrong` and `borderControl`, so you don't need to set them. You can if you want other colors.
-- `base.css` points `--h-border` and `--h-border-strong` at them inside the media query. A token is never defined from itself there, which would leave it empty.
+- In high-contrast mode, Hatch switches borders to those two tokens automatically.
 
 ## Overriding tokens
 
-You can set any token from `ThemeTokens` in `packages/theme/src/index.ts`, for example `link`, `tag`, `codeText` or `surfaceElevated`. Values must be plain colors: hex, `rgb()`, `rgba()`, `hsl()` or `hsla()`. Shadows accept plain box-shadow lists. Anything else is ignored, so a theme can't load images or URLs.
+You can override any theme token, such as `link`, `tag`, `codeText` or `surfaceElevated`. Values must be plain colors: hex, `rgb()`, `rgba()`, `hsl()` or `hsla()`. Shadows accept plain box-shadow lists. Anything else is ignored, so a theme can't load images or URLs.
 
 ## Code colors
 
@@ -58,6 +58,6 @@ Buttons, fields and badges share one set of tokens in `packages/theme/src/base.c
 - `--h-focus-ring` is the keyboard focus look: a ring in the theme's focus color, with a gap and a soft halo.
 - Checkboxes and radio buttons have one look, `CONTROLS_CSS` in `packages/theme/src/controls.ts`. Put `h-checkbox` on a checkbox and `h-radio-input` on a radio button. The app installs the rules with its theme, and sites carry them in `site.css`.
 
-Published sites use the same numbers. They come from `FOUNDATION` in `packages/theme/src/foundation.ts`, and a test keeps that file and `base.css` in step.
+Published sites use the same spacing, radius and shadow tokens.
 
 Button classes: `.h-btn` with `primary`, `flat`, `ghost` or `danger`, and `sm` or `lg`. Badges: `.h-badge` with `caps`, `accent`, `success`, `warning` or `danger`.

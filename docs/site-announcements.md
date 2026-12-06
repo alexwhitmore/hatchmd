@@ -39,7 +39,7 @@ A small dialog that opens once per reader, `delay` seconds after the page (0 to 
 - `mode.js` reads that list in the head, so a closed bar is hidden from the first frame and never flashes back.
 - The popup moves its focus to itself when it opens, has a labelled heading, and only fades in for readers who haven't asked for less motion. On phones it sits at the bottom, within thumb reach.
 - Links can be web addresses, `mailto:` or paths on the site. Anything else (`javascript:`, `data:`) is dropped.
-- `checkAnnouncements(bar, popup)` in `packages/publish/src/announce.ts` lists problems in plain words.
+- Invalid announcement or popup settings show plain-language warnings when you publish.
 
 ## In the code
 

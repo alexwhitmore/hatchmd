@@ -1,6 +1,6 @@
 # Deploying Hatch
 
-Hatch isn't launched yet. This is how to run it when it is. Everything here is ready, but the Docker images haven't been built on a real host yet, so expect small fixes the first time.
+This guide explains how to host Hatch on your own server. Everything here is ready, but the Docker images haven't been built on a real host yet, so expect small fixes the first time.
 
 ## What runs where
 
@@ -50,7 +50,7 @@ The server is capped at 512 MB of memory (`HATCH_SERVER_MEMORY`) so it can share
 2. Give the two services a domain each: `web` (the app, like `app.example.com`) and `server` (like `api.example.com`). Coolify passes them to Hatch, and makes and keeps the sign-in secret (`SERVICE_PASSWORD_64_AUTH`).
 3. Deploy, open the app's address and create an account.
 
-Mail, backups and error reports take the same settings as above (`HATCH_MAIL`, `HATCH_BACKUP_*`, `HATCH_ERROR_DSN`); set them in the resource's environment. The web service uses the `web-plain` image, which serves files on plain HTTP and leaves HTTPS to Coolify.
+Mail, backups and error reports take the same settings listed below (`HATCH_MAIL`, `HATCH_BACKUP_*`, `HATCH_ERROR_DSN`). Set them in the resource's environment. The web service uses the `web-plain` image, which serves files on plain HTTP and leaves HTTPS to Coolify.
 
 Published sites are off here (`SITES_DOMAIN` is unset). They need a wildcard domain and a certificate for each site on its first visit, which Coolify's proxy doesn't do. To publish, run the Caddy setup above instead, or point a wildcard domain at the server service and set `SITES_DOMAIN`.
 
@@ -173,7 +173,7 @@ Put the app, the API and the sites behind Cloudflare's proxy. It caches what's s
 - Each ruleset owns its whole phase on its zone, so custom rules, rate limits or managed rules added there by hand are replaced. On the app zone the custom rules apply only to the app and API hosts. Move any rules you need into `infra/alchemy.run.ts`.
 - The two private R2 buckets for files and backups. Existing ones are taken over and kept if the stack is ever destroyed.
 
-The zones must already be on Cloudflare, and the sites domain must be its own zone. The Worker doesn't use Workers Logs, so visitors' requests to the web app aren't kept. Custom site domains stay DNS only (above); proxying them needs Cloudflare for SaaS, a later step.
+The zones must already be on Cloudflare, and the sites domain must be its own zone. The Worker doesn't use Workers Logs, so visitors' requests to the web app aren't kept. Custom site domains stay DNS only (see above). Proxying them requires Cloudflare for SaaS.
 
 1. Make a Cloudflare API token with Zone Read, Zone Settings Edit, DNS Edit, Zone WAF Edit, Workers Scripts Edit, Workers Routes Edit and R2 Edit, for your account and the two zones.
 2. In `infra/`, run `pnpm install --ignore-workspace` (it has its own lockfile, outside the app's workspace).
@@ -192,7 +192,7 @@ The zones must already be on Cloudflare, and the sites domain must be its own zo
 4. The web app moves from Caddy to the Worker. Delete the DNS record for the app's host first (Cloudflare won't put a Worker on a name that already has one), Caddy's block for `APP_DOMAIN` then goes unused: its certificate stops renewing, and Caddy logs a retry now and then, which does no harm. Records for the API and the sites wildcard are taken over as they are.
 5. `pnpm run plan` shows what would change. `pnpm run apply` builds the web app and applies it. Both turn off Alchemy's usage reporting (`DO_NOT_TRACK=1`). State is kept in `infra/.alchemy`, so keep that folder too.
 6. Before applying, make sure Caddy already has certificates for the API and the sites wildcard: strict TLS refuses an origin without a valid one. Caddy keeps renewing them through the proxy over plain HTTP.
-7. On the server, set `TRUSTED_PROXIES` for Caddy to Cloudflare's IP ranges (https://www.cloudflare.com/ips-v4 and https://www.cloudflare.com/ips-v6, space-separated). Caddy then takes the visitor's address from `CF-Connecting-IP`, only from those ranges, so rate limits and the sign-in log see real visitors and nobody can fake one. Unset, Caddy trusts no proxy, so behind Cloudflare every visitor would share Cloudflare's addresses. If no site uses its owner's own domain (those reach the server directly), also let only Cloudflare reach ports 80 and 443 in the server's firewall, so the WAF can't be gone around.
+7. On the server, set `TRUSTED_PROXIES` for Caddy to Cloudflare's IP ranges (https://www.cloudflare.com/ips-v4 and https://www.cloudflare.com/ips-v6, space-separated). Caddy then takes the visitor's address from `CF-Connecting-IP`, only from those ranges, so rate limits and the sign-in log see real visitors and nobody can fake one. Unset, Caddy trusts no proxy, so behind Cloudflare every visitor would share Cloudflare's addresses. If no site uses its owner's own domain (those reach the server directly), restrict ports 80 and 443 in your server's firewall to Cloudflare IPs so traffic can't bypass the WAF.
 
 Images are sized when publishing: the app makes WebP copies at 480, 960 and 1440 pixels wide, and every image gets `srcset`, `width` and `height`. Phones download phone-sized images, and pages don't jump while they load. There's no image service to pay for.
 
@@ -211,7 +211,7 @@ Pages with a site's form, a job application, an email signup or a follow form th
 
 ## Mail
 
-Leave `HATCH_MAIL` empty until mail is set up. Without mail, new accounts don't need to confirm their email, password resets and newsletters can't send. `HATCH_MAIL=log` prints each email to the server's output for trying things out on your own machine. It counts as no mail when `NODE_ENV=production`, because it would print password reset and sign-in links to the logs. The server says so when it starts. Without mail, an invite to an address goes to whoever signs up with that address, so set up mail before inviting people you don't know.
+Leave `HATCH_MAIL` empty until mail is set up. Without mail, new accounts skip email confirmation, and password resets and newsletters are turned off. `HATCH_MAIL=log` prints each email to the server's output for trying things out on your own machine. It counts as no mail when `NODE_ENV=production`, because it would print password reset and sign-in links to the logs. The server says so when it starts. Without mail, an invite to an address goes to whoever signs up with that address, so set up mail before inviting people you don't know.
 
 To turn it on, set `HATCH_MAIL` to `resend` or `postmark`, plus `HATCH_MAIL_KEY` and `HATCH_MAIL_FROM`. The sender's domain needs SPF, DKIM and DMARC records from your provider.
 

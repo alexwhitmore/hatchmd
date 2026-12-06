@@ -86,7 +86,7 @@ Each library asks its own `allow` for its own tools. Checked on 2026-12-05 in Ch
 
 Don't name your own tools `snapshot`, `query` or `act` on a page with UI SDK. The browser refuses a name that's already taken, and `registerTools` then takes the whole batch back and says which name clashed (`UI_SDK_TOOLS` lists the three).
 
-When the model runs on your server with the [AI SDK](ai-sdk.md), give it both kinds in one call. Hatch's tools run on the server; UI SDK's `agentTools` have no `execute`, so the browser runs them and sends the result back:
+When the model runs on your server with the [AI SDK](ai-sdk.md), give it both kinds in one call. Hatch's tools run on the server. UI SDK's `agentTools` have no `execute`, so the browser runs them and sends the result back:
 
 ```ts
 import { hatchTools } from '@hatchmd/ai-sdk'
@@ -116,7 +116,7 @@ Results on 2026-12-04, Claude Sonnet through Claude Code, medians of three runs 
 
 With only WebMCP, the agent made 82% fewer tool calls, used 94% fewer tokens, cost 91% less and finished 85% sooner than with browser tools alone. Most of the browser runs went on reading the page again after each click (8 snapshots and 10 clicks a run). With both kinds of tools, the agent still took one page snapshot and a couple of clicks before it found the page's own tools, which is most of the gap between the last two columns.
 
-One task on one app, and a task Hatch's tools cover well (each step is one tool), so read it as a direction, not a law. A task the tools don't cover would leave the agent clicking for that part. Medians count only runs that did the task right; failed ones show in the first row of the script's table. The same script runs any task: change `TASK` and `verify` in `run.mjs`.
+One task on one app, and a task Hatch's tools cover well (each step is one tool), so read it as a direction, not a law. A task the tools don't cover would leave the agent clicking for that part. Medians count only runs that finished the task correctly. Failed runs appear in the first row of the script's table. The same script runs any task: change `TASK` and `verify` in `run.mjs`.
 
 To run it, build and serve the web app, then:
 
@@ -127,7 +127,7 @@ node bench/webmcp/run.mjs http://localhost:4390 --runs 3 --out bench/webmcp/resu
 
 It needs Claude Code signed in and Playwright's Chromium. `--model` picks the model (Sonnet unless you say), `--modes browser,mixed,webmcp` picks the ways.
 
-## Checking it
+## In the code
 
 - `npx vitest run packages/webmcp`
 - `python3 scripts/e2e-webmcp.py <url>`: the app's tools in Chromium with WebMCP on, the Privacy switch, and a browser without it

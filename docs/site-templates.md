@@ -67,7 +67,7 @@ Every setting is a named choice or a number in a range. `site.schema.json` (writ
 | `space` | 0.75 to 2.5 | Vertical room. 1 is normal, 2 airy. Phones get a third of anything above 1 |
 | `radius` | 0 to 20 | Corners of code, cards and pictures |
 | `align` | `center`, `left` | Where the column sits |
-| `header` | `bar`, `plain`, `stacked`, `none` | Sticky with a line; in the page with no line; the name with the tagline under it; no header at all (/ still opens search) |
+| `header` | `bar`, `plain`, `stacked`, `none` | Sticky with a line, in the page with no line, the name above the tagline, or no header at all (/ still opens search) |
 | `headerAlign` | `left`, `center` | The name on the left with the links on the right, or the name, tagline and links centered over the column. Centered, the footer is centered too, and its line is as wide as the column when the column is centered |
 | `logoSize` | 16 to 96 | The logo beside the site name, in px. The picture is site.json’s `logo` (and `logoDark`) |
 | `logoShape` | `square`, `round` | Soft corners, or a circle for a photo of you |
@@ -139,7 +139,7 @@ In a `toc`, the link of the heading being read gets `aria-current="location"`, s
 
 ## The Look panel's preview
 
-The preview above the Look settings redraws as settings change. A click on a part of the page (the header, the post list, the footer, the text) opens the tab with that part's settings. Links in it open that page of the site in the preview, so post settings (reading time, drop cap, the post slot) can be seen on a post; the back button returns home. Desktop and Phone switch the width: Phone draws the page at 390px, so the site's own phone layout shows. `previewPage(files, path, { pick: true })` adds the click-to-part reporting (`PreviewPart`: header, posts, footer, text).
+The preview above the Look settings redraws as settings change. A click on a part of the page (the header, the post list, the footer, the text) opens the tab with that part's settings. Links in it open that page of the site in the preview, so post settings (reading time, drop cap, the post slot) can be seen on a post; the back button returns home. Desktop and Phone switch the width: Phone draws the page at 390px, so you can check your site's phone layout.
 
 ## Header, footer and post slots
 
@@ -215,20 +215,20 @@ Every published site (blog, portfolio, pages and docs) opens a picture full scre
 ## Preview, build and measure from the command line
 
 ```sh
-npx tsx packages/publish/src/site-cli.ts preview <vault folder> [--port 4321]
-npx tsx packages/publish/src/site-cli.ts build <vault folder> [--out site] [--url https://…] [--cloudflare-analytics]
-npx tsx packages/publish/src/site-cli.ts measure <url> [--json]
+npx -y -p @hatchmd/publish hatch-site preview <vault folder> [--port 4321]
+npx -y -p @hatchmd/publish hatch-site build <vault folder> [--out site] [--url https://example.com] [--cloudflare-analytics]
+npx -y -p @hatchmd/publish hatch-site measure <url> [--json]
 ```
 
 (Installed, the command is `hatch-site`.)
 
 - `preview` builds the vault's site, serves it at http://localhost:4321/ (this computer only, with clean addresses) and rebuilds on every change in the vault, reusing the pages of notes that didn't change. It prints publish warnings and style problems after each build.
-- `build` writes the site to a folder (`site/` in the vault unless `--out` says otherwise) for any static host, such as Cloudflare Pages, Netlify or GitHub Pages. It replaces an earlier build there and refuses a folder that holds anything else. It adds a `_headers` file, which Cloudflare Pages and Netlify read, with the same content security policy Hatch's server sends and a year of caching for files named by their content (`staticHeaders()` in `staticHost.ts`). `--url` sets the public address for this build (canonical links, feed, sitemap) without changing site.json. With a public address, a blog or portfolio also gets link preview pictures for the home page and every post without a cover, drawn with Playwright when it is installed. `--cloudflare-analytics` lets Cloudflare Web Analytics (free, no cookies) through that policy: turn Web Analytics on in the Pages project and Cloudflare adds its script. A site that shows view counts also gets a `_worker.js` and `_routes.json` for Cloudflare Pages ([view-counts.md](view-counts.md)). Forms, votes, newsletters and private sites need a Hatch server; a static copy has pages, feeds, search and assets.
+- `build` writes the site to a folder (`site/` in the vault unless `--out` says otherwise) for any static host, such as Cloudflare Pages, Netlify or GitHub Pages. It replaces an earlier build there and refuses a folder that holds anything else. It adds a `_headers` file, which Cloudflare Pages and Netlify read, with the same content security policy Hatch's server sends and a year of caching for files named by their content (`staticHeaders()` in `staticHost.ts`). `--url` sets the public address for this build (canonical links, feed, sitemap) without changing site.json. With a public address, a blog or portfolio also gets link preview pictures for the home page and every post without a cover, drawn with Playwright when it is installed. `--cloudflare-analytics` lets Cloudflare Web Analytics (free, no cookies) through that policy: turn Web Analytics on in the Pages project and Cloudflare adds its script. A site that shows view counts also gets a `_worker.js` and `_routes.json` for Cloudflare Pages ([view-counts.md](view-counts.md)). Forms, votes, newsletters and private sites need a Hatch server. A static copy includes pages, feeds, search and assets.
 - `measure` opens a live page in a browser (it needs Playwright), reads its colors, text font, size and line height, column width and position, headings and header, and prints a starting `style` for site.json. Everything is clamped to the settings' ranges, and what has no setting (a font Hatch doesn't have, a column narrower than 360px) is listed under "Not carried over". `--json` prints the raw numbers too. It only visits the address you give it.
 
 ## Checking
 
-`checkStyle(template, style)` from `@hatch/publish` returns every problem in plain words with where it is (`style.width is 2000; it takes 360 to 960.`). Publishing lists the same problems as warnings. A site still builds with problems: what can't be used is left out, and nothing in `style` can add raw CSS.
+`checkStyle(template, style)` from `@hatchmd/publish` returns every problem in plain words with where it is (`style.width is 2000; it takes 360 to 960.`). Publishing lists the same problems as warnings. A site still builds with problems: what can't be used is left out, and nothing in `style` can add raw CSS.
 
 ## For agents
 

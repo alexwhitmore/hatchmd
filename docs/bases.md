@@ -1,6 +1,6 @@
 # Collections (Obsidian Bases)
 
-In the app they're called collections. On disk they're Obsidian Bases (`.base` files), so both apps open them. In code they're still "bases".
+In Hatch they're called collections. On disk they're Obsidian Bases (`.base` files), so both apps open them.
 
 ![A collection of projects as a table, sorted by due date](images/app/collection-table-light.webp#gh-light-mode-only)
 ![A collection of projects as a table, sorted by due date](images/app/collection-table-dark.webp#gh-dark-mode-only)
@@ -14,7 +14,7 @@ Hatch opens them as tables, cards, lists, boards, calendars and charts. Boards, 
 
 - Filters for the whole base and for each view, nested with `and`, `or` and `not`.
 - Formulas, property display names and column summaries.
-- Table, cards and list views. Sorting, grouping and a row limit.
+- Table, cards, list, board, calendar and chart views. Sorting, grouping and a row limit.
 - Editing a note's property from its cell. The note changes, the base doesn't.
 - Dates and durations: `due < today() + "1w"`, `(now() - file.ctime).days`.
 - Editing the base as YAML, which is also how you fix a file Hatch can't read.
@@ -29,7 +29,6 @@ Hatch opens them as tables, cards, lists, boards, calendars and charts. Boards, 
 ## Not yet
 
 - The map view.
-- Bases embedded in notes with a ```` ```base ```` block.
 - Property types from `.obsidian/types.json`. Dates written as text (`2026-05-01`) count as dates next to other dates and durations.
 
 ## New notes
