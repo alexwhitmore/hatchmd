@@ -181,11 +181,18 @@ export function styleCss(s: SiteStyle): string {
     )
   // The date on its own line under the title, in the lists that put it beside the title
   if (s.postDate === 'under') out.push(`${K} .posts:not(.columns,.years,.grid) .post-head{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0}`)
-  if (s.rowLines === 'hide') out.push(`${K} .posts li+li{border-top:0}${K} .posts-table :is(th,td){border-bottom:0}${K} .prose .table :is(table,th,td,tr){border:0;background:none}`)
+  if (s.rowLines === 'hide')
+    out.push(
+      `${K} .posts li+li{border-top:0}${K} .posts-table :is(th,td){border-bottom:0}`,
+      // Rows without lines sit closer, the way a list of facts does
+      ...(s.posts === 'rows' ? [`${K} .posts a{padding:calc(3px * var(--s-space)) 0}`] : []),
+      // Tables in the text lose their lines, fills and edge shadows, and line up with the text on both sides
+      `${K} .prose .table{background:none}${K} .prose .table :is(table,th,td,tr){border:0;background:none;box-shadow:none}${K} .prose .table table{font-size:inherit}${K} .prose .table tr>:first-child{position:static}${K} .prose .table :is(th,td){padding:calc(3px * var(--s-space)) 16px calc(3px * var(--s-space)) 0}${K} .prose .table :is(th,td):last-child{padding-right:0}`,
+    )
   // Side labels: the home page's section titles in a narrow column, each section beside its title; phones stack them
   if (s.labels === 'side')
     out.push(
-      `@media (min-width:561px){${K}.is-home .prose{display:grid;grid-template-columns:7em minmax(0,1fr);column-gap:0;align-items:start}${K}.is-home .prose>*{grid-column:2;min-width:0}${K}.is-home .prose>h2{grid-column:1;margin:calc(40px * var(--s-space)) 0 0;padding-right:16px;font-size:inherit;line-height:inherit;color:var(--h-text-muted);font-weight:inherit}${K}.is-home .prose>h2+*{margin-top:calc(40px * var(--s-space))}${K}.is-home .prose>h2:first-child,${K}.is-home .prose>h2:first-child+*{margin-top:0}${K}.is-home .prose>h2+:is(ul.hb-cards.list,ul.posts,.posts-table){margin-top:calc(40px * var(--s-space))}${K}.is-home .prose>h2:first-child+:is(ul.hb-cards.list,ul.posts,.posts-table){margin-top:0}}`,
+      `@media (min-width:561px){${K}.is-home .prose{display:grid;grid-template-columns:7em minmax(0,1fr);column-gap:0;align-items:start}${K}.is-home .prose>*{grid-column:2;min-width:0}${K}.is-home .prose>:is(.table,ul.posts,.posts-table,ul.hb-cards.list){margin-bottom:0}${K}.is-home .prose>:is(*,ul.posts,.posts-table,ul.hb-cards.list,.table)+h2,${K}.is-home .prose>h2{grid-column:1;margin:calc(40px * var(--s-space)) 0 0;padding:${s.rowLines === 'hide' ? 'calc(3px * var(--s-space))' : '0'} 16px 0 0;font-size:inherit;line-height:inherit;color:var(--h-text-muted);font-weight:inherit}${K}.is-home .prose>h2+*{margin-top:calc(40px * var(--s-space))}${K}.is-home .prose>h2:first-child,${K}.is-home .prose>h2:first-child+*{margin-top:0}${K}.is-home .prose>h2+:is(ul.hb-cards.list,ul.posts,.posts-table){margin-top:calc(40px * var(--s-space))}${K}.is-home .prose>h2:first-child+:is(ul.hb-cards.list,ul.posts,.posts-table){margin-top:0}}`,
       `${K}.is-home .prose>h2{color:var(--h-text-muted)}`,
     )
   if (s.dates === 'hide')
