@@ -180,7 +180,7 @@ export interface AbuseOptions {
 
 const NO_STORE = { 'content-security-policy': FORM_CSP, 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }
 /** Report mail: a few per site an hour, so one site's reports can't use up everyone's */
-const limits = { ip: rateLimit(5, 60 * 60_000), siteMail: rateLimit(3, 60 * 60_000), mail: rateLimit(100, 60 * 60_000) }
+const limits = { ip: rateLimit('report:ip', 5, 60 * 60_000), siteMail: rateLimit('report:site-mail', 3, 60 * 60_000), mail: rateLimit('report:mail', 100, 60 * 60_000) }
 /** Text from site owners goes into mail headers and terminals: one line, no control or direction characters */
 export const oneLine = (s: string) => s.replace(/[\x00-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]+/g, ' ').trim()
 

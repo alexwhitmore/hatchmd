@@ -104,7 +104,7 @@ function resumeKind(data: Uint8Array): { ext: string; type: string } | null {
   return null
 }
 
-const limits = { ip: rateLimit(20, 60 * 60_000) }
+const limits = { ip: rateLimit('careers:ip', 20, 60 * 60_000) }
 const clean = (v: unknown, max: number) =>
   text(v)
     .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, '')

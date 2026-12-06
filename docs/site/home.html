@@ -37,13 +37,14 @@ a.more::after { content: " \2192"; }
 .tile p { margin: 6px 24px 0; color: var(--h-text-muted); font-size: var(--h-text-base); line-height: 1.55; }
 .tile .see { flex: 1; min-height: 240px; margin: 24px 0 0 24px; border-top-left-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--h-border); background: var(--h-bg); }
 .tile .see img { vertical-align: top; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
-.tile pre { flex: 1; margin: 24px 0 0 24px; padding: 16px 18px; border-top-left-radius: 10px; box-shadow: 0 0 0 1px var(--h-border); background: var(--h-code-bg, var(--h-bg)); font: 12.5px/1.75 var(--h-font-mono); color: var(--h-text); white-space: pre-wrap; overflow-wrap: anywhere; }
-/* Sample code is there to look at: the site's copy wrapper keeps the tile's shape, and its button stays out */
-.tile > .hb-pre { flex: 1; display: flex; flex-direction: column; margin: 0; }
-.tile > .hb-pre > pre { flex: 1; }
+/* Code in a tile is a docs code block (.prose pre: the same font, colors and sideways scroll), set flush into the tile's corner */
+.tile > .prose { flex: 1; display: flex; flex-direction: column; margin: 24px 0 0 24px; }
+.tile > .prose > pre, .tile > .prose > .hb-pre { flex: 1; margin: 0; }
+.tile > .prose pre { margin: 0; border-right: 0; border-bottom: 0; border-radius: 10px 0 0 0; }
+/* Samples in tiles are there to look at, so their Copy button stays out. The start steps keep theirs */
+.tile .hb-pre { display: flex; flex-direction: column; }
+.tile .hb-pre > pre { flex: 1; }
 .tile .hb-copy { display: none; }
-.tile pre code { padding: 0; border: 0; background: none; font: inherit; color: inherit; white-space: inherit; }
-.tile .f { color: var(--h-text-faint); } .tile .n { color: var(--h-syntax-function); } .tile .k { color: var(--h-syntax-keyword); } .tile .p { color: var(--h-syntax-property); } .tile .s { color: var(--h-syntax-string); }
 
 .start { padding: 120px 0 0; }
 .start > h2, .browse > h2 { margin: 0; font-size: clamp(28px, 3.4vw, 38px); line-height: 1.1; letter-spacing: -0.03em; font-weight: var(--h-weight-medium); }
@@ -51,13 +52,12 @@ a.more::after { content: " \2192"; }
 .start li { margin: 0; padding-top: 18px; border-top: 1px solid var(--h-border-strong); }
 .start h3 { margin: 0; font-size: var(--h-text-md); font-weight: var(--h-weight-medium); }
 .start li p { margin: 6px 0 14px; color: var(--h-text-muted); font-size: var(--h-text-base); line-height: 1.55; }
-.start li pre { margin: 0; padding: 12px 14px; border-radius: 8px; background: var(--h-code-bg, var(--h-bg-subtle)); box-shadow: 0 0 0 1px var(--h-border); font: 12.5px/1.6 var(--h-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
-.start li pre code { padding: 0; border: 0; background: none; font: inherit; white-space: inherit; }
+.start li .prose > * { margin: 0; }
 .start > p { margin: 28px 0 0; }
 .browse { padding: 120px 0 112px; }
 .browse > h2 { margin-bottom: 40px; }
 @media (max-width: 900px) { .grid, .start ol { grid-template-columns: minmax(0, 1fr); } .tile.w4, .tile.w2, .tile.w3 { grid-column: auto; } }
-@media (max-width: 640px) { padding: 0 16px; .hero { padding-top: 56px; } .grid { margin-top: 48px; } .tile h2 { margin: 20px 20px 0; } .tile p { margin: 6px 20px 0; } .tile .see, .tile pre { margin: 20px 0 0 20px; } .tile .see { min-height: 0; aspect-ratio: 4 / 3; } .start, .browse { padding-top: 88px; } .browse { padding-bottom: 72px; } }
+@media (max-width: 640px) { padding: 0 16px; .hero { padding-top: 56px; } .grid { margin-top: 48px; } .tile h2 { margin: 20px 20px 0; } .tile p { margin: 6px 20px 0; } .tile .see, .tile > .prose { margin: 20px 0 0 20px; } .tile .see { min-height: 0; aspect-ratio: 4 / 3; } .start, .browse { padding-top: 88px; } .browse { padding-bottom: 72px; } }
 </style>
 </head>
 <body>
@@ -71,42 +71,42 @@ a.more::after { content: " \2192"; }
 <section class="grid" aria-label="What Hatch does">
   <figure class="tile w4"><h2>Notes that stay files</h2><p>Every page is Markdown on your disk. It opens your Obsidian vault as it is.</p><div class="see"><img class="only-light" src="../images/site/note-close-light.webp" alt="A note in Hatch" width="550" height="550"><img class="only-dark" src="../images/site/note-close-dark.webp" alt="A note in Hatch" width="550" height="550"></div></figure>
   <figure class="tile w2"><h2>One memory for agents</h2><p>Claude Code, Codex and Cursor read your notes over MCP and write back what they learn.</p>
-<pre><code><span class="f">$</span> claude mcp add hatch -- npx -y @hatchmd/mcp ~/notes
+<div class="prose"><pre data-lang="sh"><code class="language-sh"><span class="tok-function">claude</span> mcp add hatch <span class="tok-type">--</span> npx <span class="tok-type">-y</span> @hatchmd/mcp ~/notes
 
-<span class="f"># Tools your agent gets</span>
-<span class="n">vault_guide</span>
-<span class="n">search_notes</span>
-<span class="n">query_notes</span>
-<span class="n">read_note</span>
-<span class="n">create_note</span>
-<span class="n">add_to_section</span>
-<span class="n">replace_in_note</span>
-<span class="n">move_note</span>
+<span class="tok-comment"># Tools your agent gets</span>
+<span class="tok-function">vault_guide</span>
+<span class="tok-function">search_notes</span>
+<span class="tok-function">query_notes</span>
+<span class="tok-function">read_note</span>
+<span class="tok-function">create_note</span>
+<span class="tok-function">add_to_section</span>
+<span class="tok-function">replace_in_note</span>
+<span class="tok-function">move_note</span>
 
-<span class="f"># What it learns lands as a note</span>
-Agent notes/Cabin wiring.md</code></pre></figure>
+<span class="tok-comment"># What it learns lands as a note</span>
+Agent notes/Cabin wiring.md</code></pre></div></figure>
   <figure class="tile w2"><h2>Type / for anything</h2><p>Headings, tables, charts, tabs and steps, from the keyboard.</p><div class="see"><img class="only-light" src="../images/site/slash-menu-close-light.webp" alt="The slash menu in a note" width="590" height="490"><img class="only-dark" src="../images/site/slash-menu-close-dark.webp" alt="The slash menu in a note" width="590" height="490"></div></figure>
   <figure class="tile w4"><h2>A folder is a database</h2><p>Show notes as a table or a board, sort and filter them. It reads Obsidian Bases.</p><div class="see"><img class="only-light" src="../images/site/collection-board-close-light.webp" alt="Project notes as a board" width="720" height="400"><img class="only-dark" src="../images/site/collection-board-close-dark.webp" alt="Project notes as a board" width="720" height="400"></div></figure>
   <figure class="tile w3"><h2>Publish any folder</h2><p>A blog, a portfolio or docs like these. This site is a folder of Markdown, built with the same command.</p><div class="see"><img class="only-light" src="../images/site/docs-light.webp" alt="This docs site" width="1120" height="720"><img class="only-dark" src="../images/site/docs-dark.webp" alt="This docs site" width="1120" height="720"></div></figure>
   <figure class="tile w3"><h2>Build your own apps on it</h2><p>The vault, the editor, the site builder and the agent tools are packages on npm.</p>
-<pre><code><span class="k">import</span> { useBoard } <span class="k">from</span> <span class="s">'@hatchmd/react'</span>
+<div class="prose"><pre data-lang="tsx"><code class="language-tsx"><span class="tok-keyword">import</span> { useBoard } <span class="tok-keyword">from</span> <span class="tok-string">'@hatchmd/react'</span>
 
-<span class="k">export function</span> <span class="n">Board</span>() {
-  <span class="k">const</span> { columns, moveTask } = <span class="n">useBoard</span>(<span class="s">'Website'</span>)
-  <span class="k">return</span> columns.<span class="n">map</span>((c) =&gt; (
-    &lt;<span class="p">Column</span> key={c.status} tasks={c.tasks}
-      drop={(path) =&gt; <span class="n">moveTask</span>(path, c.status)} /&gt;
+<span class="tok-keyword">export</span> <span class="tok-keyword">function</span> <span class="tok-type">Board</span>() {
+  <span class="tok-keyword">const</span> { columns, moveTask } = <span class="tok-function">useBoard</span>(<span class="tok-string">'Website'</span>)
+  <span class="tok-keyword">return</span> columns.<span class="tok-function">map</span>((c) =&gt; (
+    &lt;<span class="tok-type">Column</span> key={c.<span class="tok-property">status</span>} tasks={c.<span class="tok-property">tasks</span>}
+      drop={(path) =&gt; <span class="tok-function">moveTask</span>(path, c.<span class="tok-property">status</span>)} /&gt;
   ))
 }
 
-<span class="f">// Each task is a note in Projects/Website/</span></code></pre></figure>
+<span class="tok-comment">// Each task is a note in Projects/Website/</span></code></pre></div></figure>
 </section>
 <section class="start" aria-labelledby="start-title">
   <h2 id="start-title">Start in a few minutes</h2>
   <ol>
-    <li><h3>Run Hatch</h3><p>Clone the repo and start the app in your browser.</p><pre><code>pnpm install &amp;&amp; pnpm dev</code></pre></li>
-    <li><h3>Connect an agent</h3><p>Give Claude Code, Codex or Cursor your notes.</p><pre><code>npx -y @hatchmd/mcp ~/notes</code></pre></li>
-    <li><h3>Publish a folder</h3><p>Build a static site you can host anywhere.</p><pre><code>npx -y -p @hatchmd/publish hatch-site build ~/notes</code></pre></li>
+    <li><h3>Run Hatch</h3><p>Clone the repo and start the app in your browser.</p><div class="prose"><pre data-lang="sh"><code class="language-sh"><span class="tok-function">pnpm</span> install &amp;&amp; <span class="tok-function">pnpm</span> dev</code></pre></div></li>
+    <li><h3>Connect an agent</h3><p>Give Claude Code, Codex or Cursor your notes.</p><div class="prose"><pre data-lang="sh"><code class="language-sh"><span class="tok-function">npx</span> <span class="tok-type">-y</span> @hatchmd/mcp ~/notes</code></pre></div></li>
+    <li><h3>Publish a folder</h3><p>Build a static site you can host anywhere.</p><div class="prose"><pre data-lang="sh"><code class="language-sh"><span class="tok-function">npx</span> <span class="tok-type">-y</span> <span class="tok-type">-p</span> @hatchmd/publish hatch-site build ~/notes</code></pre></div></li>
   </ol>
   <p><a class="more" href="/get-started/quickstart/">Read the quickstart</a></p>
 </section>

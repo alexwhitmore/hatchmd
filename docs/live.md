@@ -14,7 +14,7 @@ Two devices on the same synced vault can edit a note at the same time. Edits, pr
 
 - Room names are keyed hashes of the note path, so the server doesn't learn note names.
 - For end-to-end encrypted vaults every message is sealed with the vault key. The server only puts them in order.
-- Rooms live in memory. When everyone leaves, the room is gone and the note file is the record.
+- Rooms live in memory. When everyone leaves, the room is gone and the note file is the record. Each account's first 4 MB in rooms comes from a reserve of its own, so live editing keeps working for everyone while a few accounts hold all they may.
 
 ## Saving
 

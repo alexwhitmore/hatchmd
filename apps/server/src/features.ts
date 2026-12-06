@@ -159,6 +159,14 @@ export const FEATURES = {
           db.exec(`alter table vault_invite add column code_hash text`)
         },
       },
+      {
+        id: 27,
+        name: 'sealed deletes',
+        // An encrypted vault's delete carries a proof sealed by a device with the key (sync.ts), so other devices can tell it from one the server made up
+        up(db) {
+          db.exec(`alter table sync_file add column proof text`)
+        },
+      },
     ],
     sitePaths: [],
   },

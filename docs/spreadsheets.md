@@ -12,7 +12,9 @@ The dialog only offers the layouts that stay fast for the sheet's size. A workbo
 
 ## The grid
 
-A `.csv` or `.tsv` file opens in a grid, view only. The file is never changed.
+A `.csv` or `.tsv` file opens in a grid you can edit. Changes are saved back to the file.
+
+- **Edit**: type in a cell, or copy, cut, paste and clear a selection. Right-click a row number or a column heading to add or delete rows and columns, or rename a column. Undo and redo work. Editing starts once the whole file is read.
 
 - **Sort**: press a column's name. Up, then down, then the file's own order. Numbers come first, then text (case and accents don't count), then empty cells, which stay last going down too. Dates sort by date when they're written like `2026-12-03`.
 - **Filter**: type in Filter rows to keep the rows with that text in any cell. Row numbers stay the file's own.

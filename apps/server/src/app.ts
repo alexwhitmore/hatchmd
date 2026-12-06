@@ -14,7 +14,7 @@ import { type BillingStore, mountBilling } from './billing.ts'
 import { LimitError, syncModule, type SyncStore } from './sync.ts'
 import { createTurnstile, type HumanCheck } from './turnstile.ts'
 import { EMBEDDABLE, type SitesOptions, sitesHostGate, sitesModule, type SitesStore } from './sites.ts'
-import { clientIp, createMailer, type Mailer } from './mail.ts'
+import { clientIp, createMailer, type Mailer, shareRateLimits } from './mail.ts'
 import type { Deliver } from './webhooks.ts'
 import { newsletterModule, type NewsletterStore } from './newsletter.ts'
 import { careersModule, type CareersStore } from './careers.ts'
@@ -320,6 +320,8 @@ export function createApp(auth: Auth, origins: string[], sync?: SyncStore, sites
   )
 
   if (opts.limits) app.use('/api/auth/*', authLimits(opts.limits, db))
+  // Every other limit counts in the same table, so a restart or a second process doesn't start them over
+  shareRateLimits(opts.limits ?? null)
   app.use('/api/auth/*', authStateRelay(String(auth.options.baseURL)))
   // Sign-ins are logged with the network they came from (auth.ts)
   app.use('/api/auth/*', async (c, next) => {

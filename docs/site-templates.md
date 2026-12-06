@@ -197,11 +197,12 @@ Find me on [GitHub](https://example.com/).
 
 ## Pictures
 
-Every published site (blog, portfolio, pages and docs) opens a picture full screen when it's shown smaller than it is, or is at least 160px wide. Click it or press Enter.
+Every published site (blog, portfolio, pages and docs) opens a picture full screen when the viewer would show it clearly bigger than the page does: 1.2 times or more, wide or tall, using the biggest file in its `srcset`. Click it or press Enter. A picture that wouldn't get bigger, like a wide screenshot on a phone, stays a plain picture, and this is checked again when the window changes size or the phone turns.
 
 - The picture grows out of the page and shrinks back into place, using the browser's View Transitions. Browsers without them, and readers who turned on reduced motion, get a plain fade or none.
 - With more than one picture on the page, the arrows, the arrow keys (Home and End for the first and last) or a swipe step through them, and "2 of 5" says where you are. Closing lands on the picture you ended on, scrolled into view.
 - Escape, a click outside the arrows or Close puts it back, and focus returns to that picture.
+- On a phone, a drag on the viewer never scrolls the page behind it, and pinch zoom still works.
 - Pictures inside links, cards and demos stay as they are. Pages without pictures don't load the script.
 
 ## Preview, build and measure from the command line

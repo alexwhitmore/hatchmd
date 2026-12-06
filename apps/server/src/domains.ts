@@ -207,8 +207,8 @@ const RECHECK_MS = 24 * 60 * 60_000
 export function domainsModule(store: DomainsStore, opts: DomainsOptions): SiteModule & { recheck(now?: number): Promise<void> } {
   const resolver = opts.resolver ?? systemResolver
   // Every check is a few DNS lookups, and every new domain can mean a certificate: keep both to a sane pace per account
-  const checks = rateLimit(FEATURES.domains.limits.checks.value, 10 * 60_000)
-  const changes = rateLimit(FEATURES.domains.limits.changes.value, 24 * 60 * 60_000)
+  const checks = rateLimit('domain-check', FEATURES.domains.limits.checks.value, 10 * 60_000)
+  const changes = rateLimit('domain-change', FEATURES.domains.limits.changes.value, 24 * 60 * 60_000)
   const state = (d: DomainRow, found?: { owned: boolean; pointing: boolean; addresses: string[] }): DomainState => ({
     ...domainState(d, opts.target),
     proof: found ? found.owned : null,

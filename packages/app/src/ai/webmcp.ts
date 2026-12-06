@@ -95,7 +95,7 @@ function hatchTools(store: Store): WebMcpTool[] {
   const notes = noteSource(store)
   // Reading only: nothing is ever proposed into it
   const chat = new Map(vaultTools(notes, new ProposalBook()).map((t) => [t.name, t]))
-  const reads = ['search_notes', 'read_note', 'list_notes', 'backlinks'].flatMap((n) => (chat.has(n) ? [fromChat(chat.get(n)!, READS)] : []))
+  const reads = ['about_hatch', 'search_notes', 'read_note', 'list_notes', 'backlinks'].flatMap((n) => (chat.has(n) ? [fromChat(chat.get(n)!, READS)] : []))
   const find = (note: unknown) => {
     const path = notes.resolve(str(note))
     if (!path) throw new Error(`No note called "${str(note)}". Use search_notes to find it.`)

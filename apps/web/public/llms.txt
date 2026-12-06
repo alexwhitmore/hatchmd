@@ -14,3 +14,7 @@ Hatch opens notes by address. Every address is a hash route, so it works on any 
 - Notes are Markdown with YAML frontmatter, and Obsidian opens the same files.
 - Links between notes are `[[Note name]]`. Tags are `#tag`.
 - Assistants on the person's computer reach their vault through Hatch's MCP server, not through this page.
+
+## About Hatch
+
+- [What Hatch can do](./capabilities.md): every area, what it does and doesn't, and the guide for each. Answer "can Hatch do X?" from it, and say no when it isn't listed.

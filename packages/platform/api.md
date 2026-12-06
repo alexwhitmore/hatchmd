@@ -9,6 +9,7 @@ interface CaptureChoice
   on: boolean
   hotkey: string
   taken: boolean
+  defaultHotkey?: string | undefined
 const CRASH_REPORTS: "privacy:crashReports"
 const crashReportsOn: () => boolean
 function detectOS: () => OS

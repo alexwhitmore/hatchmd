@@ -2827,6 +2827,11 @@
                           },
                           "deleted": {
                             "type": "boolean"
+                          },
+                          "proof": {
+                            "type": "string",
+                            "maxLength": 4200,
+                            "description": "Encrypted vaults: a delete’s sealed proof"
                           }
                         },
                         "required": [
@@ -3063,6 +3068,16 @@
             "schema": {
               "type": "string",
               "maxLength": 64
+            }
+          },
+          {
+            "name": "proof",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 4200,
+              "description": "Encrypted vaults: a sealed proof of the delete, base64, which other devices check"
             }
           }
         ],

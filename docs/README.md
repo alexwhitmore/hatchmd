@@ -1,6 +1,6 @@
 # Hatch docs
 
-Everything written about Hatch lives in this folder. Start with the section that fits what you're doing.
+Everything written about Hatch lives in this folder. Start with the section that fits what you're doing. For a quick "can Hatch do X?", read [capabilities.md](capabilities.md), or ask any AI connected to Hatch: it answers from the same page.
 
 The guides are also published as a docs site, built with Hatch from this folder: `npx tsx scripts/build-docs-site.ts` (sidebar order and site settings in [site/nav.json](site/nav.json)). A new guide goes in `site/nav.json` too, or the unit tests fail. Code pointers in a guide go in a last section called `## In the code`: GitHub shows it, the site leaves it out. App screenshots come from `python3 scripts/docs-shots.py`, in light and dark.
 

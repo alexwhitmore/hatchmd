@@ -40,7 +40,8 @@ export interface SyncApi {
   download(path: string): Promise<{ hash: string; data: Uint8Array } | null>
   /** `hash` names this version; the server uses it for encrypted vaults */
   upload(path: string, base: string, data: Uint8Array, hash?: string): Promise<WriteResult>
-  remove(path: string, base: string): Promise<WriteResult>
+  /** `proof`: an encrypted vault's sealed delete, which other devices check before they delete their copy */
+  remove(path: string, base: string, proof?: string): Promise<WriteResult>
   /** A file's kept versions on the server, newest first (servers without history leave it out) */
   versions?(path: string): Promise<FileVersion[]>
   /** One version's bytes, checked against the hash the history gave. Null when it's gone. */
@@ -166,8 +167,8 @@ export function httpSyncApi(request: Request, vaultId: string): SyncApi {
         }),
       )
     },
-    async remove(path, base) {
-      return write(await request(routeUrl(routes.deleteFile, { params, query: { path, base } }), { method: 'DELETE' }))
+    async remove(path, base, proof) {
+      return write(await request(routeUrl(routes.deleteFile, { params, query: { path, base, proof } }), { method: 'DELETE' }))
     },
     async versions(path) {
       return ((await (await ok(await request(routeUrl(routes.versions, { params, query: { path } })))).json()) as Out<Routes['versions']>).versions

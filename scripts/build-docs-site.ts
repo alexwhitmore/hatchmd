@@ -36,7 +36,8 @@ console.log(`Wrote ${files.size} files to the vault at ${vault}`)
 const cli = join(root, 'packages/publish/src/site-cli.ts')
 const run = args.includes('--preview')
   ? ['tsx', cli, 'preview', vault, ...(flag('--port') ? ['--port', flag('--port')!] : [])]
-  : ['tsx', cli, 'build', vault, '--out', resolve(flag('--out') ?? join(root, 'docs-site'))]
+  : // Web Analytics is on for the hatch-docs Pages project: its beacon needs to get through the site's CSP
+    ['tsx', cli, 'build', vault, '--out', resolve(flag('--out') ?? join(root, 'docs-site')), '--cloudflare-analytics']
 const done = spawnSync('npx', run, { stdio: 'inherit', cwd: root })
 if (!flag('--vault') && !run.includes('preview')) rmSync(vault, { recursive: true, force: true })
 process.exit(done.status ?? 1)

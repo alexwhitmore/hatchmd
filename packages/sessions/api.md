@@ -413,6 +413,7 @@ class SearchIndex
   remove: (id: string) => void
   find: (query: string) => Set<string>
 function searchText: (s: sessions/types:Session, cap?: number) => string
+function secretsIn: (text: string) => string[]
 interface Session
   id: string
   tool: sessions/types:Tool

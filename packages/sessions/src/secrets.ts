@@ -68,6 +68,25 @@ function looksRandom(word: string): boolean {
   return entropy(word) >= 4.3
 }
 
+/**
+ * The kinds of key in `text` that have a known shape (a GitHub token, a private
+ * key block...), one entry per kind. Stricter than `redact`: only shapes that
+ * are never prose, and placeholders like `sk-ant-xxxxxxxxxxxxxxxxxxxxxxxx` or a bare
+ * `BEGIN PRIVATE KEY` line don't count, so a tool can refuse to write them without stopping normal notes.
+ */
+export function secretsIn(text: string): string[] {
+  const kinds = new Set<string>()
+  if (!text) return []
+  for (const [re, kind] of KNOWN) {
+    for (const m of text.matchAll(re)) {
+      // A real key is random: a run of one letter, or a short repeat like 1234, is a placeholder
+      const tail = m[0].replace(/^[A-Za-z]+[-_]/, '')
+      if (kind === 'private key' ? m[0].length > 120 : entropy(tail) >= 3.5) kinds.add(kind)
+    }
+  }
+  return [...kinds]
+}
+
 export interface Redacted {
   text: string
   /** How many secrets were taken out */

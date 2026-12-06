@@ -1,6 +1,6 @@
 import type { FileSystem } from '@hatch/vault'
 import { deviceBaseStore } from './bases.ts'
-import { createEncryption, encryptedApi, type EncryptionInfo, hashWith, liveCipher, type LiveCipher, unlock, type VaultKeys, type VersionStore } from './crypto.ts'
+import { createEncryption, encryptedApi, type EncryptedSyncApi, type EncryptionInfo, hashWith, liveCipher, type LiveCipher, unlock, type VaultKeys, type VersionStore } from './crypto.ts'
 import { type FileVersion, httpSyncAccount, httpSyncApi, type RemoteVault, type SyncApi, SyncError } from './http.ts'
 import { type BaseStore, memoryBaseStore, SyncEngine, type SyncReport, type SyncState } from './engine.ts'
 import { forgetKeys, loadKeys, saveKeys } from './keyStore.ts'
@@ -17,7 +17,14 @@ export interface SyncStatus {
   held: string[]
   /** Changes here the server won't take: their folder is view-only for this account, or hidden. They stay on this device. */
   refused?: string[]
+  /** Encrypted vaults: files from the server that failed an integrity check and weren't used. Kept until dismissed. */
+  untrusted?: string[]
+  /** Encrypted vaults: deletes the server reported that no device with the key signed. The files stay here. Kept until dismissed. */
+  unconfirmedDeletes?: string[]
 }
+
+/** Each warning list keeps at most this many entries */
+const WARN_MAX = 200
 
 /** Not linked to a server vault */
 export const SYNC_OFF: SyncStatus = { status: 'off', remote: null, lastSync: null, error: null, held: [] }
@@ -109,6 +116,7 @@ export class SyncClient {
   private engine: SyncEngine | null = null
   /** The linked vault's server calls (sealed for encrypted vaults), for its history */
   private api: SyncApi | null = null
+  private sealed: EncryptedSyncApi | null = null
   private timer: ReturnType<typeof setInterval> | null = null
   private soonTimer: ReturnType<typeof setTimeout> | null = null
   /** Deletions the user OK'd, exactly the list they saw */
@@ -250,6 +258,7 @@ export class SyncClient {
     if (link) {
       this.settings.set(this.stateKey(link.id), null)
       this.settings.set(`${this.stateKey(link.id)}:versions`, null)
+      this.settings.set(`${this.stateKey(link.id)}:warnings`, null)
       void this.keyStore.forget(this.keyKey(link.id))
     }
     this.settings.set(this.linkKey(), null)
@@ -296,8 +305,10 @@ export class SyncClient {
     const fs = this.fs
     // Paths this device knows, so encrypted changes to them are recognised by id
     const known = async () => [...(await fs.list()).filter((e) => e.kind === 'file').map((e) => e.path), ...Object.keys(state.load()?.base ?? {})]
-    const api = keys ? encryptedApi(plain, keys, known, this.versionStore(link.id)) : plain
+    const sealed = keys ? encryptedApi(plain, keys, known, this.versionStore(link.id)) : null
+    const api = sealed ?? plain
     this.api = api
+    this.sealed = sealed
     this.engine = new SyncEngine({
       fs,
       api,
@@ -316,6 +327,7 @@ export class SyncClient {
       remote: { id: link.id, name: link.name, encrypted: !!link.encryption, ...(link.owner ? { owner: link.owner } : {}), ...(link.readOnly ? { readOnly: true } : {}) },
       error: null,
       lastSync: this.settings.get<number | null>(`${key}:at`, null),
+      ...this.warnings(link.id),
     })
     this.stopTimers()
     this.timer = unref(setInterval(() => void this.run(), INTERVAL))
@@ -423,7 +435,7 @@ export class SyncClient {
     try {
       const linked = this.linked()
       if (linked && !linked.encryption) await this.sendRuleMoves(linked.id)
-      const report = await engine.run()
+      const report = await engine.run().finally(() => this.keepWarnings())
       if (engine !== this.engine) return null
       this.confirmed = null
       for (const p of report.pushed) this.allowed.delete(p)
@@ -483,6 +495,30 @@ export class SyncClient {
     await this.run()
   }
 
+  /** An encrypted vault's integrity warnings so far, kept with its sync state */
+  private warnings(id: string): Pick<SyncStatus, 'untrusted' | 'unconfirmedDeletes'> {
+    const w = this.settings.get<{ untrusted?: string[]; unconfirmedDeletes?: string[] } | null>(`${this.stateKey(id)}:warnings`, null)
+    return { untrusted: w?.untrusted ?? [], unconfirmedDeletes: w?.unconfirmedDeletes ?? [] }
+  }
+  /** Add what the last run found to the warnings, and show them */
+  private keepWarnings() {
+    const link = this.linked()
+    const found = this.sealed?.takeProblems()
+    if (!link || !found || (!found.untrusted.length && !found.unconfirmedDeletes.length)) return
+    const had = this.warnings(link.id)
+    const merge = (a: string[] = [], b: string[]) => [...new Set([...a, ...b])].slice(-WARN_MAX)
+    const next = { untrusted: merge(had.untrusted, found.untrusted), unconfirmedDeletes: merge(had.unconfirmedDeletes, found.unconfirmedDeletes) }
+    this.settings.set(`${this.stateKey(link.id)}:warnings`, next)
+    this.emit(next)
+  }
+  /** The person has seen the integrity warnings */
+  dismissWarnings() {
+    const link = this.linked()
+    if (!link) return
+    this.settings.set(`${this.stateKey(link.id)}:warnings`, null)
+    this.emit({ untrusted: [], unconfirmedDeletes: [] })
+  }
+
   /** The user wants the held files back from the server. */
   async restoreHeld(paths: string[]) {
     const link = this.linked()
@@ -517,6 +553,7 @@ export class SyncClient {
     const was = this.engine
     this.engine = null
     this.api = null
+    this.sealed = null
     this.live = null
     // The app's own onStatus isn't told: it resets its state when it stops sync
     if (was) this.tell(SYNC_OFF)

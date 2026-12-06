@@ -45,15 +45,28 @@ To try it, ask your agent "what's in my vault?" or "file this as a note". It rea
 
 Write your filing rules in `AGENTS.md` at the vault root, or in `.hatch/AGENTS.md`: which folder meetings go in, what to tag, what never to touch. The `vault_guide` tool hands agents those rules along with what it learns from the vault itself: its folders, common tags and properties, templates and daily notes.
 
+## What slowed agents down
+
+When an agent has to guess (no rule for where meetings go, two notes with the same name, a template that doesn't fit), it can say so with `report_friction`. Each problem becomes one line in `Agent friction.md` at the vault root, listed once however many agents hit it. Fix the cause, usually a line in `AGENTS.md`, then delete the line. Until then, `vault_guide` shows the last ten to every agent so the next one doesn't trip on the same thing. Hide the note from agents to turn this off.
+
 ## Tools
 
 | Kind | Tools |
 |---|---|
+| About Hatch | `about_hatch` answers "can Hatch do X?" from [capabilities.md](capabilities.md), in a few hundred tokens |
 | Reading | `vault_guide`, `search_notes`, `query_notes` (by property), `read_note`, `list_notes`, `list_tags` |
-| Writing | `create_note` (from a template, with properties and tags), `append_to_note`, `add_to_section`, `replace_in_note`, `move_note` (updates links to it), `add_to_daily_note` |
+| Writing | `create_note` (from a template, with properties and tags), `append_to_note`, `add_to_section`, `replace_in_note`, `move_note` (updates links to it), `add_to_daily_note`, `report_friction` |
 | Components and sites | `components`, `make_component`, `check_component`, `check_component_file`, `save_component`, `slides`, `site_look`, `check_site_style` |
 
+`search_notes` ends with up to two notes the search didn't find but its top hits link to or are linked from, each marked `related` with the reason (`links to People/Dana.md`). An agent that finds a person's note also sees the decision it points at, without searching again. Notes kept from agents never show up there.
+
 Writes touch only what the tool names: `append_to_note` adds to the end, `replace_in_note` changes only the text it matches, and each write reads the note fresh first. If the note is open in Hatch at the time, the app merges the change into what's on screen. Plugins in the vault can add tools of their own (see [Writing a Hatch plugin](plugins.md)).
+
+No write saves an API key, token or private key. Every agent and every synced copy can read a note, so a write holding one (a GitHub token, an Anthropic or Stripe key, a private key block) is refused whole, and the agent is told to keep the key in a password manager and note where it's kept. Placeholders like `sk-ant-xxxx` and talk about keys go through.
+
+## Turning repeat work into something that lasts
+
+The server offers one prompt, `find_repeat_work` (in Claude Code, type `/` and pick it from the hatch server). It asks the agent to look back over the last two weeks, or the number of days you give, for what you keep asking it to do by hand, and to propose a home for each chore that will last: a rule in `AGENTS.md`, a template, a collection, a component or a plugin. The agent does the repeat work, so it picks what's worth keeping. It lists what it would make and asks before writing anything.
 
 ## Keeping a note from agents
 

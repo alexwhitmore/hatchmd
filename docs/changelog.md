@@ -12,8 +12,13 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- `@hatchmd/mcp` and the AI SDK tools: `search_notes` adds up to two notes linked with its top hits, marked `related` ([mcp.md](mcp.md#tools)).
+- `@hatchmd/mcp`: the prompt `find_repeat_work` has an agent propose a lasting home for chores it keeps redoing by hand ([mcp.md](mcp.md#turning-repeat-work-into-something-that-lasts)). `repeatWorkPrompt` is its text.
+- `@hatchmd/mcp`: `report_friction` notes what slowed an agent down as one line in `Agent friction.md`, and `vault_guide` returns the last ten as `friction` ([mcp.md](mcp.md#what-slowed-agents-down)). `FRICTION_NOTE` names the note.
+- Encrypted sync: a delete carries a proof sealed by the deleting device (`proof` on `DELETE /api/sync/vaults/:vault/file` and on deleted entries in `changes`, `SyncApi.remove(path, base, proof?)`). Devices keep a file whose delete has no valid proof. `encryptedApi` returns an `EncryptedSyncApi` with `takeProblems()` (`IntegrityProblems`), and `SyncStatus` has `untrusted` and `unconfirmedDeletes`, shown in Settings, Sync until dismissed (`dismissWarnings`). Deletes from older versions of Hatch in an encrypted vault show there too.
+- `@hatchmd/mcp` and the AI SDK tools: a write that holds an API key, token or private key is refused whole ([mcp.md](mcp.md#tools)). `secretsIn` in `@hatchmd/sessions` names the kinds of key in a text.
 - `@hatchmd/webmcp`: when another script on the page already took a tool's name, `registerTools` says which name and how to fix it. `UI_SDK_TOOLS` lists the names UI SDK's components use. [webmcp.md](webmcp.md#with-ui-sdk) shows Hatch's tools and UI SDK's on one page.
-- `@hatchmd/platform`: `capture` (the desktop's quick capture switch and hotkey, `CaptureChoice`), `onFilesChanged` and `onBeforeFileChange` on `Platform`.
+- `@hatchmd/platform`: `capture` (the desktop's quick capture switch and hotkey, `CaptureChoice` with its `defaultHotkey`), `onFilesChanged` and `onBeforeFileChange` on `Platform`.
 - Publish settings: Languages, with how many pages each language has translated. `languageName`, `siteLanguages`, `translationOf` and `WORD_LANGUAGES` in `@hatchmd/publish`.
 - Every `@hatchmd` package ships `docs/llms.txt` and its guides, so coding agents read docs for the installed version from `node_modules` ([npm.md](npm.md#docs-for-agents)).
 - Site setting `words`, and the site's own words (Search, On this page, Previous, Copy page, Last updated) in each page's language: Japanese, Chinese, Korean, Spanish, French, German, Portuguese, Italian and Russian built in. A site in one language other than English needs only `languages: ["fr"]` ([docs-sites.md](docs-sites.md#the-sites-own-words)).
@@ -29,6 +34,8 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 - Docs sites: a page asked for with `Accept: text/markdown` on a Hatch server answers with its Markdown, each top-level folder gets its own `llms-full.txt`, `llms.txt` lists pages by folder in sidebar order, and each page's head links its `.md` copy.
 - Vault format: the property `agents: false` keeps a note away from every agent tool (MCP, the AI SDK tools, the chat, WebMCP, the wiki's tools). `hiddenFromAgents` in `@hatchmd/vault` tells whether a note is kept away.
 - Agent tools say how fresh a note is: `updated` on every result and `stale` on notes nobody changed or reviewed in 180 days. The `reviewed` property (YYYY-MM-DD) vouches for a page without editing it. `confirmedDate` and `staleNote` in `@hatchmd/vault`.
+- `@hatchmd/about`: `aboutHatch(question)` answers "can Hatch do X?" from `docs/capabilities.md`. The MCP server, the chat's tools and the app's WebMCP tools gain `about_hatch`, which uses it.
+- `@hatchmd/publish`: `SiteStyle.views` (show or hide view counts on posts), in its style fields.
 - `scripts/registry-install.ts`: installs every shadcn item into a new app with the pinned shadcn CLI and type-checks it against the published packages.
 - `@hatchmd/blocks`: components can say `part: toc`, `posts` or `pager` (`SITE_PARTS`, `isSitePart`, `partProblem`), and `DrawContext.pageAnchors` keeps a component's `#heading` links pointing at the page.
 - `@hatchmd/publish`: site building blocks. `style.toc` (`side`, `inline`, `float`, `rail`), post lists `columns` and `grid`, site.json `parts` for blogs and portfolios, and `blockChoices`, `BLOCK_PARTS`, `tocBlock`, `tocHeadings` for listing and drawing them.
@@ -36,6 +43,8 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Fixed
 
+- Server: every rate limit (forms, votes, follows, newsletters, invites, domain checks, exports, live tickets) counts in the database in production, so a restart doesn't start them over. Each account's first 4 MB of live editing memory comes from its own reserve, so a few accounts at their limit no longer pause live editing for everyone.
+- Server: wrong passwords for one account from one address no longer lock the account out everywhere. Sign-in counts per account and address (10 in 15 minutes), and the account-wide count (50 an hour) leaves out addresses the account signed in from in the last 30 days.
 - `@hatchmd/text`: inline HTML in a note can't break out of an attribute; character references (`&nbsp;`, `&#8212;`) show as their characters; line diffs and three-way merges use a Myers diff, so big notes merge instead of conflicting.
 - `@hatchmd/markdown`: parsing stays fast on text full of unclosed openers, nesting is capped at 64 levels without losing text, bold around a link writes back as written, and property names that YAML would read differently are quoted.
 - `@hatchmd/highlight`: stays fast on code written to be slow.

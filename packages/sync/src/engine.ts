@@ -626,6 +626,11 @@ export class SyncEngine {
         report.pushed.push(path)
         return
       }
+      // Already gone there (a delete this device never took, like an encrypted vault's unproved one): nothing left to do
+      if (!r.current) {
+        delete st.base[path]
+        return
+      }
       // Changed there after we last saw it: an edit beats a delete, so bring it back
       const theirs = await api.download(path)
       if (theirs && !(await fs.exists(path))) {

@@ -288,6 +288,7 @@ export function SyncSettings() {
           </details>
         </div>
       )}
+      <IntegrityWarnings untrusted={cloud.untrusted ?? []} deletes={cloud.unconfirmedDeletes ?? []} onDismiss={() => store.syncing.dismissCloudWarnings()} />
       {cloud.status !== 'error' && <VaultPeople key={cloud.remote.id} remote={cloud.remote} />}
       <VaultInvites linked />
       <Confirm
@@ -382,5 +383,54 @@ function PassphraseForm({ mode, name, busy, onSubmit, onCancel }: { mode: 'creat
         )}
       </div>
     </form>
+  )
+}
+
+/** Shows what an encrypted vault's server sent that didn't check out. Nothing was changed here because of it. */
+function IntegrityWarnings({ untrusted, deletes, onDismiss }: { untrusted: string[]; deletes: string[]; onDismiss: () => void }) {
+  if (!untrusted.length && !deletes.length) return null
+  const list = (paths: string[], what: string) => (
+    <details className="h-held-list">
+      <summary>Show {what}</summary>
+      <ul>
+        {paths.slice(0, 10).map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+        {paths.length > 10 && <li>and {paths.length - 10} more</li>}
+      </ul>
+    </details>
+  )
+  return (
+    <div className="h-notice">
+      {!!untrusted.length && (
+        <>
+          <p>
+            <Icon name="alert" size={16} />
+            <span>
+              {untrusted.length === 1 ? 'A file from the server failed its' : `${untrusted.length} files from the server failed their`} integrity check, so Hatch didn’t use{' '}
+              {untrusted.length === 1 ? 'it' : 'them'}. Your copies here haven’t changed. This can mean the server’s copy was damaged or altered.
+            </span>
+          </p>
+          {list(untrusted, untrusted.length === 1 ? 'it' : 'them')}
+        </>
+      )}
+      {!!deletes.length && (
+        <>
+          <p>
+            <Icon name="alert" size={16} />
+            <span>
+              The server said {deletes.length === 1 ? 'a file was' : `${deletes.length} files were`} deleted, but no device with this vault’s passphrase signed the delete, so Hatch kept{' '}
+              {deletes.length === 1 ? 'it' : 'them'} here. Devices on an older Hatch delete this way too. Delete {deletes.length === 1 ? 'it' : 'them'} yourself if you meant to.
+            </span>
+          </p>
+          {list(deletes, deletes.length === 1 ? 'it' : 'them')}
+        </>
+      )}
+      <div className="h-row-actions">
+        <button type="button" className="h-btn" onClick={onDismiss}>
+          Got it
+        </button>
+      </div>
+    </div>
   )
 }

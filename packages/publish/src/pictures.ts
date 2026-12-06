@@ -1,9 +1,9 @@
 /*
  * The picture viewer on published sites: blogs, portfolios, pages and docs.
  *
- * A picture in a post or doc that is bigger than it's shown (or at least 160px wide)
- * opens full screen. It grows out of the picture you clicked and shrinks back into
- * the one you end on (View Transitions; a plain swap when the browser has none or the
+ * A picture in a post or doc opens full screen when the viewer would show it clearly
+ * bigger than the page does (never smaller, so a wide screenshot on a phone stays put). It grows out of
+ * the picture you clicked and shrinks back into the one you end on (View Transitions; a plain swap when the browser has none or the
  * reader asked for less motion). With more than one picture on the page, arrows,
  * the arrow keys or a swipe step through them, and a counter says where you are.
  * Escape, a click outside the arrows or the close button puts it back. No dependencies.
@@ -21,15 +21,30 @@ export const PICTURES_JS = `(function(){
 var all=[],list=[],dlg,big,count,prevB,nextB,cur=-1,back=null;
 var motion=function(){return !!document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches};
 /* Only pictures on screen count: a light or dark only copy that the theme hides isn't one more picture */
-var shown=function(){return all.filter(function(im){return im.isConnected&&im.getClientRects().length}).sort(function(a,b){return a.compareDocumentPosition(b)&4?-1:1})};
-var src=function(im){return im.currentSrc||im.src};
+var shown=function(){return all.filter(function(im){return im.isConnected&&im.getClientRects().length&&worth(im)}).sort(function(a,b){return a.compareDocumentPosition(b)&4?-1:1})};
+/* The biggest file the page offers for a picture (its srcset), and its width in pixels: the page may show a smaller one */
+var best=function(im){var top=null;(im.getAttribute('srcset')||'').split(',').forEach(function(c){var m=c.trim().match(/^(\\S+)\\s+(\\d+)w$/);if(m&&(!top||+m[2]>top.w))top={src:new URL(m[1],document.baseURI).href,w:+m[2]}});
+var nw=im.naturalWidth,nh=im.naturalHeight;if(top&&nw&&top.w>nw)return {src:top.src,w:top.w,h:top.w*nh/nw};return {src:im.currentSrc||im.src,w:nw,h:nh}};
+var src=function(im){return best(im).src};
 [].forEach.call(document.querySelectorAll(${JSON.stringify(PICTURE_SELECTOR)}),function(im){
 if(im.closest('a,button,.hb-cards,.hb-demo'))return;
-var set=function(){if(all.indexOf(im)<0&&(im.naturalWidth>im.clientWidth+1||im.clientWidth>=160))add(im)};
+var set=function(){if(all.indexOf(im)<0)add(im)};
 if(im.complete)set();else im.addEventListener('load',set,{once:true})});
-function add(im){all.push(im);im.classList.add('zoomable');im.tabIndex=0;im.setAttribute('role','button');im.setAttribute('aria-label',(im.alt||'Picture')+', open full screen');
-im.addEventListener('click',function(){open(im)});
-im.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(im)}})}
+/*
+ * A picture opens only when the viewer would show it clearly bigger than the page does (1.2 times, wide or tall), never smaller.
+ * A wide screenshot on a phone already fills the width, so there it stays a plain picture. Checked again when the window changes size or turns
+ */
+function worth(im){var b=best(im),w=b.w,h=b.h,r=im.getBoundingClientRect();if(!w||!h||!r.width||!r.height)return false;
+/* The room inside the viewer's padding (CSS below: 56px top, 48px bottom, 24px each side) */
+var s=Math.min((innerWidth-48)/w,(innerHeight-104)/h,1);
+return w*s>=r.width*1.2||h*s>=r.height*1.2}
+function mark(im){var on=worth(im);im.classList.toggle('zoomable',on);
+if(on){im.tabIndex=0;im.setAttribute('role','button');im.setAttribute('aria-label',(im.alt||'Picture')+', open full screen')}
+else if(im.getAttribute('role')==='button'){im.removeAttribute('tabindex');im.removeAttribute('role');im.removeAttribute('aria-label')}}
+var later=0;addEventListener('resize',function(){if(!later)later=requestAnimationFrame(function(){later=0;if(!dlg||!dlg.open)all.forEach(mark)})});
+function add(im){all.push(im);mark(im);
+im.addEventListener('click',function(){if(im.classList.contains('zoomable'))open(im)});
+im.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&im.classList.contains('zoomable')){e.preventDefault();open(im)}})}
 function build(){
 dlg=document.createElement('dialog');dlg.className='img-zoom';dlg.setAttribute('aria-label','Picture');
 dlg.innerHTML='<button type="button" class="img-zoom-close" aria-label="Close">'+${JSON.stringify(ICON_X)}+'</button><img alt=""><button type="button" class="img-zoom-step img-zoom-prev" aria-label="Previous picture">'+${JSON.stringify(ICON_PREV)}+'</button><button type="button" class="img-zoom-step img-zoom-next" aria-label="Next picture">'+${JSON.stringify(ICON_NEXT)}+'</button><p class="img-zoom-count" aria-live="polite"></p>';
@@ -49,8 +64,11 @@ function morph(from,update,to){if(!motion()||!from||!from.isConnected||!from.get
 from.style.viewTransitionName='hb-picture';
 var t=document.startViewTransition(function(){from.style.viewTransitionName='';update();var el=to();if(el)el.style.viewTransitionName='hb-picture'});
 t.finished.finally(function(){var el=to();if(el)el.style.viewTransitionName=''})}
-function open(im){if(!dlg)build();if(dlg.open)return;list=shown();back=im;var i=list.indexOf(im);
-morph(im,function(){show(i);dlg.showModal();dlg.querySelector('.img-zoom-close').focus()},function(){return big})}
+/* The bigger file gets a moment (a fifth of a second at most) to arrive, so the picture doesn't open empty */
+var opening=false;
+function open(im){if(!dlg)build();if(dlg.open||opening)return;list=shown();back=im;var i=list.indexOf(im);if(i<0)return;opening=true;
+var pre=new Image();pre.src=src(im);var go=function(){if(!opening)return;opening=false;morph(im,function(){show(i);dlg.showModal();dlg.querySelector('.img-zoom-close').focus()},function(){return big})};
+if(pre.decode)pre.decode().then(go,go);setTimeout(go,200)}
 function step(d){var i=Math.max(0,Math.min(list.length-1,cur+d));if(i===cur)return;
 var next=new Image();next.src=src(list[i]);var go=function(){show(i);var b=d<0?prevB:nextB;if(b.disabled)(d<0?nextB:prevB).focus()};
 if(next.decode)next.decode().then(go,go);else go()}

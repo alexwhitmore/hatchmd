@@ -1,0 +1,221 @@
+# What Hatch can do
+
+Short answers to "can Hatch do X?". Each section says what Hatch does, what it doesn't (lines that start with **No**), and which guide has the details. Anything this page doesn't mention, Hatch doesn't do today.
+
+AI tools read this page through the `about_hatch` tool (in the MCP server and the app's chat), so keep each line short and true. `scripts/build-about.ts` turns it into `packages/about/src/capabilities.gen.ts` after every change.
+
+## What Hatch is
+A notes app for people and their agents. Notes are plain Markdown files in a folder the person owns.
+Words: overview, about, product, notes app, markdown, obsidian alternative, notion alternative, open source, license, price
+Guides: [README.md](README.md)
+
+- Notes are Markdown files with YAML properties in a folder (a vault). Obsidian opens the same vault.
+- Runs on the web, as a desktop app (macOS, Windows, Linux) and on phones, from one TypeScript codebase.
+- Writing never needs an account. Sync, sharing, live editing and publishing come from an optional server, which anyone can run themselves.
+- Agents (Claude Code, Codex, Cursor and others) read and write the same vault through an MCP server, and the built-in chat proposes edits as diffs.
+- Open source: the app and packages are MIT. The pieces are on npm under `@hatchmd`.
+- **No**: Hatch is not a hosted database or a team chat like Slack.
+
+## Writing and the editor
+A Markdown editor that keeps your files exactly as you wrote them.
+Words: editor, write, format, markdown, wikilinks, links, backlinks, embeds, callouts, tasks, checklists, todo, tables, math, latex, katex, mermaid, diagrams, code blocks, highlight, slash menu, icons, covers, columns, images, video, youtube, figma, daily notes, templates, outline, headings, word count
+Guides: [components.md](components.md), [tree.md](tree.md)
+
+- Wikilinks `[[Note]]`, embeds `![[Note]]` and `![[Note#Heading]]`, callouts, tasks, tags, tables (edited in place), frontmatter, footnotes.
+- Opening a note never changes it. Editing a block rewrites only that block. Inline HTML and odd Markdown are kept as typed.
+- A `/` menu, a toolbar over selected text, page icons and covers, columns, side-by-side pictures.
+- Math with KaTeX (`$x^2$`) and Mermaid diagrams, loaded only when a note uses them.
+- Pictures go beside the note in `Note.assets/`. Resize by dragging a corner. YouTube, Vimeo, Loom, Figma, Google Maps, CodePen and Spotify embed from a link.
+- Templates with `{{title}}`, `{{date}}`, `{{time}}`, a template gallery, and daily notes.
+- Outline, backlinks and tags panels, and a graph of linked notes (also as a keyboard-friendly list).
+- **No**: Templater syntax, colored highlights beyond `==text==`, or a fixed Word-style toolbar.
+
+## Components in notes
+Charts, forms, tabs and other blocks written as fenced code in a note.
+Words: blocks, components, chart, graph, bar chart, progress, tabs, button, form, table of contents, toc, page list, custom block, widget
+Guides: [components.md](components.md)
+
+- Built in: chart, progress, tabs, steps, columns, cards, button, toc (table of contents), form, posts (a list of posts), pages (a folder's notes as nested links that follow the folder), files, preview and demo. Each is a fenced block, with suggestions as you type and problems marked on their line.
+- Your own components (a carousel, a pull quote) as YAML files in `.hatch/components/`. They are data with checked CSS, never code.
+- Charts can read their numbers from a collection instead of copied values.
+- **No**: components that run your own JavaScript.
+
+## Files, folders and search
+The file tree, moving things safely, and fast search.
+Words: file tree, folders, sidebar, move, rename, delete, trash, search, find, full text, tags, tag colors, attachments, links survive rename, command palette, keyboard shortcuts, hotkeys
+Guides: [tree.md](tree.md), [navigation.md](navigation.md)
+
+- Drag to move notes and folders. Renaming or moving updates links, and old links and paths keep working afterwards (`.hatch/moves.jsonl`).
+- Ranked full-text search across titles, tags and text, and a command palette (Ctrl or Cmd K).
+- Tag colors, folder icons, an Attachments panel that finds unused files.
+- Every keyboard shortcut can be changed in Settings, Hotkeys.
+- Every open note, panel and search is in the address, so back, forward and shared links work.
+
+## Collections, boards and spreadsheets
+Notes as tables, boards, calendars and charts, plus Excel and CSV.
+Words: database, collections, bases, obsidian bases, table view, kanban, board, calendar, chart view, filter, sort, group, formulas, properties, spreadsheet, excel, xlsx, csv, google sheets, grid, airtable, notion database
+Guides: [bases.md](bases.md), [spreadsheets.md](spreadsheets.md)
+
+- Collections are Obsidian Bases (`.base` files): table, cards, list, board, calendar and chart views with filters, formulas, sorting, grouping and summaries.
+- Edit a note's properties right in the table. Any folder opens as a board, and moving a card changes the note.
+- Import Excel, CSV or a Google Sheets link as a collection, a table note or a CSV file.
+- CSV and TSV files open in a fast grid (a million rows): sort, filter, type in cells, copy and paste, add or delete rows and columns, undo. Changes save back to the file. The chat can propose cell edits too.
+- **No**: Excel formulas, charts inside the grid, or a map view.
+- **No**: property types from `.obsidian/types.json`.
+
+## Canvas
+Boards of cards, notes, pictures and links joined by arrows.
+Words: canvas, whiteboard, mind map, infinite canvas, json canvas, cards, arrows, miro
+Guides: [README.md](README.md)
+
+- Saved as `.canvas` files (JSON Canvas), so Obsidian opens them too.
+- **No**: freehand drawing or handwriting.
+
+## Slides
+Any note can be presented as slides.
+Words: slides, presentation, deck, present, powerpoint, pptx, keynote, speaker notes
+Guides: [slides.md](slides.md)
+
+- `slides: true` in a note's properties makes it a deck. `---` starts a slide, `Note:` starts speaker notes. Layouts are picked from what each slide holds.
+- Present full screen, export as PowerPoint or PDF, and publish a deck on a site.
+- **No**: animations, transitions or hand-placed layouts.
+
+## Import and export
+Bring notes in from other apps, and take them out as Word or PDF.
+Words: import, migrate, notion, evernote, apple notes, onenote, obsidian, markdown folder, docs site import, export, word, docx, pdf, html, backup
+Guides: [export.md](export.md), [spreadsheets.md](spreadsheets.md), [migrate-docs.md](migrate-docs.md)
+
+- Import from Notion (Markdown or HTML export), Evernote, Apple Notes and OneNote (HTML), and Markdown folders, with links and images.
+- An Obsidian vault opens as it is, no import needed.
+- Import a docs site from Mintlify, Fumadocs, Docusaurus, Starlight or VitePress.
+- Export a note as a Word file or a PDF. Slides export as PowerPoint or PDF. Sites download as static files.
+- **No**: import from Roam, Logseq, Bear or Google Docs, or live two-way sync with Notion.
+
+## History and backup
+Older versions of every note, and Git backup.
+Words: version history, undo, restore, versions, deleted notes, recover, git, github backup, backup
+Guides: [history.md](history.md)
+
+- Every note keeps older versions on the device: compare, copy or restore, and bring back deleted notes. No setup.
+- Up to 100 versions per note for 60 days, about 50 MB in all. They stay on the device and don't sync.
+- Git backup to a private GitHub repo on a schedule, with its versions in the same History panel.
+- **No**: Git backup as sync. It only backs up.
+
+## Comments
+Comment on text in a note, like a shared document.
+Words: comments, annotate, discuss, threads, replies, resolve, review, feedback
+Guides: [comments.md](comments.md)
+
+- Select text and add a comment. Threads can be replied to, resolved and deleted.
+- Kept in `.hatch/comments/`, never inside the note, so notes stay plain Markdown.
+- **No**: mentioning people to notify them.
+
+## Sync, sharing and live editing
+Keep a vault the same everywhere, share it with people, and edit together.
+Words: sync, devices, cloud, offline, share, invite, team, collaborate, real time, multiplayer, live cursors, encryption, end-to-end, e2ee, roles, permissions, folder access, guest, conflicts
+Guides: [live.md](live.md), [security.md](security.md)
+
+- Optional sync with an account. End-to-end encryption per vault. When two devices edit the same note offline, both versions are kept.
+- Share a synced vault by email as view, edit or manage. Folder rules give someone a different role in one folder, or hide it.
+- Live editing with cursors when two people or devices have the same note open, encrypted when the vault is.
+- The web app works offline and opens with no loading screen.
+- **No**: sync through iCloud, Dropbox or Obsidian Sync from inside Hatch (any of them can still sync the folder itself).
+
+## Workspaces and enterprise
+Accounts for a company: members, single sign-on, provisioning and audit logs.
+Words: workspace, organization, company, admin, members, roles, sso, saml, oidc, okta, scim, provisioning, audit log, activity, siem, passkeys, two-factor, 2fa, compliance
+Guides: [security.md](security.md)
+
+- Workspaces with owners, admins and members, invites, email domains and workspace vaults.
+- Single sign-on (OIDC and SAML) for a verified domain, with an SSO-only option. SCIM user provisioning.
+- Workspace activity with filters, CSV and JSON export, retention, and streaming to a SIEM.
+- Passkeys, two-step sign-in, and a list of signed-in devices.
+- **No**: SOC 2 or other certifications yet.
+
+## Publishing sites
+Turn a folder of notes into a website.
+Words: publish, website, site, blog, views, page views, docs site, documentation, portfolio, roadmap, careers, jobs, custom domain, newsletter, subscribers, email, rss, seo, analytics, forms, static site, hosting, cloudflare, vercel, netlify
+Guides: [site-templates.md](site-templates.md), [docs-sites.md](docs-sites.md), [forms.md](forms.md), [careers.md](careers.md), [site-announcements.md](site-announcements.md), [view-counts.md](view-counts.md)
+
+- Site kinds: blog, docs site, portfolio, careers site and public roadmap. Only the notes you pick leave the vault.
+- Host on your Hatch server (public, by link, or invite only) or download static files for any host, Cloudflare Pages included.
+- Custom domains, email subscribers and sending a post to them, site analytics, view counts on posts, link previews, sitemaps, RSS, SEO tags.
+- Templates and typed style settings for a blog's look, a live preview while you write, banners and popups.
+- Forms whose responses come back into the vault as notes, with an optional webhook (Zapier, Slack). Roadmaps take votes and ideas.
+- Docs sites get search, a table of contents, `llms.txt` and `llms-full.txt`, and a Markdown copy of each page.
+- **No**: e-commerce, payments on a site, comments on published posts, or a drag-and-drop page builder.
+
+## The AI chat in the app
+A chat panel that answers questions about your notes and proposes changes.
+Words: ai, chat, assistant, ask ai, gpt, claude, openai, ollama, local model, llm, rewrite, summarize, api key, byok, agent, codex, gemini
+Guides: [ai.md](ai.md)
+
+- Reads, searches and lists notes, then proposes edits and new notes as diffs you accept or reject. Nothing is written before you accept.
+- Bring your own model: an Anthropic key, any OpenAI-compatible service (OpenAI, OpenRouter, Ollama, LM Studio), or on desktop a coding agent you already use (Claude Code, Codex, Gemini CLI).
+- Keys stay on your device and go straight to the provider, never through a Hatch server.
+- Ask AI on selected text rewrites just that passage.
+- It can make components, collections, slides and spreadsheet changes.
+- **No**: a built-in model you don't bring yourself, or deleting, moving or renaming notes from an API key provider.
+
+## Agents and MCP
+Let any agent read and write the vault.
+Words: mcp, agents, claude code, claude desktop, cursor, codex, windsurf, tools, memory, agent memory, ai sdk, vercel, webmcp, browser agent, chatgpt
+Guides: [mcp.md](mcp.md), [ai-sdk.md](ai-sdk.md), [webmcp.md](webmcp.md)
+
+- An MCP server (`npx hatch-mcp ./vault`) for Claude Code, Claude Desktop, Cursor, Codex or any MCP client: search, read, create, append, edit sections, move notes, daily notes, and `vault_guide` for where things go.
+- `--read-only` hides the write tools. Rules for agents go in `AGENTS.md` at the vault root.
+- `@hatchmd/ai-sdk` gives agents built on Vercel's AI SDK a vault as memory, with Vercel, Cloudflare and Coolify templates. Vaults can live in R2 or Vercel Blob.
+- WebMCP tools let the AI built into the browser use the open app.
+- Links like `hatch://open/Projects/Cabin` open a note in the app.
+
+## Agent sessions (desktop)
+See what the coding agents on your computer are doing and teach them your rules.
+Words: sessions, claude code, codex, grok, opencode, board, transcripts, history, corrections, rules, hand-off, guard, hooks, usage, collisions
+Guides: [sessions.md](sessions.md)
+
+- A board of Claude Code, Codex, Grok and OpenCode sessions running on this computer, waiting ones first, with a warning when two change the same files.
+- Search every session, read one session's story, copy a hand-off for the next agent.
+- Corrections you keep repeating become rules for every agent. Banned commands can be blocked for Claude Code and Codex.
+- Notes you keep in Hatch reach new agent sessions at the start and when a prompt matches.
+- Only folders you choose are read, secrets are left out, and it stays on your computer.
+- **No**: on the web or phone apps. It doesn't start or drive agents.
+
+## Plugins and building apps on Hatch
+Extend Hatch, or build your own app on its packages.
+Words: plugins, extensions, api, sdk, developers, build an app, react hooks, shadcn, components library, editor package, headless, embed editor, npm, themes
+Guides: [plugins.md](plugins.md), [react.md](react.md), [shadcn.md](shadcn.md), [npm.md](npm.md), [themes.md](themes.md), [stability.md](stability.md), [changelog.md](changelog.md)
+
+- Plugins add commands, views, panels, status items, settings, editor extensions, agent tools and live channels, each behind a permission. Community plugins run in sandboxed frames.
+- Themes are small JSON files, with a theme studio that makes one from three colors and keeps it readable.
+- npm packages: the editor, headless React hooks, the MCP server, the vault, sync, publishing.
+- shadcn components: board, chat, search, editor and grid (`npx shadcn@4.23.1 add @hatchmd/board`).
+- A documented HTTP API for the server, with versioning rules.
+- **No**: running Obsidian community plugins. There is no plugin marketplace in the app yet.
+
+## Settings and turning things off
+Make Hatch as plain or as full as you like.
+Words: settings, features, notes only, minimal, turn off, disable, privacy, telemetry, data collection, dark mode, theme, appearance
+Guides: [features.md](features.md), [security.md](security.md)
+
+- Settings, Features turns off AI chat, agent sessions, publishing, slides, canvas or collections. Gone means gone: no menus, no teasers.
+- Seven built-in themes, light and dark.
+- Any data collection is off until you turn it on in Settings, Privacy.
+
+## Apps and platforms
+Where Hatch runs.
+Words: platforms, desktop, quick capture, inbox, global shortcut, mac, windows, linux, mobile, phone, ios, iphone, android, tablet, web, browser, offline, app store, electron
+Guides: [development.md](development.md), [desktop-size.md](desktop-size.md), [capture.md](capture.md)
+
+- Web app (works offline), desktop app on Electron (macOS, Windows, Linux), phone and tablet layouts.
+- iOS and Android builds come from the same code with Capacitor.
+- Quick capture (desktop): ⌥⇧Space in any app opens a small box, and what you type lands in `Inbox.md` as a task.
+- **No**: Hatch is not in the App Store or Google Play yet, and desktop builds aren't code signed yet.
+
+## Plans and self-hosting
+What's free, what's paid, and running it yourself.
+Words: price, pricing, cost, free, paid, plans, pro, subscription, self host, docker, coolify, server, deploy, backups, sqlite
+Guides: [deploy.md](deploy.md)
+
+- Hatch is in alpha and prices may change. Free: sync one vault (1 GB) and publish one site. Pro, $6 a month: more vaults and sites, live editing, email updates, custom domains, analytics. Careers, $29 a month: Pro plus a careers site and a shared hiring vault.
+- The app works fully without an account or plan.
+- Run your own server with Docker or Coolify: SQLite with Litestream backups to R2.

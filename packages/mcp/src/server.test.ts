@@ -28,10 +28,18 @@ const CAROUSEL_COMPONENT = readFileSync(join(import.meta.dirname, '../../blocks/
 
 describe('hatch mcp', () => {
   afterEach(() => setCustomBlocks([]))
+  it('answers questions about Hatch itself', async () => {
+    const { client } = await connect()
+    const call = async (args: Record<string, string>) => ((await client.callTool({ name: 'about_hatch', arguments: args })) as { content: { text: string }[] }).content[0]!.text
+    expect(await call({ question: 'can I present a note as slides?' })).toContain('## Slides')
+    expect(await call({})).toContain('- Publishing sites:')
+  })
+
   it('lists the tools', async () => {
     const { client } = await connect()
     const { tools } = await client.listTools()
     expect(tools.map((t) => t.name).sort()).toEqual([
+      'about_hatch',
       'add_to_daily_note',
       'add_to_section',
       'append_to_note',
@@ -47,6 +55,7 @@ describe('hatch mcp', () => {
       'query_notes',
       'read_note',
       'replace_in_note',
+      'report_friction',
       'save_component',
       'search_notes',
       'site_look',
@@ -147,7 +156,7 @@ describe('hatch mcp', () => {
 
   it('never shows agents a note its owner keeps from them (agents: false)', async () => {
     const { call, fs } = await connect(false, { 'Ideas/Rant.md': '---\nagents: false\n---\n# Pricing rant\n\nHalf-baked thoughts on the Cabin. [[Welcome]]\n' })
-    expect((await call('search_notes', { query: 'cabin' })).data.map((h: { path: string }) => h.path)).toEqual(['Projects/Cabin.md'])
+    expect((await call('search_notes', { query: 'cabin' })).data.filter((h: { related?: string }) => !h.related).map((h: { path: string }) => h.path)).toEqual(['Projects/Cabin.md'])
     expect((await call('list_notes')).data.map((n: { path: string }) => n.path)).not.toContain('Ideas/Rant.md')
     expect((await call('query_notes', { folder: 'Ideas' })).data.total).toBe(0)
     expect((await call('read_note', { note: 'Rant' })).error).toBe(true)
@@ -161,6 +170,116 @@ describe('hatch mcp', () => {
     const { client } = await connect(true)
     const { tools } = await client.listTools()
     expect(tools.map((t) => t.name)).not.toContain('create_note')
+  })
+})
+
+describe('keys stay out of the vault', () => {
+  // Built at run time so the repo itself holds no key-shaped text
+  const gh = 'ghp' + '_' + 'R8kq2LmZ7xT4vN9pW3sY6bC1dF5gH0jK2aQe'
+  const pem = [
+    '-----BEGIN OPENSSH PRIVATE KEY-----',
+    'b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW',
+    'QyNTUxOQAAACBkZXZrZXlkZXZrZXlkZXZrZXlkZXZrZXlkZXZrZXlkZXZrZXkAAAA',
+    '-----END OPENSSH PRIVATE KEY-----',
+  ].join('\n')
+
+  it('refuses every write that holds a key, and saves nothing', async () => {
+    const { call, fs } = await connect()
+    const before = await fs.readText('Welcome.md')
+    for (const [tool, args] of [
+      ['create_note', { title: 'Deploy', content: `token: ${gh}` }],
+      ['create_note', { title: 'Deploy', properties: { token: gh } }],
+      ['append_to_note', { note: 'Welcome', content: pem }],
+      ['replace_in_note', { note: 'Welcome', find: 'Start here.', replace: `Start here. ${gh}` }],
+      ['add_to_section', { note: 'Welcome', heading: 'Keys', content: gh }],
+      ['add_to_daily_note', { content: gh }],
+    ] as const) {
+      const r = await call(tool, args)
+      expect(r.error, tool).toBe(true)
+      expect(r.data).toMatch(/^Nothing was saved\. This holds a (GitHub token|private key)/)
+    }
+    expect(await fs.readText('Welcome.md')).toBe(before)
+    expect((await fs.list('')).map((e) => e.path).filter((p) => p.startsWith('Deploy') || p.startsWith('Journal'))).toEqual([])
+  })
+
+  it('lets placeholders, hashes and talk about keys through', async () => {
+    const { call } = await connect()
+    const r = await call('append_to_note', {
+      note: 'Welcome',
+      content: 'Set ANTHROPIC_API_KEY=sk-ant-xxxxxxxxxxxxxxxxxxxxxxxx in .env. Commit 3e9bbee4c1a2. The file starts with -----BEGIN PRIVATE KEY----- and the key lives in 1Password.',
+    })
+    expect(r.error).toBe(false)
+  })
+})
+
+describe('search adds related notes', () => {
+  it('follows links both ways from the top hits, most linked first, never a hidden note', async () => {
+    const { call } = await connect(false, {
+      'People/Dana.md': '# Dana\n\nRuns the build. See [[Cabin build decisions]].\n',
+      'Cabin build decisions.md': '# Cabin build decisions\n\nMetal roof.\n',
+      'Log.md': '# Log\n\nTalked to [[Dana]] about the roof. [[Dana]] again.\n',
+      'Draft.md': '---\nagents: false\n---\n# Draft\n\nMy take on [[Dana]].\n',
+    })
+    const hits = (await call('search_notes', { query: 'runs the build' })).data as { path: string; related?: string }[]
+    expect(hits[0]!.path).toBe('People/Dana.md')
+    expect(hits.filter((h) => h.related)).toEqual([
+      expect.objectContaining({ path: 'Log.md', related: 'links to People/Dana.md' }),
+      expect.objectContaining({ path: 'Cabin build decisions.md', related: 'linked from People/Dana.md' }),
+    ])
+    expect(hits.map((h) => h.path)).not.toContain('Draft.md')
+  })
+
+  it('adds nothing to the recent notes an empty search lists', async () => {
+    const { call } = await connect()
+    expect(((await call('search_notes', { query: '' })).data as { related?: string }[]).some((h) => h.related)).toBe(false)
+  })
+})
+
+describe('the find repeat work prompt', () => {
+  it('is offered with its look-back window, and only where the agent can write', async () => {
+    const { client } = await connect()
+    const { prompts } = await client.listPrompts()
+    expect(prompts.map((p) => p.name)).toEqual(['find_repeat_work'])
+    const r = await client.getPrompt({ name: 'find_repeat_work', arguments: { days: '30' } })
+    const first = r.messages[0]!.content as { type: string; text: string }
+    expect(first.text).toMatch(/^Look back over what I've asked you to do in the last 30 days/)
+    expect(first.text).toContain('Agent friction.md')
+    expect(first.text).toMatch(/ask me which to make before you write anything\.$/)
+    const ro = await connect(true)
+    await expect(ro.client.listPrompts()).rejects.toThrow()
+  })
+})
+
+describe('agents report friction', () => {
+  it('lists each problem once for the owner, and shows it to the next agent', async () => {
+    const { call, fs } = await connect()
+    expect((await call('vault_guide')).data.friction).toBeUndefined()
+    const a = await call('report_friction', { problem: 'No rule for where meeting notes go.', fix: 'A Meetings folder named in AGENTS.md' })
+    expect(a.data.path).toBe('Agent friction.md')
+    expect((await call('report_friction', { problem: 'no rule for where meeting notes go' })).data.alreadyListed).toBe(true)
+    await call('report_friction', { problem: 'Two notes called Cabin' })
+    const note = await fs.readText('Agent friction.md')
+    expect(note).toMatch(/^# Agent friction\n\nWhat slowed agents down/)
+    expect(note.match(/^- \d{4}-\d{2}-\d{2}: .*$/gm)).toEqual([
+      expect.stringMatching(/: No rule for where meeting notes go\. Would help: A Meetings folder named in AGENTS\.md\.$/),
+      expect.stringMatching(/: Two notes called Cabin\.$/),
+    ])
+    const { friction } = (await call('vault_guide')).data
+    expect(friction).toHaveLength(2)
+    expect(friction[1]).toMatch(/Two notes called Cabin/)
+  })
+
+  it('leaves the note alone when the owner hides it from agents', async () => {
+    const hidden = '---\nagents: false\n---\n# Agent friction\n\n- 2026-12-01: Old.\n'
+    const { call, fs } = await connect(false, { 'Agent friction.md': hidden })
+    expect((await call('report_friction', { problem: 'Something new' })).error).toBe(true)
+    expect(await fs.readText('Agent friction.md')).toBe(hidden)
+    expect((await call('vault_guide')).data.friction).toBeUndefined()
+  })
+
+  it('is not offered read-only', async () => {
+    const { client } = await connect(true)
+    expect((await client.listTools()).tools.map((t) => t.name)).not.toContain('report_friction')
   })
 })
 

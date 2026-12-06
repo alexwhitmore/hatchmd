@@ -50,9 +50,9 @@ const TRIES = 4
 /** Events dropped in a row before the stream pauses */
 const PAUSE_AFTER = 10
 /** Downloads per workspace per hour */
-const exportLimit = rateLimit(30, 60 * 60_000)
+const exportLimit = rateLimit('activity-export', 30, 60 * 60_000)
 /** Test events per workspace per hour */
-const testLimit = rateLimit(10, 60 * 60_000)
+const testLimit = rateLimit('activity-test', 10, 60 * 60_000)
 
 function createStreamStore(db: Database.Database) {
   const q = {

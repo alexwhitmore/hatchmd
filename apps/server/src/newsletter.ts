@@ -149,7 +149,7 @@ export type NewsletterStore = ReturnType<typeof createNewsletterStore>
 
 // ---------------------------------------------------------------------------
 
-const limits = { ip: rateLimit(20, 60 * 60_000), email: rateLimit(3, 60 * 60_000) }
+const limits = { ip: rateLimit('newsletter:ip', 20, 60 * 60_000), email: rateLimit('newsletter:email', 3, 60 * 60_000) }
 
 function unsubToken(secret: string, id: string) {
   return `${id}.${createHmac('sha256', secret).update(`unsub:${id}`).digest('base64url')}`
@@ -421,7 +421,7 @@ export function newsletterModule(store: NewsletterStore): SiteModule {
         }
       })
       if (!nl) return
-      const sendLimit = rateLimit(FEATURES.newsletter.limits.sends.value, 60 * 60_000)
+      const sendLimit = rateLimit('newsletter:send', FEATURES.newsletter.limits.sends.value, 60 * 60_000)
       api(app, contract.newsletter, (_c, { site: s }) => {
         return { counts: nl.store.counts(s.id), subscribers: nl.store.list(s.id), issues: nl.store.issues(s.id) }
       })

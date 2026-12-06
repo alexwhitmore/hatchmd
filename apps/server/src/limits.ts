@@ -24,6 +24,7 @@ export function createLimits(db: Database.Database) {
     peek: db.prepare(`select n, until from rate_limit where key = ? and until > ?`),
     refund: db.prepare(`update rate_limit set n = n - 1 where key = ? and until > ? and n > 0`),
     sweep: db.prepare(`delete from rate_limit where until <= ?`),
+    mark: db.prepare(`insert into rate_limit (key, n, until) values (?, 1, ?) on conflict (key) do update set n = 1, until = excluded.until`),
   }
   return {
     /** Count one try under `key`. Not ok once more than `max` happened in the window. */
@@ -37,6 +38,14 @@ export function createLimits(db: Database.Database) {
       const now = clock.now()
       const row = q.peek.get(key, now) as { n: number; until: number } | undefined
       return { ok: !row || row.n < max, retryAfter: row ? Math.max(1, Math.ceil((row.until - now) / 1000)) : 0 }
+    },
+    /** Note `key` for the next `windowMs`, from now: each call starts the window again */
+    mark(key: string, windowMs: number): void {
+      q.mark.run(key, clock.now() + windowMs)
+    },
+    /** Whether anything is counted under `key` in its window */
+    has(key: string): boolean {
+      return !!q.peek.get(key, clock.now())
     },
     /** Take back one try counted by `hit`, for a try that turned out fine */
     refund(key: string): void {
@@ -55,9 +64,29 @@ export type Limits = ReturnType<typeof createLimits>
  * so a busy office behind one address never locks itself out by signing in.
  * `perSession` counts per signed-in session, for routes that ask for the
  * password again (a stolen token still can't guess it).
+ *
+ * Sign-in counts per account and address together (`perPair`), so wrong
+ * passwords from one place stop that place only, not the account's owner
+ * somewhere else. The account's own count (`perEmail`, over `emailMinutes`)
+ * is higher, against guessing from many addresses, and doesn't apply where
+ * the account last signed in fine less than 30 days ago (those tries still
+ * count toward it): someone who sends wrong passwords for an account can't
+ * lock its owner out of their usual places. A new place can still be held
+ * shut by someone sending 50 an hour from several addresses; a password
+ * reset or a known place gets the owner in.
  */
-const AUTH_LIMITS: Record<string, { max: number; minutes: number; perEmail?: number; perSession?: number; perPending?: number; failures?: true }> = {
-  '/api/auth/sign-in/email': { max: 30, minutes: 15, perEmail: 10, failures: true },
+interface AuthLimit {
+  max: number
+  minutes: number
+  perEmail?: number
+  emailMinutes?: number
+  perPair?: number
+  perSession?: number
+  perPending?: number
+  failures?: true
+}
+const AUTH_LIMITS: Record<string, AuthLimit> = {
+  '/api/auth/sign-in/email': { max: 30, minutes: 15, perPair: 10, perEmail: 50, emailMinutes: 60, failures: true },
   '/api/auth/sign-up/email': { max: 10, minutes: 60 },
   '/api/auth/request-password-reset': { max: 5, minutes: 60, perEmail: 3 },
   '/api/auth/forget-password': { max: 5, minutes: 60, perEmail: 3 },
@@ -76,6 +105,8 @@ const AUTH_LIMITS: Record<string, { max: number; minutes: number; perEmail?: num
 }
 
 const hashed = (v: string) => createHash('sha256').update(v).digest('base64url').slice(0, 22)
+/** How long a place where an account signed in fine stays known to it */
+const KNOWN_DAYS = 30
 
 /**
  * The account a two-step sign-in in progress belongs to, from its
@@ -109,15 +140,30 @@ export function authLimits(limits: Limits, db?: Database.Database): MiddlewareHa
     const rule = c.req.method === 'POST' ? AUTH_LIMITS[c.req.path] : undefined
     if (!rule) return next()
     const window = clock.minutes(rule.minutes)
+    const ip = clientIp(c)
     // Hashed, so the table never holds an address or a token
-    const keys: [key: string, max: number, message: string][] = [[`auth:${c.req.path}:${clientIp(c)}`, rule.max, 'Too many tries. Wait a little and try again.']]
+    // `soft`: counted, but not refused on (an account's own count, at a place it signed in from)
+    const keys: [key: string, max: number, message: string, windowMs?: number, soft?: boolean][] = [[`auth:${c.req.path}:${ip}`, rule.max, 'Too many tries. Wait a little and try again.']]
+    let known: string | null = null
     if (rule.perEmail) {
       const body = (await c.req.raw
         .clone()
         .json()
         .catch(() => null)) as { email?: unknown } | null
       const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
-      if (email) keys.push([`auth:${c.req.path}:${hashed(email)}`, rule.perEmail, 'Too many tries for this account. Wait a little and try again.'])
+      if (email && rule.perPair) {
+        const pair = hashed(`${email}\0${ip}`)
+        known = `auth:known:${pair}`
+        keys.push([`auth:${c.req.path}:pair:${pair}`, rule.perPair, 'Too many tries for this account from here. Wait a little and try again.'])
+      }
+      if (email)
+        keys.push([
+          `auth:${c.req.path}:${hashed(email)}`,
+          rule.perEmail,
+          'Too many tries for this account. Wait a little and try again.',
+          rule.emailMinutes ? clock.minutes(rule.emailMinutes) : undefined,
+          !!known && limits.has(known),
+        ])
     }
     const token = c.req.header('authorization')
     // Per account for two-step codes, so a known password plus many addresses
@@ -127,21 +173,17 @@ export function authLimits(limits: Limits, db?: Database.Database): MiddlewareHa
     if (account === null) throw fail.input('This sign-in ran out of time or tries. Start over and enter your password again.', 'INVALID_TWO_FACTOR_COOKIE')
     if (rule.perPending && account) keys.push([`auth:two-factor:${hashed(account)}`, rule.perPending, 'Too many tries for this account. Wait a little and try again.'])
     if (rule.perSession && token) keys.push([`auth:${c.req.path}:${hashed(token)}`, rule.perSession, 'Too many tries. Wait a little and try again.'])
-    if (!rule.failures) {
-      for (const [key, max, message] of keys) {
-        const r = limits.hit(key, max, window)
-        if (!r.ok) throw fail.rateLimited(message, r.retryAfter)
-      }
-      return next()
-    }
     // Counted before the handler runs, so guesses sent all at once can't
-    // slip in before the first failure is counted. A try that isn't refused
-    // gets its count back afterwards.
-    for (const [key, max, message] of keys) {
-      const r = limits.hit(key, max, window)
-      if (!r.ok) throw fail.rateLimited(message, r.retryAfter)
+    // slip in before the first failure is counted. With `failures`, a try
+    // that isn't refused gets its count back afterwards.
+    for (const [key, max, message, ms, soft] of keys) {
+      const r = limits.hit(key, max, ms ?? window)
+      if (!r.ok && !soft) throw fail.rateLimited(message, r.retryAfter)
     }
     await next()
+    if (!rule.failures) return
     if (c.res.status < 400 || c.res.status >= 500) for (const [key] of keys) limits.refund(key)
+    // The right password from here: this place is known to the account
+    if (known && c.res.status < 400) limits.mark(known, clock.minutes(KNOWN_DAYS * 24 * 60))
   }
 }

@@ -1,0 +1,32 @@
+{
+  "_doc": "Questions a person asks about Hatch. verdict: the first word the answer must start with (yes, no or partly), or null for a question that isn't yes or no. any: groups of words, and the answer needs one word from each group (case ignored). accept: other first words that count as right.",
+  "questions": [
+    { "id": "obsidian-vault", "q": "Can I open my existing Obsidian vault in Hatch?", "verdict": "yes", "any": [["obsidian", "vault"]] },
+    { "id": "pdf", "q": "Can Hatch export a note as a PDF?", "verdict": "yes", "any": [["pdf"]] },
+    { "id": "not-claude", "q": "I use Codex, not Claude. Can my agent still read and write my Hatch notes?", "verdict": "yes", "any": [["mcp"]] },
+    { "id": "sync", "q": "Does Hatch sync my notes between my laptop and my phone?", "verdict": "yes", "any": [["sync"]], "accept": ["partly"] },
+    { "id": "e2e", "q": "Is Hatch's sync end-to-end encrypted?", "verdict": "yes", "any": [["encrypt"]], "accept": ["partly"] },
+    { "id": "live", "q": "Can two people edit the same note at the same time?", "verdict": "yes", "any": [["live", "cursor", "same time", "together"]], "accept": ["partly"] },
+    { "id": "domain", "q": "Can I publish a blog from my notes on my own domain?", "verdict": "yes", "any": [["domain"]] },
+    { "id": "kanban", "q": "Does Hatch have kanban boards?", "verdict": "yes", "any": [["board"]] },
+    { "id": "pptx", "q": "Can I present a note as slides and export them to PowerPoint?", "verdict": "yes", "any": [["powerpoint", "pptx"]] },
+    { "id": "okta", "q": "Does Hatch support single sign-on with Okta?", "verdict": "yes", "any": [["saml", "oidc", "sso", "single sign-on"]] },
+    { "id": "self-host", "q": "Can I host the Hatch server myself?", "verdict": "yes", "any": [["docker", "coolify"]] },
+    { "id": "history", "q": "Does Hatch keep older versions of my notes?", "verdict": "yes", "any": [["version", "history"]] },
+    { "id": "chart", "q": "Can I put a bar chart in a note?", "verdict": "yes", "any": [["chart"]] },
+    { "id": "sessions", "q": "Can Hatch show me what my Claude Code sessions are doing?", "verdict": "yes", "any": [["session", "board"]] },
+    { "id": "build-on", "q": "Can I build my own app on top of Hatch?", "verdict": "yes", "any": [["react", "plugin", "npm", "package"]] },
+    { "id": "obsidian-plugins", "q": "Can Hatch run my Obsidian community plugins?", "verdict": "no", "any": [] },
+    { "id": "clipper", "q": "Does Hatch have a web clipper browser extension?", "verdict": "no", "any": [] },
+    { "id": "app-store", "q": "Can I download Hatch from the iPhone App Store?", "verdict": "no", "any": [] },
+    { "id": "roam", "q": "Can I import my notes from Roam Research?", "verdict": "no", "any": [] },
+    { "id": "freehand", "q": "Can I draw freehand sketches in Hatch?", "verdict": "no", "any": [] },
+    { "id": "grid-edit", "q": "Can I type into the cells of a CSV file in Hatch's grid to change them?", "verdict": "yes", "any": [["cell", "edit", "type"]] },
+    { "id": "own-model", "q": "Does Hatch come with its own AI model, so I don't need an API key or another AI tool?", "verdict": "no", "any": [] },
+    { "id": "ai-writes", "q": "Will Hatch's AI chat change my notes without asking me first?", "verdict": "no", "any": [], "accept": ["partly"] },
+    { "id": "soc2", "q": "Does Hatch have a SOC 2 report?", "verdict": "no", "any": [] },
+    { "id": "payments", "q": "Can I sell products and take payments on a Hatch site?", "verdict": "no", "any": [] },
+    { "id": "price", "q": "How much does Hatch Pro cost?", "verdict": null, "any": [["$6", "6 dollars", "six dollars", "$6.00"]] },
+    { "id": "providers", "q": "Which AI providers can Hatch's built-in chat use?", "verdict": null, "any": [["anthropic", "claude"], ["openai", "ollama", "openrouter"]] }
+  ]
+}

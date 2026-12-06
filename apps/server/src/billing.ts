@@ -173,7 +173,7 @@ export type BillingStore = ReturnType<typeof createBillingStore>
 /** The billing API: plans, checkout, the portal, and the provider's webhook */
 export function mountBilling(app: Hono<AppEnv>, opts: { billing: BillingStore; origins: string[]; baseURL: string }) {
   const { billing } = opts
-  const tries = rateLimit(10, 10 * 60_000)
+  const tries = rateLimit('billing', 10, 10 * 60_000)
   const home = opts.baseURL.replace(/\/$/, '')
   /** Back to the app that asked, when it's one of ours. Desktop and phone apps land on a page that says to go back. */
   const back = (returnTo: unknown, fallback: string) => {

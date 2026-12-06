@@ -40,10 +40,10 @@ No subsystem needs replacing with a dependency.
 
 - Registration can't be closed (`HATCH_SIGNUPS`), and without mail an invite goes to whoever signs up with that address. Fixed: `HATCH_SIGNUPS`, and accepting an invite needs a confirmed address or the invite's link.
 - SSO doesn't check the resolved address of a provider's endpoints. Fixed: checked at setup, and Better Auth 1.7 checks again before each fetch.
-- E2EE: deletes aren't authenticated, a failed integrity check is silent, key wrapping should be reviewed.
-- Sign-in lockout per address and IP pair.
+- E2EE: deletes aren't authenticated, a failed integrity check is silent, key wrapping should be reviewed. Fixed: deletes carry a sealed proof and other devices keep a file without one; failed checks and unproved deletes show in Settings, Sync; keys never fall back to settings when IndexedDB fails. The key wrapping itself (non-extractable HKDF-derived keys in IndexedDB) holds up.
+- Sign-in lockout per address and IP pair. Fixed: wrong passwords count per account and address (10 in 15 minutes); the account-wide count (50 an hour) isn't enforced at places the account last signed in from less than 30 days ago.
 - Webhook and SIEM secrets are stored in plain text. Fixed: sealed at rest, bound to their site or workspace.
-- Live and rate limits are per process; about 22 accounts at their limit fill the server's live memory.
+- Live and rate limits are per process; about 22 accounts at their limit fill the server's live memory. Fixed: every rate limit counts in the database in production; each account's first 4 MB of live memory comes from its own reserve. Live rooms themselves stay in one process, which is how Hatch runs (one process per SQLite database).
 - RSS: invalid dates, a feed without a site URL, the sort comparator. Slug collisions between notes.
 - Search splits CJK text poorly. YAML ignores `<<` merge keys and `%YAML`.
 - git backup retries by matching a UI string. `buildWith` in the site builder is a 645-line function.

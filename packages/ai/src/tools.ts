@@ -1,3 +1,4 @@
+import { ABOUT_TOOL_DESCRIPTION, aboutHatch } from '@hatch/about'
 import { compileFilter, filterErrors, parseBase, parseExpr, views } from '@hatch/bases'
 import { allBlocks, BLOCKS, checkComponent, COMPONENTS_DIR, componentGuide, componentMakingGuide, customBlocks, MAX_COMPONENTS, SLIDES_GUIDE } from '@hatch/blocks'
 import { COLLECTIONS_GUIDE } from './collections.ts'
@@ -104,6 +105,14 @@ export function vaultTools(notes: NoteSource, book: ProposalBook): Tool[] {
   const find = (note: string) => notes.resolve(note)
   const current = async (path: string) => book.overlay(path) ?? (await notes.read(path))
   return [
+    {
+      name: 'about_hatch',
+      description: ABOUT_TOOL_DESCRIPTION,
+      parameters: { type: 'object', properties: { question: { type: 'string', description: "The question, in the person's words" } } },
+      async run(input) {
+        return { output: aboutHatch(str(input.question)) }
+      },
+    },
     {
       name: 'search_notes',
       description: 'Ranked search across note titles, tags and text. Returns paths, titles, a snippet and when each note last changed (updated). An empty query returns recent notes.',
@@ -398,4 +407,5 @@ export const SYSTEM_PROMPT = `You are the assistant inside Hatch, a notes app. Y
 - For a table, board, calendar or other view of notes (a collection, also called a database), call collections first. Then propose the notes it shows and the collection itself. You can make them.
 - For slides or a presentation, call the slides tool first. To turn a note into a deck, propose a new note unless the person asks to change the note itself.
 - For a spreadsheet (a .csv or .tsv file), use read_sheet to look at it, filtering and sorting there rather than reading every row. When the person asks to see, find, sort or filter rows, use show_sheet to show them in the grid. To change cells, rows or columns, use propose_sheet_edit.
+- For a question about Hatch itself (what it can do, how to do something in it), call about_hatch and answer from what it returns. When it doesn't cover something, say Hatch doesn't do that.
 - Be brief and plain.`

@@ -1,5 +1,5 @@
 export * from './types.ts'
-export { redact, type Redacted } from './secrets.ts'
+export { redact, secretsIn, type Redacted } from './secrets.ts'
 export { readClaude } from './claude.ts'
 export { readCodex, patchFiles } from './codex.ts'
 export { readGrok } from './grok.ts'

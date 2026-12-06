@@ -15,6 +15,7 @@
     "start": "tsx src/cli.ts"
   },
   "dependencies": {
+    "@hatch/about": "workspace:*",
     "@hatch/blocks": "workspace:*",
     "@hatch/content": "workspace:*",
     "@hatch/markdown": "workspace:*",

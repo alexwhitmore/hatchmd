@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { appendFileSync } from 'node:fs'
 import { clock } from './clock.ts'
 import { type Env, config, serverEnv } from './config.ts'
@@ -128,13 +129,34 @@ export function memoryMailer() {
  * Confirmation emails one inbox gets a day across every site and feature
  * (newsletter, following ideas), plus-tags folded in, so nobody gets flooded.
  */
-const inboxDaily = rateLimit(5, 24 * 60 * 60_000)
+const inboxDaily = rateLimit('inbox', 5, 24 * 60 * 60_000)
 export const confirmInbox = (email: string) => inboxDaily(email.toLowerCase().replace(/\+[^@]*@/, '@'))
 
-/** Simple fixed-window rate limit kept in memory */
-export function rateLimit(max: number, windowMs: number) {
+/** Where every `rateLimit` counts once the server has a database: `createLimits` in limits.ts */
+interface SharedLimits {
+  hit(key: string, max: number, windowMs: number): { ok: boolean }
+}
+let shared: SharedLimits | null = null
+
+/**
+ * Count every `rateLimit` in the database from now on (null: in memory), so a
+ * restart doesn't hand out fresh counts and every server process sees the
+ * same ones. createApp calls it with its `limits`.
+ */
+export function shareRateLimits(limits: SharedLimits | null) {
+  shared = limits
+}
+
+/**
+ * A fixed-window rate limit. `name` keeps its counts apart from every other
+ * limit's, and must be unique. Kept in the database when the server has one
+ * (`shareRateLimits`), with keys hashed so it never holds an address; in
+ * memory otherwise (tests, scripts).
+ */
+export function rateLimit(name: string, max: number, windowMs: number) {
   const hits = new Map<string, { n: number; until: number }>()
   return (key: string): boolean => {
+    if (shared) return shared.hit(`rl:${name}:${createHash('sha256').update(key).digest('base64url').slice(0, 22)}`, max, windowMs).ok
     const now = clock.now()
     if (hits.size > 10_000) for (const [k, v] of hits) if (v.until < now) hits.delete(k)
     const h = hits.get(key)

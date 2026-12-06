@@ -144,7 +144,7 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
     vaultFiles: db.prepare(`select count(*) as n from sync_file where vault_id = ? and deleted = 0`),
     fileSize: db.prepare(`select size, deleted from sync_file where vault_id = ? and path = ?`),
     bump: db.prepare(`update sync_vault set rev = rev + 1 where id = ? returning rev`),
-    changes: db.prepare(`select path, hash, size, rev, deleted from sync_file where vault_id = ? and rev > ? order by rev limit ?`),
+    changes: db.prepare(`select path, hash, size, rev, deleted, proof from sync_file where vault_id = ? and rev > ? order by rev limit ?`),
     inFolder: db.prepare(`select 1 from sync_file where vault_id = ? and deleted = 0 and (hatch_path_key(path) = ? or hatch_path_key(path) like ? escape '\\') limit 1`),
     head: db.prepare(`select hash, content, deleted from sync_file where vault_id = ? and path = ?`),
     used: db.prepare(`select exists (select 1 from sync_file where vault_id = ? and content = ? and deleted = 0)
@@ -166,8 +166,8 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
     versions: db.prepare(`select v.id, v.hash, v.size, v.rev, v.at, v.deleted, v.user_id as userId, u.name as userName
       from sync_version v left join user u on u.id = v.user_id where v.vault_id = ? and v.path = ? order by v.id desc limit ?`),
     version: db.prepare(`select content, deleted from sync_version where vault_id = ? and path = ? and id = ?`),
-    put: db.prepare(`insert into sync_file (vault_id, path, hash, content, size, rev, deleted) values (?, ?, ?, ?, ?, ?, ?)
-      on conflict (vault_id, path) do update set hash = excluded.hash, content = excluded.content, size = excluded.size, rev = excluded.rev, deleted = excluded.deleted`),
+    put: db.prepare(`insert into sync_file (vault_id, path, hash, content, size, rev, deleted, proof) values (?, ?, ?, ?, ?, ?, ?, ?)
+      on conflict (vault_id, path) do update set hash = excluded.hash, content = excluded.content, size = excluded.size, rev = excluded.rev, deleted = excluded.deleted, proof = excluded.proof`),
   }
 
   /** The hash a client should send as `base` for a file it has never seen. */
@@ -236,31 +236,33 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
     if (gone.length) await blobs.delete(gone)
   }
 
-  const commit = db.transaction((vaultId: string, path: string, base: string, hash: string, content: string, size: number, userId: string | null): PutResult & { old: string[] } => {
-    const now = current(vaultId, path)
-    if (now !== base) return { ok: false, current: now, old: [] }
-    const limits = limitsOf((q.owner.get(vaultId) as { user_id: string }).user_id)
-    if (hash) {
-      const prev = q.fileSize.get(vaultId, path) as { size: number; deleted: number } | undefined
-      const growth = size - (prev && !prev.deleted ? prev.size : 0)
-      if (growth > 0 && (q.userBytes.get(vaultId) as { n: number }).n + growth > limits.bytes) throw new LimitError('Storage is full')
-      if ((!prev || prev.deleted) && (q.vaultFiles.get(vaultId) as { n: number }).n >= limits.files) throw new LimitError('Too many files in this vault')
-    }
-    // Nothing to change: same bytes, or deleting what is already gone
-    if ((hash && hash === now) || (!hash && now === '')) return { ok: true, rev: headRev(vaultId), hash, old: [] }
-    const old = contentOf(vaultId, path)
-    const { rev } = q.bump.get(vaultId) as { rev: number }
-    q.put.run(vaultId, path, hash, content, size, rev, hash ? 0 : 1)
-    const dropped = keepVersion(vaultId, path, hash, content, size, rev, userId, limits)
-    return { ok: true, rev, hash, old: [old, ...dropped] }
-  })
+  const commit = db.transaction(
+    (vaultId: string, path: string, base: string, hash: string, content: string, size: number, userId: string | null, proof: string | null): PutResult & { old: string[] } => {
+      const now = current(vaultId, path)
+      if (now !== base) return { ok: false, current: now, old: [] }
+      const limits = limitsOf((q.owner.get(vaultId) as { user_id: string }).user_id)
+      if (hash) {
+        const prev = q.fileSize.get(vaultId, path) as { size: number; deleted: number } | undefined
+        const growth = size - (prev && !prev.deleted ? prev.size : 0)
+        if (growth > 0 && (q.userBytes.get(vaultId) as { n: number }).n + growth > limits.bytes) throw new LimitError('Storage is full')
+        if ((!prev || prev.deleted) && (q.vaultFiles.get(vaultId) as { n: number }).n >= limits.files) throw new LimitError('Too many files in this vault')
+      }
+      // Nothing to change: same bytes, or deleting what is already gone
+      if ((hash && hash === now) || (!hash && now === '')) return { ok: true, rev: headRev(vaultId), hash, old: [] }
+      const old = contentOf(vaultId, path)
+      const { rev } = q.bump.get(vaultId) as { rev: number }
+      q.put.run(vaultId, path, hash, content, size, rev, hash ? 0 : 1, proof)
+      const dropped = keepVersion(vaultId, path, hash, content, size, rev, userId, limits)
+      return { ok: true, rev, hash, old: [old, ...dropped] }
+    },
+  )
 
   /**
    * Upload first (content-addressed, so a blob that's already there is
    * skipped), then commit the row. The vault's lock keeps a collect from
    * removing a blob between the two.
    */
-  const write = (vaultId: string, path: string, base: string, data: Uint8Array | null, userId: string | null, clientHash?: string): Promise<PutResult> =>
+  const write = (vaultId: string, path: string, base: string, data: Uint8Array | null, userId: string | null, clientHash?: string, proof: string | null = null): Promise<PutResult> =>
     lock.run(vaultId, async () => {
       if (current(vaultId, path) !== base) return { ok: false, current: current(vaultId, path) }
       // Encrypted vaults: the bytes are ciphertext, so the client names the
@@ -276,7 +278,7 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
       }
       let r: ReturnType<typeof commit>
       try {
-        r = commit(vaultId, path, base, hash, content, data?.byteLength ?? 0, userId)
+        r = commit(vaultId, path, base, hash, content, data?.byteLength ?? 0, userId, !data && isEncrypted(vaultId) ? proof : null)
       } catch (e) {
         if (uploaded) await collect(vaultId, [content])
         throw e
@@ -371,13 +373,17 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
       }),
     /** Files changed since `since`. With `who`, only the ones they may read: hidden files and their deletes are left out. */
     changes(vaultId: string, since: number, who?: { userId: string; role: Role }) {
-      const rows = q.changes.all(vaultId, since, PAGE + 1) as (Omit<Change, 'deleted'> & { deleted: number })[]
+      const rows = q.changes.all(vaultId, since, PAGE + 1) as (Omit<Change, 'deleted' | 'proof'> & { deleted: number; proof: string | null })[]
       const more = rows.length > PAGE
       const page = rows.slice(0, PAGE)
       // The revision comes from everything read, so hidden changes are passed over, not asked for again
       const rev = more ? page[page.length - 1]!.rev : headRev(vaultId)
       const filter = who && who.role !== 'owner' && (who.role === 'guest' || rules.any(vaultId))
-      const list = (filter ? page.filter((r) => rules.allows(rules.pathRole(vaultId, who.userId, who.role, r.path), 'read')) : page).map((r) => ({ ...r, deleted: !!r.deleted }))
+      const list = (filter ? page.filter((r) => rules.allows(rules.pathRole(vaultId, who.userId, who.role, r.path), 'read')) : page).map(({ proof, ...r }) => ({
+        ...r,
+        deleted: !!r.deleted,
+        ...(r.deleted && proof ? { proof } : {}),
+      }))
       return { rev, more, changes: list, epoch: rules.epoch(vaultId) }
     },
     async read(vaultId: string, path: string) {
@@ -389,7 +395,8 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
     },
     /** `userId` is who made the change, kept in the file's history */
     write: (vaultId: string, path: string, base: string, data: Uint8Array, clientHash?: string, userId: string | null = null) => write(vaultId, path, base, data, userId, clientHash),
-    remove: (vaultId: string, path: string, base: string, userId: string | null = null) => write(vaultId, path, base, null, userId),
+    /** `proof`: an encrypted vault's sealed delete, handed to other devices with the change so they can check it came from a device with the key */
+    remove: (vaultId: string, path: string, base: string, userId: string | null = null, proof: string | null = null) => write(vaultId, path, base, null, userId, undefined, proof),
     /** A file's history, newest first: its current version, then older ones */
     versions(vaultId: string, path: string, max = 200): FileVersion[] {
       return (q.versions.all(vaultId, path, max) as { id: number; hash: string; size: number; rev: number; at: number; deleted: number; userId: string | null; userName: string | null }[]).map(
@@ -524,8 +531,9 @@ function mountSync(app: Hono<AppEnv>, ctx: ModuleContext, sync: SyncStore, o: { 
     const path = cleanPath(query.path)
     if (!path) return c.json({ message: 'Bad path' }, 400)
     sync.checkPath(user, vault.id, vault.role, path, 'write')
+    if (query.proof !== undefined && !/^[A-Za-z0-9+/]+={0,2}$/.test(query.proof)) return c.json({ message: 'Bad proof' }, 400)
     const r = await tracer.span('sync.remove', {}, async (span) => {
-      const d = await sync.remove(params.vault, path, query.base ?? '', user)
+      const d = await sync.remove(params.vault, path, query.base ?? '', user, query.proof ?? null)
       span.set({ 'hatch.conflict': !d.ok })
       return d
     })

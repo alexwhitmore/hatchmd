@@ -464,6 +464,16 @@ importers:
         specifier: ~8.4.0
         version: 8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
 
+  packages/about:
+    dependencies:
+      '@hatch/search':
+        specifier: workspace:*
+        version: link:../search
+    devDependencies:
+      '@hatch/blocks':
+        specifier: workspace:*
+        version: link:../blocks
+
   packages/account: {}
 
   packages/ai:
@@ -471,6 +481,9 @@ importers:
       '@agentclientprotocol/sdk':
         specifier: 2.12.0
         version: 2.12.0(@modelcontextprotocol/server@2.4.0)(zod@4.6.7)
+      '@hatch/about':
+        specifier: workspace:*
+        version: link:../about
       '@hatch/bases':
         specifier: workspace:*
         version: link:../bases
@@ -764,6 +777,9 @@ importers:
 
   packages/mcp:
     dependencies:
+      '@hatch/about':
+        specifier: workspace:*
+        version: link:../about
       '@hatch/blocks':
         specifier: workspace:*
         version: link:../blocks

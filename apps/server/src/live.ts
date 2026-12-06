@@ -49,9 +49,16 @@ export const LIVE_LIMITS = {
   stepCost: 64,
   /** Step labels one connection may own in a room */
   labelsPerConn: 4,
-  /** Bytes every room together may hold */
-  bytesTotal: 1024 * 1024 * 1024,
+  /** Bytes every account may hold from its own reserve, whatever others hold: a few accounts at their limit can't stop everyone else */
+  bytesReserved: 4 * 1024 * 1024,
+  /** Bytes all those reserves may hold together */
+  bytesReserves: 256 * 1024 * 1024,
+  /** Bytes every room together may hold beyond the reserves */
+  bytesTotal: 768 * 1024 * 1024,
 }
+
+/** The memory budgets, which tests can make small */
+type LiveBudget = Pick<typeof LIVE_LIMITS, 'bytesPerUser' | 'bytesReserved' | 'bytesReserves' | 'bytesTotal'>
 
 export interface LiveConn {
   id: string
@@ -140,23 +147,32 @@ export type CanUse = (userId: UserId, vault: VaultId, room: { path: string | nul
 /** The room's own share in `Room.held`: bytes from people who left, counted in the total but against nobody */
 const ROOM_HOLDS = ''
 
-export function createLive(opts: { canUse: CanUse }) {
+export function createLive(opts: { canUse: CanUse; budget?: Partial<LiveBudget> }) {
+  const budget: LiveBudget = { ...LIVE_LIMITS, ...opts.budget }
   const rooms = new Map<string, Room>()
   const conns = new Map<string, LiveConn>()
   const byUser = new Map<string, Set<string>>()
   // Memory the rooms hold, in all and by account. A room's share goes back when it drops its log or closes
   const heldBy = new Map<string, number>()
   let heldTotal = 0
+  // Of heldTotal, what comes from accounts' reserves: each account's first bytesReserved
+  let reservedTotal = 0
+  const reserved = (n: number) => Math.min(n, budget.bytesReserved)
   const hold = (room: Room, userId: string, bytes: number): boolean => {
     const mine = heldBy.get(userId) ?? 0
-    if (mine + bytes > LIVE_LIMITS.bytesPerUser || heldTotal + bytes > LIVE_LIMITS.bytesTotal) return false
+    if (mine + bytes > budget.bytesPerUser) return false
+    const reserves = reservedTotal - reserved(mine) + reserved(mine + bytes)
+    if (reserves > budget.bytesReserves || heldTotal + bytes - reserves > budget.bytesTotal) return false
     heldBy.set(userId, mine + bytes)
     heldTotal += bytes
+    reservedTotal = reserves
     room.held.set(userId, (room.held.get(userId) ?? 0) + bytes)
     return true
   }
   const giveBack = (room: Room, userId: string, bytes: number) => {
-    const left = userId === ROOM_HOLDS ? 0 : (heldBy.get(userId) ?? 0) - bytes
+    const had = userId === ROOM_HOLDS ? 0 : (heldBy.get(userId) ?? 0)
+    const left = userId === ROOM_HOLDS ? 0 : had - bytes
+    reservedTotal += reserved(Math.max(0, left)) - reserved(had)
     if (left > 0) heldBy.set(userId, left)
     else heldBy.delete(userId)
     heldTotal -= bytes
@@ -590,7 +606,7 @@ function mountLive(app: Hono<AppEnv>, { auth, origins, plans, schedule }: Module
   const live = createLive({ canUse: liveAccess(sync, plans) })
   sync.sharing.onRevoke((vault) => live.recheck(vault))
   const tickets = createTickets()
-  const ticketLimit = rateLimit(FEATURES.live.limits.tickets.value, 60_000)
+  const ticketLimit = rateLimit('live-ticket', FEATURES.live.limits.tickets.value, 60_000)
   // Close sockets whose device went quiet (lid closed, phone asleep) so they stop holding rooms
   const closers = new Map<string, (code: number, reason: string) => void>()
   const close = (conn: LiveConn, code: number, reason: string) => {

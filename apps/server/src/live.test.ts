@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { createLive, createTickets, LIVE_LIMITS, type ServerMsg } from './live.ts'
 
 const ROOM = 'room-abcdefgh'
-function setup() {
-  const live = createLive({ canUse: (user, vault) => vault === `v-${user}` || (vault === 'v-shared' && user !== 'eve') })
+function setup(budget?: Parameters<typeof createLive>[0]['budget']) {
+  const live = createLive({ canUse: (user, vault) => vault === `v-${user}` || (vault === 'v-shared' && user !== 'eve'), budget })
   const make = (user: string, name: string = user) => {
     const inbox: ServerMsg[] = []
     const conn = live.connect(user as UserId, name, (m) => inbox.push(m))!
@@ -282,6 +282,34 @@ describe('live room memory', () => {
     expect(a.last('seed')).toBeTruthy()
     a.send({ t: 'snapshot', room: ROOM, vault: 'v-ann', version: 0, data: 'DOC2' })
     expect(c.last('joined')).toMatchObject({ version: 0, snapshot: 'DOC2', steps: [] })
+  })
+
+  it('keeps room for everyone else when a few accounts hold all they may', () => {
+    const unit = 10_000
+    // Each account may hold 5 units; 1 comes from its own reserve; the shared rest fits 8
+    const { live, make } = setup({ bytesPerUser: 5 * unit + 1000, bytesReserved: unit + 500, bytesReserves: 20 * unit, bytesTotal: 8 * unit })
+    const doc = 'x'.repeat(unit)
+    const seed = (user: string, rooms: number) => {
+      let refused = 0
+      const a = make(user)
+      const b = make(user)
+      for (let i = 0; i < rooms; i++) {
+        const room = `${user}-room-${String(i).padStart(4, '0')}`
+        a.send({ t: 'join', room, vault: `v-${user}` })
+        b.send({ t: 'join', room, vault: `v-${user}` })
+        a.inbox.length = 0
+        a.send({ t: 'snapshot', room, vault: `v-${user}`, version: 0, data: doc })
+        if (a.last('error')) refused++
+      }
+      return refused
+    }
+    // Two heavy accounts fill the shared part
+    seed('ann', 5)
+    seed('bob', 5)
+    expect(seed('cat', 2)).toBe(1) // its reserve, then nothing shared is left
+    // Someone new still gets their reserve
+    expect(seed('dan', 1)).toBe(0)
+    expect(live.held('dan')).toBe(unit)
   })
 
   it('caps what one account holds across rooms, and gives it back when rooms close', () => {

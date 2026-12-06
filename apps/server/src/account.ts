@@ -34,7 +34,7 @@ export interface AccountDeps {
 const EXPORTS_PER_HOUR = 5
 
 export function mountAccount(app: Hono<AppEnv>, ctx: ModuleContext, deps: AccountDeps) {
-  const perHour = rateLimit(EXPORTS_PER_HOUR, 60 * 60_000)
+  const perHour = rateLimit('account-export', EXPORTS_PER_HOUR, 60 * 60_000)
 
   api(app, contract.exportAccount, async (c) => {
     const session = await ctx.auth.api.getSession({ headers: c.req.raw.headers })

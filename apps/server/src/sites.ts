@@ -455,7 +455,7 @@ function checkToken(secret: string, siteId: string, t: string | undefined): stri
   return sameSecret(sign(secret, `${siteId}:${who}:${until}`), mac) ? who : null
 }
 
-const limits = { ip: rateLimit(10, 15 * 60_000), email: rateLimit(3, 15 * 60_000) }
+const limits = { ip: rateLimit('site-access:ip', 10, 15 * 60_000), email: rateLimit('site-access:email', 3, 15 * 60_000) }
 
 /** Serve one site. `path` is relative to the site's root, which is at `base` on this host. */
 async function serveSite(c: Context, sites: SitesStore, opts: SitesOptions, slug: string, path: string, base: string): Promise<Response> {
@@ -619,7 +619,7 @@ async function pageFile(sites: SitesStore, siteId: string, rest: string) {
 }
 
 /** At most one reported visit a second per visitor, on average */
-const seenLimit = rateLimit(60, 60_000)
+const seenLimit = rateLimit('site-seen', 60, 60_000)
 
 /** The page a reported visit names, from the file list alone (no blob read), or null */
 function seenPage(sites: SitesStore, siteId: string, rest: string) {

@@ -121,7 +121,7 @@ function checkUnfollow(secret: string, t: string): string | null {
   return timingSafeEqual(want, createHash('sha256').update(mac).digest()) ? id : null
 }
 
-const limits = { ip: rateLimit(20, 60 * 60_000), email: rateLimit(3, 60 * 60_000) }
+const limits = { ip: rateLimit('follow:ip', 20, 60 * 60_000), email: rateLimit('follow:email', 3, 60 * 60_000) }
 
 interface SiteLike {
   id: string

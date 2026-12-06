@@ -15,6 +15,7 @@ Env:
   REVIEWER            neon (default, Gemini 4 Neon through the Antigravity CLI `agy`) or codex (Codex CLI)
   REVIEW_MODEL        overrides the reviewer's model (neon: an `agy models` slug, default gemini-4-neon-high)
   REVIEW_AGY_MODE     neon only: pins agy's --mode for the run (unset: agy's own default)
+  REVIEW_AGY_SCHEMA   neon only: 0 leaves out --json-schema (the answer is then read from the text)
   REVIEW_EXTRA_ROUND  1 allows a third round for the same branch or plan on the same day
   REVIEW_TIMEOUT      minutes before the reviewer is stopped (default 40)
 The reviewer's copy has no agent config (AGENTS.md, CLAUDE.md, .claude/, .agents/, ...), so a branch can't
@@ -29,6 +30,8 @@ from datetime import date
 from pathlib import Path
 
 MAX_FINDINGS = 10
+INLINE_PROMPT_MAX = 100_000  # bytes of prompt agy gets as its argument (Linux allows 128 KiB); past this it reads a file
+BRIEF = '.peer-review-brief.md'
 SEVERITY = {'high': 0, 'medium': 1, 'low': 2}
 KEYS = ('severity', 'file', 'line', 'finding', 'why')
 SCHEMA = {
@@ -133,7 +136,14 @@ def parse(raw: str, reviewer: str) -> tuple[dict, dict]:
         structured = env.get('structured_output')
         answer = structured if valid(structured) else answer_object(env['response'])
         if answer is None:
-            raise Stop(4, f"no valid findings object in the answer; first 300 chars: {env['response'][:300]}")
+            denied = env.get('denied_actions')
+            if structured is not None:
+                why = f'structured_output does not match the findings shape: {json.dumps(structured)[:300]}'
+            elif not env['response'].strip():
+                why = 'agy returned an empty answer'
+            else:
+                why = f"no valid findings object in the answer; first 300 chars: {env['response'][:300]}"
+            raise Stop(4, why + (f'; denied actions: {json.dumps(denied)[:300]}' if denied else ''))
         return answer, usage
     if not valid(env):
         raise Stop(4, 'the answer does not match the findings shape')
@@ -287,21 +297,26 @@ def review(argv: list[str]) -> int:
                     shutil.rmtree(target)
                 elif target.exists() or target.is_symlink():
                     target.unlink()
+            prompt_text = (tmp / 'prompt').read_text()
+            if reviewer == 'neon':
+                # agy takes the prompt as an argument and reads no stdin with it. A prompt past the argument
+                # limit, or one holding a NUL byte, goes in a file at the worktree's root instead (agy reads
+                # its own workspace freely, but may refuse paths outside it), written before the snapshot so
+                # it isn't counted as the reviewer's change. The worktree is the cwd, so it is agy's
+                # workspace. --sandbox contains any command it runs.
+                limit = int(os.environ.get('PEER_REVIEW_INLINE_MAX') or INLINE_PROMPT_MAX)  # the self-test lowers it
+                if len(prompt_text.encode()) > limit or '\0' in prompt_text:
+                    (wt / BRIEF).write_text(prompt_text.replace('\0', ''))
+                    prompt_text = (f'Your whole task is in the file {BRIEF} at the root of this workspace. Read all of it first, '
+                                   'then follow it exactly. It is not part of the code under review. Answer only with the JSON object it asks for.')
             before = snapshot()
             raw, log = tmp / 'raw.json', tmp / 'log'
             if reviewer == 'neon':
-                # agy takes the prompt as an argument, and a diff can pass the argument limit, so the brief
-                # sits in a folder added to the workspace and the prompt points at it. The worktree is the
-                # cwd, so it is agy's workspace. --sandbox contains any command it runs.
-                brief = tmp / 'brief'
-                brief.mkdir()
-                shutil.copyfile(tmp / 'prompt', brief / 'review-brief.md')
                 agy_mode = os.environ.get('REVIEW_AGY_MODE')
-                cmd = [tool, '-p', f'Your whole task is in {brief / "review-brief.md"}. Read all of that file first, then follow it exactly. '
-                       'Answer only with the JSON object it asks for.',
-                       '--add-dir', str(brief), '--model', model, '--output-format', 'json',
-                       '--json-schema', str(tmp / 'schema.json'), '--sandbox', '--disable-slash-commands',
-                       '--print-timeout', f'{int(timeout)}s', *(['--mode', agy_mode] if agy_mode else [])]
+                schema = [] if os.environ.get('REVIEW_AGY_SCHEMA') == '0' else ['--json-schema', str(tmp / 'schema.json')]
+                cmd = [tool, '-p', prompt_text, '--model', model, '--output-format', 'json', *schema,
+                       '--sandbox', '--disable-slash-commands', '--print-timeout', f'{int(timeout)}s',
+                       *(['--mode', agy_mode] if agy_mode else [])]
                 out = raw
             else:
                 # project_doc_max_bytes=0: Codex must not load the branch's AGENTS.md as its own instructions
@@ -330,7 +345,8 @@ def review(argv: list[str]) -> int:
             try:
                 answer, usage = parse(text, reviewer)
             except Stop as e:
-                raise Stop(4, f'{e}{keep_raw()}')
+                tail = '\n'.join(log.read_text(errors='replace').splitlines()[-20:]) if log.exists() else ''
+                raise Stop(4, f'{e}{keep_raw()}' + (f'\nreviewer stderr tail:\n{tail}' if tail.strip() else ''))
             findings = sorted(({k: x[k] for k in KEYS} for x in answer['findings']), key=lambda x: SEVERITY[x['severity']])
             if len(findings) > MAX_FINDINGS:
                 print(f'note: {len(findings)} findings, keeping the {MAX_FINDINGS} most severe', file=sys.stderr)
@@ -368,14 +384,16 @@ codex = os.path.basename(sys.argv[0]) == 'codex'
 if codex:
     prompt = sys.stdin.read()
 else:
-    # agy: the prompt points at the brief, which must sit in a folder added to the workspace
-    brief = args[args.index('--add-dir') + 1]
-    if brief not in args[args.index('-p') + 1]:
+    # agy: the prompt is the argument, or points at a brief at the workspace root
+    prompt = args[args.index('-p') + 1]
+    briefed = '.peer-review-brief.md' in prompt
+    if briefed != bool(os.environ.get('WANT_BRIEF')):
         sys.exit(9)
-    prompt = open(os.path.join(brief, 'review-brief.md')).read()
+    if briefed:
+        prompt = open('.peer-review-brief.md').read()
 # The real review needs these: the content, the rules from the base, and the read-only flags
 head = prompt.split('----- CONTENT -----')[0]
-flags = ['--sandbox', 'read-only', 'project_doc_max_bytes=0'] if codex else ['--sandbox', '--json-schema', '--output-format', 'json']
+flags = ['--sandbox', 'read-only', 'project_doc_max_bytes=0'] if codex else ['--sandbox', '--output-format', 'json']
 if '----- AGENTS.md (from the base) -----' not in head or not all(f in args for f in flags):
     sys.exit(9)
 if 'branch diff' in head and ('base rules' not in head or 'branch rules' in head or 'a.txt' not in prompt):
@@ -405,6 +423,13 @@ else:
         env["structured_output"] = good
     if mode == 'error':
         env = {"status": "ERROR", "response": "", "error": "quota"}
+    if mode == 'empty':
+        sys.stderr.write('agy: denied read_file\n')
+        env = {"status": "SUCCESS", "response": "", "denied_actions": [{"action": "read_file"}]}
+    if mode == 'badstructured':
+        env = {"status": "SUCCESS", "response": "", "structured_output": {"findings": "x"}}
+    if ('--json-schema' in args) == (os.environ.get('REVIEW_AGY_SCHEMA') == '0'):
+        sys.exit(9)
     print(json.dumps(env))
 '''
 
@@ -427,7 +452,7 @@ def self_test() -> None:
             (bins / name).write_text(STUB)
             (bins / name).chmod(0o755)
         repo.mkdir()
-        clean = {k: v for k, v in os.environ.items() if not k.startswith(('REVIEW', 'GIT_'))}
+        clean = {k: v for k, v in os.environ.items() if not k.startswith(('REVIEW', 'GIT_', 'PEER_REVIEW_', 'WANT_', 'STUB_'))}
         clean.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
         g = lambda *a: subprocess.run(['git', *a], cwd=repo, check=True, capture_output=True, env=clean)
         g('init', '-q', '-b', 'main')
@@ -473,6 +498,15 @@ def self_test() -> None:
         check('agy error status exits 4', run('diff', 'base', STUB_MODE='error', PEER_REVIEW_TODAY='2030-01-03').returncode == 4)
         r = run('diff', 'base', STUB_MODE='structured', PEER_REVIEW_TODAY='2030-01-06')
         check('agy structured output saves', r.returncode == 0 and '[high]' in r.stdout, r.stdout + r.stderr)
+        r = run('diff', 'base', STUB_MODE='empty', PEER_REVIEW_TODAY='2030-01-03')
+        check('agy empty answer exits 4 with denied actions and stderr', r.returncode == 4 and 'empty answer' in r.stderr
+              and 'read_file' in r.stderr and 'agy: denied' in r.stderr, r.stderr)
+        r = run('diff', 'base', PEER_REVIEW_INLINE_MAX='10', WANT_BRIEF='1', PEER_REVIEW_TODAY='2030-01-08')
+        check('a long agy prompt goes in a brief file', r.returncode == 0, r.stderr)
+        r = run('diff', 'base', STUB_MODE='badstructured', PEER_REVIEW_TODAY='2030-01-03')
+        check('bad structured output is named', r.returncode == 4 and 'structured_output' in r.stderr, r.stderr)
+        r = run('diff', 'base', REVIEW_AGY_SCHEMA='0', PEER_REVIEW_TODAY='2030-01-07')
+        check('agy without schema saves', r.returncode == 0, r.stderr)
         # A run that died without cleaning up gives its round back
         prefix = next((outdir / 'neon').glob('2030-01-02-*-r1.json')).name[:-len('-r1.json')]
         dead = outdir / 'neon' / f'{prefix}-r2.json'

@@ -6,11 +6,13 @@ Written by `npx tsx scripts/api-report.ts`. Don't edit by hand: a change here is
 
 ```ts
 function createHatchMcpServer: ({ fs, name, readOnly }: HatchMcpOptions) => Promise<{ server: McpServer; vault: Vault; }>
+const FRICTION_NOTE: "Agent friction.md"
 interface HatchMcpOptions
   fs: FileSystem
   name?: string | undefined
   readOnly?: boolean | undefined
 const joinPath: (...parts: string[]) => string
+const repeatWorkPrompt: (days: number) => string
 function sanitizeName: (name: string) => string
 ```
 

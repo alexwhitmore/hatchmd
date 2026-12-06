@@ -77,6 +77,15 @@ async function open(key: CryptoKey, sealed: Uint8Array, aad: string): Promise<Ui
 }
 const CHECK_AAD = 'hatch/check'
 const fileAad = (id: string) => `hatch/file/${id}`
+/** A delete's proof: sealed apart from files, so neither can pass for the other */
+const deleteAad = (id: string) => `hatch/delete/${id}`
+
+/** base64 in chunks, so big documents don't overflow the call stack */
+const b64Big = (b: Uint8Array) => {
+  let s = ''
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000))
+  return btoa(s)
+}
 
 /** New encryption for a vault, from a passphrase the user chose. */
 export async function createEncryption(passphrase: string, iterations = ITERATIONS): Promise<{ info: EncryptionInfo; keys: VaultKeys }> {
@@ -124,6 +133,36 @@ export function memoryVersions(): VersionStore {
   return { get: (id) => m.get(id) ?? 0, set: (id, v) => void m.set(id, v) }
 }
 
+/** What the server sent that didn't hold up, since the last time it was taken */
+export interface IntegrityProblems {
+  /** Files that failed a check, so they weren't used: a path, or the server's id for a file this device can't name */
+  untrusted: string[]
+  /** Deletes the server reported without a sealed proof from a device with the key. The files stay. */
+  unconfirmedDeletes: string[]
+}
+
+export type EncryptedSyncApi = SyncApi & { takeProblems(): IntegrityProblems }
+
+/** Plain bytes inside a sealed file: version counter, path, then the file */
+function unpack(plain: Uint8Array) {
+  if (plain.length < 6) return null
+  const view = new DataView(plain.buffer, plain.byteOffset, plain.byteLength)
+  const len = view.getUint16(4)
+  if (6 + len > plain.length) return null
+  return { version: view.getUint32(0), path: dec.decode(plain.subarray(6, 6 + len)), data: plain.slice(6 + len) }
+}
+
+function packPlain(path: string, data: Uint8Array, version: number) {
+  const p = enc.encode(path)
+  const out = new Uint8Array(6 + p.length + data.length)
+  const view = new DataView(out.buffer)
+  view.setUint32(0, version)
+  view.setUint16(4, p.length)
+  out.set(p, 6)
+  out.set(data, 6 + p.length)
+  return out
+}
+
 /**
  * Wrap a SyncApi so everything that reaches the server is encrypted, and
  * nothing the server sends back is trusted without checking:
@@ -131,13 +170,18 @@ export function memoryVersions(): VersionStore {
  *  - the real path inside must hash to the id it came under
  *  - the version hash must match the bytes
  *  - a per-file counter only goes up, so old versions can't be replayed
+ *  - a delete carries a proof sealed by the device that made it; one without
+ *    is the server's word alone, so the file stays
+ * What fails a check is never used, and is reported by `takeProblems`.
  * `known` lists paths this device knows (its files and sync state), so
  * changes to them are recognised by id without downloading.
  */
-export function encryptedApi(inner: SyncApi, keys: VaultKeys, known: () => Promise<Iterable<string>>, versions: VersionStore = memoryVersions()): SyncApi {
+export function encryptedApi(inner: SyncApi, keys: VaultKeys, known: () => Promise<Iterable<string>>, versions: VersionStore = memoryVersions()): EncryptedSyncApi {
   const idCache = new Map<string, string>()
   const byId = new Map<string, string>()
   const fetched = new Map<string, { hash: string; data: Uint8Array }>()
+  const untrusted = new Set<string>()
+  const unconfirmed = new Set<string>()
   const computeId = async (path: string) => hex(await subtle().sign('HMAC', keys.ids, enc.encode(path)))
   const idOf = async (path: string) => {
     let id = idCache.get(path)
@@ -159,13 +203,9 @@ export function encryptedApi(inner: SyncApi, keys: VaultKeys, known: () => Promi
     } catch {
       return null
     }
-    if (plain.length < 6) return null
-    const view = new DataView(plain.buffer, plain.byteOffset, plain.byteLength)
-    const version = view.getUint32(0)
-    const len = view.getUint16(4)
-    if (6 + len > plain.length) return null
-    const path = dec.decode(plain.subarray(6, 6 + len))
-    const data = plain.slice(6 + len)
+    const got = unpack(plain)
+    if (!got) return null
+    const { version, path, data } = got
     if ((await computeId(path)) !== id) return null
     if ((await hashWith(keys, data)) !== file.hash) return null
     if (old) return { path, data, hash: file.hash }
@@ -173,36 +213,53 @@ export function encryptedApi(inner: SyncApi, keys: VaultKeys, known: () => Promi
     versions.set(id, version)
     return { path, data, hash: file.hash }
   }
-  const pack = (id: string, path: string, data: Uint8Array, version: number) => {
-    const p = enc.encode(path)
-    const out = new Uint8Array(6 + p.length + data.length)
-    const view = new DataView(out.buffer)
-    view.setUint32(0, version)
-    view.setUint16(4, p.length)
-    out.set(p, 6)
-    out.set(data, 6 + p.length)
-    return seal(keys.content, out, fileAad(id))
+  const pack = (id: string, path: string, data: Uint8Array, version: number) => seal(keys.content, packPlain(path, data, version), fileAad(id))
+  /**
+   * A delete the server passed on: sealed for this file, naming this path, and newer than anything this
+   * device has seen of it. Strictly newer: a proof the server kept from a delete it refused has the counter
+   * of the write that went through instead, and must not apply over it.
+   */
+  const confirmDelete = async (id: string, path: string, proof: string | undefined) => {
+    if (!proof) return false
+    let got: ReturnType<typeof unpack>
+    try {
+      got = unpack(await open(keys.content, unb64(proof), deleteAad(id)))
+    } catch {
+      return false
+    }
+    if (!got || got.path !== path || got.data.length || got.version <= versions.get(id)) return false
+    versions.set(id, got.version)
+    return true
   }
 
   return {
     async changes(since) {
       // Files opened for the previous page were either downloaded or not needed
       fetched.clear()
-      for (const p of await known()) await idOf(p)
+      const have = new Set(await known())
+      for (const p of have) await idOf(p)
       const page = await inner.changes(since)
       const changes = []
-      for (const c of page.changes) {
+      for (const { proof, ...c } of page.changes) {
         let path = byId.get(c.path)
         if (!path) {
           if (c.deleted) continue // never had it
           // A file this device has never seen: open it to learn its name
           const file = await inner.download(c.path)
-          const got = file && (await receive(c.path, file))
-          if (!got) continue
+          if (!file) continue // deleted since
+          const got = await receive(c.path, file)
+          if (!got) {
+            untrusted.add(c.path)
+            continue
+          }
           path = got.path
           idCache.set(path, c.path)
           byId.set(c.path, path)
           fetched.set(path, { hash: got.hash, data: got.data })
+        } else if (c.deleted && !(await confirmDelete(c.path, path, proof))) {
+          // The server's word alone: keep the file, and say so. Nothing here to keep (often this device's own delete coming back) needs no word.
+          if (have.has(path)) unconfirmed.add(path)
+          continue
         }
         changes.push({ ...c, path })
       }
@@ -218,6 +275,7 @@ export function encryptedApi(inner: SyncApi, keys: VaultKeys, known: () => Promi
       const file = await inner.download(id)
       if (!file) return null
       const got = await receive(id, file)
+      if (!got) untrusted.add(path)
       return got ? { hash: got.hash, data: got.data } : null
     },
     async upload(path, base, data, hash) {
@@ -228,7 +286,18 @@ export function encryptedApi(inner: SyncApi, keys: VaultKeys, known: () => Promi
       return r
     },
     async remove(path, base) {
-      return inner.remove(await idOf(path), base)
+      const id = await idOf(path)
+      const version = versions.get(id) + 1
+      // Counted before it's sent, whatever the answer: the server may keep a proof it refused, so no later write may share its counter
+      versions.set(id, version)
+      const proof = b64Big(await seal(keys.content, packPlain(path, new Uint8Array(), version), deleteAad(id)))
+      return inner.remove(id, base, proof)
+    },
+    takeProblems() {
+      const out = { untrusted: [...untrusted], unconfirmedDeletes: [...unconfirmed] }
+      untrusted.clear()
+      unconfirmed.clear()
+      return out
     },
     ...(inner.versions && inner.version
       ? {
@@ -260,13 +329,6 @@ export interface LiveCipher {
   /** `kind` says what the message is (step, snapshot, meta…), so one can't be passed off as another */
   seal(room: string, text: string, kind: string): Promise<string>
   open(room: string, sealed: string, kind: string): Promise<string>
-}
-
-/** base64 in chunks, so big documents don't overflow the call stack */
-const b64Big = (b: Uint8Array) => {
-  let s = ''
-  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000))
-  return btoa(s)
 }
 
 export function liveCipher(keys: VaultKeys | null, vaultId: string): LiveCipher {

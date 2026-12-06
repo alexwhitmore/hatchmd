@@ -33,16 +33,18 @@ async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBReq
 
 type Fallback = { get<T>(k: string, f: T): T; set(k: string, v: unknown): void }
 
+/**
+ * Where IndexedDB is there but fails (private windows, a full disk), nothing
+ * is kept: the raw key never lands in settings on a device that should have
+ * had non-extractable keys. The vault asks for its passphrase next start.
+ */
 export async function saveKeys(id: string, keys: VaultKeys, fallback: Fallback) {
+  if (typeof indexedDB === 'undefined') return fallback.set(id, exportKeys(keys))
+  fallback.set(id, null)
   try {
-    if (typeof indexedDB !== 'undefined') {
-      // Only the derived, non-extractable keys are stored; the root bytes are dropped
-      await tx('readwrite', (s) => s.put({ content: keys.content, ids: keys.ids, hashes: keys.hashes }, id))
-      fallback.set(id, null)
-      return
-    }
+    // Only the derived, non-extractable keys are stored; the root bytes are dropped
+    await tx('readwrite', (s) => s.put({ content: keys.content, ids: keys.ids, hashes: keys.hashes }, id))
   } catch {}
-  fallback.set(id, exportKeys(keys))
 }
 
 export async function loadKeys(id: string, fallback: Fallback): Promise<VaultKeys | null> {
@@ -54,7 +56,11 @@ export async function loadKeys(id: string, fallback: Fallback): Promise<VaultKey
     if (stored?.content) return { ...stored, root: new Uint8Array() }
   } catch {}
   const raw = fallback.get<string | null>(id, null)
-  return raw ? importKeys(raw) : null
+  if (!raw) return null
+  const keys = await importKeys(raw)
+  // A raw key that an older version saved when IndexedDB failed: move it there, out of settings
+  if (typeof indexedDB !== 'undefined') await saveKeys(id, keys, fallback)
+  return keys
 }
 
 export async function forgetKeys(id: string, fallback: Fallback) {

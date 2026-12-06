@@ -1,4 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { ABOUT_TOOL_DESCRIPTION, aboutHatch } from '@hatch/about'
 import {
   allBlocks,
   BLOCKS,
@@ -36,6 +37,7 @@ import {
 } from '@hatch/vault'
 import { Wiki, WIKI_NOTE, wikiTools } from '@hatch/wiki-model'
 import { z } from 'zod'
+import { addFriction, FRICTION_NOTE, frictionLines, keyRefusal, relatedNotes, repeatWorkPrompt } from './agentNotes.ts'
 
 export interface HatchMcpOptions {
   fs: FileSystem
@@ -47,6 +49,10 @@ export interface HatchMcpOptions {
 const text = (t: string) => ({ content: [{ type: 'text' as const, text: t }] })
 const json = (v: unknown) => text(JSON.stringify(v, null, 2))
 const fail = (t: string) => ({ content: [{ type: 'text' as const, text: t }], isError: true })
+const keyIn = (...parts: unknown[]) => {
+  const why = keyRefusal(...parts)
+  return why ? fail(why) : null
+}
 
 /**
  * An MCP server over a vault. The index refreshes before each call when it is
@@ -91,7 +97,7 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
   const server = new McpServer(
     { name: 'hatch', version: '0.0.1' },
     {
-      instructions: `Notes in the "${name}" vault. Paths are vault-relative, like "Projects/Cabin.md". Before filing anything, call vault_guide once to learn where things go (folders, tags, properties, templates, daily notes, and the owner's own rules). Search before creating to avoid duplicates. Link notes with [[Note Name]]. To give a person a link that opens a note in the Hatch app, write hatch://open/ and its path without .md, spaces as dashes ("Projects/Lake cabin.md" is hatch://open/Projects/Lake-cabin). Paths and links keep working after a note is renamed or moved in Hatch. For slides or a presentation, call the slides tool first. Prefer appending or editing a section over rewriting a note.`,
+      instructions: `Notes in the "${name}" vault. Paths are vault-relative, like "Projects/Cabin.md". Before filing anything, call vault_guide once to learn where things go (folders, tags, properties, templates, daily notes, and the owner's own rules). Search before creating to avoid duplicates. Link notes with [[Note Name]]. To give a person a link that opens a note in the Hatch app, write hatch://open/ and its path without .md, spaces as dashes ("Projects/Lake cabin.md" is hatch://open/Projects/Lake-cabin). Paths and links keep working after a note is renamed or moved in Hatch. For slides or a presentation, call the slides tool first. Prefer appending or editing a section over rewriting a note. If the vault slows you down, call report_friction.`,
     },
   )
 
@@ -158,6 +164,8 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
       const text = await v.fs.readText(e.path).catch(() => '')
       if (text.trim()) plugins[e.path.split('/')[2]!] = text.slice(0, 8000)
     }
+    // What earlier agents found hard here, newest last, so this one doesn't trip on it too
+    const friction = v.get(FRICTION_NOTE) && shown(v, FRICTION_NOTE) ? frictionLines(await v.read(FRICTION_NOTE)) : []
     return {
       notes: notes.length,
       folders: Object.fromEntries([...folders].sort((a, b) => b[1] - a[1]).slice(0, 40)),
@@ -173,6 +181,7 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
       dailyNotes: dailyFolder && dailyFolder[1] >= 2 ? { folder: dailyFolder[0], format: 'YYYY-MM-DD' } : null,
       rules: rules ?? 'No AGENTS.md in this vault. Follow the patterns above.',
       ...(Object.keys(plugins).length ? { plugins } : {}),
+      ...(friction.length ? { friction } : {}),
     }
   }
 
@@ -297,11 +306,22 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
   )
 
   server.registerTool(
+    'about_hatch',
+    {
+      title: 'What Hatch can do',
+      description: ABOUT_TOOL_DESCRIPTION,
+      inputSchema: { question: z.string().optional() },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ question }) => text(aboutHatch(question)),
+  )
+
+  server.registerTool(
     'vault_guide',
     {
       title: 'How this vault is organised',
       description:
-        "Folders, tags, properties, templates and daily notes in use, plus the owner's filing rules from AGENTS.md and the note formats of the vault's plugins (chat, tasks...). Call once before creating or moving notes.",
+        "Folders, tags, properties, templates and daily notes in use, plus the owner's filing rules from AGENTS.md, the note formats of the vault's plugins (chat, tasks...), and what slowed earlier agents (friction). Call once before creating or moving notes.",
     },
     async () => json(await guide(await fresh())),
   )
@@ -310,18 +330,26 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
     'search_notes',
     {
       title: 'Search notes',
-      description: 'Ranked search across note titles, tags and text. Returns paths, titles and a snippet.',
+      description: 'Ranked search across note titles, tags and text. Returns paths, titles and a snippet, then up to two linked notes marked `related`.',
       inputSchema: { query: z.string().describe('Words to look for. Empty returns recent notes.'), limit: z.number().int().min(1).max(50).default(10) },
     },
     async ({ query, limit }) => {
       const v = await fresh()
-      return json(
-        v
-          .search(query, limit + 20)
-          .filter((h) => shown(v, h.path))
-          .slice(0, limit)
-          .map(({ path, title, snippet }) => ({ path, title, snippet, updated: confirmedDate(v.get(path) ?? {}) })),
-      )
+      const hits = v
+        .search(query, limit + 20)
+        .filter((h) => shown(v, h.path))
+        .slice(0, limit)
+        .map(({ path, title, snippet }) => ({ path, title, snippet, updated: confirmedDate(v.get(path) ?? {}) }))
+      return json([
+        ...hits,
+        ...(query.trim()
+          ? relatedNotes(
+              v,
+              hits.map((h) => h.path),
+              (p) => shown(v, p),
+            )
+          : []),
+      ])
     },
   )
 
@@ -435,6 +463,8 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
           .trim()
           .toLowerCase()
           .replace(/\.ya?ml$/, '')
+        const key = keyIn(content)
+        if (key) return key
         await fresh()
         const own = customBlocks()
         if (own.length >= MAX_COMPONENTS && !own.some((b) => b.name === block)) return fail(`The vault already has ${MAX_COMPONENTS} components, the most it can have. Change one of them instead.`)
@@ -468,6 +498,8 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
         },
       },
       async ({ title, folder, content, template, properties, tags }) => {
+        const key = keyIn(title, content, properties, tags)
+        if (key) return key
         const v = await fresh()
         if (hiddenAfterJoin(folder)) return fail('Notes cannot be created in hidden folders.')
         let start = ''
@@ -503,6 +535,8 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
         inputSchema: { note: z.string(), content: z.string().min(1) },
       },
       async ({ note, content }) => {
+        const key = keyIn(content)
+        if (key) return key
         const v = await fresh()
         const path = find(v, note)
         if (!path) return fail(`No note found for "${note}".`)
@@ -522,6 +556,8 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
         inputSchema: { note: z.string(), find: z.string().min(1), replace: z.string() },
       },
       async ({ note, find: needle, replace }) => {
+        const key = keyIn(replace)
+        if (key) return key
         const v = await fresh()
         const path = find(v, note)
         if (!path) return fail(`No note found for "${note}".`)
@@ -545,6 +581,8 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
         inputSchema: { note: z.string(), heading: z.string().describe('Heading text without #'), content: z.string().min(1) },
       },
       async ({ note, heading, content }) => {
+        const key = keyIn(heading, content)
+        if (key) return key
         const v = await fresh()
         const path = find(v, note)
         if (!path) return fail(`No note found for "${note}".`)
@@ -620,6 +658,53 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
       },
     )
 
+    // Work an agent redoes by hand every week should become something durable. The agent
+    // doing the repeat work is the one who knows what it is, so it proposes and the owner says yes
+    server.registerPrompt(
+      'find_repeat_work',
+      {
+        title: 'Find repeat work',
+        description:
+          'Look back at what the agent keeps being asked to do by hand, and propose a durable home in the vault for each lasting chore: a rule, a template, a saved list, a component or a plugin.',
+        argsSchema: {
+          days: z
+            .string()
+            .regex(/^\d{1,3}$/)
+            .optional()
+            .describe('How far back to look, in days. 14 by default'),
+        },
+      },
+      ({ days }) => ({
+        messages: [{ role: 'user' as const, content: { type: 'text' as const, text: repeatWorkPrompt(Number(days ?? 14) || 14) } }],
+      }),
+    )
+
+    server.registerTool(
+      'report_friction',
+      {
+        title: 'Report friction',
+        description: `Note one thing in this vault you had to guess or that slowed you down (a missing rule, a note you could not place, duplicates). Added as a line to "${FRICTION_NOTE}" for the owner, and shown to later agents in vault_guide. Once per problem.`,
+        inputSchema: {
+          problem: z.string().min(3).max(300).describe('One sentence, like "No rule for where meeting notes go"'),
+          fix: z.string().max(300).optional().describe('What would have helped'),
+        },
+      },
+      async ({ problem, fix }) => {
+        const key = keyIn(problem, fix)
+        if (key) return key
+        const v = await fresh()
+        const existing = v.get(FRICTION_NOTE)
+        if (existing && !shown(v, FRICTION_NOTE)) return fail('The owner keeps Agent friction.md away from agents (agents: false).')
+        const r = addFriction(existing ? await v.read(FRICTION_NOTE) : null, problem, fix, new Date())
+        if (!r.next) return json({ path: FRICTION_NOTE, alreadyListed: true })
+        const next = r.next
+        if (existing) await v.write(FRICTION_NOTE, next)
+        else await v.create('', stripExt(FRICTION_NOTE), next)
+        indexedAt = Date.now()
+        return json({ path: FRICTION_NOTE, added: r.line })
+      },
+    )
+
     server.registerTool(
       'add_to_daily_note',
       {
@@ -635,6 +720,8 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
         },
       },
       async ({ content, date }) => {
+        const key = keyIn(content)
+        if (key) return key
         const v = await fresh()
         const g = await guide(v)
         const d = date ? new Date(`${date}T12:00:00`) : new Date()
@@ -658,6 +745,10 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
     for (const t of wikiTools(wiki, 'Agent')) {
       if (readOnly && !t.readOnly) continue
       server.registerTool(t.name, { title: t.title, description: t.description, inputSchema: t.input, annotations: { readOnlyHint: t.readOnly } }, async (args: Record<string, unknown>) => {
+        if (!t.readOnly) {
+          const key = keyIn(args)
+          if (key) return key
+        }
         await fresh()
         try {
           const out = await t.run(args)
@@ -674,3 +765,4 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
 }
 
 export { joinPath, sanitizeName }
+export { FRICTION_NOTE, repeatWorkPrompt }

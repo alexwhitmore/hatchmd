@@ -113,7 +113,7 @@ function readItems(file: Buffer | null): Roadmap | null {
 /** Every key whose votes still count: the items, and the items merged into them */
 const kept = (r: Roadmap) => new Set([...r.keys, ...[...r.merged.values()].flat()])
 
-const limits = { ip: rateLimit(60, 60 * 60_000) }
+const limits = { ip: rateLimit('vote:ip', 60, 60 * 60_000) }
 
 interface VotesContext {
   store: VotesStore
@@ -176,7 +176,7 @@ interface StatusJob {
 
 /** Followers per job, so a restart resends to a batch at most */
 const STATUS_BATCH = 50
-const perItemDaily = rateLimit(3, 24 * 60 * 60_000)
+const perItemDaily = rateLimit('vote:item', 3, 24 * 60 * 60_000)
 
 async function sendStatus(host: SiteHost, followers: FollowStore, job: StatusJob) {
   const owner = host.sites.ownerId(job.siteId)

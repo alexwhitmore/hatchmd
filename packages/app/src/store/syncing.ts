@@ -181,4 +181,7 @@ export class CloudSync {
   restoreCloudHeld() {
     return this.cloud?.restoreHeld(this.store.state.cloud.held)
   }
+  dismissCloudWarnings() {
+    this.cloud?.dismissWarnings()
+  }
 }

@@ -108,9 +108,9 @@ function readForms(file: Buffer | null): FormDef[] | null {
   }
 }
 
-const limits = { ip: rateLimit(30, 60 * 60_000) }
+const limits = { ip: rateLimit('form:ip', 30, 60 * 60_000) }
 /** A ceiling per site per day, so a flood of spam can't keep filling the vault */
-const perSite = rateLimit(limit(FEATURES.forms.limits.perDay), 24 * 60 * 60_000)
+const perSite = rateLimit('form:site', limit(FEATURES.forms.limits.perDay), 24 * 60 * 60_000)
 
 interface FormsContext {
   store: FormsStore
@@ -196,7 +196,7 @@ interface WebhookJob {
 const WEBHOOK_TRIES = 4
 
 /** Test deliveries per site per hour: enough to set one up, not to aim the server at someone */
-const testLimit = rateLimit(10, 60 * 60_000)
+const testLimit = rateLimit('webhook-test', 10, 60 * 60_000)
 
 /** Forms on public sites (POST <site>/__form), the waiting responses for the owner, and webhooks */
 export function formsModule(store: FormsStore): SiteModule {

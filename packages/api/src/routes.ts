@@ -320,7 +320,7 @@ const SiteStats = s.named(
 )
 const Webhook = s.named('Webhook', s.object({ url: s.line(500), secret: s.line(200) }, 'Signs each delivery: X-Hatch-Signature is sha256=<HMAC-SHA256 of "<X-Hatch-Timestamp>.<body>">'))
 const Notifications = s.named('Notifications', s.object({ email: s.bool('A digest email to the owner when form responses or applications arrive') }))
-const Change = s.object({ path: s.line(1000), hash: s.line(64), size: s.number(), rev: s.number(), deleted: s.bool() })
+const Change = s.object({ path: s.line(1000), hash: s.line(64), size: s.number(), rev: s.number(), deleted: s.bool(), proof: s.optional(s.exact(4200, 'Encrypted vaults: a delete’s sealed proof')) })
 const RuleRole = s.oneOf(['editor', 'viewer', 'none'], 'editor: reads and writes there. viewer: reads only. none: the folder is hidden.')
 const FolderRule = s.named('FolderRule', s.object({ folder: s.line(1000), who: s.line(64, 'A person’s id, or * for everyone'), role: RuleRole, at: s.number(), by: s.nullable(s.line()) }))
 const FileVersion = s.object({
@@ -572,7 +572,7 @@ export const routes = {
   deleteFile: route('vaults.deleteFile', 'delete', '/api/sync/vaults/:vault/file', {
     tag: 'Sync',
     summary: 'Delete a file',
-    query: { ...PATH, base: s.optional(s.exact(64)) },
+    query: { ...PATH, base: s.optional(s.exact(64)), proof: s.optional(s.exact(4200, 'Encrypted vaults: a sealed proof of the delete, base64, which other devices check')) },
     out: Saved,
     perPath: true,
   }),

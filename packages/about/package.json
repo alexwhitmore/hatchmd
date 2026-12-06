@@ -1,0 +1,17 @@
+{
+  "name": "@hatch/about",
+  "version": "0.0.1",
+  "description": "What Hatch can and can't do, as a small searchable index, so any AI can answer \"can Hatch do X?\" from a few hundred tokens. The MCP server and the app's chat both answer from it.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@hatch/search": "workspace:*"
+  },
+  "devDependencies": {
+    "@hatch/blocks": "workspace:*"
+  },
+  "license": "MIT"
+}

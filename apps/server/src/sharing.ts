@@ -370,7 +370,7 @@ export function createSharingStore(db: Database.Database, plans: Entitlements = 
  */
 export function mountSharing(app: Hono<AppEnv>, { plans, mailer, schedule, audit }: ModuleContext, sync: SyncStore) {
   const sharing = sync.sharing
-  const perDay = rateLimit(FEATURES.sharing.limits.invites.value, DAY)
+  const perDay = rateLimit('invite', FEATURES.sharing.limits.invites.value, DAY)
   schedule.every(clock.hours(1), 'invites sweep', () => sharing.sweep())
 
   api(app, routes.people, (_c, { user, vault }) => {
