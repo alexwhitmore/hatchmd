@@ -56,6 +56,7 @@ When an agent has to guess (no rule for where meetings go, two notes with the sa
 | About Hatch | `about_hatch` answers "can Hatch do X?" from [capabilities.md](capabilities.md), in a few hundred tokens |
 | Reading | `vault_guide`, `search_notes`, `query_notes` (by property), `read_note`, `list_notes`, `list_tags` |
 | Writing | `create_note` (from a template, with properties and tags), `append_to_note`, `add_to_section`, `replace_in_note`, `move_note` (updates links to it), `add_to_daily_note`, `report_friction` |
+| Routines | `routines` (the format and this vault's routines), `check_routine`, `save_routine` |
 | Components and sites | `components`, `make_component`, `check_component`, `check_component_file`, `save_component`, `slides`, `site_look`, `check_site_style` |
 
 `search_notes` ends with up to two notes the search didn't find but its top hits link to or are linked from, each marked `related` with the reason (`links to People/Dana.md`). An agent that finds a person's note also sees the decision it points at, without searching again. Notes kept from agents never show up there.
@@ -67,6 +68,10 @@ No write saves an API key, token or private key. Every agent and every synced co
 ## Turning repeat work into something that lasts
 
 The server offers one prompt, `find_repeat_work` (in Claude Code, type `/` and pick it from the hatch server). It asks the agent to look back over the last two weeks, or the number of days you give, for what you keep asking it to do by hand, and to propose a home for each chore that will last: a rule in `AGENTS.md`, a template, a collection, a component or a plugin. The agent does the repeat work, so it picks what's worth keeping. It lists what it would make and asks before writing anything.
+
+## Routines
+
+A routine is a chore that runs on a schedule with no model in the loop: fetch a JSON feed, keep the new items, query notes, write lines or notes. It's a YAML file in `.hatch/routines/`, and `routines` shows agents the format with an example. `save_routine` checks a file first and saves nothing while anything is wrong, including any key or password in it: a step names a key, and the runner that runs routines holds it. A new or changed routine runs only after you approve it on your runner, so an agent can propose one but can't make it run. The runner is being built; see [the plan](plans/routines.md).
 
 ## Keeping a note from agents
 

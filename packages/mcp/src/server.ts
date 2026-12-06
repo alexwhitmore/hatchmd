@@ -17,7 +17,7 @@ import {
   SLIDES_GUIDE,
 } from '@hatch/blocks'
 import { content as queryVault } from '@hatch/content'
-import { setFrontmatterField } from '@hatch/markdown'
+import { addToSection, setFrontmatterField } from '@hatch/markdown'
 import { checkStyle, readSiteTemplates, styleGuide, TEMPLATES } from '@hatch/publish/style'
 import {
   basename,
@@ -37,6 +37,7 @@ import {
 } from '@hatch/vault'
 import { Wiki, WIKI_NOTE, wikiTools } from '@hatch/wiki-model'
 import { z } from 'zod'
+import { registerRoutineTools } from './routineTools.ts'
 import { addFriction, FRICTION_NOTE, frictionLines, keyRefusal, relatedNotes, repeatWorkPrompt } from './agentNotes.ts'
 
 export interface HatchMcpOptions {
@@ -443,6 +444,8 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
     },
   )
 
+  registerRoutineTools(server, fs, readOnly)
+
   server.registerTool('list_tags', { title: 'List tags', description: 'All tags in the vault with how many notes use each.' }, async () =>
     json(Object.fromEntries([...(await fresh()).tags()].sort((a, b) => b[1] - a[1]))),
   )
@@ -586,42 +589,10 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
         const v = await fresh()
         const path = find(v, note)
         if (!path) return fail(`No note found for "${note}".`)
-        const text = await v.read(path)
-        const lines = text.split('\n')
-        let fence = false
-        let start = -1
-        let level = 0
-        let end = lines.length
-        for (let i = 0; i < lines.length; i++) {
-          const l = lines[i]!
-          if (/^\s*(```|~~~)/.test(l)) fence = !fence
-          if (fence) continue
-          const m = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(l)
-          if (!m) continue
-          if (start < 0 && m[2]!.toLowerCase() === heading.toLowerCase().replace(/^#+\s*/, '')) {
-            start = i
-            level = m[1]!.length
-          } else if (start >= 0 && m[1]!.length <= level) {
-            end = i
-            break
-          }
-        }
-        const add = content.replace(/\n*$/, '')
-        let next: string
-        if (start < 0) {
-          next = text.replace(/\n*$/, '') + `\n\n## ${heading}\n\n${add}\n`
-        } else {
-          // Insert after the section's last non-blank line, keeping one blank line around it
-          let insertAt = end
-          while (insertAt > start + 1 && lines[insertAt - 1]!.trim() === '') insertAt--
-          const before = lines.slice(0, insertAt)
-          let rest = lines.slice(insertAt)
-          while (rest.length && rest[0]!.trim() === '') rest = rest.slice(1)
-          next = [...before, '', add, ...(rest.length ? ['', ...rest] : [''])].join('\n')
-        }
-        await v.write(path, next)
+        const done = addToSection(await v.read(path), heading, content)
+        await v.write(path, done.text)
         indexedAt = Date.now()
-        return json({ path, section: heading, created: start < 0 })
+        return json({ path, section: heading, created: done.created })
       },
     )
 

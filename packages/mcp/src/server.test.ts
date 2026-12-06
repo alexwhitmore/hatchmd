@@ -45,6 +45,7 @@ describe('hatch mcp', () => {
       'append_to_note',
       'check_component',
       'check_component_file',
+      'check_routine',
       'check_site_style',
       'components',
       'create_note',
@@ -56,7 +57,9 @@ describe('hatch mcp', () => {
       'read_note',
       'replace_in_note',
       'report_friction',
+      'routines',
       'save_component',
+      'save_routine',
       'search_notes',
       'site_look',
       'slides',
@@ -232,6 +235,35 @@ describe('search adds related notes', () => {
   it('adds nothing to the recent notes an empty search lists', async () => {
     const { call } = await connect()
     expect(((await call('search_notes', { query: '' })).data as { related?: string }[]).some((h) => h.related)).toBe(false)
+  })
+})
+
+describe('routine tools', () => {
+  const ROUTINE =
+    'name: Weekly tasks\non:\n  schedule: every monday at 09:00\nsteps:\n  - query:\n      folder: Projects\n    as: open\n  - write:\n      note: Weekly\n      each: open\n      line: "- {{link}}"\n'
+
+  it('checks, saves only what passes, and lists what the vault has', async () => {
+    const { client, fs } = await connect()
+    const call = async (name: string, args: Record<string, unknown> = {}) => (await client.callTool({ name, arguments: args })) as { content: { text: string }[]; isError?: boolean }
+    expect((await call('check_routine', { id: 'weekly', content: ROUTINE })).content[0]!.text).toBe('No problems')
+    const bad = await call('save_routine', { id: 'weekly', content: ROUTINE.replace('every monday at 09:00', 'every 5 minutes') })
+    expect(bad.isError).toBe(true)
+    expect(bad.content[0]!.text).toMatch(/^Nothing was saved\. Fix these and save again:\n- A routine runs at most every 15 minutes/)
+    expect(await fs.readText('.hatch/routines/weekly.yaml').catch(() => null)).toBeNull()
+    expect((await call('save_routine', { id: 'Weekly.yaml', content: ROUTINE })).content[0]!.text).toMatch(/^Saved \.hatch\/routines\/weekly\.yaml\. It runs once the owner approves it/)
+    expect(await fs.readText('.hatch/routines/weekly.yaml')).toBe(ROUTINE)
+    await fs.writeText('.hatch/routines/daily.yml', ROUTINE)
+    expect((await call('save_routine', { id: 'daily', content: ROUTINE })).content[0]!.text).toMatch(/daily\.yml already holds the routine/)
+    const guide = (await call('routines')).content[0]!.text
+    expect(guide).toMatch(/^# Routines/)
+    expect(guide).toContain("## This vault's routines\n- weekly: Weekly tasks")
+  })
+
+  it('offers no save read-only', async () => {
+    const { client } = await connect(true)
+    const names = (await client.listTools()).tools.map((t) => t.name)
+    expect(names).toContain('check_routine')
+    expect(names).not.toContain('save_routine')
   })
 })
 

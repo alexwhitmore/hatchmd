@@ -5,6 +5,7 @@ Written by `npx tsx scripts/api-report.ts`. Don't edit by hand: a change here is
 ## @hatchmd/markdown
 
 ```ts
+function addToSection: (text: string, heading: string, add: string) => { text: string; created: boolean; }
 const AUDIO_EXTS: readonly ["mp3", "m4a", "wav", "ogg", "oga", "flac"]
 type Block = markdown/ast:Block
 interface Callout
