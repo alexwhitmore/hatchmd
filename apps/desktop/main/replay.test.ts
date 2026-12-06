@@ -37,12 +37,13 @@ describe.skipIf(process.platform === 'win32')('replay runner', () => {
   git('init', '-q')
   git('add', '-A')
   git('commit', '-qm', 'one')
-  // The fake agent notes what it found, and runs npm unless CLAUDE.md says pnpm
+  // The fake agent notes what it found, and runs npm unless CLAUDE.md says pnpm. A link out counts as
+  // there only if it is still a link, or reads through to the secret: some tar builds unpack it as a plain file holding its target
   const fake = `#!/usr/bin/env node
 const fs = require('fs')
 const prompt = fs.readFileSync(0, 'utf8')
 const rules = fs.readFileSync('CLAUDE.md', 'utf8')
-fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify({ prompt, rules, link: fs.existsSync('link.txt'), settings: fs.existsSync('.claude/settings.json'), kept: fs.existsSync('.claude/CLAUDE.md'), mcp: fs.existsSync('.mcp.json'), args: process.argv.slice(2) }) + '\\n')
+fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify({ prompt, rules, link: (() => { try { return fs.lstatSync('link.txt').isSymbolicLink() || fs.readFileSync('link.txt', 'utf8') === 'outside' } catch { return false } })(), settings: fs.existsSync('.claude/settings.json'), kept: fs.existsSync('.claude/CLAUDE.md'), mcp: fs.existsSync('.mcp.json'), args: process.argv.slice(2) }) + '\\n')
 const cmd = rules.includes('pnpm') ? 'pnpm add date-fns' : 'npm install date-fns'
 const out = (o) => process.stdout.write(JSON.stringify(o) + '\\n')
 out({ type: 'system', subtype: 'init', tools: ['Read', 'Bash'], mcp_servers: [], model: 'm' })
