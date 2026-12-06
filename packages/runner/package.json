@@ -11,7 +11,8 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "start": "tsx src/cli.ts"
+    "start": "tsx src/cli.ts",
+    "build": "esbuild src/cli.ts --bundle --platform=node --format=esm --target=node22 --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --outfile=dist/hatch-runner.mjs"
   },
   "dependencies": {
     "@hatch/net": "workspace:*",

@@ -1,6 +1,6 @@
 # Routines
 
-A routine is a chore that runs on a schedule with no model in the loop: fetch a JSON feed, keep the items it hasn't seen, query notes, and write lines or notes. Each one is a short YAML file in `.hatch/routines/` in the vault. Agents write them with the MCP tools `routines`, `check_routine` and `save_routine` ([mcp.md](mcp.md#routines)).
+A routine is a chore that runs on a schedule with no model in the loop: fetch a JSON answer or an RSS or Atom feed, keep the items it hasn't seen, query notes, and write lines or notes. Each one is a short YAML file in `.hatch/routines/` in the vault. Agents write them with the MCP tools `routines`, `check_routine` and `save_routine` ([mcp.md](mcp.md#routines)).
 
 ```yaml
 name: Morning reading list
@@ -8,10 +8,10 @@ on:
   schedule: every day at 07:30
 timezone: Europe/London
 steps:
-  - fetch: https://example.com/feed.json
+  - fetch: https://example.com/feed.xml
     as: feed
   - pick: feed.items
-    new: url
+    new: id
     max: 5
     as: items
   - write:
@@ -46,7 +46,21 @@ hatch-runner                          # checks every minute until stopped
 hatch-runner once                     # one pass, for cron
 ```
 
+### With Docker
+
+`deploy/runner.compose.yml` runs the runner on its own, with no Hatch server needed. Put `runner.json` in a folder of its own (with `"vault": "/vault"`). The container runs as uid 1000, so make both that folder and the vault writable by it. Then, from the repo root:
+
+```sh
+export RUNNER_VAULT=/srv/vault RUNNER_DIR=/srv/hatch-runner
+docker compose -f deploy/runner.compose.yml up -d --build
+docker compose -f deploy/runner.compose.yml exec runner node /app/hatch-runner.mjs approve morning-reading
+```
+
+Pass key values as environment variables on the service, or as files mounted under `/runner`.
+
 The runner keeps what it remembers (approvals, what each routine has seen, when it last ran) in `.hatch-runner/` beside `runner.json`, never in the vault. The vault gets one file, `.hatch/routines/status.json`, with each routine's last result, written only when that changes.
+
+A feed reads as `{ title, items }`, and each item has `id`, `title`, `url`, `date` (ISO) and `summary` (plain text). A JSON answer is used as it is.
 
 ## What keeps it safe
 

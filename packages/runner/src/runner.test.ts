@@ -185,4 +185,27 @@ describe('hatch-runner on a real folder', () => {
     expect(JSON.parse(readFileSync(join(dir, 'vault/.hatch/routines/status.json'), 'utf8')).routines.active.state).toBe('ok')
     expect(Object.keys(JSON.parse(readFileSync(join(dir, '.hatch-runner/state.json'), 'utf8')).approved)).toEqual(['active'])
   }, 30_000)
+
+  it('builds into one file that runs with plain node', () => {
+    const out = join(mkdtempSync(join(tmpdir(), 'runner-build-')), 'hatch-runner.mjs')
+    const esbuild = join(import.meta.dirname, '../../../node_modules/.bin/esbuild')
+    execFileSync(esbuild, [
+      cli,
+      '--bundle',
+      '--platform=node',
+      '--format=esm',
+      '--target=node22',
+      "--banner:js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);",
+      `--outfile=${out}`,
+      '--log-level=warning',
+    ])
+    const dir = mkdtempSync(join(tmpdir(), 'runner-bundle-'))
+    mkdirSync(join(dir, 'vault/.hatch/routines'), { recursive: true })
+    writeFileSync(
+      join(dir, 'vault/.hatch/routines/feed.yaml'),
+      'name: Feed\non:\n  schedule: every hour\nsteps:\n  - fetch: https://a.example/feed.xml\n    as: feed\n  - pick: feed.items\n    new: id\n    as: posts\n  - write:\n      note: Reading\n      each: posts\n      line: "- {{title}}"\n',
+    )
+    writeFileSync(join(dir, 'runner.json'), '{ "vault": "vault" }')
+    expect(execFileSync('node', [out, '--config', join(dir, 'runner.json'), 'list'], { encoding: 'utf8' })).toBe('feed  waiting for approval  (Feed)\n')
+  }, 30_000)
 })

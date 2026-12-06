@@ -32,7 +32,7 @@ steps:
 
 Each step is one of these. Results are named with as: and used by later steps.
 
-- fetch: an https address answering JSON. key: names a key set up on the runner (never the key itself). as: required.
+- fetch: an https address answering JSON, or an RSS or Atom feed, which reads as { title, items } with each item's id, title, url, date and summary (pick: feed.items, new: id). key: names a key set up on the runner (never the key itself). as: required.
 - pick: a list from an earlier result, like feed.items. new: a field that tells items apart, so only items not seen before go on. max: 1 to 100, 20 by default. as: required.
 - query: notes by folder, tag, where (property, op, value: = != < <= > >= contains in exists), sort (property, direction) and limit (100 at most). Each item has path, title, link ([[note|title]]), tags, date and its properties. as: required.
 - write: where is exactly one of note: <path>, daily: true (the vault's daily note), or create: { folder, title, template }. section: adds under that heading. What is either each: <result> with line: (one line per item) or text: (once). create with each makes one note per item.

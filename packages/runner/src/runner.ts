@@ -78,7 +78,7 @@ export function createRunner(d: RunnerDeps) {
 
   /** The fetch port: a key goes only to the hosts runner.json allows for it */
   const fetch = async (url: string, o: { key?: string }): Promise<Fetched> => {
-    const headers: Record<string, string> = { accept: 'application/json' }
+    const headers: Record<string, string> = { accept: 'application/json, application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8' }
     if (o.key) {
       const spec = own(d.config.keys, o.key)
       if (!spec) throw new RoutineError(`There's no key named "${o.key}" on this runner. Add it to runner.json.`)

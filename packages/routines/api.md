@@ -10,15 +10,26 @@ interface Checked
   routine: routines/format:Routine | null
   problems: string[]
 function checkRoutine: (id: string, source: string) => routines/format:Checked
+interface Feed
+  title: string
+  items: routines/feed:FeedItem[]
+interface FeedItem
+  id: string
+  title: string
+  url: string
+  date: string
+  summary: string
 interface Fetched
   status: number
   text: string
 function fill: (template: string, item: unknown, scope: Record<string, unknown>, now: Date) => string | null
 function isDue: (schedule: routines/format:Schedule, lastRun: Date | null, now: Date, timeZone?: string) => boolean
 function localDate: (at: Date, timeZone?: string) => Date
+function looksLikeFeed: (text: string) => boolean
 const MAX_ITEMS: 100
 const MAX_STEPS: 20
 const MIN_EVERY_MINUTES: 15
+function parseFeed: (xml: string, from?: string) => routines/feed:Feed
 function parseSchedule: (text: string) => routines/format:Schedule | string
 interface QuerySpec
   folder?: string | undefined
