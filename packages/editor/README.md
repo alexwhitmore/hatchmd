@@ -65,13 +65,19 @@ import '@hatchmd/editor/style.css'
 const editor = createEditor({
   mount: document.querySelector('#editor')!,
   content: '# Hello\n',
-  extensions: hatchKit(), // components, math, diagrams and the / menu. Leave out for the core set
+  extensions: hatchKit(), // colored code, components, math, diagrams and the / menu. Leave out for the core set
   placeholder: 'Write something…',
   onChange: (ed) => save(ed.getMarkdown()),
 })
 ```
 
-`hatchKit()` is `[Blocks, RichRender, slashExtension()]`. Pick the ones you want and the rest stays out of your bundle: `[RichRender, slashExtension()]` gives math, diagrams and the `/` menu without components (about 20 KB gzip less), and the `/` menu lists components only when `Blocks` is in the editor.
+`hatchKit()` is `[codeHighlight(), Blocks, RichRender, slashExtension()]`. Pick the ones you want and the rest stays out of your bundle: `[codeHighlight(), RichRender, slashExtension()]` gives colored code, math, diagrams and the `/` menu without components (about 20 KB gzip less), and the `/` menu lists components only when `Blocks` is in the editor.
+
+`codeHighlight()` colors code blocks with Hatch's own tokenizer (about 25 languages, 3 to 5 KB gzip). To use another one, such as Shiki or lowlight, pass `highlighter`: a function from the code and the fence's language to pieces of text, each with a `kind` the stylesheet colors (`comment`, `keyword`, `string`, `number`, `function`, `type`, `property`) or `null`. The pieces must add up to the code.
+
+```ts
+createEditor({ mount, content, extensions: [codeHighlight({ highlighter: (code, lang) => myTokens(code, lang) })] })
+```
 
 ## Saving
 

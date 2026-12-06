@@ -24,7 +24,7 @@ Every run alternates the editors in each round and reports medians.
 ## Read the results fairly
 
 - **Tiptap and Lexical ship no CSS.** A real app adds its own, so their CSS rows say "bring your own". Hatch's stylesheet is counted because `@hatchmd/editor/style.css` is what you'd import.
-- **They do less on open.** Lexical's default Markdown transformers don't read images or tables, and neither Tiptap's StarterKit nor Lexical colors code. Hatch's core shows images and tables and colors code. That is part of why Lexical opens faster and uses less memory.
+- **They do less on open.** Lexical's default Markdown transformers don't read images or tables, which Hatch's core shows. None of the three colors code in this setup (Hatch's `codeHighlight()` adds 3 to 5 KB gzip, depending on the bundle). That is part of why Lexical opens faster and uses less memory.
 - **A one-word edit is counted only when the editor kept the paragraph**, which is why the counts differ by an editor or two.
 - **Per-key times move between runs** on a shared machine (Hatch went from 64 to 84 ms between two runs on the same commit, and Lexical from 70 to 84). Compare editors within one run, not across runs.
 - Hatch is measured as built from this repo. The other two come from npm.

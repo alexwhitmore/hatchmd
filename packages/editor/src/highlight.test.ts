@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { EditorState, TextSelection } from 'prosemirror-state'
 import { markdownToPM } from './bridge.ts'
 import { createSchema } from './editor.ts'
-import { copyKey, copyPlugin, highlightKey, highlightPlugin } from './highlight.ts'
+import { copyKey, copyPlugin, highlightKey, highlightPlugin, type Highlighter } from './highlight.ts'
 
 const schema = createSchema()
 const start = (md: string) => EditorState.create({ doc: markdownToPM(schema, md).doc, plugins: [highlightPlugin()] })
@@ -22,6 +22,23 @@ const codePos = (s: EditorState) => {
 }
 
 describe('code highlighting in the editor', () => {
+  it('uses a highlighter it is given, with the fence language as written', () => {
+    const seen: string[] = []
+    const words: Highlighter = (code, lang) => {
+      seen.push(lang)
+      return code.split(/(\s+)/).map((text) => ({ kind: /^\w+$/.test(text) ? 'keyword' : null, text }))
+    }
+    const s = EditorState.create({ doc: markdownToPM(schema, '```Made Up\nab cd\n```\n').doc, plugins: [highlightPlugin(words)] })
+    expect(colored(s)).toEqual(['ab', 'cd'])
+    expect(seen).toEqual(['Made Up'])
+  })
+
+  it("stops at the end of the block when a highlighter's pieces run past it", () => {
+    const long: Highlighter = () => [{ kind: 'string', text: 'a'.repeat(50) }]
+    const s = EditorState.create({ doc: markdownToPM(schema, '```js\nshort\n```\n\nnext').doc, plugins: [highlightPlugin(long)] })
+    expect(colored(s)).toEqual([])
+  })
+
   it('colors code blocks and leaves other text alone', () => {
     const s = start('const in text\n\n```ts\nconst x = 1\n```\n')
     expect(colored(s)).toEqual(['const', '1'])

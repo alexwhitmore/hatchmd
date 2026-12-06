@@ -1,6 +1,6 @@
 import { isImage, isVideo } from '@hatch/markdown'
 import { autoTagColor } from '@hatch/theme'
-import { copyPlugin, highlightPlugin } from './highlight.ts'
+import { copyPlugin } from './highlight.ts'
 import { bubblePlugin } from './bubble.ts'
 import { blockHandlesPlugin, blockIdsPlugin } from './blockHandles.ts'
 import { deleteCaretBlock, duplicateCaretBlock, moveCaretBlock } from './blockMoves.ts'
@@ -186,7 +186,7 @@ export const CodeBlock = defineExtension({
     },
   }),
   commands: ({ schema }) => ({ setCodeBlock: (lang: string = '') => setBlockType(schema.nodes.code_block!, { lang }) }),
-  plugins: () => [highlightPlugin(), copyPlugin()],
+  plugins: () => [copyPlugin()],
 })
 
 /** Horizontal rules, written as `---`. */

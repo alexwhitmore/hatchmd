@@ -26,6 +26,7 @@ const Breaks: editor/extension:Extension<Record<string, editor/extension:Command
 function caretPopup: (view: prosemirror-view:EditorView, o: { label: string; className?: string; width?: number; onDismiss?: () => void; }) => { show(options: editor/popup:PopupOption[], index: number, at: number, on: { pick(i: number): void; hover(i: number): void; }, empty?: string): void; hide(): void; destroy(): void; }
 function choosePictures: (fn: (files: File[]) => void) => void
 const CodeBlock: editor/extension:Extension<{ setCodeBlock: (lang?: string) => prosemirror-state:Command; }>
+const codeHighlight: (options?: { highlighter?: editor/highlight:Highlighter; }) => editor/extension:Extension<Record<string, editor/extension:CommandFactory>>
 type CommandsOf = editor/extension:CommandsOf<E>
 function commentRange: (view: prosemirror-view:EditorView, id: string) => { from: number; to: number; } | null
 interface CommentRange
@@ -164,7 +165,7 @@ interface ExtensionContext
 function filterSlashItems: (items: editor/slash:SlashItem[], q: string) => editor/slash:SlashItem[]
 function followHeadings: (view: prosemirror-view:EditorView, positions: () => readonly number[], onChange: (index: number) => void) => toc/track:HeadingTracker | null
 function fragmentToMarkdown: (frag: prosemirror-model:Fragment) => string
-const hatchKit: () => readonly [editor/extension:Extension<Record<string, editor/extension:CommandFactory>>, editor/extension:Extension<Record<string, editor/extension:CommandFactory>>, editor/extension:Extension<Record<string, editor/extension:CommandFactory>>]
+const hatchKit: () => readonly [editor/extension:Extension<Record<string, editor/extension:CommandFactory>>, editor/extension:Extension<Record<string, editor/extension:CommandFactory>>, editor/extension:Extension<Record<string, editor/extension:CommandFactory>>, editor/extension:Extension<Record<string, editor/extension:CommandFactory>>]
 const Heading: editor/extension:Extension<{ setHeading: (level: number) => prosemirror-state:Command; setParagraph: () => prosemirror-state:Command; foldSection: () => prosemirror-state:Command; unfoldSection: () => prosemirror-state:Command; foldAll: () => prosemirror-state:Command; unfoldAll: () => prosemirror-state:Command; }>
 function headingsOf: (doc: prosemirror-model:Node) => editor/headings:DocHeading[]
 interface HeadingTracker
@@ -173,6 +174,7 @@ interface HeadingTracker
   current: () => number
   dispose: () => void
 function hideSlashItems: (ids: Iterable<string>) => void
+type Highlighter = editor/highlight:Highlighter
 const HorizontalRule: editor/extension:Extension<Record<string, editor/extension:CommandFactory>>
 const Image: editor/extension:Extension<Record<string, editor/extension:CommandFactory>>
 interface ImageSizes
