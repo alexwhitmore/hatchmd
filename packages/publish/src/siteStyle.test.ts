@@ -238,6 +238,7 @@ describe('site style', () => {
     expect(css({ rowLines: 'hide' })).toContain('.posts li+li{border-top:0}')
     expect(css({ labels: 'side' })).toContain('.is-home .prose{display:grid;grid-template-columns:7em minmax(0,1fr)')
     expect(plain).toContain('.prose thead:not(:has(th:not(:empty))){display:none}')
+    expect(css({ type: { brand: { size: 87 }, title: { size: 24 } } })).toContain('.brand{font-size:min(87px,12vw)}')
     expect(checkStyle(undefined, { headerAlign: 'right' })).toEqual(['style.headerAlign should be one of "left", "center".'])
     expect(checkStyle(undefined, { postDate: 'over', rowLines: 'maybe' })).toHaveLength(2)
   })

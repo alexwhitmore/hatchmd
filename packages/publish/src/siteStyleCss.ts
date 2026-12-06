@@ -33,7 +33,8 @@ const SELECTORS: Record<TypeRole, string> = {
 function typeCss(role: TypeRole, t: TypeStyle, s: SiteStyle): string {
   const d: string[] = []
   if (t.font) d.push(`font-family:${fontCss(t.font, s)}`)
-  if (t.size !== undefined) d.push(`font-size:${t.size}px`)
+  // Display sizes shrink with narrow screens, so a big name or title never runs past a phone's edge
+  if (t.size !== undefined) d.push(t.size >= 40 ? `font-size:min(${t.size}px,${r2(t.size >= 64 ? 12 : 11)}vw)` : `font-size:${t.size}px`)
   if (t.weight !== undefined) d.push(`font-weight:${t.weight}`)
   if (t.tracking !== undefined) d.push(`letter-spacing:${t.tracking}em`)
   if (t.leading !== undefined) d.push(`line-height:${t.leading}`)
