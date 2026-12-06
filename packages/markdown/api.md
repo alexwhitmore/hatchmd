@@ -76,6 +76,7 @@ const PROPERTY_TYPES_PATH: ".obsidian/types.json"
 function propertyType: (key: string, value: markdown/frontmatter:FrontmatterValue | undefined, declared?: markdown/properties:PropertyTypes) => markdown/properties:PropertyType
 type PropertyType = markdown/properties:PropertyType
 type PropertyTypes = markdown/properties:PropertyTypes
+function reviseSource: (src: string, fresh: string) => string
 function rowPart: (n: { type: string; src?: string; target?: string; embed?: boolean; text?: string; }) => markdown/imageRow:RowPart
 type RowPart = markdown/imageRow:RowPart
 function serializeBlock: (block: markdown/ast:Block) => string

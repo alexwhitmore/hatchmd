@@ -12,6 +12,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- `@hatchmd/markdown`: `reviseSource(src, fresh)` writes a changed block over its old source, so the lines, `_` or `*` and table rows a change didn't touch keep their bytes. `serializeDocument` and `@hatchmd/editor` use it.
 
 - Routines read RSS and Atom feeds as well as JSON: `parseFeed` and `looksLikeFeed` in `@hatchmd/routines`. `deploy/Dockerfile` has a `runner` target, and `deploy/runner.compose.yml` runs it on its own ([routines.md](routines.md#with-docker)).
 - Site style settings `headerAlign` (`left`, `center`), `postDate` (`side`, `under`), `rowLines` (`show`, `hide`) and `labels: side` for blogs and portfolios ([site-templates.md](site-templates.md#style)). A Markdown table with an empty header row shows without it on sites.

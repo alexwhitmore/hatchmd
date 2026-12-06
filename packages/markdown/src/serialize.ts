@@ -1,4 +1,4 @@
-import type { Block, Inline, MarkdownDocument } from './ast.ts'
+import type { Block, Inline } from './ast.ts'
 import { linedUp, parseBlocks } from './block.ts'
 import { serializeInline } from './inline.ts'
 
@@ -91,20 +91,6 @@ function serializeBlocks(blocks: Block[], tight: boolean): string {
 /** Canonical form of a block's source, used to detect "unchanged" blocks. */
 export function canonicalize(src: string): string {
   return serializeBlocks(parseBlocks(src), false)
-}
-
-/**
- * Serialize a document. Blocks whose content still matches their original
- * source are emitted verbatim, so untouched notes round-trip byte for byte.
- */
-export function serializeDocument(doc: MarkdownDocument): string {
-  let out = doc.frontmatter ?? ''
-  for (const sb of doc.blocks) {
-    const fresh = serializeBlock(sb.block)
-    const text = sb.src && canonicalize(sb.src) === fresh ? sb.src : fresh
-    out += sb.gap + text
-  }
-  return out + doc.trailing
 }
 
 /**

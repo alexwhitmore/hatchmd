@@ -1,6 +1,6 @@
 # @hatchmd/editor
 
-A rich text editor whose content is Markdown. You give it Markdown, people write in it like a notes app, and you get Markdown back. Blocks nobody changed come back byte for byte.
+A rich text editor whose content is Markdown. You give it Markdown, people write in it like a notes app, and you get Markdown back. Blocks nobody changed come back byte for byte, and in a block you edit, the lines and markers you didn't touch stay as written.
 
 It comes with its interface: a toolbar over selected text, a `/` menu for inserting blocks, block handles to drag and duplicate, table tools, task lists, callouts, math, diagrams and code highlighting. It's built on ProseMirror.
 
