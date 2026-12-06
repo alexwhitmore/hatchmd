@@ -1,4 +1,3 @@
-import { BLOCKS, type BlockDef, customBlocks, customVersion, renderBlock, showTab } from '@hatch/blocks'
 import { type IconName, iconSvg } from '@hatch/icons'
 import { setBlockType, wrapIn } from 'prosemirror-commands'
 import type { Schema } from 'prosemirror-model'
@@ -6,9 +5,9 @@ import { wrapInList } from 'prosemirror-schema-list'
 import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 import { askForVideo } from './videoAsk.ts'
-import { injectStyles as installBlockStyles } from './blocks.ts'
+import { blockHooks } from './codeBlocks.ts'
 import { pickPictures } from './editor.ts'
-import { defineExtension } from './extension.ts'
+import { defineExtension, type EditorOptions } from './extension.ts'
 import { caretPopup } from './popup.ts'
 
 /** One entry in the `/` menu: what it's called, how it's found, and what it inserts */
@@ -62,7 +61,7 @@ const SLASH_ICONS: Record<string, IconName> = {
   table: 's-table',
 }
 
-/** The `/` menu Hatch ships: text, headings, lists, quotes, code, tables, pictures, math, diagrams and every component */
+/** The `/` menu Hatch ships: text, headings, lists, quotes, code, tables, pictures, math and diagrams. With Blocks in the editor, every component joins it after Divider */
 export function defaultSlashItems(): SlashItem[] {
   const block = (id: string, title: string, glyph: string, keywords: string, hint: string, fn: (view: EditorView, s: Schema) => void): SlashItem => ({ id, title, glyph, keywords, hint, apply: fn })
   return [
@@ -106,8 +105,6 @@ export function defaultSlashItems(): SlashItem[] {
       tr.setSelection(TextSelection.create(tr.doc, after + 1))
       v.dispatch(tr.scrollIntoView())
     }),
-    // Components: a ready example to edit
-    ...BLOCKS.map((d) => componentItem(d)),
     block('collection', 'Collection', '▦', 'base table database view embed query', '```base', (v, s) => {
       // Notes in the same folder as this one, as a table: a starting point to edit
       const src = 'filters:\n  and:\n    - file.folder == this.file.folder\n    - file.ext == "md"\nviews:\n  - type: table\n    name: Notes here\n    order:\n      - file.name\n      - file.mtime'
@@ -191,57 +188,21 @@ const SAMPLES: Record<string, string> = {
   page: '<p>Trip plans</p><p><a class="h-slash-s-page">Packing list</a></p><p><a class="h-slash-s-page">Budget</a></p>',
 }
 
-/** A component's own example, drawn the way the note draws it, made small */
-/** The slash menu item for a component: inserts its example */
-function componentItem(d: BlockDef): SlashItem {
-  const block = (id: string, title: string, glyph: string, keywords: string, hint: string, fn: (view: EditorView, s: Schema) => void): SlashItem => ({ id, title, glyph, keywords, hint, apply: fn })
-  return {
-    ...block(`block-${d.name}`, d.title, d.glyph, `${d.name} ${d.keywords} component`, `\`\`\`${d.name}`, (v, s) => {
-      const { $from } = v.state.selection
-      const node = s.nodes.code_block!.create({ lang: d.name }, d.example.trim() ? s.text(d.example.replace(/\n$/, '')) : undefined)
-      const empty = $from.parent.content.size === 0
-      const at = empty ? $from.before() : $from.after()
-      const tr = empty ? v.state.tr.replaceWith(at, $from.after(), node) : v.state.tr.insert(at, node)
-      tr.setSelection(TextSelection.create(tr.doc, at + 1))
-      v.dispatch(tr.scrollIntoView())
-    }),
-    about: d.doc,
-    sample: componentSample(d.name, d.example),
-  }
-}
-
 let hidden: ReadonlySet<string> = new Set()
 /** Leave items out of every `/` menu, by id (`collection`, say), until called again. The app hides those of a feature turned off in Settings, Features */
 export function hideSlashItems(ids: Iterable<string>) {
   hidden = new Set(ids)
 }
 
-/** The vault's own components as menu items, made again only when they change */
-let ownItems: { version: number; items: SlashItem[] } = { version: -1, items: [] }
-function withOwn(all: SlashItem[]): SlashItem[] {
-  const items = hidden.size ? all.filter((it) => !hidden.has(it.id)) : all
-  if (!customBlocks().length) return items
-  if (ownItems.version !== customVersion) ownItems = { version: customVersion, items: customBlocks().map((d) => componentItem(d)) }
-  return [...items, ...ownItems.items]
-}
-
-const componentSample = (name: string, example: string) => (el: HTMLElement) => {
-  const html = renderBlock(name, example, {
-    link: () => null,
-    markdown: (t) => t.replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`),
-    headings: [
-      { level: 2, text: 'Overview', id: 'a' },
-      { level: 2, text: 'Details', id: 'b' },
-      { level: 3, text: 'Notes', id: 'c' },
-    ],
-    id: `h-slash-s-${name}`,
-  })
-  if (!html) return
-  installBlockStyles()
-  el.className = 'h-slash-sample h-slash-sample-block'
-  el.innerHTML = html
-  // Tabs show their first tab, as in a note
-  showTab(el, 0)
+/** The items, with Blocks' components (a ready example of each) after Divider, less the hidden ones */
+function withOwn(all: SlashItem[], options: EditorOptions): SlashItem[] {
+  const own = blockHooks(options)?.slashItems() ?? []
+  let items = all
+  if (own.length) {
+    const at = all.findIndex((it) => it.id === 'divider') + 1 || all.length
+    items = [...all.slice(0, at), ...own, ...all.slice(at)]
+  }
+  return hidden.size ? items.filter((it) => !hidden.has(it.id)) : items
 }
 
 /** The card's contents for an item: its example (when there is one) and what it makes */
@@ -339,7 +300,7 @@ export function slashExtension(items: SlashItem[] = defaultSlashItems()) {
   return defineExtension({
     name: 'slashMenu',
     priority: 200,
-    plugins: () => [
+    plugins: ({ options }) => [
       new Plugin<SlashState>({
         key,
         state: {
@@ -371,7 +332,7 @@ export function slashExtension(items: SlashItem[] = defaultSlashItems()) {
           handleKeyDown(view, e) {
             const st = key.getState(view.state)!
             if (!st.active) return false
-            const list = filter(withOwn(items), st.query)
+            const list = filter(withOwn(items, options), st.query)
             if (e.key === 'Escape') {
               view.dispatch(view.state.tr.setMeta(key, 'close'))
               return true
@@ -397,7 +358,7 @@ export function slashExtension(items: SlashItem[] = defaultSlashItems()) {
           const update = () => {
             const st = key.getState(view.state)!
             if (!st.active) return popup.hide()
-            const list = filter(withOwn(items), st.query)
+            const list = filter(withOwn(items, options), st.query)
             popup.show(
               list.map((it) => ({
                 key: it.id,

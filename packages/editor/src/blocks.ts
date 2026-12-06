@@ -1,6 +1,9 @@
 import { headingsOf, jumpToHeading } from './headings.ts'
 import {
+  type BlockDef,
   type PageNode,
+  BLOCKS,
+  customBlocks,
   addPictures,
   setFlag,
   BLOCKS_CSS,
@@ -22,11 +25,13 @@ import {
 import { installControls } from '@hatch/theme'
 import { button } from '@hatch/ui-dom'
 import type { Node } from 'prosemirror-model'
-import { type EditorState, Plugin, PluginKey, Selection, TextSelection } from 'prosemirror-state'
+import { type EditorState, Plugin, Selection, TextSelection } from 'prosemirror-state'
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view'
 import { defineExtension, type EditorOptions, type EmbedRenderer } from './extension.ts'
 import { caretPopup } from './popup.ts'
-import { renderedBlock } from './rendered.ts'
+import { codeBlockView, drawsMermaid, editingKey, type EditingState } from './codeBlocks.ts'
+import { colorComponentsAs } from './highlight.ts'
+import type { SlashItem } from './slash.ts'
 import { accept, diagKey, diagnostics, isBlock, newLine, type SuggestState, suggestAt, suggestKey, typedHere, typingLine } from './blockAssist.ts'
 
 /**
@@ -176,7 +181,7 @@ export function refreshBlocks(view: EditorView) {
  * same as Escape or a click anywhere else. It wears the app's small button
  * (`h-btn sm`), so it looks like every other button.
  */
-export function doneButton(view: EditorView, getPos: () => number | undefined): HTMLElement {
+function doneButton(view: EditorView, getPos: () => number | undefined): HTMLElement {
   const bar = document.createElement('div')
   bar.className = 'h-block-actions'
   bar.contentEditable = 'false'
@@ -426,18 +431,6 @@ function embedView(render: EmbedRenderer) {
   }
 }
 
-interface EditingState {
-  set: DecorationSet
-  /** Where the block showing its source starts, or null */
-  pos: number | null
-  /** The caret is still in a block whose source was closed (Done, Escape, a click elsewhere) */
-  closed: boolean
-}
-const editingKey = new PluginKey<EditingState>('block-editing')
-
-/** Blocks decides which block shows its source, equations and diagrams included, when it is in the editor */
-export const ownsEditing = (state: EditorState) => !!editingKey.get(state)
-
 /** Show the source of the nth component in the note (the first by default), without taking focus. False when there is none */
 export function editBlock(view: EditorView, index = 0): boolean {
   let at = -1
@@ -457,7 +450,7 @@ function blockAt(state: EditorState, options: EditorOptions): number | null {
   const n = $from.parent
   const lang = n.type.name === 'code_block' ? (n.attrs.lang as string).toLowerCase() : null
   const embedded = lang !== null && !!options.embedBlock?.(lang)
-  const drawn = n.type.name === 'math_block' || (lang === 'mermaid' && !!codeKinds.get(options)?.mermaid)
+  const drawn = n.type.name === 'math_block' || (lang === 'mermaid' && drawsMermaid(options))
   if ((!isBlock(n) && !embedded && !drawn) || $to.parent !== n) return null
   return $from.before()
 }
@@ -497,7 +490,29 @@ export function leaveBlock(view: EditorView, pos: number): boolean {
 export const Blocks = defineExtension({
   name: 'blocks',
   priority: 210,
-  nodeViews: ({ options }) => ({ code_block: codeBlockView(options, 'blocks') }),
+  nodeViews: ({ options }) => {
+    // A component's source is YAML. Tabs hold Markdown and stay plain
+    colorComponentsAs((lang) => {
+      const def = blockDef(lang)
+      return def && def.body !== 'tabs' ? 'yaml' : null
+    })
+    return {
+      code_block: codeBlockView(options, {
+        claims,
+        view: (node, view, getPos) => blockView(options)(node, view, getPos),
+        embed: (lang) => {
+          const render = options.embedBlock?.(lang)
+          return render ? embedView(render) : null
+        },
+        onChange: onCustomBlocks,
+        rebuild,
+        done: doneButton,
+        pictureAt: pictureBlockAt,
+        addPictures: addPicturesToBlock,
+        slashItems,
+      }),
+    }
+  },
   plugins: ({ options }) => [
     // Dragging pictures over a component that takes them: it lights up, since dropping adds them to it
     new Plugin({
@@ -710,41 +725,54 @@ export const Blocks = defineExtension({
   ],
 })
 
-/**
- * Code blocks are drawn by whichever of these extensions is on: diagrams,
- * components, or both. Each turns its part on for the editor, and one view
- * handles every kind.
- */
-const codeKinds = new WeakMap<EditorOptions, { mermaid?: boolean; blocks?: boolean }>()
-
-export function codeBlockView(options: EditorOptions, kind: 'mermaid' | 'blocks') {
-  const on = codeKinds.get(options) ?? {}
-  on[kind] = true
-  codeKinds.set(options, on)
-  return (node: Node, view: EditorView, getPos: () => number | undefined) => {
-    const lang = node.attrs.lang as string
-    if (on.mermaid && lang === 'mermaid') return renderedBlock('mermaid', on.blocks ? doneButton : undefined)(node, view, getPos)
-    if (on.blocks && claims(lang, node.textContent)) return blockView(options)(node, view, getPos)
-    const embed = on.blocks ? options.embedBlock?.(lang.toLowerCase()) : null
-    if (embed) return embedView(embed)(node, view, getPos)
-    const pre = document.createElement('pre')
-    pre.className = 'h-code'
-    if (lang) pre.dataset.lang = lang
-    const code = document.createElement('code')
-    pre.append(code)
-    // A component made for this language later (the vault's own) takes over this block
-    const unlisten =
-      on.blocks && lang
-        ? onCustomBlocks(() => {
-            if (claims(lang, node.textContent)) rebuild(view)
-          })
-        : null
-    return {
-      dom: pre,
-      contentDOM: code,
-      destroy: () => unlisten?.(),
-      // A block that turns into a component (or back) gets the other view
-      update: (n: Node) => n.type === node.type && n.attrs.lang === node.attrs.lang && !(on.blocks && claims(lang, n.textContent)),
-    }
+/** The `/` menu item for a component: inserts its example */
+function componentItem(d: BlockDef): SlashItem {
+  return {
+    id: `block-${d.name}`,
+    title: d.title,
+    glyph: d.glyph,
+    keywords: `${d.name} ${d.keywords} component`,
+    hint: `\`\`\`${d.name}`,
+    apply: (v, s) => {
+      const { $from } = v.state.selection
+      const node = s.nodes.code_block!.create({ lang: d.name }, d.example.trim() ? s.text(d.example.replace(/\n$/, '')) : undefined)
+      const empty = $from.parent.content.size === 0
+      const at = empty ? $from.before() : $from.after()
+      const tr = empty ? v.state.tr.replaceWith(at, $from.after(), node) : v.state.tr.insert(at, node)
+      tr.setSelection(TextSelection.create(tr.doc, at + 1))
+      v.dispatch(tr.scrollIntoView())
+    },
+    about: d.doc,
+    sample: componentSample(d.name, d.example),
   }
+}
+
+/** A component's own example, drawn the way the note draws it, made small */
+const componentSample = (name: string, example: string) => (el: HTMLElement) => {
+  const html = renderBlock(name, example, {
+    link: () => null,
+    markdown: (t) => t.replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`),
+    headings: [
+      { level: 2, text: 'Overview', id: 'a' },
+      { level: 2, text: 'Details', id: 'b' },
+      { level: 3, text: 'Notes', id: 'c' },
+    ],
+    id: `h-slash-s-${name}`,
+  })
+  if (!html) return
+  injectStyles()
+  el.className = 'h-slash-sample h-slash-sample-block'
+  el.innerHTML = html
+  // Tabs show their first tab, as in a note
+  showTab(el, 0)
+}
+
+/** Built-in components as menu items, and the vault's own, made again only when they change */
+let builtInItems: SlashItem[] | null = null
+let ownItems: { version: number; items: SlashItem[] } = { version: -1, items: [] }
+function slashItems(): SlashItem[] {
+  builtInItems ??= BLOCKS.map((d) => componentItem(d))
+  if (!customBlocks().length) return builtInItems
+  if (ownItems.version !== customVersion) ownItems = { version: customVersion, items: customBlocks().map((d) => componentItem(d)) }
+  return [...builtInItems, ...ownItems.items]
 }

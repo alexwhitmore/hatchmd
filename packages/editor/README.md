@@ -69,6 +69,8 @@ const editor = createEditor({
 })
 ```
 
+`hatchKit()` is `[Blocks, RichRender, slashExtension()]`. Pick the ones you want and the rest stays out of your bundle: `[RichRender, slashExtension()]` gives math, diagrams and the `/` menu without components (about 20 KB gzip less), and the `/` menu lists components only when `Blocks` is in the editor.
+
 ## Saving
 
 The editor never saves on its own. Recipes:

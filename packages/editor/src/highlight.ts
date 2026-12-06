@@ -1,4 +1,3 @@
-import { blockDef } from '@hatch/blocks'
 import { resolveLang, tokenize } from '@hatch/highlight'
 import type { Node } from 'prosemirror-model'
 import { Plugin, PluginKey, type Transaction } from 'prosemirror-state'
@@ -16,12 +15,17 @@ import { iconButton, setIcon } from '@hatch/ui-dom'
 
 export const highlightKey = new PluginKey<DecorationSet>('h-highlight')
 
-/** The language to color a block as. A component's source (```chart, ```form) is YAML. Tabs hold Markdown and stay plain */
+/** What a component's source is colored as, once Blocks is in an editor on the page. Without it, components are plain code */
+let componentLang: ((lang: string) => string | null) | null = null
+export const colorComponentsAs = (f: (lang: string) => string | null) => {
+  componentLang = f
+}
+
+/** The language to color a block as. A component's source (```chart, ```form) is YAML (see Blocks) */
 function langOf(node: Node): string | null {
   const lang = node.attrs.lang as string
   if (resolveLang(lang)) return lang
-  const def = blockDef(lang ?? '')
-  return def && def.body !== 'tabs' ? 'yaml' : null
+  return componentLang?.(lang ?? '') ?? null
 }
 
 function decorate(node: Node, pos: number): Decoration[] {
