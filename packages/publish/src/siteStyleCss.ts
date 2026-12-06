@@ -80,7 +80,7 @@ export function styleCss(s: SiteStyle): string {
     // Type
     `${K} .prose{font-family:${body};font-size:${s.size}px;line-height:${s.leading}}`,
     `${K} :is(.prose :is(h2,h3,h4),.note-head h1,.hero h1){font-family:${heads};font-weight:${s.headingWeight}}`,
-    `${K} .note-head h1{font-size:${title > s.size * 1.3 ? `clamp(${r2(Math.max(s.size * 1.25, title * 0.75))}px,5vw,${title}px)` : `${title}px`};line-height:${title > s.size * 1.3 ? 1.15 : s.leading};letter-spacing:${title > s.size * 1.6 ? '-.02em' : 'normal'};margin:0 0 calc(${title > s.size * 1.3 ? 10 : 6}px * var(--s-space))}`,
+    `${K} .note-head h1{font-size:${title > s.size * 1.3 ? `clamp(${r2(Math.max(s.size * 1.25, title * 0.75))}px,5vw,${title}px)` : `${title}px`};line-height:${title > s.size * 1.3 ? 1.15 : s.leading};letter-spacing:${title > s.size * 1.6 ? '-.02em' : 'normal'};margin:0 0 calc(${title > s.size * 1.3 ? 10 : 6}px * var(--s-space))}${K} .note-head h1:only-child{margin-bottom:calc(24px * var(--s-space))}`,
     `${K} .hero h1{font-size:${title > s.size * 1.3 ? `clamp(${r2(Math.max(s.size * 1.25, title * 0.75))}px,5vw,${r2(title * 1.1)}px)` : `${title}px`};line-height:1.15;letter-spacing:${title > s.size * 1.6 ? '-.025em' : 'normal'}}`,
     `${K} .prose h2{font-size:${h2}px;line-height:${s.scale > 1.15 ? 1.3 : s.leading};letter-spacing:${s.scale > 1.3 ? '-.012em' : 'normal'};margin:calc(${s.scale > 1.15 ? 1.6 : 1.7}em * var(--s-space)) 0 calc(.6em * var(--s-space))}`,
     `${K} .prose h3{font-size:${h3}px;line-height:${s.leading};margin:calc(1.4em * var(--s-space)) 0 calc(.4em * var(--s-space))}`,

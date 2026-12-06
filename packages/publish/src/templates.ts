@@ -160,6 +160,9 @@ const footLinks = (links: { label: string; url: string }[], r: string) =>
         .join('')}</nav>`
     : ''
 
+/** A header link is current on its own page and the pages under it (posts/ on every post); a #link never is */
+const navCurrent = (path: string | null, url: string) => path !== null && !!url && !url.includes('#') && !/^[a-z]+:/i.test(url) && (path === url || (url.endsWith('/') && path.startsWith(url)))
+
 /** The popup opens on the home page, or on every page when it says so. Never on the not-found page */
 const popupOn = (s: Shell) => !!s.site.popup && s.path !== null && (s.site.popup.pages === 'all' || s.path === '')
 
@@ -195,7 +198,7 @@ ${s.site.announcement ? `${announcementHtml(s.site.announcement, r)}\n` : ''}${
         : `<header class="top">
   ${brandHtml(s.site.title, r || './', s.site.style ?? null, s.site.logo, r)}
   ${s.site.slots?.header ? `<div class="top-slot">${s.site.slots.header.replaceAll(ROOT_MARK, r)}</div>` : ''}
-  ${s.site.style?.nav === 'hide' ? '' : `<nav aria-label="Site">${s.site.nav.map((n) => `<a href="${r}${n.url}">${esc(n.label)}</a>`).join('')}</nav>`}
+  ${s.site.style?.nav === 'hide' ? '' : `<nav aria-label="Site">${s.site.nav.map((n) => `<a href="${r}${n.url}"${navCurrent(s.path, n.url) ? ` aria-current="${s.path === n.url ? 'page' : 'true'}"` : ''}>${esc(n.label)}</a>`).join('')}</nav>`}
   ${s.search ? `<button class="search-open" type="button" aria-haspopup="dialog" data-root="${r}"${s.site.style?.search === 'hide' ? ' hidden' : ''}>Search <kbd>/</kbd></button>` : ''}
   ${s.site.languages && s.site.languages.length > 1 ? LANG_MARK : ''}${s.site.style?.themeToggle === 'hide' ? '' : MODE_BUTTON}
 </header>`
@@ -442,6 +445,8 @@ main{min-width:0;padding:48px 0 72px;outline:none;overflow-wrap:break-word}
 :is(h2,h3,h4):hover .anchor{opacity:1}
 /* Phones have no margin to hang it in, and a tap would leave it showing half off the screen */
 @media (hover:none),(max-width:760px){.anchor{display:none}}
+.is-home .anchor{display:none}
+.top nav a[aria-current]{color:var(--h-text)}
 .prose p,.prose ul,.prose ol{margin:0 0 1em}
 .prose li{margin:.25em 0}
 /* A step's line stops as far above the next number as it starts below its own, so list spacing stays out of steps */
@@ -576,6 +581,9 @@ math[display=block]{font-size:1.15em}
 /* Search */
 dialog.search{width:min(560px,calc(100vw - 32px));max-height:min(560px,calc(100dvh - 64px));padding:6px 6px 0;border:0;border-radius:var(--h-radius-xl);background:var(--h-surface-elevated);color:var(--h-text);box-shadow:var(--h-shadow-lg),0 0 0 1px var(--h-border);overflow:hidden}
 dialog.search[open]{display:flex;flex-direction:column}
+dialog.search{margin:min(14vh,112px) auto auto}
+html:has(dialog.search[open]){overflow:hidden}
+.search-close{display:none;flex:none;height:32px;margin-right:-6px;padding:0 6px;border:0;background:none;color:var(--h-text-muted);font:inherit;font-size:var(--h-text-base);cursor:pointer}
 dialog.search::backdrop{background:var(--h-overlay)}
 .search-box{display:flex;flex-direction:column;min-height:0;flex:1}
 .search-input{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-radius:var(--h-radius-lg);background:var(--h-bg-subtle);box-shadow:inset 0 0 0 1px var(--h-border);color:var(--h-text-muted)}
@@ -594,14 +602,14 @@ dialog.search li small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-l
 .search-foot{display:flex;gap:16px;align-items:center;height:40px;margin:0 -6px;padding:0 16px;border-top:1px solid var(--h-border);background:var(--h-bg-subtle);color:var(--h-text-muted);font-size:var(--h-text-sm);font-weight:var(--h-weight-medium)}
 .search-foot span{display:inline-flex;align-items:center;gap:4px}
 .search-foot kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border-radius:var(--h-radius-xs);background:var(--h-bg);box-shadow:inset 0 0 0 1px var(--h-border);font:inherit;font-size:11px}
-@media (max-width:640px){.search-foot{display:none}dialog.search{padding-bottom:6px;margin-top:12px;max-height:calc(100dvh - 24px)}}
+@media (max-width:640px){.search-foot{display:none}.search-close{display:block}dialog.search{padding-bottom:6px;margin-top:12px;max-height:calc(100dvh - 24px)}}
 
 @media (max-width:1100px){.has-sidebar .frame{grid-template-columns:200px minmax(0,1fr)}.toc{display:none}}
-@media (max-width:760px){.has-sidebar .frame{grid-template-columns:minmax(0,1fr)}.sidebar{display:none}.sidebar-menu{display:block;padding-top:16px}.top{padding:0 16px;gap:12px}.frame{padding:0 16px}main{padding-top:28px}.search-open kbd{display:none}.foot{padding-left:16px;padding-right:16px}}
+@media (max-width:760px){.has-sidebar .frame{grid-template-columns:minmax(0,1fr)}.sidebar{display:none}.sidebar-menu{display:block;padding-top:16px}.top{padding:0 16px;gap:12px}.frame{padding:0 16px}main{padding-top:28px}.search-open kbd{display:none}.search-open{padding:0 10px}.foot{padding-left:16px;padding-right:16px}}
 ${PAGE_FADE}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 /* Touch screens: 44px to press, and 16px text in fields so iOS doesn't zoom the page */
-@media (max-width:520px){.top{position:static;flex-wrap:wrap;height:auto;min-height:52px;row-gap:0}.brand{flex:1 1 50%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top nav{order:3;flex:1 0 100%;margin:0 0 0 -10px;overflow-x:auto;scrollbar-width:none}.top nav a{flex:none}}
+@media (max-width:520px){.top{position:static;flex-wrap:wrap;height:auto;min-height:52px;row-gap:0}.top{flex-wrap:nowrap;gap:8px}.brand{flex:none;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top nav{flex:1 1 auto;min-width:0;justify-content:flex-end;overflow-x:auto;scrollbar-width:none}.top nav::-webkit-scrollbar{display:none}.top nav a{flex:none;padding:0 8px}}
 @media (pointer:coarse){:root{--h-control:44px;--h-field:44px}:is(.apply,.site-form) input[type=file]{min-height:44px}:is(.apply,.site-form) :is(.check,.consent){min-height:44px;align-items:center}input:not([type=checkbox],[type=radio],[type=file]),textarea,select{font-size:16px!important}.brand{display:inline-flex;align-items:center;min-height:44px}.search-open{min-width:44px}:is(.tag,.toc a,.post-toc li a){position:relative}:is(.tag,.toc a,.post-toc li a)::after{content:'';position:absolute;inset:min(0px,(100% - 44px)/2)}.hb-copy::after{content:'';position:absolute;inset:-4px -4px -16px -16px}dialog.search li a{min-height:44px}}
 `
 
