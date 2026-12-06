@@ -1,0 +1,16 @@
+# The routines runner on its own (docs/routines.md), apart from the Hatch server and its .env.
+# RUNNER_VAULT is a vault folder on this machine, RUNNER_DIR holds runner.json and the runner's
+# state. Both must be writable by uid 1000, the container's user. From the repo root:
+#   RUNNER_VAULT=/srv/vault RUNNER_DIR=/srv/hatch-runner docker compose -f deploy/runner.compose.yml up -d --build
+services:
+  runner:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: runner
+    restart: unless-stopped
+    # A pass in progress finishes before the runner stops
+    stop_grace_period: 60s
+    volumes:
+      - ${RUNNER_VAULT:?set RUNNER_VAULT to the vault folder}:/vault
+      - ${RUNNER_DIR:?set RUNNER_DIR to the folder with runner.json}:/runner

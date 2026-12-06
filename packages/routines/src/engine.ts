@@ -9,6 +9,7 @@
 import { content } from '@hatch/content'
 import { addToSection } from '@hatch/markdown'
 import { dirname, fillTemplate, formatDate, hiddenFromAgents, isHiddenPath, joinPath, sanitizeName, stripExt, type Vault } from '@hatch/vault'
+import { looksLikeFeed, parseFeed } from './feed.ts'
 import { hiddenPath, MAX_ITEMS, type QuerySpec, type Routine, type WriteSpec } from './format.ts'
 import { at, fill, Markup } from './template.ts'
 import { localDate } from './time.ts'
@@ -63,11 +64,19 @@ export async function runRoutine(routine: Routine, ports: RoutinePorts): Promise
       if ('fetch' in step) {
         const r = await ports.fetch(step.fetch, step.key ? { key: step.key } : {})
         if (r.status < 200 || r.status > 299) throw new RoutineError(`${n} got ${r.status} from ${new URL(step.fetch).host}.`)
-        try {
-          scope[step.as] = JSON.parse(r.text)
-        } catch {
-          throw new RoutineError(`${n} got an answer from ${new URL(step.fetch).host} that isn't JSON.`)
-        }
+        const host = new URL(step.fetch).host
+        if (looksLikeFeed(r.text)) {
+          try {
+            scope[step.as] = parseFeed(r.text, step.fetch)
+          } catch (e) {
+            throw new RoutineError(`${n} got a feed from ${host} it couldn't read: ${e instanceof Error ? e.message : String(e)}`)
+          }
+        } else
+          try {
+            scope[step.as] = JSON.parse(r.text)
+          } catch {
+            throw new RoutineError(`${n} got an answer from ${host} that isn't JSON or an RSS or Atom feed.`)
+          }
       } else if ('pick' in step) {
         const list = at(scope, step.pick)
         if (!Array.isArray(list)) throw new RoutineError(`${n} expected a list at ${step.pick}, and found ${list === undefined ? 'nothing' : typeof list}.`)

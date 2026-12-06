@@ -1,6 +1,6 @@
 import { MemoryFileSystem, Vault } from '@hatch/vault'
 import { describe, expect, it } from 'vitest'
-import { checkRoutine, fill, isDue, parseSchedule, runRoutine, type Fetched, type Routine, type RoutineState } from './index.ts'
+import { checkRoutine, fill, isDue, looksLikeFeed, parseFeed, parseSchedule, runRoutine, type Fetched, type Routine, type RoutineState } from './index.ts'
 
 const READING = `name: Morning reading list
 on:
@@ -301,5 +301,76 @@ steps:
     ).routine!
     const h = harness({}, () => feed([{ title: '..hidden', url: 'https://a.example/1' }]))
     expect((await h.run(r)).wrote).toEqual(['Inbox/hidden.md'])
+  })
+})
+
+describe('feeds', () => {
+  const rss = `<?xml version="1.0"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Blog &amp; notes</title>
+<item><title><![CDATA[Ship <it>]]></title><link>https://a.example/1</link><guid isPermaLink="false">post-1</guid><pubDate>Mon, 07 Dec 2026 07:00:00 GMT</pubDate><description>&lt;p&gt;Hello &amp;amp; &lt;b&gt;bye&lt;/b&gt;&lt;/p&gt;</description></item>
+<item><title>No guid</title><link>/2</link></item>
+<item><title>Bad link</title><link>javascript:alert(1)</link></item>
+</channel></rss>`
+  const atom = `<feed xmlns="http://www.w3.org/2005/Atom"><title type="text">Atom</title>
+<entry><title>One</title><link rel="self" href="https://a.example/self"/><link href="https://a.example/one"/><id>tag:a,2026:1</id><updated>2026-12-07T08:00:00Z</updated><summary type="html">&lt;i&gt;Hi&lt;/i&gt;</summary></entry>
+</feed>`
+
+  it('reads RSS and Atom into plain items', () => {
+    expect(looksLikeFeed(rss) && looksLikeFeed(atom) && !looksLikeFeed('{"items":[]}')).toBe(true)
+    expect(parseFeed(rss, 'https://a.example/feed.xml')).toEqual({
+      title: 'Blog & notes',
+      items: [
+        { id: 'post-1', title: 'Ship <it>', url: 'https://a.example/1', date: '2026-12-07T07:00:00.000Z', summary: 'Hello & bye' },
+        { id: 'https://a.example/2', title: 'No guid', url: 'https://a.example/2', date: '', summary: '' },
+        { id: 'Bad link', title: 'Bad link', url: '', date: '', summary: '' },
+      ],
+    })
+    expect(parseFeed(atom).items).toEqual([{ id: 'tag:a,2026:1', title: 'One', url: 'https://a.example/one', date: '2026-12-07T08:00:00.000Z', summary: 'Hi' }])
+  })
+
+  it('reads the feeds real sites serve', () => {
+    const styled = `<?xml version="1.0"?>\n<?xml-stylesheet type="text/xsl" href="/pretty.xsl"?>\n<!-- made by a generator -->\n<rss version="2.0"><channel><title>T</title>
+<item><title>A</title><guid>a</guid><description></description><content:encoded><![CDATA[<p>Use <!DOCTYPE html> and </item> freely</p>]]></content:encoded><pubDate/><dc:date>2026-12-01T10:00:00Z</dc:date></item>
+<!-- <item><title>Commented out</title><guid>x</guid></item> -->
+</channel></rss>`
+    expect(looksLikeFeed(styled)).toBe(true)
+    expect(parseFeed(styled).items).toEqual([{ id: 'a', title: 'A', url: '', date: '2026-12-01T10:00:00.000Z', summary: 'Use and freely' }])
+    const rdf = `<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/"><channel><title>Old</title></channel><item><title>One</title><link>https://a.example/1</link></item></rdf:RDF>`
+    expect(parseFeed(rdf)).toEqual({ title: 'Old', items: [{ id: 'https://a.example/1', title: 'One', url: 'https://a.example/1', date: '', summary: '' }] })
+    const sourced = `<feed><title>F</title><entry><source><id>other</id><title>Other feed</title><link href="https://other.example/"/></source><title>Mine</title><id>mine</id><link href="https://a.example/mine"/></entry></feed>`
+    expect(parseFeed(sourced).items).toEqual([{ id: 'mine', title: 'Mine', url: 'https://a.example/mine', date: '', summary: '' }])
+  })
+
+  it('reads a hostile megabyte in time proportional to its size', () => {
+    for (const junk of [
+      '<'.repeat(1_000_000),
+      `<rss><channel><item><link ${'a'.repeat(1_000_000)}`,
+      `<rss><channel>${'<item>'.repeat(150_000)}`,
+      `<rss><channel><item><description>${'&lt;'.repeat(250_000)}</description></item></channel></rss>`,
+    ]) {
+      const t = performance.now()
+      try {
+        parseFeed(junk)
+      } catch {
+        // refusing is fine, hanging isn't
+      }
+      expect(performance.now() - t).toBeLessThan(1500)
+    }
+  })
+
+  it('refuses a DOCTYPE and anything that is not a feed', () => {
+    expect(() => parseFeed('<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "b">]><rss><channel></channel></rss>')).toThrow(/DOCTYPE/)
+    expect(() => parseFeed('<rss version="2.0"></rss>')).toThrow(/isn’t an RSS or Atom feed/)
+  })
+
+  it('runs a routine over a feed, with titles escaped', async () => {
+    const r = checkRoutine(
+      'blog',
+      `name: Blog\non:\n  schedule: every hour\nsteps:\n  - fetch: https://a.example/feed.xml\n    as: feed\n  - pick: feed.items\n    new: id\n    as: posts\n  - write:\n      note: Reading\n      each: posts\n      line: "- [{{title}}]({{url}})"\n`,
+    ).routine!
+    const h = harness({}, () => ({ status: 200, text: rss }))
+    const result = await h.run(r)
+    expect(result).toEqual({ ok: true, wrote: ['Reading.md'], skipped: 1 })
+    expect(await h.fs.readText('Reading.md')).toBe('# Reading\n\n- [Ship \\<it>](https://a.example/1)\n- [No guid](https://a.example/2)\n')
   })
 })
