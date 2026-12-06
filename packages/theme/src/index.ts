@@ -405,7 +405,7 @@ export function parseThemeJson(json: string): Theme {
 // -- Built-in community-style themes ---------------------------------------------------
 
 /** Nord palette theme (dark). */
-export const nord = deriveTheme({
+export const nord = /* @__PURE__ */ deriveTheme({
   id: 'nord',
   name: 'Nord',
   author: 'Arctic Ice Studio palette',
@@ -414,7 +414,7 @@ export const nord = deriveTheme({
 })
 
 /** Rose Pine Dawn palette theme (light). */
-export const rosePineDawn = deriveTheme({
+export const rosePineDawn = /* @__PURE__ */ deriveTheme({
   id: 'rose-pine-dawn',
   name: 'Rosé Pine Dawn',
   author: 'Rosé Pine palette',
@@ -423,7 +423,7 @@ export const rosePineDawn = deriveTheme({
 })
 
 /** Catppuccin Mocha palette theme (dark). */
-export const catppuccinMocha = deriveTheme({
+export const catppuccinMocha = /* @__PURE__ */ deriveTheme({
   id: 'catppuccin-mocha',
   name: 'Catppuccin Mocha',
   author: 'Catppuccin palette',
@@ -432,7 +432,7 @@ export const catppuccinMocha = deriveTheme({
 })
 
 /** Warm paper-like light theme. */
-export const paper = deriveTheme({
+export const paper = /* @__PURE__ */ deriveTheme({
   id: 'paper',
   name: 'Paper',
   author: 'Hatch',
@@ -442,7 +442,7 @@ export const paper = deriveTheme({
 })
 
 /** Deep blue dark theme. */
-export const midnight = deriveTheme({
+export const midnight = /* @__PURE__ */ deriveTheme({
   id: 'midnight',
   name: 'Midnight',
   author: 'Hatch',
