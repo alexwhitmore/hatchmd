@@ -1,4 +1,4 @@
-"""The editor as an installed package: built on its own, it works in a bare page with no CSS import, as plain JavaScript, as <hatch-editor> in a form and as a React component, round-trips Markdown byte for byte and stays inside its size budget.
+"""The editor as an installed package: built on its own, it works in a bare page with its style.css import (and <hatch-editor> with none), as plain JavaScript, as <hatch-editor> in a form and as a React component, round-trips Markdown byte for byte and stays inside its size budget.
 
 Usage: python3 scripts/e2e-editor-package.py [<url>]   (the url is ignored: the suite serves its own pages)
 """
@@ -61,15 +61,15 @@ tsc = subprocess.run([str(ROOT / 'node_modules/.bin/tsc'), '-p', '.'], cwd=tmp, 
 check('types: a strict TypeScript app compiles against the package', tsc.returncode == 0, tsc.stdout[-500:])
 
 pages = {
-    'core.js': f"import {{ createEditor }} from '@hatch/editor'\nwindow.ed = createEditor({{ mount: document.getElementById('ed'), content: {json.dumps(MD)}, onChange: (e) => (window.out = e.getMarkdown()) }})\n",
-    'full.js': f"import {{ createEditor, hatchKit }} from '@hatch/editor'\nwindow.ed = createEditor({{ mount: document.getElementById('ed'), content: {json.dumps(MD)}, extensions: hatchKit() }})\n",
+    'core.js': f"import '@hatch/editor/style.css'\nimport {{ createEditor }} from '@hatch/editor'\nwindow.ed = createEditor({{ mount: document.getElementById('ed'), content: {json.dumps(MD)}, onChange: (e) => (window.out = e.getMarkdown()) }})\n",
+    'full.js': f"import '@hatch/editor/style.css'\nimport {{ createEditor, hatchKit }} from '@hatch/editor'\nwindow.ed = createEditor({{ mount: document.getElementById('ed'), content: {json.dumps(MD)}, extensions: hatchKit() }})\n",
     'element.js': "import '@hatch/editor/element'\n",
     'late.js': "const el = document.querySelector('hatch-editor')\nel.value = '# Set early\\n'\nawait import('@hatch/editor/element')\n",
-    'react.jsx': f"import {{ useState, createElement as h }} from 'react'\nimport {{ createRoot }} from 'react-dom/client'\nimport {{ hatchKit }} from '@hatch/editor'\nimport {{ HatchEditor }} from '@hatch/editor/react'\nfunction App() {{ const [md, setMd] = useState({json.dumps(MD)}); const [on, setOn] = useState(true); window.setMd = setMd; window.setOn = setOn; return h('div', null, h(HatchEditor, {{ value: md, onChange: setMd, editable: on, extensions: [...hatchKit()] }}), h('pre', {{ id: 'out' }}, md)) }}\ncreateRoot(document.getElementById('ed')).render(h(App))\n",
+    'react.jsx': f"import '@hatch/editor/style.css'\nimport {{ useState, createElement as h }} from 'react'\nimport {{ createRoot }} from 'react-dom/client'\nimport {{ hatchKit }} from '@hatch/editor'\nimport {{ HatchEditor }} from '@hatch/editor/react'\nfunction App() {{ const [md, setMd] = useState({json.dumps(MD)}); const [on, setOn] = useState(true); window.setMd = setMd; window.setOn = setOn; return h('div', null, h(HatchEditor, {{ value: md, onChange: setMd, editable: on, extensions: [...hatchKit()] }}), h('pre', {{ id: 'out' }}, md)) }}\ncreateRoot(document.getElementById('ed')).render(h(App))\n",
 }
 for name, src in pages.items():
     (tmp / name).write_text(src)
-html = '<!doctype html><html><head><meta charset="utf-8"><title>{0}</title></head><body>{1}<script type="module" src="./{0}.out.js"></script></body></html>'
+html = '<!doctype html><html><head><meta charset="utf-8"><title>{0}</title><link rel="stylesheet" href="./{0}.out.css"></head><body>{1}<script type="module" src="./{0}.out.js"></script></body></html>'
 for name in ('core', 'full', 'react'):
     (tmp / f'{name}.html').write_text(html.format(name, '<div id="ed"></div>'))
 # A page with its own reset (in a layer, like Tailwind's, and plain) and its own buttons
@@ -92,6 +92,9 @@ def first_load(stem):
         text = (tmp / f).read_text()
         total += len(gzip.compress(text.encode(), 9))
         todo += re.findall(r'from"\./([^"]+\.js)"', text) + re.findall(r'import"\./([^"]+\.js)"', text)
+    # The stylesheet the page links counts too
+    css = tmp / f'{stem}.out.css'
+    if css.exists(): total += len(gzip.compress(css.read_bytes(), 9))
     return total
 
 for stem, limit in BUDGET.items():
@@ -121,9 +124,9 @@ with sync_playwright() as pw:
     # Plain JavaScript, core set
     p, errors = page('core')
     check('core: Markdown comes back byte for byte', p.evaluate('window.ed.getMarkdown()') == MD)
-    check('core: styles went in once, with no CSS import', p.evaluate("document.querySelectorAll('style[data-hatch-editor]').length") == 1)
+    check('core: createEditor puts no styles in the page (they come from style.css)', p.evaluate("document.querySelectorAll('style[data-hatch-editor]').length") == 0)
     # Every rule the stylesheet holds reaches the browser: a parse error part way through would drop the rest
-    rules, written = p.evaluate("(() => { const s = document.querySelector('style[data-hatch-editor]'); const n = (t) => (t.match(/\\{/g) || []).length; return [s.sheet.cssRules.length, 0] })()")
+    rules = p.evaluate("[...document.styleSheets].find((s) => (s.href || '').endsWith('core.out.css'))?.cssRules.length ?? 0")
     check('core: the browser reads the whole stylesheet', rules > 300, rules)
     check('core: text uses the theme font', 'Inter' in p.evaluate("getComputedStyle(document.querySelector('.h-editor')).fontFamily") or 'system-ui' in p.evaluate("getComputedStyle(document.querySelector('.h-editor')).fontFamily"))
     p.click('.h-editor p')
@@ -171,6 +174,9 @@ with sync_playwright() as pw:
 
     # <hatch-editor> in a form
     p, errors = page('element')
+    check('element: the tag puts its styles in once, with no CSS import', p.evaluate("document.querySelectorAll('style[data-hatch-editor]').length") == 1)
+    erules = p.evaluate("document.querySelector('style[data-hatch-editor]').sheet.cssRules.length")
+    check('element: the browser reads the whole stylesheet', erules > 300, erules)
     data = p.evaluate("JSON.stringify([...new FormData(document.getElementById('f'))])")
     check('element: posts its Markdown as a form field', json.loads(data) == [['body', '# From the tag\n\nSome <b>raw</b> and **bold**.\n']], data)
     check("element: the page's own buttons keep their look", p.evaluate("getComputedStyle(document.getElementById('other')).borderTopStyle") != 'none')

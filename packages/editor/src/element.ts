@@ -1,6 +1,7 @@
 import { createEditor, type CreateEditorConfig, type Editor } from './editor.ts'
 import type { Extension } from './extension.ts'
 import { hatchKit } from './kit.ts'
+import { installEditorStyles } from './styles.ts'
 
 /**
  * `<hatch-editor>`: the whole editor as one HTML tag, for any page or
@@ -78,13 +79,14 @@ export class HatchEditorElement extends Base {
     const start = this.#startingText()
     const content = this.#value ?? start
     this.replaceChildren()
+    // The tag is the no-build-step way in, so it brings the editor's look unless told not to
+    if (!this.hasAttribute('unstyled')) installEditorStyles(this.ownerDocument)
     this.#config = {
       mount: this,
       content,
       extensions: this.hasAttribute('core') ? [] : hatchKit(),
       editable: this.#editable(),
       placeholder: this.getAttribute('placeholder') ?? undefined,
-      styles: !this.hasAttribute('unstyled'),
       onChange: (ed) => {
         const md = ed.getMarkdown()
         // Some edits change the document but not its Markdown (the caret entering raw HTML): not an input

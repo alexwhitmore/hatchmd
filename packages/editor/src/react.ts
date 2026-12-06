@@ -20,7 +20,7 @@ export interface HatchEditorProps extends EditorOptions {
   editable?: boolean
   /** Extensions, read once when the editor starts. Defaults to `hatchKit()` (components, math, diagrams and the `/` menu) */
   extensions?: readonly Extension[]
-  /** Set false to bring your own CSS (link `@hatch/editor/style.css`) instead of the styles the editor puts in the page */
+  /** @deprecated Ignored since 0.2.0: import `@hatchmd/editor/style.css` for the editor's look */
   styles?: boolean
   /** The running editor, once it starts, for commands like `editor.commands.toggleBold()` */
   editorRef?: Ref<Editor | null>
@@ -74,7 +74,6 @@ export function HatchEditor(props: HatchEditorProps) {
       content: p.value ?? p.defaultValue ?? '',
       editable: p.editable ?? true,
       extensions: p.extensions ?? hatchKit(),
-      styles: p.styles,
       onChange: (e: Editor) => {
         const md = e.getMarkdown()
         emitted.current = md

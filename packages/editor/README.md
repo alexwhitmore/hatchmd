@@ -4,7 +4,7 @@ A rich text editor whose content is Markdown. You give it Markdown, people write
 
 It comes with its interface: a toolbar over selected text, a `/` menu for inserting blocks, block handles to drag and duplicate, table tools, task lists, callouts, math, diagrams and code highlighting. It's built on ProseMirror.
 
-> For agents setting this up: pick one of the three setups below, copy it, and you're done. No CSS import is needed. The editor puts its own styles in the page. Content is always a Markdown **string**. There's no JSON or HTML step.
+> For agents setting this up: pick one of the three setups below, copy it, and you're done. With React or plain JavaScript, keep the `import '@hatchmd/editor/style.css'` line: the editor's look is that stylesheet. The `<hatch-editor>` tag brings it by itself. Content is always a Markdown **string**. There's no JSON or HTML step.
 
 ## Install
 
@@ -18,6 +18,7 @@ npm install @hatchmd/editor
 'use client' // Next.js App Router only
 import { useState } from 'react'
 import { HatchEditor } from '@hatchmd/editor/react'
+import '@hatchmd/editor/style.css'
 
 export function NoteEditor() {
   const [markdown, setMarkdown] = useState('# Hello\n\nStart writing.\n')
@@ -52,13 +53,14 @@ export function NoteEditor() {
 - It's a form field: the form posts the Markdown under `name`. A form reset puts back the starting text.
 - `el.value` reads or sets the Markdown. It fires `input` on every change and `change` when it loses focus after one, like a `<textarea>`.
 - The starting text is the `value` attribute, or a `<script type="text/markdown">` inside the tag (use this when the text has `<` or `&`), or the tag's own text. The common indent is removed.
-- Attributes: `name`, `placeholder`, `readonly`, `core` (core blocks only: no components, math, diagrams or `/` menu), `unstyled` (bring your own CSS). Changing `placeholder` or `readonly` keeps the caret and undo. A disabled `<fieldset>` around it makes it read-only.
+- Attributes: `name`, `placeholder`, `readonly`, `core` (core blocks only: no components, math, diagrams or `/` menu), `unstyled` (the tag puts the editor's styles in the page unless it has this; link `style.css` or your own instead). Changing `placeholder` or `readonly` keeps the caret and undo. A disabled `<fieldset>` around it makes it read-only.
 - Works the same in Vue, Svelte, Angular and Astro. With Vue, tell the compiler it's a custom element (`compilerOptions.isCustomElement: (tag) => tag === 'hatch-editor'`).
 
 ## Setup 3: plain JavaScript
 
 ```ts
 import { createEditor, hatchKit } from '@hatchmd/editor'
+import '@hatchmd/editor/style.css'
 
 const editor = createEditor({
   mount: document.querySelector('#editor')!,
@@ -120,7 +122,7 @@ onFiles: async (files) =>
 | `destroy()` | Remove it and free its listeners |
 | `view`, `schema` | The ProseMirror view and schema, for anything else |
 
-Options besides `mount` and `content`: `extensions`, `editable`, `placeholder`, `onChange`, `onSelectionChange`, `onFiles`, `resolveAsset`, `styles` (set `false` to bring your own CSS), and the link options below.
+Options besides `mount` and `content`: `extensions`, `editable`, `placeholder`, `onChange`, `onSelectionChange`, `onFiles`, `resolveAsset`, and the link options below.
 
 ## Links between notes
 
@@ -157,7 +159,7 @@ Everything is drawn from CSS variables named `--h-*`. Every rule is scoped to th
 }
 ```
 
-To ship the CSS yourself (no flash before scripts run, or a strict Content Security Policy), pass `styles: false` (or `unstyled` on the tag) and link `@hatchmd/editor/style.css`. It's also split into `theme.css`, `ui.css` and `editor.css`.
+The look is a stylesheet, `@hatchmd/editor/style.css`, so it loads with your CSS (no flash before scripts run) and works under a strict Content Security Policy. Leave it out for a fully unstyled editor. It's also split into `theme.css` (the `--h-*` tokens), `ui.css` (toolbar, menus, tooltips) and `editor.css` (the note). Where you can't import CSS, `installEditorStyles()` puts it in the page from JavaScript, as `<hatch-editor>` does.
 
 
 Math uses KaTeX's own stylesheet, `katex/dist/katex.min.css`, which the editor imports the first time a note has math. Vite, webpack, Next.js, Parcel and Rspack put it in the page, with its fonts as ordinary files, and an app that already uses KaTeX loads it once. esbuild writes it to a `.css` file instead (give it `--loader:.woff2=file`): link that file, or `katex/dist/katex.min.css`. Until the stylesheet is there, math is drawn as MathML.
