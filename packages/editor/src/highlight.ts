@@ -84,6 +84,12 @@ export function highlightPlugin() {
           })
         }
         if (!touched.length) return mapped
+        const stale = touched.flatMap(([a, b]) => mapped.find(a, b).filter((d) => d.from >= a && d.to <= b))
+        // Typing in prose: nothing to recolor, and the mapped set is already right
+        if (!stale.length && !fresh.length) return mapped
+        // A few blocks' colors: swap them in place. Rebuilding the whole set would cost every
+        // code block in the note on each key, and removing very many one by one is slow too
+        if (stale.length + fresh.length < 4000) return mapped.remove(stale).add(doc, fresh)
         const kept = mapped.find().filter((d) => !touched.some(([a, b]) => d.from >= a && d.to <= b))
         return DecorationSet.create(doc, kept.concat(fresh))
       },

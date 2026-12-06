@@ -220,24 +220,25 @@ const TOOLS_GAP = 6
  * with room left for the grip under it; on a small picture that would cover it, so
  * it moves just outside: beside it where the line has room, else above it.
  */
-function placeTools(wrap: HTMLElement) {
+function toolsPlace(wrap: HTMLElement): 'end' | 'start' | 'above' | null | undefined {
   const tools = wrap.querySelector<HTMLElement>(':scope > .h-image-tools')
   const w = wrap.clientWidth
   const h = wrap.clientHeight
-  if (!tools || !w || !h) return
+  if (!tools || !w || !h) return undefined
   const grip = wrap.querySelector<HTMLElement>(':scope > .h-image-handle')?.offsetHeight ?? 0
-  let at: 'end' | 'start' | 'above' | null = null
-  if (tools.offsetWidth + 2 * TOOLS_GAP > w || tools.offsetHeight + grip + 3 * TOOLS_GAP > h) {
-    const line = wrap.parentElement?.getBoundingClientRect()
-    const r = wrap.getBoundingClientRect()
-    const need = tools.offsetWidth + TOOLS_GAP
-    // A picture beside it in the same row takes that side's room
-    const next = wrap.nextElementSibling?.classList.contains('h-image') ? wrap.nextElementSibling.getBoundingClientRect().left : line?.right
-    const prev = wrap.previousElementSibling?.classList.contains('h-image') ? wrap.previousElementSibling.getBoundingClientRect().right : line?.left
-    if (next !== undefined && next - r.right >= need) at = 'end'
-    else if (prev !== undefined && r.left - prev >= need) at = 'start'
-    else at = 'above'
-  }
+  if (tools.offsetWidth + 2 * TOOLS_GAP <= w && tools.offsetHeight + grip + 3 * TOOLS_GAP <= h) return null
+  const line = wrap.parentElement?.getBoundingClientRect()
+  const r = wrap.getBoundingClientRect()
+  const need = tools.offsetWidth + TOOLS_GAP
+  // A picture beside it in the same row takes that side's room
+  const next = wrap.nextElementSibling?.classList.contains('h-image') ? wrap.nextElementSibling.getBoundingClientRect().left : line?.right
+  const prev = wrap.previousElementSibling?.classList.contains('h-image') ? wrap.previousElementSibling.getBoundingClientRect().right : line?.left
+  if (next !== undefined && next - r.right >= need) return 'end'
+  if (prev !== undefined && r.left - prev >= need) return 'start'
+  return 'above'
+}
+function setToolsPlace(wrap: HTMLElement, at: 'end' | 'start' | 'above' | null | undefined) {
+  if (at === undefined) return
   if (at) wrap.dataset.tools = at
   else delete wrap.dataset.tools
 }
@@ -246,7 +247,9 @@ let toolsObserver: ResizeObserver | null = null
 /** Places the toolbar now and again whenever the picture changes size (a drag, a narrower window, the picture arriving) */
 function watchToolsPlace(wrap: HTMLElement) {
   toolsObserver ??= new ResizeObserver((entries) => {
-    for (const e of entries) placeTools(e.target as HTMLElement)
+    // Every picture measured first, then every change made, so the page lays out once, not once per picture
+    const places = entries.map((e) => [e.target as HTMLElement, toolsPlace(e.target as HTMLElement)] as const)
+    for (const [wrap, at] of places) setToolsPlace(wrap, at)
   })
   toolsObserver.observe(wrap)
 }
