@@ -11,6 +11,12 @@ For each screen and state it fails on:
 - a label that wraps, text cut off with no ellipsis, a squashed control, or an icon button
   filling its row (scripts/fit_detect.py, which scripts/fit-check.py also runs on desktop)
 
+Published sites on phones also fail on (SITE_LAYOUT):
+- header links that sit on their own row but don't line up with the page's text
+- body text over 18px or a page title over 34px
+- a page that zooms on a double tap (html needs touch-action: manipulation)
+- a gap over 96px between two blocks of a page
+
 Usage: python3 scripts/responsive-check.py <url> [shots-dir]
   ONLY=menu,settings   run only states whose name contains one of these
   SIZES=320            run only these widths (or "landscape")
@@ -700,6 +706,8 @@ def build_sites():
         {'name': 'blog', 'config': {'title': 'Field notes', 'kind': 'blog', 'folders': ['Blog'], 'hosted': 'fieldnotes', 'newsletter': True, 'url': 'https://fieldnotes.example.com/', 'author': 'Maya Chen'},
          'files': {**env['BLOG'], 'Blog/Posts/Wide things.md': '---\ndate: 2026-11-25\ntags: [tools, a-really-long-tag-name-that-goes-on, writing, engineering, habits]\n---\n' + wide.split('---\n', 2)[2]}, 'images': b64(env['BLOG_IMG'])},
         {'name': 'portfolio', 'config': {'title': 'Jun Park', 'kind': 'portfolio', 'folders': ['Portfolio']}, 'files': env['PORTFOLIO'], 'images': b64(env['PORT_IMG'])},
+        {'name': 'personal', 'config': {'title': 'Jun Park', 'kind': 'portfolio', 'folders': ['Portfolio'], 'style': {'font': {'body': 'sans', 'headings': 'sans'}, 'size': 16, 'width': 640, 'header': 'plain', 'themeToggle': 'show', 'posts': 'columns', 'labels': 'heading', 'toc': 'rail', 'readingTime': 'show'}},
+         'files': {**env['PORTFOLIO'], 'Portfolio/Posts/Wide things.md': '---\ndate: 2026-11-25\n---\n' + wide.split('---\n', 2)[2]}, 'images': b64(env['PORT_IMG'])},
         {'name': 'docs', 'config': {'title': 'Larkspur', 'kind': 'docs', 'folders': ['Docs']},
          'files': {**env['DOCS'], 'Docs/Wide things.md': wide, 'Docs/Guides/Deep/A page with a very long name in the sidebar that has to wrap.md': '# A long page name\n\nText.\n'}},
         {'name': 'careers', 'config': {'title': 'Northwind careers', 'kind': 'careers', 'folders': ['Careers'], 'hosted': 'northwind-jobs'}, 'files': {**env['CAREERS'], 'Careers/Jobs/Long.md': long_job}},
@@ -717,6 +725,54 @@ def build_sites():
 
 # A small valid image, standing in for the covers the tour draws
 PNG = bytes.fromhex('89504e470d0a1a0a0000000d49484452000000100000000908060000003b2aac320000001849444154789c63a8e859f09f12cc306ac0a8013d0bfe030076b87bc0e15842110000000049454e44ae426082')
+
+
+# Phone layout on published sites, beyond things sticking out: what a reader sees as a broken page
+SITE_LAYOUT = r"""(W) => {
+  if (W > 600) return []
+  const out = []
+  const desc = (el) => el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/)[0] : '')
+  const html = document.documentElement
+  if (getComputedStyle(html).touchAction !== 'manipulation') out.push({ kind: 'double-tap-zoom', el: 'html', detail: `touch-action ${getComputedStyle(html).touchAction}` })
+  const main = document.querySelector('main')
+  if (!main) return out
+  // The left edge of the page's text: its first heading or paragraph
+  const lead = main.querySelector('h1, .prose > p, p')
+  const left = lead ? lead.getBoundingClientRect().left : null
+  const brand = document.querySelector('.top .brand')
+  const nav = document.querySelector('.top nav')
+  if (nav && brand && left !== null && nav.getBoundingClientRect().top >= brand.getBoundingClientRect().bottom - 1) {
+    const a = nav.querySelector('a')
+    if (a) {
+      const text = a.getBoundingClientRect().left + parseFloat(getComputedStyle(a).paddingLeft)
+      if (Math.abs(text - left) > 2) out.push({ kind: 'nav-misaligned', el: 'nav a', detail: `link text at ${Math.round(text)}px, page text at ${Math.round(left)}px` })
+    }
+  }
+  for (const el of main.querySelectorAll('p, li')) {
+    if (el.closest('pre, table, figure, .hb-custom, nav') || !el.getClientRects().length) continue
+    const fs = parseFloat(getComputedStyle(el).fontSize)
+    if (fs > 18.5) { out.push({ kind: 'text-too-big', el: desc(el), detail: `${fs}px` }); break }
+  }
+  const h1 = main.querySelector('h1')
+  if (h1 && h1.getClientRects().length && parseFloat(getComputedStyle(h1).fontSize) > 34.5) out.push({ kind: 'title-too-big', el: 'h1', detail: `${getComputedStyle(h1).fontSize}` })
+  // Gaps between the blocks of the page, in reading order
+  const blocks = [...main.querySelectorAll(':scope > *, :scope > * > *, .prose > *')].filter((el) => el.getClientRects().length && getComputedStyle(el).position === 'static' && el.getBoundingClientRect().height > 0)
+  blocks.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
+  let bottom = null, prev = null
+  for (const el of blocks) {
+    const r = el.getBoundingClientRect()
+    if (prev && (prev.contains(el) || el.contains(prev))) { bottom = Math.max(bottom, r.bottom); continue }
+    if (bottom !== null && r.top - bottom > 96) { out.push({ kind: 'big-gap', el: desc(el), detail: `${Math.round(r.top - bottom)}px above it` }); break }
+    bottom = bottom === null ? r.bottom : Math.max(bottom, r.bottom); prev = el
+  }
+  return out
+}"""
+
+
+def site_layout(r, name):
+    """SITE_LAYOUT on the page as it is, added to the failures like the other checks"""
+    for f in r.p.evaluate(SITE_LAYOUT, r.size[0]):
+        failures.append((r.vp, name, f['kind'], f['el'], f['detail']))
 
 
 def site_states(b, out, vp, w, h, touch=True, firefox=False):
@@ -744,6 +800,7 @@ def site_states(b, out, vp, w, h, touch=True, firefox=False):
                 open(path, 'w').write(re.sub(r'<base href="[^"]*">', f'<base href="file://{os.path.dirname(os.path.join(out, f))}/">', html, count=1))
             p.goto('file://' + path)
             r.check(name, settle=150)
+            site_layout(r, name)
             total = p.evaluate(f"Math.ceil(document.documentElement.scrollHeight / {h})")
             for i in range(1, min(total, 16)):
                 p.evaluate(f"scrollTo({{ top: {i} * {h} * 0.9, behavior: 'instant' }})"); r.check(f'{name}, part {i}', settle=60)

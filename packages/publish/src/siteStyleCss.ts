@@ -114,6 +114,8 @@ export function styleCss(s: SiteStyle): string {
       `${K} .top{position:static;height:auto;min-height:0;align-items:${s.header === 'stacked' ? 'flex-start' : 'center'};padding-top:calc(${s.header === 'stacked' ? 56 : 24}px * var(--s-space));padding-bottom:0;background:none;backdrop-filter:none;border-bottom:0}`,
     )
     out.push(`${K} .top nav{margin-left:auto}${K} .top .top-slot+nav{margin-left:16px}`)
+    // On phones the links wrap onto their own row: their text lines up with the page's, as the base header does
+    out.push(`@media (max-width:520px){${K} .top nav{margin-left:-10px}}`)
   }
   out.push(`${K} .brand-block{display:flex;flex-direction:column;min-width:0}${K} .tagline{color:var(--h-text-muted);font-size:${s.size}px;line-height:${s.leading}}`)
   if (s.header === 'stacked') out.push(`${K} .brand{line-height:${s.leading}}`)

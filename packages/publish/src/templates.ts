@@ -336,7 +336,7 @@ export const PAGE_FADE = '@media (prefers-reduced-motion:no-preference){@view-tr
  * the 400/500 weights for interface text. Content keeps its reading sizes.
  */
 const SITE_CSS = `*,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:72px;touch-action:manipulation}
 body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--h-bg);color:var(--h-text);font:16px/1.65 "Inter Variable",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--h-link);text-decoration-color:var(--h-accent-border);text-underline-offset:3px}
 @media (hover:hover) and (pointer:fine){a:hover{text-decoration-color:currentColor}}
@@ -598,7 +598,7 @@ ${PAGE_FADE}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 /* Touch screens: 44px to press, and 16px text in fields so iOS doesn't zoom the page */
 @media (max-width:520px){.top{position:static;flex-wrap:wrap;height:auto;min-height:52px;row-gap:0}.brand{flex:1 1 50%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top nav{order:3;flex:1 0 100%;margin:0 0 0 -10px;overflow-x:auto;scrollbar-width:none}.top nav a{flex:none}}
-@media (pointer:coarse){:root{--h-control:44px;--h-field:44px}:is(.apply,.site-form) input[type=file]{min-height:44px}:is(.apply,.site-form) :is(.check,.consent){min-height:44px;align-items:center}input:not([type=checkbox],[type=radio],[type=file]),textarea,select{font-size:16px!important}.brand{display:inline-flex;align-items:center;min-height:44px}.search-open{min-width:44px}:is(.tag,.toc a){position:relative}:is(.tag,.toc a)::after{content:'';position:absolute;inset:min(0px,(100% - 44px)/2)}.hb-copy::after{content:'';position:absolute;inset:-4px -4px -16px -16px}dialog.search li a{min-height:44px}}
+@media (pointer:coarse){:root{--h-control:44px;--h-field:44px}:is(.apply,.site-form) input[type=file]{min-height:44px}:is(.apply,.site-form) :is(.check,.consent){min-height:44px;align-items:center}input:not([type=checkbox],[type=radio],[type=file]),textarea,select{font-size:16px!important}.brand{display:inline-flex;align-items:center;min-height:44px}.search-open{min-width:44px}:is(.tag,.toc a,.post-toc li a){position:relative}:is(.tag,.toc a,.post-toc li a)::after{content:'';position:absolute;inset:min(0px,(100% - 44px)/2)}.hb-copy::after{content:'';position:absolute;inset:-4px -4px -16px -16px}dialog.search li a{min-height:44px}}
 `
 
 /** Client search: a dialog over search.json, ranked by @hatch/search like the app. No tracking. */
