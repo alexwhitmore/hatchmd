@@ -12,6 +12,7 @@ import { type Auth, authRequestIp, signedIn } from './auth.ts'
 import { ALL_ENTITLED, type AppEnv, type Entitlements, type ServerModule, type SiteModule } from './features.ts'
 import { type BillingStore, mountBilling } from './billing.ts'
 import { LimitError, syncModule, type SyncStore } from './sync.ts'
+import { createSiteLive, type SiteLive } from './siteLive.ts'
 import { createTurnstile, type HumanCheck } from './turnstile.ts'
 import { EMBEDDABLE, type SitesOptions, sitesHostGate, sitesModule, type SitesStore } from './sites.ts'
 import { clientIp, createMailer, type Mailer, shareRateLimits } from './mail.ts'
@@ -80,6 +81,8 @@ export interface AppOptions {
   streamDeliver?: Deliver
   /** Turnstile on public forms (turnstile.ts). From HATCH_TURNSTILE_* when unset, null for off. */
   humanCheck?: HumanCheck | null
+  /** Live blocks on hosted pages drawn again as they go out (siteLive.ts). Null turns it off. Default: guarded reads of public addresses */
+  siteLive?: SiteLive | null
   /** Opt-in tracing to the operator's collector (tracing.ts). Without one, nothing is traced. */
   tracer?: Tracer
   /** Gets one line per request (see AccessLine). Without one, nothing is logged. */
@@ -230,6 +233,7 @@ export function createApp(auth: Auth, origins: string[], sync?: SyncStore, sites
     domainsTarget,
     analytics: opts.analytics,
     plans,
+    live: opts.siteLive === undefined ? createSiteLive() : (opts.siteLive ?? undefined),
     humanCheck: opts.humanCheck === undefined ? (config().turnstile ? createTurnstile(config().turnstile!) : undefined) : (opts.humanCheck ?? undefined),
   }
   const modules: ServerModule[] = [...(sync ? [syncModule(sync, { resolver: opts.resolver }), liveModule(sync)] : []), ...(sites ? [sitesModule(sites, siteOpts)] : [])]

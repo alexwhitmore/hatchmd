@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { checkComponent, drawCustom, readComponent } from './custom.ts'
 import { numberPart } from './customParts.ts'
-import { chartData, dataUrl, LIVE_BLOCK, loadData, pickData, publicHost, readData, readLiveMark } from './liveData.ts'
+import { LIVE_BLOCKS_PER_PAGE, redrawLive } from './liveRedraw.ts'
+import { chartData, dataUrl, LIVE_BLOCK, liveOpen, loadData, pickData, publicHost, readData, readLiveMark } from './liveData.ts'
 
 const STARS = readFileSync(new URL('./testdata/github-stars.yaml', import.meta.url), 'utf8')
 const PATH = '.hatch/components/github-stars.yaml'
@@ -184,5 +185,20 @@ describe('live data in components', () => {
       '<button data-hb-check="fork" aria-label="Fork"></button><h3>',
     )
     expect(readComponent(PATH, tick).error).toMatch(/data-hb-check/)
+  })
+
+  it('draws at most 50 blocks a page again, and reads a hostile page in linear time', async () => {
+    const mark = liveOpen({ c: '@chart', v: { type: 'bar', url: 'https://api.example.com/d', x: 'd.*.x', y: 'd.*.y' }, id: 'c', l: {}, t: 0 })
+    const page = `${mark}<p>old</p><!--/hb-live-->`.repeat(60)
+    const got = { values: { labels: ['a'], s0: ['5'] }, at: 1 }
+    const out = (await redrawLive(page, {}, async () => got))!
+    expect(out.split('<td>5</td>').length - 1).toBe(LIVE_BLOCKS_PER_PAGE)
+    expect(out.split('<p>old</p>').length - 1).toBe(60 - LIVE_BLOCKS_PER_PAGE)
+    // Openers that never close, and openers before one far closer
+    for (const hostile of ['<!--hb-live a-->'.repeat(100_000), `${'<!--hb-live a-->x'.repeat(100_000)}<!--/hb-live-->`]) {
+      const start = performance.now()
+      expect(await redrawLive(hostile, {}, async () => got)).toBeNull()
+      expect(performance.now() - start).toBeLessThan(500)
+    }
   })
 })

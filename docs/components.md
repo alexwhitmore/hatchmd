@@ -396,7 +396,7 @@ template: |
 > - In a note, when it opens, from your device. They're kept until they're due again.
 > - On a published site, when it's built, so pages show them with no script and nothing moves.
 > - On Cloudflare Pages, again as pages go out, once they're older than `every`. The `_worker.js` that `hatch-site build` writes does it. Readers never wait on a slow source, and one that fails keeps the last values.
-> - Sites hosted by Hatch show the values from when they were published, for now.
+> - On sites hosted by Hatch, the same way: the server draws blocks again as pages go out once their values are older than `every`. It reads only public https addresses, and sources that need a key keep the values from publishing.
 
 > [!note]- Sources that need a key
 > Keys never go in the vault. Put the key in an environment variable whose name starts with `HATCH_DATA_`, and name that variable in `token`, like `token: HATCH_DATA_GITHUB`. `hatch-site build` reads it from your shell, and on Cloudflare Pages set it as a secret of the project. It's sent only to the component's own host. The app never sends one, and components from plugins can't ask for one.

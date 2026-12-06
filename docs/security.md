@@ -121,6 +121,15 @@ Sign-in, sign-up, password reset and confirmation emails are rate limited per vi
 
 Every try is counted before it runs, so guesses sent at once are stopped too.
 
+### Live data on hosted sites
+
+Live components and charts on hosted sites read the public JSON addresses their owners wrote (`apps/server/src/siteLive.ts`). The server reads them the way it sends webhooks.
+
+- GET over https only, to public addresses, checked on the address really connected to. Each read gets its own connection, follows redirects only on the same host, and stops at 5 seconds and 512 KB.
+- Each address is read at most once per its `every` (5 minutes or more). Reads are limited for the server, each site and each host, and a source that keeps failing is tried less often, up to once an hour.
+- A site reads at most 20 addresses a day. A page redraws at most 50 blocks, and pages over 2 MB go out as built.
+- No key is ever sent. `_live.json`, a site's list of live components, is read by the server and never served.
+
 ## Activity log
 
 The server records who changed what on each site and vault (`apps/server/src/audit.ts`): publishing, domains, invites, removals, deletions and takedowns. Owners see their sites' activity, and everyone in a shared vault sees its activity. Details never hold note text or a visitor's personal data.

@@ -1,6 +1,6 @@
 import { drawCustom, readComponent, safeComponentUrl } from './custom.ts'
 import type { BlockDef } from './defs.ts'
-import { chartData, dataKey, type DataSpec, dataUrl, type DataValues, LIVE_BLOCK, readLiveMark } from './liveData.ts'
+import { chartData, dataKey, type DataSpec, dataUrl, type DataValues, readLiveMark } from './liveData.ts'
 import { liveChart } from './render.ts'
 
 /**
@@ -16,6 +16,9 @@ export type LiveComponents = Record<string, { file: string; source: string; plug
 
 /** Values for an address and what's picked from it, given when the page's own were read. Null keeps the page as built */
 export type LiveValues = (url: string, spec: DataSpec, built: number) => Promise<DataValues | null>
+
+/** Where a site hosted by Hatch keeps its live components (LiveComponents as JSON). Its server reads the file and never serves it */
+export const LIVE_MANIFEST = '_live.json'
 
 /** At most this many addresses read for one page */
 export const LIVE_PER_PAGE = 10
@@ -58,13 +61,50 @@ function liveOf(markText: string, components: LiveComponents): Live | null {
   return { url, spec, key: dataKey(url, spec), t: mark.t, draw }
 }
 
+/** Pages larger than this go out as built: reading them would cost more than a block is worth */
+export const LIVE_PAGE_BYTES = 2_000_000
+/** At most this many live blocks drawn again on one page, and this much HTML drawn in all. The rest stay as built */
+export const LIVE_BLOCKS_PER_PAGE = 50
+const LIVE_DRAWN_BYTES = 1_000_000
+
+const OPEN = '<!--hb-live '
+const CLOSE = '<!--/hb-live-->'
+
+/**
+ * Every live block in a page, in one pass: each opener's mark and where its
+ * block ends. Linear, whatever the page holds (an opener with no closer ends
+ * the scan), at most LIVE_BLOCKS_PER_PAGE
+ */
+function scan(html: string): { start: number; end: number; mark: string }[] {
+  const out: { start: number; end: number; mark: string }[] = []
+  // Every position is looked at once: the next closer is kept until the scan passes it
+  let close = -1
+  for (let at = html.indexOf(OPEN); at >= 0 && out.length < LIVE_BLOCKS_PER_PAGE;) {
+    const head = html.indexOf('-->', at + OPEN.length)
+    if (head < 0) break
+    if (close < head) close = html.indexOf(CLOSE, head + 3)
+    if (close < 0) break
+    const next = html.indexOf(OPEN, head + 3)
+    // Another opener before this block closes: this one is unclosed, the next may be a block
+    if (next >= 0 && next < close) {
+      at = next
+      continue
+    }
+    const mark = html.slice(at + OPEN.length, head)
+    if (mark.length <= 20_000 && /^[A-Za-z0-9_-]+$/.test(mark)) out.push({ start: at, end: close + CLOSE.length, mark })
+    at = next
+  }
+  return out
+}
+
 /**
  * A page with its live blocks drawn again wherever `values` has something newer
  * than what the page was built with. Null when nothing changed
  */
 export async function redrawLive(html: string, components: LiveComponents, values: LiveValues): Promise<string | null> {
-  if (!html.includes('<!--hb-live ')) return null
-  const blocks = [...html.matchAll(LIVE_BLOCK)].map((m) => liveOf(m[1]!, components))
+  if (html.length > LIVE_PAGE_BYTES || !html.includes(OPEN)) return null
+  const found = scan(html)
+  const blocks = found.map((f) => liveOf(f.mark, components))
   // One read per address and the values picked from it
   const keys = [...new Set(blocks.flatMap((b) => (b ? [b.key] : [])))].slice(0, LIVE_PER_PAGE)
   const got = new Map<string, DataValues | null>()
@@ -74,15 +114,19 @@ export async function redrawLive(html: string, components: LiveComponents, value
       got.set(k, await values(mine[0]!.url, mine[0]!.spec, Math.min(...mine.map((b) => b.t))))
     }),
   )
-  let i = 0
-  let changed = false
-  const out = html.replace(LIVE_BLOCK, (whole, mark: string) => {
-    const b = blocks[i++]
+  let out = ''
+  let from = 0
+  let drawn = 0
+  found.forEach((f, i) => {
+    const b = blocks[i]
     const v = b ? got.get(b.key) : null
     // Values no newer than the build's: the block is right as it is
-    if (!b || !v || v.at <= b.t) return whole
-    changed = true
-    return `<!--hb-live ${mark}-->${b.draw(v)}<!--/hb-live-->`
+    if (!b || !v || v.at <= b.t || drawn > LIVE_DRAWN_BYTES) return
+    const html2 = b.draw(v)
+    drawn += html2.length
+    if (drawn > LIVE_DRAWN_BYTES) return
+    out += `${html.slice(from, f.start)}${OPEN}${f.mark}-->${html2}${CLOSE}`
+    from = f.end
   })
-  return changed ? out : null
+  return from ? out + html.slice(from) : null
 }

@@ -125,7 +125,10 @@ interface KeySpec
 type KeyType = blocks/defs:KeyType
 function linkUrl: (raw: string, ctx: Pick<blocks/render:RenderContext, "link">) => string | null
 const LIVE_BLOCK: RegExp
+const LIVE_BLOCKS_PER_PAGE: 50
 const LIVE_CLOSE: "<!--/hb-live-->"
+const LIVE_MANIFEST: "_live.json"
+const LIVE_PAGE_BYTES: 2000000
 const LIVE_PER_PAGE: 10
 function liveChart: (d: yaml/index:YamlMap, id: string, got: blocks/liveData:DataValues | null | undefined) => string
 type LiveComponents = blocks/liveRedraw:LiveComponents
