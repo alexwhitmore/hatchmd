@@ -15,6 +15,7 @@ import { api } from './api.ts'
 import { clientIp, type Mailer, rateLimit } from './mail.ts'
 import { domainState, type DomainsStore } from './domains.ts'
 import { type AnalyticsStore, countResponse, countSeen, countVisit } from './analytics.ts'
+import { LIVE_MANIFEST, type SiteLive } from './siteLive.ts'
 import { fillViewCounts, hasViewMarks } from './viewCounts.ts'
 import { ALL_ENTITLED, type AppEnv, type Entitlements, FEATURES, type ModuleContext, planRequired, type ServerModule, SITE_PATHS, type SiteHost, type SiteModule, limit } from './features.ts'
 import { checkedPage, type HumanCheck, humanCheckCsp, humanCheckFor } from './turnstile.ts'
@@ -307,6 +308,8 @@ export interface SitesOptions {
   plans?: Entitlements
   /** Turnstile on public forms (turnstile.ts) */
   humanCheck?: HumanCheck
+  /** Draws pages' live blocks again once their values are old (siteLive.ts). Off when unset */
+  live?: SiteLive
 }
 
 const plansOf = (opts: SitesOptions) => opts.plans ?? ALL_ENTITLED
@@ -521,7 +524,7 @@ async function serveSite(c: Context, sites: SitesStore, opts: SitesOptions, slug
     return c.body(null, 204, { 'cache-control': 'no-store' })
   }
   // The server reads this to check form responses; it names vault folders, so it isn't served
-  if (rest === 'forms.json') return c.html(NOT_FOUND, 404)
+  if (rest === 'forms.json' || rest === LIVE_MANIFEST) return c.html(NOT_FOUND, 404)
   const page = await pageFile(sites, site.id, rest)
   // A page's old address with .html on the end (VitePress, Docusaurus without clean URLs) moves to its clean one for good
   const clean = !page && rest.endsWith('.html') ? rest.slice(0, -5) : ''
@@ -559,6 +562,12 @@ async function serveSite(c: Context, sites: SitesStore, opts: SitesOptions, slug
     const filled = fillViewCounts(data, opts.analytics.totals(site.id))
     data = filled.data
     etag = etag.replace(/"$/, `-v${filled.tag}"`)
+  }
+  // Live blocks (a component or chart reading a public address) drawn again once their values are old (siteLive.ts)
+  if (ext === 'html' && status === 200 && opts.live && data.includes('<!--hb-live ')) {
+    const drawn = await opts.live.page(site.id, data, () => sites.file(site.id, LIVE_MANIFEST)).catch(() => null)
+    // A drawn page isn't the file its name may promise, so it's never kept as immutable
+    if (drawn) [data, etag, contentHash] = [drawn.data, etag.replace(/"$/, `-l${drawn.tag}"`), '']
   }
   // A page with a public form gets the person check when it's on (turnstile.ts), so pages published before it are covered too
   // Only public sites take form responses, so other pages never load Cloudflare's script

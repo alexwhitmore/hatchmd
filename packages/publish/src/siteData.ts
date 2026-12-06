@@ -1,4 +1,4 @@
-import { blockDef, chartData, customPart, dataKey, type DataSpec, type DataValues, dataUrl, loadData, parseBlock } from '@hatch/blocks'
+import { blockDef, chartData, LIVE_MANIFEST, customPart, dataKey, type DataSpec, type DataValues, dataUrl, loadData, parseBlock } from '@hatch/blocks'
 import { type Block, parseDocument } from '@hatch/markdown'
 import type { BuildOptions } from './buildTypes.ts'
 
@@ -89,4 +89,15 @@ export async function siteData(blocks: Iterable<Block[]>, o: DataOptions, warn: 
   // Pages are drawn again when values change, not each time the same values are read again
   const key = JSON.stringify([...got].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => [k, v?.values ?? null]))
   return { get: (u, spec) => got.get(dataKey(u, spec)), key, components }
+}
+
+/**
+ * What a build says about its live blocks: the components a site's worker
+ * draws them with, when any page has one. A site hosted by Hatch also gets
+ * them as a file its server reads (LIVE_MANIFEST)
+ */
+export function liveResult(files: Map<string, Uint8Array>, pages: { html: string }[], components: SiteData['components'], hosted: boolean): { live?: SiteData['components'] } {
+  if (!pages.some((p) => p.html.includes('<!--hb-live '))) return {}
+  if (hosted) files.set(LIVE_MANIFEST, new TextEncoder().encode(JSON.stringify(components)))
+  return { live: components }
 }
