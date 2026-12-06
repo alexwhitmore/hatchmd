@@ -223,6 +223,25 @@ describe('site style', () => {
     expect(checkStyle(undefined, { hover: 'glow' })).toEqual(['style.hover should be one of "list", "underline", "dim", "none".'])
   })
 
+  it('centers the header and footer, puts dates under titles, drops row lines and moves section titles to the left', () => {
+    const css = (style: Record<string, unknown>) => styleCss(resolveStyle(undefined, style)!)
+    const plain = css({})
+    expect(plain).toContain('.top>:is(.brand,.brand-block){margin-right:auto}')
+    expect(plain).not.toContain('.brand-block{align-items:center}')
+    expect(plain).not.toContain('flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0')
+    expect(plain).not.toContain('grid-template-columns:7em minmax(0,1fr)')
+    const centered = css({ header: 'stacked', headerAlign: 'center', width: 640 })
+    expect(centered).toContain('.top{flex-direction:column;align-items:center')
+    expect(centered).toContain('.foot{max-width:640px;margin-inline:auto;padding-inline:0}')
+    expect(css({ header: 'bar', headerAlign: 'center' })).toContain('.top{justify-content:center;gap:24px}')
+    expect(css({ postDate: 'under' })).toContain('.posts:not(.columns,.years,.grid) .post-head{flex-direction:column')
+    expect(css({ rowLines: 'hide' })).toContain('.posts li+li{border-top:0}')
+    expect(css({ labels: 'side' })).toContain('.is-home .prose{display:grid;grid-template-columns:7em minmax(0,1fr)')
+    expect(plain).toContain('.prose thead:not(:has(th:not(:empty))){display:none}')
+    expect(checkStyle(undefined, { headerAlign: 'right' })).toEqual(['style.headerAlign should be one of "left", "center".'])
+    expect(checkStyle(undefined, { postDate: 'over', rowLines: 'maybe' })).toHaveLength(2)
+  })
+
   it('puts slot notes in the header and above the footer, with links that work from every page', async () => {
     const vault = await Vault.open(
       new MemoryFileSystem({

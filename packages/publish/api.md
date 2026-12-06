@@ -231,13 +231,16 @@ interface SiteStyle
   radius: number
   align: "left" | "center"
   header: "none" | "bar" | "plain" | "stacked"
+  headerAlign: "left" | "center"
   tagline: string
   logoSize: number
   logoShape: "square" | "round"
   hero: "show" | "hide"
   posts: "table" | "list" | "stacked" | "rows" | "years" | "columns" | "grid"
+  postDate: "side" | "under"
+  rowLines: "show" | "hide"
   postsLabel: string
-  labels: "strong" | "heading" | "quiet"
+  labels: "strong" | "heading" | "quiet" | "side"
   footer: "bar" | "plain"
   nav: "show" | "hide"
   search: "show" | "hide"
@@ -274,7 +277,7 @@ function stripComments: (md: string) => string
 const STYLE_FIELDS: readonly publish/styleFields:StyleField[]
 const STYLE_GROUPS: readonly publish/styleFields:StyleGroup[]
 interface StyleField
-  key: "views" | "links" | "size" | "code" | "toc" | "posts" | "pager" | "footer" | "header" | "nav" | "search" | "align" | "width" | "italic" | "tagline" | "leading" | "scale" | "headingWeight" | "space" | "radius" | "logoSize" | "logoShape" | "hero" | "postsLabel" | "labels" | "themeToggle" | "dates" | "readingTime" | "related" | "backlinks" | "dropCap" | "hover" | "font.body" | "font.headings"
+  key: "views" | "links" | "size" | "code" | "toc" | "posts" | "pager" | "footer" | "header" | "nav" | "search" | "align" | "width" | "italic" | "tagline" | "leading" | "scale" | "headingWeight" | "space" | "radius" | "headerAlign" | "logoSize" | "logoShape" | "hero" | "postDate" | "rowLines" | "postsLabel" | "labels" | "themeToggle" | "dates" | "readingTime" | "related" | "backlinks" | "dropCap" | "hover" | "font.body" | "font.headings"
   group: publish/styleFields:StyleGroup
   label: string
   part?: string | undefined
@@ -284,7 +287,7 @@ interface StyleField
   asks: string[]
 type StyleGroup = publish/styleFields:StyleGroup
 function styleGuide: () => string
-type StyleKey = "views" | "links" | "size" | "code" | "toc" | "posts" | "pager" | "footer" | "header" | "nav" | "search" | "align" | "width" | "italic" | "tagline" | "leading" | "scale" | "headingWeight" | "space" | "radius" | "logoSize" | "logoShape" | "hero" | "postsLabel" | "labels" | "themeToggle" | "dates" | "readingTime" | "related" | "backlinks" | "dropCap" | "hover"
+type StyleKey = "views" | "links" | "size" | "code" | "toc" | "posts" | "pager" | "footer" | "header" | "nav" | "search" | "align" | "width" | "italic" | "tagline" | "leading" | "scale" | "headingWeight" | "space" | "radius" | "headerAlign" | "logoSize" | "logoShape" | "hero" | "postDate" | "rowLines" | "postsLabel" | "labels" | "themeToggle" | "dates" | "readingTime" | "related" | "backlinks" | "dropCap" | "hover"
 interface Template
   id: "index" | "hatch" | "quiet" | "essay" | "compact"
   name: string

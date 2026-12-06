@@ -12,6 +12,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- Site style settings `headerAlign` (`left`, `center`), `postDate` (`side`, `under`), `rowLines` (`show`, `hide`) and `labels: side` for blogs and portfolios ([site-templates.md](site-templates.md#style)). A Markdown table with an empty header row shows without it on sites.
 - `tabs` and `steps` blocks take settings on their own lines above the first tab or step: tabs `sync: <name>` or `sync: off` and `open: <tab>`, steps `start: <n>` ([components.md](components.md)). `tabsHtml` takes `open`, and `sameTab` matches a tab by name.
 - `@hatchmd/blocks`: live data for your own components. A `data` field reads a public JSON address (`url`, `every`, `keys` with `from` paths), values show in notes, are read at build, and `hatch-site build` adds a Cloudflare Pages worker that keeps them current. New exports: `readData`, `dataUrl`, `pickData`, `loadData`, `NUMBER_PARTS` and `{{n.short}}`, `{{n.grouped}}` for number keys ([components.md](components.md#live-data)).
 - `@hatchmd/mcp` and the AI SDK tools: `search_notes` adds up to two notes linked with its top hits, marked `related` ([mcp.md](mcp.md#tools)).

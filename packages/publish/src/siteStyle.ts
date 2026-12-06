@@ -81,6 +81,8 @@ export interface SiteStyle {
   align: 'center' | 'left'
   /** bar: sticky with a line under it. plain: in the page, no line. stacked: the name with a tagline under it. none: no header; pages start with their own title */
   header: 'bar' | 'plain' | 'stacked' | 'none'
+  /** The header's name, tagline and links, and the footer: on the left, or centered over the column */
+  headerAlign: 'left' | 'center'
   /** A line under the site name (stacked header) or beside it */
   tagline: string
   /** The logo beside the site name (the site's logo setting), 16 to 96 px */
@@ -91,10 +93,14 @@ export interface SiteStyle {
   hero: 'show' | 'hide'
   /** Post lists. list: title, date and description. stacked: title over description. rows: title and date on one line. years: grouped by year. table: columns for title, tags and date. columns: the date in a column on the left. grid: cards in two columns, with covers */
   posts: 'list' | 'stacked' | 'rows' | 'years' | 'table' | 'columns' | 'grid'
+  /** Where a post's date sits in a list: on the right of its title, or on a line under it */
+  postDate: 'side' | 'under'
+  /** Lines between rows in post lists and tables. hide: rows sit on the page with nothing between them */
+  rowLines: 'show' | 'hide'
   /** The heading over a list on the home page, like "Writing" */
   postsLabel: string
-  /** Section titles on the home page. quiet: small and faint. strong: text size, medium weight. heading: like a heading */
-  labels: 'quiet' | 'strong' | 'heading'
+  /** Section titles on the home page. quiet: small and faint. strong: text size, medium weight. heading: like a heading. side: small and faint in a column on the left, the section beside it */
+  labels: 'quiet' | 'strong' | 'heading' | 'side'
   /** bar: a line above. plain: no line */
   footer: 'bar' | 'plain'
   /** The header's page links (Posts, Tags, About) */
@@ -148,11 +154,14 @@ const BASE: Base = {
   radius: 10,
   align: 'center',
   header: 'bar',
+  headerAlign: 'left',
   tagline: '',
   logoSize: 28,
   logoShape: 'square',
   hero: 'show',
   posts: 'list',
+  postDate: 'side',
+  rowLines: 'show',
   postsLabel: '',
   labels: 'quiet',
   footer: 'bar',
@@ -319,13 +328,16 @@ export const STYLE_RULES: Record<Exclude<keyof Base, 'font'>, Rule> = {
   radius: num(0, 20),
   align: one('center', 'left'),
   header: one('bar', 'plain', 'stacked', 'none'),
+  headerAlign: one('left', 'center'),
   tagline: { kind: 'text', max: 120 },
   logoSize: num(16, 96),
   logoShape: one('square', 'round'),
   hero: one('show', 'hide'),
   posts: one('list', 'stacked', 'rows', 'years', 'table', 'columns', 'grid'),
+  postDate: one('side', 'under'),
+  rowLines: one('show', 'hide'),
   postsLabel: { kind: 'text', max: 40 },
-  labels: one('quiet', 'strong', 'heading'),
+  labels: one('quiet', 'strong', 'heading', 'side'),
   footer: one('bar', 'plain'),
   nav: one('show', 'hide'),
   search: one('show', 'hide'),
@@ -537,14 +549,18 @@ const STYLE_HELP: Record<keyof typeof STYLE_RULES, string> = {
   radius: 'Corner radius in px for cards, code and pictures',
   align: 'The column in the middle of the page, or on the left',
   header: 'bar: sticky with a line under it. plain: in the page, no line. stacked: the name with the tagline under it. none: no header at all (/ still opens search)',
+  headerAlign: 'left: the name on the left and the links on the right. center: the name, tagline and links centered over the column, and the footer centered too',
   tagline: 'A line under the site name, like "Design Engineer"',
   logoSize: 'The logo beside the site name in px (the logo itself is site.json’s logo, a picture in the vault)',
   logoShape: 'square: the picture with soft corners. round: cut to a circle, for a photo of you',
   hero: 'Home page: show the intro heading, or hide it and let the header carry the name',
   posts:
     'Post lists. list: title, date and description. stacked: title over description. rows: title and date on one line. years: grouped by year. table: a table with columns for title, tags and date. columns: the date in a narrow column on the left, title and description on the right. grid: cards in two columns, with the cover picture when a post has one',
+  postDate: 'Where a post’s date sits in a list. side: on the right of the title. under: on its own line under the title',
+  rowLines: 'Lines between rows in post lists (rows) and tables. hide: no lines, the rows sit on the page',
   postsLabel: 'The heading over the home page’s post list, like "Writing"',
-  labels: 'Home page section titles. quiet: small and faint. strong: text size, medium weight. heading: like a heading',
+  labels:
+    'Home page section titles. quiet: small and faint. strong: text size, medium weight. heading: like a heading. side: small and faint in a narrow column on the left, the section beside it (stacks on phones)',
   footer: 'bar: a line above. plain: no line',
   nav: 'The header’s page links (Posts, Tags, About)',
   search: 'The header’s Search button. Pressing / still opens search',

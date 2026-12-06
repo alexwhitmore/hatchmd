@@ -22,7 +22,7 @@ const SELECTORS: Record<TypeRole, string> = {
   homeBody: '.hero p,.prose :is(p,blockquote)',
   brand: '.brand',
   tagline: '.tagline',
-  nav: '.top nav a',
+  nav: '.top nav a,.top-slot',
   label: '.section-title',
   meta: '.meta,.posts time,.posts .year,.posts-table td:not(:first-child)',
   postTitle: '.post-title',
@@ -91,6 +91,10 @@ export function styleCss(s: SiteStyle): string {
     `${K} .prose code{font-size:.86em}${K} .prose pre{font-size:${r2(Math.max(12.5, s.size * 0.82))}px}`,
     `${K} .hero{margin:0 0 calc(40px * var(--s-space))}${K} .hero p{font-size:${r2(s.size * 1.06)}px}`,
   ]
+  // A Markdown table whose header cells are all empty has no header row: the rows stand alone, like a list with columns
+  out.push(`${K} .prose thead:not(:has(th:not(:empty))){display:none}`)
+  // Bold on the home page stands out in the text color when the home text is set quieter
+  out.push(`${K}.is-home :is(.hero,.prose) :is(strong,b){color:var(--h-text)}`)
   // Hidden, the intro heading stays for screen readers and the header carries the name
   // Only the heading goes; an intro under it stays
   if (s.hero === 'hide')
@@ -114,6 +118,19 @@ export function styleCss(s: SiteStyle): string {
   out.push(`${K} .brand-block{display:flex;flex-direction:column;min-width:0}${K} .tagline{color:var(--h-text-muted);font-size:${s.size}px;line-height:${s.leading}}`)
   if (s.header === 'stacked') out.push(`${K} .brand{line-height:${s.leading}}`)
   out.push(`${K} .brand-logo{width:${s.logoSize}px;height:${s.logoSize}px${s.logoShape === 'round' ? ';border-radius:50%' : ''}}`)
+  // Centered: the name, tagline and links over the middle of the column, and the footer under it the same way
+  if (s.headerAlign === 'center') {
+    out.push(
+      s.header === 'bar'
+        ? `${K} .top{justify-content:center;gap:24px}${K} .top :is(nav,.top-slot,.top-slot+nav){margin:0}`
+        : `${K} .top{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:calc(12px * var(--s-space))}${K} .brand-block{align-items:center}${K} .top :is(nav,.top-slot,.top-slot+nav,nav:last-child){margin:0}`,
+      `${K} .foot{flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}${K} .foot>span:empty{display:none}${K} .foot-links{justify-content:center}`,
+      // With the column centered too, the footer and its line are as wide as the column
+      ...(s.align === 'center' ? [`@media (min-width:0px){${K} .foot{max-width:${s.width}px;margin-inline:auto;padding-inline:0}}`] : []),
+    )
+  }
+  // On the left, the name takes the room it doesn't use, so the switch and links stay on the right even with the page links hidden
+  else out.push(`${K} .top>:is(.brand,.brand-block){margin-right:auto}`)
   // No header: it stays in the page, out of sight, so / still opens search
   if (s.header === 'none') out.push(`${K} .top{display:none}`)
 
@@ -162,6 +179,15 @@ export function styleCss(s: SiteStyle): string {
       `${K} .posts-table{display:table;width:100%;border:0;border-collapse:collapse;font-size:inherit;margin:0}${K} .posts-table :is(th,td){border:0;background:none}${K} .posts-table th{text-align:left;font-weight:var(--h-weight-medium);color:var(--h-text-faint);font-size:var(--h-text-ui);padding:0 12px 8px 0;border-bottom:1px solid var(--h-border)}${K} .posts-table td{padding:10px 12px 10px 0;border-bottom:1px solid var(--h-border);vertical-align:baseline}${K} .posts-table :is(th,td):last-child{text-align:right;padding-right:0;white-space:nowrap}${K} .posts-table td:not(:first-child){color:var(--h-text-faint);font-size:${r2(Math.max(13, s.size * 0.82))}px;font-variant-numeric:tabular-nums}${K} .posts-table a{color:var(--h-text);text-decoration:none}`,
       `@media (hover:hover) and (pointer:fine){${K} .posts-table a:hover{text-decoration:underline;text-decoration-color:var(--h-border-strong);text-underline-offset:3px}}`,
     )
+  // The date on its own line under the title, in the lists that put it beside the title
+  if (s.postDate === 'under') out.push(`${K} .posts:not(.columns,.years,.grid) .post-head{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0}`)
+  if (s.rowLines === 'hide') out.push(`${K} .posts li+li{border-top:0}${K} .posts-table :is(th,td){border-bottom:0}${K} .prose .table :is(table,th,td,tr){border:0;background:none}`)
+  // Side labels: the home page's section titles in a narrow column, each section beside its title; phones stack them
+  if (s.labels === 'side')
+    out.push(
+      `@media (min-width:561px){${K}.is-home .prose{display:grid;grid-template-columns:7em minmax(0,1fr);column-gap:0;align-items:start}${K}.is-home .prose>*{grid-column:2;min-width:0}${K}.is-home .prose>h2{grid-column:1;margin:calc(40px * var(--s-space)) 0 0;padding-right:16px;font-size:inherit;line-height:inherit;color:var(--h-text-muted);font-weight:inherit}${K}.is-home .prose>h2+*{margin-top:calc(40px * var(--s-space))}${K}.is-home .prose>h2:first-child,${K}.is-home .prose>h2:first-child+*{margin-top:0}${K}.is-home .prose>h2+:is(ul.hb-cards.list,ul.posts,.posts-table){margin-top:calc(40px * var(--s-space))}${K}.is-home .prose>h2:first-child+:is(ul.hb-cards.list,ul.posts,.posts-table){margin-top:0}}`,
+      `${K}.is-home .prose>h2{color:var(--h-text-muted)}`,
+    )
   if (s.dates === 'hide')
     out.push(
       `${K} :is(.posts time,.meta>time,.meta .updated){display:none}${K} .posts-table :is(th,td):last-child{display:none}${K} .meta:not(:has(.tag,.stage,.reading-time,.views:not(:empty))){display:none}${K} .note-head h1{margin-bottom:calc(16px * var(--s-space))}`,
@@ -198,7 +224,10 @@ export function styleCss(s: SiteStyle): string {
 
   // Links in text
   if (s.links === 'subtle') out.push(`${K} .prose a,${K} .hero a{color:inherit;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}`)
-  if (s.links === 'plain') out.push(`${K} .prose a,${K} .hero a{text-decoration:none}@media (hover:hover) and (pointer:fine){${K} .prose a:hover,${K} .hero a:hover{text-decoration:underline}}`)
+  if (s.links === 'plain')
+    out.push(
+      `${K} .prose a,${K} .hero a,${K} .top-slot a{text-decoration:none}@media (hover:hover) and (pointer:fine){${K} .prose a:hover,${K} .hero a:hover,${K} .top-slot a:hover{text-decoration:underline}}`,
+    )
   if (s.links === 'underline' && s.colors) out.push(`${K} .prose a,${K} .hero a{text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}`)
   if (s.italic === 'serif') out.push(`${K} .prose em{font-family:${FONT_STACKS.book};font-size:1em;line-height:1}`)
   if (s.code === 'outline')

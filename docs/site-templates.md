@@ -68,6 +68,7 @@ Every setting is a named choice or a number in a range. `site.schema.json` (writ
 | `radius` | 0 to 20 | Corners of code, cards and pictures |
 | `align` | `center`, `left` | Where the column sits |
 | `header` | `bar`, `plain`, `stacked`, `none` | Sticky with a line; in the page with no line; the name with the tagline under it; no header at all (/ still opens search) |
+| `headerAlign` | `left`, `center` | The name on the left with the links on the right, or the name, tagline and links centered over the column. Centered, the footer is centered too, and its line is as wide as the column when the column is centered |
 | `logoSize` | 16 to 96 | The logo beside the site name, in px. The picture is site.json’s `logo` (and `logoDark`) |
 | `logoShape` | `square`, `round` | Soft corners, or a circle for a photo of you |
 | `tagline` | text | A line under the site name |
@@ -75,7 +76,9 @@ Every setting is a named choice or a number in a range. `site.schema.json` (writ
 | `hero` | `show`, `hide` | The home page's intro heading. Hidden, it stays for screen readers |
 | `posts` | `list`, `stacked`, `rows`, `years`, `table`, `columns`, `grid` | How posts are listed. `table` has columns for title, tags (when any post has them) and date. `columns` puts the date in a narrow column on the left. `grid` is cards in two columns, with a post's cover on top |
 | `postsLabel` | text | The heading over the home page's post list |
-| `labels` | `quiet`, `strong`, `heading` | Home page section titles, including the home note's own `##` headings |
+| `postDate` | `side`, `under` | Where a post's date sits in a list: on the right of its title, or on its own line under it (`list` and `rows`) |
+| `rowLines` | `show`, `hide` | Lines between rows in `rows` post lists, post tables and tables in the text. Hidden, the rows sit on the page |
+| `labels` | `quiet`, `strong`, `heading`, `side` | Home page section titles, including the home note's own `##` headings. `side` puts each title small and faint in a narrow column on the left with its section beside it, like a CV (stacked on phones) |
 | `dates` | `show`, `hide` | Dates on posts and in lists |
 | `readingTime` | `show`, `hide` | "4 min read" beside a post's date (off by default) |
 | `views` | `show`, `hide` | "1,204 views" in post lists and beside a post's date (off by default, see [view-counts.md](view-counts.md)) |
@@ -92,6 +95,10 @@ Every setting is a named choice or a number in a range. `site.schema.json` (writ
 | `colors.light`, `colors.dark` | `{ "bg", "text", "accent" }` hex colors | Take the place of the site's themes. Hatch works out the rest and keeps text readable |
 | `fonts` | `[{ "name", "file", "weight", "style" }]` | Font files (.woff2, .woff, .ttf, .otf) from the vault. They're copied with the site and .woff2 files are preloaded |
 | `type.<role>` | `font`, `size`, `weight`, `tracking`, `leading`, `color` (`text`, `muted`, `faint`, `accent`), `case`, `italic` | One text role at a time |
+
+A Markdown table whose header cells are all empty shows without its header row, so a table can be plain rows with a column on the right (dates, numbers).
+
+The header slot note's text (see Header, footer and post slots) takes the `nav` text role, and `links: plain` applies to its links.
 
 Text roles: `title` (a post's title and the home heading), `h2`, `h3`, `body`, `homeBody` (text on the home page only), `brand` (the site name), `tagline`, `nav`, `label` (section titles), `meta` (dates), `postTitle`, `postDesc` (in post lists), `code`.
 
