@@ -472,7 +472,7 @@ ${darkCss([
 .prose .footnotes{margin-top:2.5em;padding-top:1em;border-top:1px solid var(--h-border);font-size:var(--h-text-sm);color:var(--h-text-muted)}
 .prose .footnotes li:target{color:var(--h-text)}
 .prose code{font:.88em ui-monospace,"SF Mono",Menlo,monospace;background:var(--h-code-bg);color:var(--h-code-text);padding:.1em .35em;border-radius:var(--h-radius-xs)}
-.prose pre{margin:var(--prose-gap) 0;font:13.5px/1.6 ui-monospace,"SF Mono",Menlo,monospace;--pre-bg:var(--h-code-bg);background:linear-gradient(to right,var(--pre-bg) 40%,transparent) left/24px 100% no-repeat local,linear-gradient(to left,var(--pre-bg) 40%,transparent) right/24px 100% no-repeat local,linear-gradient(to right,color-mix(in srgb,var(--h-text) 14%,transparent),transparent) left/12px 100% no-repeat scroll,linear-gradient(to left,color-mix(in srgb,var(--h-text) 14%,transparent),transparent) right/12px 100% no-repeat scroll,var(--pre-bg);padding:14px 16px;border-radius:var(--h-radius-lg);overflow-x:auto;border:1px solid var(--h-border);tab-size:2;position:relative}
+.prose pre{margin:var(--prose-gap) 0;font:13.5px/1.6 ui-monospace,"SF Mono",Menlo,monospace;background:var(--h-code-bg);padding:14px 16px;border-radius:var(--h-radius-lg);overflow-x:auto;border:1px solid var(--h-border);tab-size:2;position:relative}
 .hb-copy{position:absolute;top:8px;right:8px;height:24px;padding:0 8px;border:0;border-radius:var(--h-radius-xs);background:var(--h-surface-elevated);box-shadow:var(--h-shadow-button);color:var(--h-text-muted);font:500 12px var(--h-font-ui);cursor:pointer;opacity:0;transition:opacity var(--h-dur-1) var(--h-ease)}
 :is(pre,figure.code,.hb-pre):hover .hb-copy,.hb-copy:focus-visible{opacity:1}
 .hb-copy:focus-visible{outline:none;box-shadow:var(--h-shadow-button),var(--site-focus-ring)}
@@ -498,6 +498,7 @@ ${darkCss([
 .prose pre.numbered .line::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3ch;margin-right:2ch;text-align:right;color:var(--h-text-faint);user-select:none}
 .prose pre.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
 .prose pre.wrap code{min-width:0}
+@media (max-width:520px){.prose pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 14px}.prose pre code{min-width:0}}
 .prose figure.code{position:relative;margin:1.2em 0;border:1px solid var(--h-border);border-radius:var(--h-radius-lg);background:var(--h-code-bg);overflow:hidden}
 .prose .code-title{padding:8px 72px 8px 16px;border-bottom:1px solid var(--h-border);color:var(--h-text-muted);font:var(--h-weight-medium) var(--h-text-ui)/1.4 var(--h-font-ui);overflow-wrap:anywhere}
 .prose figure.code pre{margin:0;border:0;border-radius:0;position:static}
