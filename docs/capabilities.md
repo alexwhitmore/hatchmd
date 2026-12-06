@@ -171,6 +171,16 @@ Guides: [mcp.md](mcp.md), [ai-sdk.md](ai-sdk.md), [webmcp.md](webmcp.md)
 - WebMCP tools let the AI built into the browser use the open app.
 - Links like `hatch://open/Projects/Cabin` open a note in the app.
 
+
+## Routines
+Chores that run on a schedule with no model in the loop, on a machine that stays on.
+Words: routines, automation, schedule, cron, jobs, feeds, rss, runner, always on, vps, raspberry pi
+Guides: [routines.md](routines.md)
+
+- A routine is a YAML file in `.hatch/routines/`: fetch a JSON feed, keep new items, query notes, write lines or notes, on a schedule.
+- Agents write routines through MCP (`save_routine`), but a routine runs only after the owner approves that exact file on their runner.
+- `hatch-runner` runs them on a machine that stays on. Keys stay in its own config, bound to the hosts they may go to.
+- **No**: routines don't run models or code from the vault, and don't run inside the app yet. The runner reads a vault folder on its own machine. Joining a synced Hatch vault is coming.
 ## Agent sessions (desktop)
 See what the coding agents on your computer are doing and teach them your rules.
 Words: sessions, claude code, codex, grok, opencode, board, transcripts, history, corrections, rules, hand-off, guard, hooks, usage, collisions

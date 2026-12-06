@@ -54,7 +54,7 @@ export function fill(template: string, item: unknown, scope: Record<string, unkn
     const v = item !== undefined && at(item, path) !== undefined ? at(item, path) : at(scope, path)
     if (v instanceof Markup) return v.text
     const text = plain(v).replace(/\s+/g, ' ').trim().slice(0, MAX_VALUE)
-    // Inside "](...)": the whole address must be a web address; after a fixed start, a part of one
+    // Inside "](...)": the whole address must be a web address, and after a fixed start it is a part of one
     const before = /\]\(([^)\s]*)$/.exec(whole.slice(0, offset))
     if (before) {
       if (before[1] && !/^(https?:\/\/|\{\{)/i.test(before[1])) bad = true

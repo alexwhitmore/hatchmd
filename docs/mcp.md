@@ -71,7 +71,7 @@ The server offers one prompt, `find_repeat_work` (in Claude Code, type `/` and p
 
 ## Routines
 
-A routine is a chore that runs on a schedule with no model in the loop: fetch a JSON feed, keep the new items, query notes, write lines or notes. It's a YAML file in `.hatch/routines/`, and `routines` shows agents the format with an example. `save_routine` checks a file first and saves nothing while anything is wrong, including any key or password in it: a step names a key, and the runner that runs routines holds it. A new or changed routine runs only after you approve it on your runner, so an agent can propose one but can't make it run. The runner is being built; see [the plan](plans/routines.md).
+A routine is a chore that runs on a schedule with no model in the loop: fetch a JSON feed, keep the new items, query notes, write lines or notes. It's a YAML file in `.hatch/routines/`, and `routines` shows agents the format with an example. `save_routine` checks a file first and saves nothing while anything is wrong, including any key or password in it: a step names a key, and the runner that runs routines holds it. A new or changed routine runs only after you approve it on your runner, so an agent can propose one but can't make it run. [routines.md](routines.md) shows how to run them on a machine that stays on.
 
 ## Keeping a note from agents
 

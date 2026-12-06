@@ -21,6 +21,7 @@
     "@hatch/blocks": "workspace:*",
     "@hatch/errors": "workspace:*",
     "@hatch/import": "workspace:*",
+    "@hatch/net": "workspace:*",
     "@hatch/text": "workspace:*",
     "@hono/node-server": "^2.1.11",
     "better-auth": "^1.7.29",

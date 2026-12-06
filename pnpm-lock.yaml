@@ -230,6 +230,9 @@ importers:
       '@hatch/import':
         specifier: workspace:*
         version: link:../../packages/import
+      '@hatch/net':
+        specifier: workspace:*
+        version: link:../../packages/net
       '@hatch/text':
         specifier: workspace:*
         version: link:../../packages/text
@@ -819,6 +822,8 @@ importers:
 
   packages/media: {}
 
+  packages/net: {}
+
   packages/openapi:
     dependencies:
       '@hatch/yaml':
@@ -957,6 +962,21 @@ importers:
       '@hatch/yaml':
         specifier: workspace:*
         version: link:../yaml
+
+  packages/runner:
+    dependencies:
+      '@hatch/net':
+        specifier: workspace:*
+        version: link:../net
+      '@hatch/routines':
+        specifier: workspace:*
+        version: link:../routines
+      '@hatch/vault':
+        specifier: workspace:*
+        version: link:../vault
+      tsx:
+        specifier: ^4.19.0
+        version: 4.23.15
 
   packages/search: {}
 

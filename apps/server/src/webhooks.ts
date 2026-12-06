@@ -1,8 +1,7 @@
 import type Database from 'better-sqlite3'
 import { createHmac, randomBytes } from 'node:crypto'
-import { type LookupAddress, type LookupAllOptions, lookup } from 'node:dns'
 import { Agent, request } from 'node:https'
-import { BlockList, isIP, type LookupFunction } from 'node:net'
+import { guardedLookup, privateHostName } from '@hatch/net'
 import { clock } from './clock.ts'
 import { openOrNull, SEALED_FOR, type Sealer, sealerFor } from './sealed.ts'
 
@@ -59,46 +58,6 @@ export function createWebhookStore(db: Database.Database) {
 
 // ---------------------------------------------------------------------------
 
-/** IPv4 ranges a webhook may never reach */
-const blocked4 = new BlockList()
-for (const [net, bits] of [
-  ['0.0.0.0', 8],
-  ['10.0.0.0', 8],
-  ['100.64.0.0', 10],
-  ['127.0.0.0', 8],
-  ['169.254.0.0', 16],
-  ['172.16.0.0', 12],
-  ['192.0.0.0', 24],
-  ['192.0.2.0', 24],
-  ['192.88.99.0', 24],
-  ['192.168.0.0', 16],
-  ['198.18.0.0', 15],
-  ['198.51.100.0', 24],
-  ['203.0.113.0', 24],
-  ['224.0.0.0', 3],
-] as const)
-  blocked4.addSubnet(net, bits, 'ipv4')
-/** IPv6: only global unicast (2000::/3), less the special ranges inside it (Teredo, documentation, 6to4) */
-const global6 = new BlockList()
-global6.addSubnet('2000::', 3, 'ipv6')
-const blocked6 = new BlockList()
-for (const [net, bits] of [
-  ['2001::', 23],
-  ['2001:db8::', 32],
-  ['2002::', 16],
-] as const)
-  blocked6.addSubnet(net, bits, 'ipv6')
-
-/** An address on the public internet */
-export function publicAddress(ip: string): boolean {
-  const v = isIP(ip)
-  if (!v) return false
-  // An IPv4 address written as IPv6 (::ffff:10.0.0.1) is checked as the IPv4 address it is
-  const v4 = v === 4 ? ip : /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip)?.[1]
-  if (v4) return !blocked4.check(v4, 'ipv4')
-  return global6.check(ip, 'ipv6') && !blocked6.check(ip, 'ipv6')
-}
-
 /** What's wrong with a webhook address, or null when it's fine to save */
 export function webhookProblem(raw: string): string | null {
   let u: URL
@@ -111,9 +70,7 @@ export function webhookProblem(raw: string): string | null {
   if (u.username || u.password) return 'Leave the user name and password out of the address.'
   if (raw.length > 500) return 'That address is too long.'
   if (u.port) return 'Leave the port out of the address.'
-  const host = u.hostname.replace(/^\[|\]$/g, '')
-  if (isIP(host) ? !publicAddress(host) : !host.includes('.') || /\.(local|localhost|internal|lan|home|corp)$/i.test(host) || host === 'localhost')
-    return 'The address has to be on the public internet.'
+  if (privateHostName(u.hostname)) return 'The address has to be on the public internet.'
   return null
 }
 
@@ -128,21 +85,6 @@ export class DeliveryError extends Error {
   ) {
     super(message)
   }
-}
-
-type Resolve = (hostname: string, opts: LookupAllOptions, cb: (err: Error | null, addresses: LookupAddress[]) => void) => void
-
-/**
- * The lookup the connection uses: every address the name resolves to must be
- * public, so the address really connected to is the one checked.
- */
-export function guardedLookup(resolve: Resolve = (host, opts, cb) => lookup(host, opts, cb)): LookupFunction {
-  return (hostname, opts, cb) =>
-    resolve(hostname, { family: opts.family, all: true }, (err, addresses) => {
-      if (err || !addresses.length || !addresses.every((a) => publicAddress(a.address))) return cb(err ?? new Error('not public'), '', 4)
-      if (opts.all) return (cb as unknown as (e: null, a: typeof addresses) => void)(null, addresses)
-      cb(null, addresses[0]!.address, addresses[0]!.family)
-    })
 }
 
 /** Everything a delivery may take, from start to the end of the answer */

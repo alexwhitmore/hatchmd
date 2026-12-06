@@ -88,7 +88,8 @@ A vault-scoped server table (`routine_hook`, referencing `sync_vault`) holds a h
 ## Build order (one PR each)
 
 1. `@hatch/routines`: format, checker, engine with ports, `fetch` (JSON), `pick`, `query`, `write`, value escaping, daily notes. MCP `routines`, `check_routine`, `save_routine`. Unit tests with a fake clock and fetch.
-2. `hatch-runner` on a folder: schedule loop, approval by hash, runner-local state, status file, keys by name and host from `runner.json`, guarded fetch, RSS and Atom. Docker image and compose service, deployed on Jarvis beside the Hatch server without touching the Jarvis assistant. Tested against a real folder end to end.
+2. `hatch-runner` on a folder: schedule loop, approval by hash, runner-local state, status file, keys by name and host from `runner.json`, guarded fetch (`@hatch/net`, tested over a local transport). The CLI is tested on a real folder end to end.
+2b. RSS and Atom in `fetch`, and the Docker image and compose service, deployed on Jarvis beside the Hatch server without touching the Jarvis assistant once step 3 lets it reach a synced vault.
 3. Runner tokens on the server and the runner as a sync device, encrypted vaults included. Integration test against a real server with an encrypted vault.
 4. Webhook trigger and `changed` triggers.
 5. Settings, Routines in the app: list, approve, last run, turn off, Run now through the runner. Browser suite at phone width, dark mode and by keyboard.

@@ -8,7 +8,8 @@ import { createSitesStore } from './sites.ts'
 import { migrate } from './auth.ts'
 import { SEALED_FOR, sealer } from './sealed.ts'
 import { testApp } from './testing.ts'
-import { deliver, DeliveryError, guardedLookup, publicAddress, webhookProblem } from './webhooks.ts'
+import { guardedLookup, publicAddress } from '@hatch/net'
+import { deliver, DeliveryError, webhookProblem } from './webhooks.ts'
 
 describe('webhook addresses', () => {
   it('only reach the public internet', () => {
