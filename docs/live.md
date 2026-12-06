@@ -7,7 +7,7 @@ Two devices on the same synced vault can edit a note at the same time. Edits, pr
 1. Opening a note in a synced vault joins its room on the Hatch server.
 2. Alone, nothing is shared and the note works as usual.
 3. When a second device opens it, the first one sends its copy of the note. Everyone starts from that copy.
-4. After that each device sends its edits as ProseMirror steps. The server puts them in order and sends them to everyone (prosemirror-collab).
+4. After that each device sends each small edit as you type. The server puts them in order and sends them to everyone.
 5. Properties (frontmatter) go as their own message. The last change wins.
 
 ## Privacy
@@ -28,7 +28,9 @@ Two devices on the same synced vault can edit a note at the same time. Edits, pr
 
 - Showing who changed what.
 
-People a vault is shared with (see `apps/server/src/sharing.ts`) join the same rooms. Peers show as the person's name with their device. A shared vault's rooms follow its owner's plan, and anyone who loses access is sent out of the rooms they're in.
+## Shared vaults
+
+People a vault is shared with join the same rooms. Peers show as the person's name with their device. A shared vault's rooms follow its owner's plan, and anyone who loses access is sent out of the rooms they're in.
 
 ## In the code
 

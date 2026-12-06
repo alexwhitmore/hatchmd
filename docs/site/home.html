@@ -69,7 +69,7 @@ a.more::after { content: " \2192"; }
   <div class="actions"><a class="btn primary" href="/get-started/quickstart/">Get started</a><a class="btn" href="/agents/connect-an-agent/">Connect an agent</a></div>
 </section>
 <section class="grid" aria-label="What Hatch does">
-  <figure class="tile w4"><h2>Notes that stay files</h2><p>Every page is Markdown on your disk. It opens your Obsidian vault as it is.</p><div class="see"><img class="only-light" src="../images/site/note-close-light.webp" alt="A note in Hatch" width="550" height="550"><img class="only-dark" src="../images/site/note-close-dark.webp" alt="A note in Hatch" width="550" height="550"></div></figure>
+  <figure class="tile w4"><h2>Notes that stay files</h2><p>Every note is Markdown on your disk. Hatch opens your Obsidian vault as it is.</p><div class="see"><img class="only-light" src="../images/site/note-close-light.webp" alt="A note in Hatch" width="550" height="550"><img class="only-dark" src="../images/site/note-close-dark.webp" alt="A note in Hatch" width="550" height="550"></div></figure>
   <figure class="tile w2"><h2>One memory for agents</h2><p>Claude Code, Codex and Cursor read your notes over MCP and write back what they learn.</p>
 <div class="prose"><pre data-lang="sh"><code class="language-sh"><span class="tok-function">claude</span> mcp add hatch <span class="tok-type">--</span> npx <span class="tok-type">-y</span> @hatchmd/mcp ~/notes
 
@@ -87,7 +87,7 @@ a.more::after { content: " \2192"; }
 Agent notes/Cabin wiring.md</code></pre></div></figure>
   <figure class="tile w2"><h2>Type / for anything</h2><p>Headings, tables, charts, tabs and steps, from the keyboard.</p><div class="see"><img class="only-light" src="../images/site/slash-menu-close-light.webp" alt="The slash menu in a note" width="590" height="490"><img class="only-dark" src="../images/site/slash-menu-close-dark.webp" alt="The slash menu in a note" width="590" height="490"></div></figure>
   <figure class="tile w4"><h2>A folder is a database</h2><p>Show notes as a table or a board, sort and filter them. It reads Obsidian Bases.</p><div class="see"><img class="only-light" src="../images/site/collection-board-close-light.webp" alt="Project notes as a board" width="720" height="400"><img class="only-dark" src="../images/site/collection-board-close-dark.webp" alt="Project notes as a board" width="720" height="400"></div></figure>
-  <figure class="tile w3"><h2>Publish any folder</h2><p>A blog, a portfolio or docs like these. This site is a folder of Markdown, built with the same command.</p><div class="see"><img class="only-light" src="../images/site/docs-light.webp" alt="This docs site" width="1120" height="720"><img class="only-dark" src="../images/site/docs-dark.webp" alt="This docs site" width="1120" height="720"></div></figure>
+  <figure class="tile w3"><h2>Publish any folder</h2><p>A blog, a portfolio or docs like these. This site is a folder of Markdown, built with Hatch's site builder.</p><div class="see"><img class="only-light" src="../images/site/docs-light.webp" alt="This docs site" width="1120" height="720"><img class="only-dark" src="../images/site/docs-dark.webp" alt="This docs site" width="1120" height="720"></div></figure>
   <figure class="tile w3"><h2>Build your own apps on it</h2><p>The vault, the editor, the site builder and the agent tools are packages on npm.</p>
 <div class="prose"><pre data-lang="tsx"><code class="language-tsx"><span class="tok-keyword">import</span> { useBoard } <span class="tok-keyword">from</span> <span class="tok-string">'@hatchmd/react'</span>
 
@@ -104,7 +104,7 @@ Agent notes/Cabin wiring.md</code></pre></div></figure>
 <section class="start" aria-labelledby="start-title">
   <h2 id="start-title">Start in a few minutes</h2>
   <ol>
-    <li><h3>Run Hatch</h3><p>Clone the repo and start the app in your browser.</p><div class="prose"><pre data-lang="sh"><code class="language-sh"><span class="tok-function">pnpm</span> install &amp;&amp; <span class="tok-function">pnpm</span> dev</code></pre></div></li>
+    <li><h3>Run Hatch</h3><p>Clone Hatch from GitHub and start the app in your browser.</p><div class="prose"><pre data-lang="sh"><code class="language-sh"><span class="tok-function">pnpm</span> install &amp;&amp; <span class="tok-function">pnpm</span> dev</code></pre></div></li>
     <li><h3>Connect an agent</h3><p>Give Claude Code, Codex or Cursor your notes.</p><div class="prose"><pre data-lang="sh"><code class="language-sh"><span class="tok-function">npx</span> <span class="tok-type">-y</span> @hatchmd/mcp ~/notes</code></pre></div></li>
     <li><h3>Publish a folder</h3><p>Build a static site you can host anywhere.</p><div class="prose"><pre data-lang="sh"><code class="language-sh"><span class="tok-function">npx</span> <span class="tok-type">-y</span> <span class="tok-type">-p</span> @hatchmd/publish hatch-site build ~/notes</code></pre></div></li>
   </ol>

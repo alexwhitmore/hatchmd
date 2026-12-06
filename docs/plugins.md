@@ -63,7 +63,7 @@ export default definePlugin({
 })
 ```
 
-  The look shows with the templates in Publish > Look, and its components work in notes, slots and pages. A vault's own component or template with the same name wins, and a look with problems (a value out of range, an unknown setting) is left out.
+  The look shows with the templates in Settings, Publish, Look, and its components work in notes, slots and pages. A vault's own component or template with the same name wins, and a look with problems (a value out of range, an unknown setting) is left out.
 
 Anything you register is removed when the plugin is turned off. Push your own cleanups onto `ctx.subscriptions`.
 
@@ -71,7 +71,7 @@ Anything you register is removed when the plugin is turned off. Push your own cl
 
 Hatch can't have every feature. Like Vite, it has a few general hooks, and a chat, a task board or a tracker is a plugin built on them. The plan behind them is `docs/plans/extension-api.md`.
 
-Two complete apps, written to be read and copied (or handed to an agent): `examples/plugins/chat` and `examples/plugins/tasks`. Hatch lists both in every vault's Settings, Plugins, off until you turn them on (the showcase build starts with them on), so trying one takes a switch. To change one, copy its folder into a vault's `.hatch/plugins/`: the vault's copy takes the place of Hatch's. Agents writing a plugin should follow `.claude/skills/hatch-plugin/SKILL.md`.
+Two complete apps, written to be read and copied (or handed to an agent): `examples/plugins/chat` and `examples/plugins/tasks`. Hatch lists both in every vault's Settings, Plugins, off until you turn them on (the showcase build starts with them on), so trying one takes a switch. To change one, copy its folder into a vault's `.hatch/plugins/`: the vault's copy takes the place of Hatch's. Share this page with your coding agent before asking it to build a plugin.
 
 ### A screen of your own
 
@@ -131,10 +131,10 @@ ctx.agent.addInstructions('Tasks are notes in Tasks/. Use tasks__create_task to 
 
 The API is documented in the source, so you don't need a separate reference.
 
-- Every export of `@hatch/plugin-api`, `@hatch/editor`, `@hatch/theme` and `@hatch/blocks` has a TSDoc comment.
+- Every export of `@hatchmd/plugin-api`, `@hatchmd/editor`, `@hatchmd/theme` and `@hatchmd/blocks` has a TSDoc comment.
 - The comments show in editor hovers and autocomplete. Hover `definePlugin` or `ctx.ui.addCommand` to read them.
 - The main entry points have an `@example` you can copy.
-- A test, `packages/plugin-api/src/docs.test.ts`, fails if a public export has no comment. Add one when you export something new.
+- Every public export includes a doc comment so your editor shows its usage inline.
 
 ## Shipping a community plugin
 
@@ -183,9 +183,9 @@ Every request it makes goes to the app as a message. The app carries it out with
 Some parts work differently from built-in plugins:
 
 - `ctx.vault.notes()`, `get()`, `ctx.workspace.activeNote()` and the open note's text are mirrored into the frame, so you can read them synchronously.
-- `search`, `backlinks`, `resolveLink`, `findPath`, `attachments`, `tags` and `tree` return promises. `await` them; it works the same against the built-in API.
+- `search`, `backlinks`, `resolveLink`, `findPath`, `attachments`, `tags` and `tree` return promises. Use `await` on them. The same code works with the built-in API too.
 - Views, live channels, agent tools, `append` and `update` all work. A view is one frame that fills the main area. `update` reads, changes and writes only if the note didn't change in between, and tries again if it did. Agent tools run in the main frame and have a minute to answer.
 - `ctx.editor.active()` gives you `getMarkdown()`, `getFrontmatter()`, `setFrontmatter()`, `setMarkdown()` and `insertText()`. Editor extensions are not available to community plugins yet.
-- Settings are stored per plugin, as before.
+- Each plugin's settings are stored separately from other plugins.
 
 If a plugin's `main.js` or its permissions change on disk, Hatch turns it off and asks again before it runs.

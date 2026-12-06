@@ -5,7 +5,7 @@ This is the guide for moving a Mintlify, Fumadocs, Docusaurus, Starlight, VitePr
 ## The one command
 
 ```sh
-npx tsx packages/publish/src/migrate-cli.ts <docs folder or .zip> <vault folder> [--folder Name] [--site out-dir]
+npx -y -p @hatchmd/publish hatch-migrate <docs folder or .zip> <vault folder> [--folder Name] [--site out-dir]
 ```
 
 (Installed, the command is `hatch-migrate`.) It:
@@ -17,11 +17,11 @@ npx tsx packages/publish/src/migrate-cli.ts <docs folder or .zip> <vault folder>
 5. Builds the site once to check it, and writes it to `--site` if you give one.
 6. Saves a report to `.hatch/migration-report.md` and prints it.
 
-In code, `migrateDocs(vault, files, { folder })` from `@hatch/publish` does the same and returns the report. The app's Import dialog uses the same settings step (`importedSiteConfig`).
+In code, `migrateDocs(vault, files, { folder })` from `@hatchmd/publish` does the same and returns the report. The app's Import dialog runs the same settings step.
 
 ## Prompt for an agent
 
-> Move the docs in `<path>` to Hatch. Run `hatch-migrate <path> <vault> --site /tmp/site`, then read `.hatch/migration-report.md` and fix everything under Needs a look, using docs/migrate-docs.md. Serve /tmp/site and open each kind of page next to the original site, light and dark, desktop and phone. Fix any difference and run it again until there are none.
+> Move the docs in `<path>` to Hatch. Run `hatch-migrate <path> <vault> --site /tmp/site`, then read `.hatch/migration-report.md` and fix every item under "Needs a look" following Hatch's docs migration guide. Serve /tmp/site and open each kind of page next to the original site, light and dark, desktop and phone. Fix any difference and run it again until there are none.
 
 ## What comes over
 
@@ -53,7 +53,7 @@ The full alias list is in `packages/import/src/docs.ts` (`element`) and `docsMor
 
 The report's Needs a look section names each component with no Hatch match, how often it appeared and on which pages. Its text came over, but not its look. For each one:
 
-1. If a Hatch block does the same job (see the table above and The blocks in [components.md](components.md)), rewrite it as that block.
+1. If a built-in component does the same job (see the table above and [Components](components.md)), rewrite it as that component.
 2. If it's the site's own component and the look matters, make it a custom component in `.hatch/components` (Your own components in [components.md](components.md)). One component fixes every page that uses it.
 3. If it was decoration, leave the text.
 

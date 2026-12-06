@@ -1,6 +1,6 @@
 # Spreadsheets
 
-Bring an Excel workbook, a CSV or a Google Sheet into the vault, so it lives next to your notes. Open Import notes (Ctrl K, "Import"), then drop the file or paste the sheet's link.
+Bring an Excel workbook, a CSV or a Google Sheet into the vault, so it lives next to your notes. Open Import notes (Ctrl+K, or Cmd+K on a Mac, then "Import"), then drop the file or paste the sheet's link.
 
 ## Three ways in
 
@@ -25,7 +25,7 @@ A `.csv` or `.tsv` file opens in a grid you can edit. Changes are saved back to 
 - A CSV past 5,000 rows only fits the CSV layout, so on import its rows are counted, not read (`csvRowStarts`, about 0.1 s for a million rows), and the file is kept as it was.
 - The grid keeps the file's own bytes plus where each row starts (4 bytes a row), and reads a row's cells only while it's on screen. A million rows use about 4 MB beside the file, instead of a string per cell.
 - The first 256 KB is read on the page, so the first rows show straight away while the worker finds where the rest start. Column widths and the row-number column are set from those first rows, so nothing moves when the rest arrives.
-- Only the rows and columns on screen are drawn. The same elements are used again as the grid scrolls, past React (`painter.ts`), so a row coming into view only changes the text of its cells.
+- Only the rows and columns on screen are drawn. As you scroll, the grid reuses the same visible cells and swaps only their text.
 - Sorting is a radix sort on the file's bytes, and filtering is one pass over them, both in the worker (which keeps a copy of the open file to do it). Typing on only looks in the rows that matched so far.
 - Browsers stop drawing an element past about 17.9 million pixels (Firefox) or 33.5 million (Chromium, Safari). Past 125,000 rows the grid scrolls in a box of a fixed height (`tallScroll.ts`): the scrollbar covers more ground, and the wheel still moves one pixel for each pixel.
 - Excel cells are read with plain string checks for the usual shapes (` t="s"`, `<v>…</v>`, one `<t>` run), and regular expressions only for the rest.
@@ -69,7 +69,7 @@ It's a one-time copy: changes in Google later don't flow in. Import again to get
 ## Samples
 
 - `fixtures/sample-sheets/Trail store.xlsx`: a workbook with three tabs (products, 2,000 orders, a team list) to try the import with.
-- The showcase vault (`VITE_HATCH_STARTER=showcase`) has it already imported: `Trail store/Products.base` as a collection, `Data/Orders.csv`, and `Data/Trail sensor log.csv`, 250,000 rows made on the device when the vault is created (`sensorLog` in `packages/starter`).
+- The demo showcase vault includes these files pre-imported: `Trail store/Products.base`, `Data/Orders.csv`, and a 250,000-row `Data/Trail sensor log.csv` when the vault is created (`sensorLog` in `packages/starter`).
 
 ## In the code
 

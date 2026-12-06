@@ -15,7 +15,7 @@ Components are fenced code blocks with a name, like ```` ```chart ````. Hatch sh
 
 ## The blocks
 
-On the docs site each example is the real block. View code shows the Markdown behind it.
+Each example below is a live component. Select View code to see the Markdown behind it.
 
 ### Chart
 
@@ -244,7 +244,7 @@ limit: 10
 ````
 
 - `title`: shown above the list (none by default). `limit`: how many (all by default).
-- On a site that isn't a blog or portfolio it stays a note that says so.
+- On a site that isn't a blog or portfolio, it shows a message saying so.
 
 ### Button
 
@@ -335,7 +335,7 @@ style: |
 - `template` is HTML with holes: `{{key}}`, `{{#each key}}...{{/each}}` and `{{#if key}}...{{else}}...{{/if}}`.
 - `style` is CSS for the component only. Colors and fonts come from the theme (`var(--h-text)`, `var(--h-surface)` and the rest), so it matches every theme, light and dark.
 - Problems show in Settings with the bad line marked and a Fix with the chat button. A block using a broken component says what's wrong instead of drawing.
-- The chat and the MCP server won't save a component with problems, including design ones like a picture without alt text or bold text above 500.
+- The chat and the MCP server won't save a component with problems, including design issues like an image without alt text or a font weight above 500.
 
 ### Live data
 
@@ -435,7 +435,7 @@ Paste as usual. Hatch keeps the structure and drops the clutter those apps put o
 - Code blocks keep their line breaks and their language.
 
 > [!details]- Everything the cleanup does
-> - Underline is dropped, and a Google Doc no longer arrives all in bold.
+> - Underline is dropped, and text from Google Docs keeps its normal weight instead of turning bold.
 > - Word lists become real lists, nested and numbered the way they were. Spacer paragraphs and Word's hidden markup are removed.
 > - Merged cells are split. Centered and right-aligned columns stay that way, and spreadsheet numbers stay right-aligned.
 > - A table of more than 50,000 cells comes in as plain lines, so a broken page can't freeze Hatch.
@@ -450,7 +450,7 @@ Agents get the exact syntax from the Hatch MCP server, so they don't have to gue
 - `check_component` checks a block the way the editor does and lists any problems.
 - `make_component` explains how to make a new component, and `save_component` checks one and saves it to `.hatch/components/`. The chat in the app has the same guide, and proposes the file (`propose_component`) for the person to accept.
 
-Both come from the same definitions the editor uses (`packages/blocks/src/defs.ts`), and a test fails if this page misses a component or key.
+Both read the same component definitions the editor uses, so they stay in sync.
 
 ## Videos, maps and designs
 

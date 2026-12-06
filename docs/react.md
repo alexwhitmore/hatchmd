@@ -92,7 +92,7 @@ await team.setRule({ folder: 'Finance', who: '*', role: 'none' }) // owners and 
 const { versions, open } = useHistory(client, 'Projects/Plan.md') // newest first, each with who saved it; follows uploads
 ```
 
-`useHistory` takes the sync client (which opens encrypted vaults' versions and refreshes after each upload) or a `vaultTeam`. `settings` is any `get(key, fallback)` and `set(key, value)` store (`memorySettings()` for tests and scripts). An encrypted vault's keys go into IndexedDB as non-extractable keys; where there's no IndexedDB (Node) they stay in memory only, so each start asks for the passphrase. Pass `keys` to change that, for example `deviceKeyStore(settings)` when the settings are as private as the vault, since it writes the raw key there. Merges keep the last agreed version of each note in IndexedDB, or in memory without it (`bases` swaps that). The client's timers never keep a Node process running; call `stop()` when you're done. The notes app's own sync (`packages/app/src/cloud.ts`) is this client with the app's settings.
+`useHistory` takes the sync client (which opens encrypted vaults' versions and refreshes after each upload) or a `vaultTeam`. `settings` is any `get(key, fallback)` and `set(key, value)` store (`memorySettings()` for tests and scripts). An encrypted vault's keys stay in IndexedDB as non-extractable keys. In Node, where IndexedDB does not exist, keys stay in memory and each start asks for the passphrase. Pass `keys` to change that, for example `deviceKeyStore(settings)` when the settings are as private as the vault, since it writes the raw key there. Merges keep the last agreed version of each note in IndexedDB, or in memory without it (`bases` swaps that). The client's timers never keep a Node process alive. Call `stop()` when you're done. Hatch's own notes app uses this same client with the app's settings.
 
 ## Live
 
@@ -110,7 +110,7 @@ By default hints reach this device's other tabs (`BroadcastChannel`). To reach o
 
 Every change made on this device sends a hint, whichever screen made it, new folders included. A catch-up with the disk that a hint asked for never does, so hints can't bounce.
 
-## Where the code is
+## In the code
 
 - `packages/react/src`: the provider, the hooks, `live.ts` (hints, the tabs transport, `LiveHub`) and `useSync.ts` (sync, people, roles, history).
 - `packages/sync/src`: `client.ts` (the sync loop for any app), `team.ts` (`vaultTeam`), `engine.ts`, `http.ts`, `crypto.ts`.

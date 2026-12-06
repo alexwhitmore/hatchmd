@@ -19,12 +19,12 @@ The path says what you're looking at. Copy it, bookmark it or reload, and you la
 | `/Projects/Cabin?chat=c1x2` | The note with a saved chat open |
 
 - Notes leave off `.md` and show spaces as dashes. That readable form is only used when it leads back to the same file: if `Red-Rising.md` exists too, `Red Rising.md` is written exactly, as `/Reading/Red%20Rising`. A link typed in any case still opens the note, and Hatch tidies the address.
-- A first part that's one of the app's own words (`settings`, `search`, `board`, `sessions`, `assets`...) goes after `/-/`, so a folder called "settings" is `/-/settings/...`. Boards and Sessions are kept apart from notes inside the app too, so a note called `board:x` is always a note.
+- A first part that's one of Hatch's built-in routes (such as `settings`, `search`, `board`, `sessions` or `assets`) goes after `/-/`, so a folder called "settings" is `/-/settings/...`. Boards and Sessions are kept apart from notes inside the app too, so a note called `board:x` is always a note.
 - A heading uses the same id as on a published site: the heading's text in lowercase with dashes. A repeated heading gets `-1`, `-2`.
 - The vault is not in the address. A link opens in the vault you have open. If the note isn't there, Hatch says so and leaves the vault ready to browse or search. If it turns up (sync, the disk still being read), it opens.
-- Renamed and moved notes keep their links. Every rename or move made in Hatch (by you or an agent through MCP) is remembered in `.hatch/moves.jsonl`, and an address for a file that isn't there follows it to where the file is now. The address then shows the new place. A file that has the old name again wins. Notes are never changed for this, so the vault stays plain Markdown. Sync joins the log from every device, and it keeps the newest 2,000 moves. See `docs/plans/rename-proof-urls.md` for why Hatch does this rather than put ids in addresses.
+- Renamed and moved notes keep their links. Every rename or move made in Hatch (by you or an agent through MCP) is remembered in `.hatch/moves.jsonl`, and an address for a file that isn't there follows it to where the file is now. The address then shows the new place. A file that has the old name again wins. Notes are never changed for this, so the vault stays plain Markdown. Sync joins the log from every device, and it keeps the newest 2,000 moves. Hatch uses this move log instead of adding IDs to addresses so links stay readable.
 - Old links (`#/note/Projects/Cabin.md`, `?panel=ai:chat`) still work. Hatch opens what they name and swaps in the new address.
-- Flags like `?e2e` and `?nosw` stay in the address as you move around. A feature's own state in the query (see `docs/url-state.md`) stays with its page.
+- Feature state stored in the query string stays with its page as you move around.
 
 ### Where the address lives
 
@@ -34,9 +34,9 @@ The path says what you're looking at. Copy it, bookmark it or reload, and you la
 | Desktop | The hash of `hatch://app/index.html` | `hatch://open/Projects/Cabin` from a browser, another app or the terminal (`apps/desktop/main/links.ts`) |
 | Mobile | The hash | `hatch://open/...`, and the web app's own links when `VITE_HATCH_APP_URL` is set and the app is set up to take them (iOS associated domains, an Android intent filter) |
 
-The phone projects aren't in the repo, so after `cap add` the scheme has to be listed by hand: `CFBundleURLTypes` with `hatch` in the iOS `Info.plist`, and an intent filter for `hatch://open` in the Android manifest. https links also need an associated domain (iOS) and a verified app link (Android).
+When building the mobile apps yourself, register the URL scheme in each native project: `CFBundleURLTypes` with `hatch` in the iOS `Info.plist`, and an intent filter for `hatch://open` in the Android manifest. https links also need an associated domain (iOS) and a verified app link (Android).
 
-Desktop takes `hatch://` links only when installed. A development run leaves them to the installed app (set `HATCH_DEV_LINKS=1` to try them). A Hatch started with `HATCH_VAULT` runs on its own window, as before; any other second launch hands its link to the running one.
+Desktop takes `hatch://` links only when installed. A development run leaves them to the installed app (set `HATCH_DEV_LINKS=1` to try them). Starting Hatch with `HATCH_VAULT` opens a separate window. Any other launch sends its link to the window that is already open.
 
 Deep links only ever show something. They can't write to the vault.
 
@@ -44,7 +44,7 @@ Copy link (the note's menu) gives the link that opens what's on screen from anyw
 
 Published sites follow moves too: a published note's old address answers with a `301` to its new one on Hatch hosting, and a redirect page (with `rel="canonical"`) on any other host.
 
-## Back and Forward
+## Back and forward
 
 - The app's history is the browser's history. The browser's buttons, the app's buttons, the hotkeys and a mouse's side buttons all walk the same list.
 - Opening a note adds one entry. Typing, scrolling, moving to a heading and changing settings pages never add one.

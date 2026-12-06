@@ -28,7 +28,7 @@ npm needs a token with publish rights to the scope. Either sign in with `npm log
 
 ## Docs for agents
 
-Each package ships `docs/llms.txt`: its name, description and version, the import path of every entry, its guides, then its README. The guides are copied beside it: `docs/<name>.md` when there is one, plus any listed for the package under `docs` in `scripts/publish.json` (React ships the WebMCP and live editing guides too). An agent reads them from `node_modules`, so it works from docs for the version installed rather than the website's newest. Links to a shipped guide stay relative; every other relative link points at the repository, so none leads nowhere. [agents.md](agents.md) tells agents to read it.
+Each package ships `docs/llms.txt`: its name, description and version, the import path of every entry, its guides, then its README. The guides are copied beside it: `docs/<name>.md` when there is one, plus any listed for the package under `docs` in `scripts/publish.json` (React ships the WebMCP and live editing guides too). An agent reads them from `node_modules`, so it works from docs for the version installed rather than the website's newest. Links to a shipped guide stay relative. Every other relative link points to the repository, so none leads nowhere. [agents.md](agents.md) tells agents to read it.
 
 `@hatch/editor` keeps its own build (`scripts/build-editor-package.ts`): one bundle with Hatch's packages inside, plus its stylesheets. See `packages/editor/README.md`.
 
@@ -40,4 +40,4 @@ The shadcn registry (`apps/registry`) names the scoped packages too: its build (
 
 ## Checking a build
 
-The way the first release was checked: pack every package, install the tarballs in an empty folder outside the repo with `npm install /tmp/pkgs/*.tgz react @types/node typescript`, then import every entry in Node and type-check a file that imports every entry with `"moduleResolution": "NodeNext"` and `skipLibCheck: false`.
+To check a release before publishing, pack every package and install the tarballs in an empty folder outside the repo with `npm install /tmp/pkgs/*.tgz react @types/node typescript`, then import every entry in Node and type-check a file that imports every entry with `"moduleResolution": "NodeNext"` and `skipLibCheck: false`.
