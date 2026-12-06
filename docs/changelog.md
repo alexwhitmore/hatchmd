@@ -60,6 +60,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Changed
 
+- `@hatchmd/editor`'s stylesheet is minified and keeps only rules for classes the editor draws (the app's graph, settings and picker rules are gone): `style.css` and the copy inside the JS go from 107 KB to 71 KB (20 KB to 13 KB gzip).
 - `@hatchmd/editor` loads the video player with the first video in a note, so the editor's main chunk is 6 KB smaller (gzip) for notes without one. Until it loads, the video plays with the browser's own controls. `videoHtml` moved to its own module in `@hatchmd/blocks` (still exported from the package), and `@hatchmd/blocks/video` exports the player on its own.
 
 ### Fixed
