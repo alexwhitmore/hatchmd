@@ -1,0 +1,48 @@
+import { gzipSync } from 'node:zlib'
+import { build } from 'esbuild'
+import { describe, expect, it } from 'vitest'
+
+/**
+ * What an app downloads for the editor, bundled from source the way an app's bundler
+ * would (ProseMirror included, lazy chunks like KaTeX and the video player left out).
+ * About 3% over the size on 2026-12-06: lower these when the editor gets smaller.
+ * The bench in bench/editors compares the built package with Tiptap and Lexical.
+ */
+const BUDGET = { core: 150_000, lean: 158_000, full: 201_000 }
+const ENTRIES = {
+  core: `import { createEditor } from './index.ts'\ncreateEditor({ mount: document.body, content: '' })`,
+  lean: `import { createEditor, RichRender, slashExtension } from './index.ts'\ncreateEditor({ mount: document.body, content: '', extensions: [RichRender, slashExtension()] })`,
+  full: `import { createEditor, hatchKit } from './index.ts'\ncreateEditor({ mount: document.body, content: '', extensions: hatchKit() })`,
+}
+
+async function firstLoad(code: string): Promise<number> {
+  const r = await build({
+    stdin: { contents: code, resolveDir: import.meta.dirname, loader: 'ts' },
+    bundle: true,
+    write: false,
+    minify: true,
+    format: 'esm',
+    splitting: true,
+    outdir: '/size',
+    target: 'es2022',
+    external: ['katex', 'katex/*', 'mermaid'],
+    loader: { '.css': 'text' },
+    logLevel: 'silent',
+  })
+  // The entry and the chunks it imports up front
+  const files = new Map(r.outputFiles.map((f) => [f.path.split('/').pop()!, f.contents]))
+  const seen = new Set(['stdin.js'])
+  for (const f of seen) {
+    const text = new TextDecoder().decode(files.get(f))
+    for (const m of text.matchAll(/(?:from|import)\s*"\.\/([^"]+\.js)"/g)) seen.add(m[1]!)
+  }
+  return [...seen].reduce((n, f) => n + gzipSync(files.get(f)!, { level: 9 }).length, 0)
+}
+
+describe('editor size', () => {
+  it.each(Object.keys(ENTRIES) as (keyof typeof ENTRIES)[])('%s stays inside its budget', async (name) => {
+    const size = await firstLoad(ENTRIES[name])
+    process.stderr.write(`${name}: ${size}\n`)
+    expect(size).toBeLessThanOrEqual(BUDGET[name])
+  })
+})

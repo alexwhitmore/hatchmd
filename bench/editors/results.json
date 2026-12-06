@@ -1,0 +1,2777 @@
+{
+  "meta": {
+    "date": "2026-12-06T21:06:51.171Z",
+    "node": "v22.23.5",
+    "chromium": "158.0.8127.88",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "os": "Linux 6.18.44-fc-v1252",
+    "rounds": 5,
+    "files": 100,
+    "bigBytes": 516733,
+    "versions": {
+      "@hatchmd/editor": "local (3162451)",
+      "@tiptap/core": "3.35.1",
+      "@tiptap/markdown": "3.35.1",
+      "lexical": "0.54.0",
+      "@lexical/markdown": "0.54.0"
+    }
+  },
+  "size": {
+    "hatch": {
+      "js": 164121,
+      "css": 16624
+    },
+    "tiptap": {
+      "js": 163909,
+      "css": 0
+    },
+    "lexical": {
+      "js": 201361,
+      "css": 0
+    }
+  },
+  "editors": {
+    "hatch": {
+      "fidelity": [
+        {
+          "name": "@agentclientprotocol/sdk",
+          "bytes": 5357,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "@capacitor/cli",
+          "bytes": 2326,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "@electron-internal/extract-zip",
+          "bytes": 3594,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "@electron/notarize",
+          "bytes": 7347,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "@electron/windows-sign",
+          "bytes": 10976,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "@hexagon/base64",
+          "bytes": 3513,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "@jridgewell/gen-mapping",
+          "bytes": 7466,
+          "untouchedSame": true,
+          "untouchedLines": 0
+        },
+        {
+          "name": "@jridgewell/trace-mapping",
+          "bytes": 14322,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "@noble/ciphers",
+          "bytes": 22928,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "@nodelib/fs.stat",
+          "bytes": 3067,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "@peculiar/utils",
+          "bytes": 7577,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "@sec-ant/readable-stream",
+          "bytes": 5201,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "@standard-schema/spec",
+          "bytes": 7549,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "@types/d3",
+          "bytes": 3717,
+          "untouchedSame": true,
+          "untouchedLines": 0
+        },
+        {
+          "name": "@vitejs/plugin-react",
+          "bytes": 7326,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "agent-base",
+          "bytes": 2459,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "ansi-colors",
+          "bytes": 10014,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "argparse",
+          "bytes": 2768,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "async-exit-hook",
+          "bytes": 4058,
+          "untouchedSame": true,
+          "untouchedLines": 0
+        },
+        {
+          "name": "balanced-match",
+          "bytes": 3502,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "big-integer",
+          "bytes": 19899,
+          "untouchedSame": true,
+          "untouchedLines": 0
+        },
+        {
+          "name": "brace-expansion",
+          "bytes": 6094,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "cacheable-lookup",
+          "bytes": 7657,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "chalk",
+          "bytes": 13365,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "clone-response",
+          "bytes": 2086,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "combined-stream",
+          "bytes": 4551,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "content-type",
+          "bytes": 2782,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "cross-dirname",
+          "bytes": 3118,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "cytoscape-cose-bilkent",
+          "bytes": 5307,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "d3-sankey",
+          "bytes": 14258,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "deepmerge",
+          "bytes": 5682,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "delaunator",
+          "bytes": 7299,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "diff",
+          "bytes": 29130,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "dot-prop",
+          "bytes": 2689,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "ee-first",
+          "bytes": 2617,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "electron-winstaller",
+          "bytes": 9857,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "encodeurl",
+          "bytes": 3978,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "es-define-property",
+          "bytes": 2056,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "es-set-tostringtag",
+          "bytes": 2233,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "etag",
+          "bytes": 4174,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "expect-type",
+          "bytes": 38758,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "fast-check",
+          "bytes": 42102,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "fast-xml-builder",
+          "bytes": 4911,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "fdir",
+          "bytes": 3833,
+          "untouchedSame": true,
+          "untouchedLines": 0
+        },
+        {
+          "name": "fill-range",
+          "bytes": 7485,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "fresh",
+          "bytes": 3348,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "get-intrinsic",
+          "bytes": 2791,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "glob-parent",
+          "bytes": 4646,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "graceful-fs",
+          "bytes": 4741,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "hono",
+          "bytes": 3656,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "http2-wrapper",
+          "bytes": 13026,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "ignore",
+          "bytes": 11797,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "ini",
+          "bytes": 3184,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "is-extglob",
+          "bytes": 3466,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "is-unsafe",
+          "bytes": 23772,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "js-yaml",
+          "bytes": 8008,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "json5",
+          "bytes": 10411,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "khroma",
+          "bytes": 11936,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "lie",
+          "bytes": 2165,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "marked",
+          "bytes": 3094,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "mermaid",
+          "bytes": 25582,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "mime-types",
+          "bytes": 4472,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "minipass",
+          "bytes": 27159,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "node-int64",
+          "bytes": 2705,
+          "untouchedSame": true,
+          "untouchedLines": 0
+        },
+        {
+          "name": "object-keys",
+          "bytes": 2460,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "open",
+          "bytes": 5663,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "oxc-resolver",
+          "bytes": 20463,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "p-cancelable",
+          "bytes": 4755,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "package-manager-detector",
+          "bytes": 4550,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "path-browserify",
+          "bytes": 2024,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "path-to-regexp",
+          "bytes": 7831,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "points-on-curve",
+          "bytes": 3887,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "pptxgenjs",
+          "bytes": 8745,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "promise-retry",
+          "bytes": 3444,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "prosemirror-tables",
+          "bytes": 9997,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "pvtsutils",
+          "bytes": 2022,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "range-parser",
+          "bytes": 2370,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "reflect-metadata",
+          "bytes": 9984,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "reusify",
+          "bytes": 3242,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "rope-sequence",
+          "bytes": 2006,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "run-parallel",
+          "bytes": 3157,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "samlify",
+          "bytes": 2173,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "send",
+          "bytes": 9062,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "side-channel-list",
+          "bytes": 2285,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "simple-update-notifier",
+          "bytes": 2486,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "socks",
+          "bytes": 23312,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "split2",
+          "bytes": 3381,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "std-env",
+          "bytes": 4329,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "sumchecker",
+          "bytes": 3128,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "through2",
+          "bytes": 5233,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "tinybench",
+          "bytes": 26763,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "tmp",
+          "bytes": 12531,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "ts-morph",
+          "bytes": 4341,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "type-fest",
+          "bytes": 58168,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "unbash",
+          "bytes": 9563,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "uqr",
+          "bytes": 3462,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "why-is-node-running",
+          "bytes": 2510,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "xml",
+          "bytes": 4806,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "xmlbuilder",
+          "bytes": 3350,
+          "untouchedSame": true,
+          "untouchedLines": 0
+        },
+        {
+          "name": "yaml",
+          "bytes": 6266,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        }
+      ],
+      "errors": [],
+      "perf": {
+        "runs": [
+          {
+            "open": 844.7000000001863,
+            "heapMB": 13.745513916015625,
+            "perKeyMs": 73.24586666666666
+          },
+          {
+            "open": 836.0999999998603,
+            "heapMB": 13.752334594726562,
+            "perKeyMs": 83.58626666666667
+          },
+          {
+            "open": 983.3000000000466,
+            "heapMB": 13.75075912475586,
+            "perKeyMs": 80.99776666666665
+          },
+          {
+            "open": 847.1999999999534,
+            "heapMB": 13.752815246582031,
+            "perKeyMs": 87.15010000000002
+          },
+          {
+            "open": 848.2000000001863,
+            "heapMB": 13.750347137451172,
+            "perKeyMs": 83.88263333333335
+          }
+        ],
+        "openMs": 847.1999999999534,
+        "heapMB": 13.75075912475586,
+        "perKeyMs": 83.58626666666667
+      }
+    },
+    "tiptap": {
+      "fidelity": [
+        {
+          "name": "@agentclientprotocol/sdk",
+          "bytes": 5357,
+          "untouchedSame": false,
+          "untouchedLines": 10,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 10
+        },
+        {
+          "name": "@capacitor/cli",
+          "bytes": 2326,
+          "untouchedSame": false,
+          "untouchedLines": 20,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 19
+        },
+        {
+          "name": "@electron-internal/extract-zip",
+          "bytes": 3594,
+          "untouchedSame": false,
+          "untouchedLines": 24,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 30
+        },
+        {
+          "name": "@electron/notarize",
+          "bytes": 7347,
+          "untouchedSame": false,
+          "untouchedLines": 29,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 29
+        },
+        {
+          "name": "@electron/windows-sign",
+          "bytes": 10976,
+          "untouchedSame": false,
+          "untouchedLines": 23,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 25
+        },
+        {
+          "name": "@hexagon/base64",
+          "bytes": 3513,
+          "untouchedSame": false,
+          "untouchedLines": 47,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 47
+        },
+        {
+          "name": "@jridgewell/gen-mapping",
+          "bytes": 7466,
+          "untouchedSame": false,
+          "untouchedLines": 9
+        },
+        {
+          "name": "@jridgewell/trace-mapping",
+          "bytes": 14322,
+          "untouchedSame": false,
+          "untouchedLines": 6,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 5
+        },
+        {
+          "name": "@noble/ciphers",
+          "bytes": 22928,
+          "untouchedSame": false,
+          "untouchedLines": 112,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 114
+        },
+        {
+          "name": "@nodelib/fs.stat",
+          "bytes": 3067,
+          "untouchedSame": false,
+          "untouchedLines": 38,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 36
+        },
+        {
+          "name": "@peculiar/utils",
+          "bytes": 7577,
+          "untouchedSame": false,
+          "untouchedLines": 10,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 9
+        },
+        {
+          "name": "@sec-ant/readable-stream",
+          "bytes": 5201,
+          "untouchedSame": false,
+          "untouchedLines": 18,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 18
+        },
+        {
+          "name": "@standard-schema/spec",
+          "bytes": 7549,
+          "untouchedSame": false,
+          "untouchedLines": 26,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 25
+        },
+        {
+          "name": "@types/d3",
+          "bytes": 3717,
+          "untouchedSame": false,
+          "untouchedLines": 45
+        },
+        {
+          "name": "@vitejs/plugin-react",
+          "bytes": 7326,
+          "untouchedSame": false,
+          "untouchedLines": 14,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 14
+        },
+        {
+          "name": "agent-base",
+          "bytes": 2459,
+          "untouchedSame": false,
+          "untouchedLines": 25,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 26
+        },
+        {
+          "name": "ansi-colors",
+          "bytes": 10014,
+          "untouchedSame": false,
+          "untouchedLines": 108,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 106
+        },
+        {
+          "name": "argparse",
+          "bytes": 2768,
+          "untouchedSame": false,
+          "untouchedLines": 23,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 25
+        },
+        {
+          "name": "async-exit-hook",
+          "bytes": 4058,
+          "untouchedSame": false,
+          "untouchedLines": 25
+        },
+        {
+          "name": "balanced-match",
+          "bytes": 3502,
+          "untouchedSame": false,
+          "untouchedLines": 20,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 20
+        },
+        {
+          "name": "big-integer",
+          "bytes": 19899,
+          "untouchedSame": false,
+          "untouchedLines": 1179
+        },
+        {
+          "name": "brace-expansion",
+          "bytes": 6094,
+          "untouchedSame": false,
+          "untouchedLines": 36,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 36
+        },
+        {
+          "name": "cacheable-lookup",
+          "bytes": 7657,
+          "untouchedSame": false,
+          "untouchedLines": 46,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 46
+        },
+        {
+          "name": "chalk",
+          "bytes": 13365,
+          "untouchedSame": false,
+          "untouchedLines": 120,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 119
+        },
+        {
+          "name": "clone-response",
+          "bytes": 2086,
+          "untouchedSame": false,
+          "untouchedLines": 10,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 10
+        },
+        {
+          "name": "combined-stream",
+          "bytes": 4551,
+          "untouchedSame": false,
+          "untouchedLines": 19,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 19
+        },
+        {
+          "name": "content-type",
+          "bytes": 2782,
+          "untouchedSame": false,
+          "untouchedLines": 38,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 38
+        },
+        {
+          "name": "cross-dirname",
+          "bytes": 3118,
+          "untouchedSame": false,
+          "untouchedLines": 34,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 37
+        },
+        {
+          "name": "cytoscape-cose-bilkent",
+          "bytes": 5307,
+          "untouchedSame": false,
+          "untouchedLines": 42,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 43
+        },
+        {
+          "name": "d3-sankey",
+          "bytes": 14258,
+          "untouchedSame": false,
+          "untouchedLines": 98,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 95
+        },
+        {
+          "name": "deepmerge",
+          "bytes": 5682,
+          "untouchedSame": false,
+          "untouchedLines": 14,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 14
+        },
+        {
+          "name": "delaunator",
+          "bytes": 7299,
+          "untouchedSame": false,
+          "untouchedLines": 32,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 31
+        },
+        {
+          "name": "diff",
+          "bytes": 29130,
+          "untouchedSame": false,
+          "untouchedLines": 199,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 200
+        },
+        {
+          "name": "dot-prop",
+          "bytes": 2689,
+          "untouchedSame": false,
+          "untouchedLines": 14,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 14
+        },
+        {
+          "name": "ee-first",
+          "bytes": 2617,
+          "untouchedSame": false,
+          "untouchedLines": 29,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 28
+        },
+        {
+          "name": "electron-winstaller",
+          "bytes": 9857,
+          "untouchedSame": false,
+          "untouchedLines": 73,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 72
+        },
+        {
+          "name": "encodeurl",
+          "bytes": 3978,
+          "untouchedSame": false,
+          "untouchedLines": 38,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 38
+        },
+        {
+          "name": "es-define-property",
+          "bytes": 2056,
+          "untouchedSame": false,
+          "untouchedLines": 31,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 29
+        },
+        {
+          "name": "es-set-tostringtag",
+          "bytes": 2233,
+          "untouchedSame": false,
+          "untouchedLines": 34,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 34
+        },
+        {
+          "name": "etag",
+          "bytes": 4174,
+          "untouchedSame": false,
+          "untouchedLines": 29,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 29
+        },
+        {
+          "name": "expect-type",
+          "bytes": 38758,
+          "untouchedSame": false,
+          "untouchedLines": 71,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 71
+        },
+        {
+          "name": "fast-check",
+          "bytes": 42102,
+          "untouchedSame": false,
+          "untouchedLines": 243,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 243
+        },
+        {
+          "name": "fast-xml-builder",
+          "bytes": 4911,
+          "untouchedSame": false,
+          "untouchedLines": 9,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 8
+        },
+        {
+          "name": "fdir",
+          "bytes": 3833,
+          "untouchedSame": false,
+          "untouchedLines": 48
+        },
+        {
+          "name": "fill-range",
+          "bytes": 7485,
+          "untouchedSame": false,
+          "untouchedLines": 63,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 63
+        },
+        {
+          "name": "fresh",
+          "bytes": 3348,
+          "untouchedSame": false,
+          "untouchedLines": 25,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 25
+        },
+        {
+          "name": "get-intrinsic",
+          "bytes": 2791,
+          "untouchedSame": false,
+          "untouchedLines": 35,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 35
+        },
+        {
+          "name": "glob-parent",
+          "bytes": 4646,
+          "untouchedSame": false,
+          "untouchedLines": 40,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 40
+        },
+        {
+          "name": "graceful-fs",
+          "bytes": 4741,
+          "untouchedSame": false,
+          "untouchedLines": 82,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 85
+        },
+        {
+          "name": "hono",
+          "bytes": 3656,
+          "untouchedSame": false,
+          "untouchedLines": 38,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 38
+        },
+        {
+          "name": "http2-wrapper",
+          "bytes": 13026,
+          "untouchedSame": false,
+          "untouchedLines": 54,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 54
+        },
+        {
+          "name": "ignore",
+          "bytes": 11797,
+          "untouchedSame": false,
+          "untouchedLines": 64,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 63
+        },
+        {
+          "name": "ini",
+          "bytes": 3184,
+          "untouchedSame": false,
+          "untouchedLines": 10,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 9
+        },
+        {
+          "name": "is-extglob",
+          "bytes": 3466,
+          "untouchedSame": false,
+          "untouchedLines": 18,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 18
+        },
+        {
+          "name": "is-unsafe",
+          "bytes": 23772,
+          "untouchedSame": false,
+          "untouchedLines": 329,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 329
+        },
+        {
+          "name": "js-yaml",
+          "bytes": 8008,
+          "untouchedSame": false,
+          "untouchedLines": 111,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 112
+        },
+        {
+          "name": "json5",
+          "bytes": 10411,
+          "untouchedSame": false,
+          "untouchedLines": 129,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 131
+        },
+        {
+          "name": "khroma",
+          "bytes": 11936,
+          "untouchedSame": false,
+          "untouchedLines": 44,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 44
+        },
+        {
+          "name": "lie",
+          "bytes": 2165,
+          "untouchedSame": false,
+          "untouchedLines": 10,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 10
+        },
+        {
+          "name": "marked",
+          "bytes": 3094,
+          "untouchedSame": false,
+          "untouchedLines": 25,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 25
+        },
+        {
+          "name": "mermaid",
+          "bytes": 25582,
+          "untouchedSame": false,
+          "untouchedLines": 144,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 144
+        },
+        {
+          "name": "mime-types",
+          "bytes": 4472,
+          "untouchedSame": false,
+          "untouchedLines": 32,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 32
+        },
+        {
+          "name": "minipass",
+          "bytes": 27159,
+          "untouchedSame": false,
+          "untouchedLines": 208,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 211
+        },
+        {
+          "name": "node-int64",
+          "bytes": 2705,
+          "untouchedSame": false,
+          "untouchedLines": 3
+        },
+        {
+          "name": "object-keys",
+          "bytes": 2460,
+          "untouchedSame": false,
+          "untouchedLines": 39,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 39
+        },
+        {
+          "name": "open",
+          "bytes": 5663,
+          "untouchedSame": false,
+          "untouchedLines": 16,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 15
+        },
+        {
+          "name": "oxc-resolver",
+          "bytes": 20463,
+          "untouchedSame": false,
+          "untouchedLines": 162,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 161
+        },
+        {
+          "name": "p-cancelable",
+          "bytes": 4755,
+          "untouchedSame": false,
+          "untouchedLines": 8,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 7
+        },
+        {
+          "name": "package-manager-detector",
+          "bytes": 4550,
+          "untouchedSame": false,
+          "untouchedLines": 20,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 20
+        },
+        {
+          "name": "path-browserify",
+          "bytes": 2024,
+          "untouchedSame": false,
+          "untouchedLines": 10,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 8
+        },
+        {
+          "name": "path-to-regexp",
+          "bytes": 7831,
+          "untouchedSame": false,
+          "untouchedLines": 33,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 33
+        },
+        {
+          "name": "points-on-curve",
+          "bytes": 3887,
+          "untouchedSame": false,
+          "untouchedLines": 9,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 9
+        },
+        {
+          "name": "pptxgenjs",
+          "bytes": 8745,
+          "untouchedSame": false,
+          "untouchedLines": 10,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 12
+        },
+        {
+          "name": "promise-retry",
+          "bytes": 3444,
+          "untouchedSame": false,
+          "untouchedLines": 28,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 28
+        },
+        {
+          "name": "prosemirror-tables",
+          "bytes": 9997,
+          "untouchedSame": false,
+          "untouchedLines": 345,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 351
+        },
+        {
+          "name": "pvtsutils",
+          "bytes": 2022,
+          "untouchedSame": false,
+          "untouchedLines": 9,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 8
+        },
+        {
+          "name": "range-parser",
+          "bytes": 2370,
+          "untouchedSame": false,
+          "untouchedLines": 34,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 38
+        },
+        {
+          "name": "reflect-metadata",
+          "bytes": 9984,
+          "untouchedSame": false,
+          "untouchedLines": 73,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 70
+        },
+        {
+          "name": "reusify",
+          "bytes": 3242,
+          "untouchedSame": false,
+          "untouchedLines": 11,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 13
+        },
+        {
+          "name": "rope-sequence",
+          "bytes": 2006,
+          "untouchedSame": false,
+          "untouchedLines": 22,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 22
+        },
+        {
+          "name": "run-parallel",
+          "bytes": 3157,
+          "untouchedSame": false,
+          "untouchedLines": 17,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 19
+        },
+        {
+          "name": "samlify",
+          "bytes": 2173,
+          "untouchedSame": false,
+          "untouchedLines": 10,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 10
+        },
+        {
+          "name": "send",
+          "bytes": 9062,
+          "untouchedSame": false,
+          "untouchedLines": 46,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 54
+        },
+        {
+          "name": "side-channel-list",
+          "bytes": 2285,
+          "untouchedSame": false,
+          "untouchedLines": 30,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 30
+        },
+        {
+          "name": "simple-update-notifier",
+          "bytes": 2486,
+          "untouchedSame": false,
+          "untouchedLines": 34,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 34
+        },
+        {
+          "name": "socks",
+          "bytes": 23312,
+          "untouchedSame": false,
+          "untouchedLines": 109,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 109
+        },
+        {
+          "name": "split2",
+          "bytes": 3381,
+          "untouchedSame": false,
+          "untouchedLines": 12,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 12
+        },
+        {
+          "name": "std-env",
+          "bytes": 4329,
+          "untouchedSame": false,
+          "untouchedLines": 14,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 14
+        },
+        {
+          "name": "sumchecker",
+          "bytes": 3128,
+          "untouchedSame": false,
+          "untouchedLines": 25,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 25
+        },
+        {
+          "name": "through2",
+          "bytes": 5233,
+          "untouchedSame": false,
+          "untouchedLines": 12,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 12
+        },
+        {
+          "name": "tinybench",
+          "bytes": 26763,
+          "untouchedSame": false,
+          "untouchedLines": 98,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 99
+        },
+        {
+          "name": "tmp",
+          "bytes": 12531,
+          "untouchedSame": false,
+          "untouchedLines": 84,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 87
+        },
+        {
+          "name": "ts-morph",
+          "bytes": 4341,
+          "untouchedSame": false,
+          "untouchedLines": 13,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 12
+        },
+        {
+          "name": "type-fest",
+          "bytes": 58168,
+          "untouchedSame": false,
+          "untouchedLines": 792,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 792
+        },
+        {
+          "name": "unbash",
+          "bytes": 9563,
+          "untouchedSame": false,
+          "untouchedLines": 98,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 98
+        },
+        {
+          "name": "uqr",
+          "bytes": 3462,
+          "untouchedSame": false,
+          "untouchedLines": 29,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 29
+        },
+        {
+          "name": "why-is-node-running",
+          "bytes": 2510,
+          "untouchedSame": false,
+          "untouchedLines": 2,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 2
+        },
+        {
+          "name": "xml",
+          "bytes": 4806,
+          "untouchedSame": false,
+          "untouchedLines": 27,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 27
+        },
+        {
+          "name": "xmlbuilder",
+          "bytes": 3350,
+          "untouchedSame": false,
+          "untouchedLines": 206
+        },
+        {
+          "name": "yaml",
+          "bytes": 6266,
+          "untouchedSame": false,
+          "untouchedLines": 16,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 19
+        }
+      ],
+      "errors": [],
+      "perf": {
+        "runs": [
+          {
+            "open": 2603.600000000093,
+            "heapMB": 14.790000915527344,
+            "perKeyMs": 102.26516666666664
+          },
+          {
+            "open": 2565,
+            "heapMB": 14.774085998535156,
+            "perKeyMs": 103.72673333333336
+          },
+          {
+            "open": 2592.600000000093,
+            "heapMB": 14.795356750488281,
+            "perKeyMs": 100.41306666666668
+          },
+          {
+            "open": 2594.4000000001397,
+            "heapMB": 14.78897476196289,
+            "perKeyMs": 115.2968
+          },
+          {
+            "open": 2616.899999999907,
+            "heapMB": 14.727466583251953,
+            "perKeyMs": 105.24053333333332
+          }
+        ],
+        "openMs": 2594.4000000001397,
+        "heapMB": 14.78897476196289,
+        "perKeyMs": 103.72673333333336
+      }
+    },
+    "lexical": {
+      "fidelity": [
+        {
+          "name": "@agentclientprotocol/sdk",
+          "bytes": 5357,
+          "untouchedSame": false,
+          "untouchedLines": 8,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 8
+        },
+        {
+          "name": "@capacitor/cli",
+          "bytes": 2326,
+          "untouchedSame": false,
+          "untouchedLines": 30,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 30
+        },
+        {
+          "name": "@electron-internal/extract-zip",
+          "bytes": 3594,
+          "untouchedSame": false,
+          "untouchedLines": 6,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 6
+        },
+        {
+          "name": "@electron/notarize",
+          "bytes": 7347,
+          "untouchedSame": false,
+          "untouchedLines": 16,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 16
+        },
+        {
+          "name": "@electron/windows-sign",
+          "bytes": 10976,
+          "untouchedSame": false,
+          "untouchedLines": 22,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 22
+        },
+        {
+          "name": "@hexagon/base64",
+          "bytes": 3513,
+          "untouchedSame": false,
+          "untouchedLines": 29,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 29
+        },
+        {
+          "name": "@jridgewell/gen-mapping",
+          "bytes": 7466,
+          "untouchedSame": false,
+          "untouchedLines": 4
+        },
+        {
+          "name": "@jridgewell/trace-mapping",
+          "bytes": 14322,
+          "untouchedSame": false,
+          "untouchedLines": 2,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 2
+        },
+        {
+          "name": "@noble/ciphers",
+          "bytes": 22928,
+          "untouchedSame": false,
+          "untouchedLines": 74,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 74
+        },
+        {
+          "name": "@nodelib/fs.stat",
+          "bytes": 3067,
+          "untouchedSame": false,
+          "untouchedLines": 2
+        },
+        {
+          "name": "@peculiar/utils",
+          "bytes": 7577,
+          "untouchedSame": false,
+          "untouchedLines": 10,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 10
+        },
+        {
+          "name": "@sec-ant/readable-stream",
+          "bytes": 5201,
+          "untouchedSame": false,
+          "untouchedLines": 8,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 8
+        },
+        {
+          "name": "@standard-schema/spec",
+          "bytes": 7549,
+          "untouchedSame": false,
+          "untouchedLines": 22,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 22
+        },
+        {
+          "name": "@types/d3",
+          "bytes": 3717,
+          "untouchedSame": false,
+          "untouchedLines": 25
+        },
+        {
+          "name": "@vitejs/plugin-react",
+          "bytes": 7326,
+          "untouchedSame": false,
+          "untouchedLines": 14,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 14
+        },
+        {
+          "name": "agent-base",
+          "bytes": 2459,
+          "untouchedSame": false,
+          "untouchedLines": 19,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 19
+        },
+        {
+          "name": "ansi-colors",
+          "bytes": 10014,
+          "untouchedSame": false,
+          "untouchedLines": 47,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 45
+        },
+        {
+          "name": "argparse",
+          "bytes": 2768,
+          "untouchedSame": false,
+          "untouchedLines": 13,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 13
+        },
+        {
+          "name": "async-exit-hook",
+          "bytes": 4058,
+          "untouchedSame": false,
+          "untouchedLines": 20
+        },
+        {
+          "name": "balanced-match",
+          "bytes": 3502,
+          "untouchedSame": false,
+          "untouchedLines": 8,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 8
+        },
+        {
+          "name": "big-integer",
+          "bytes": 19899,
+          "untouchedSame": false,
+          "untouchedLines": 754
+        },
+        {
+          "name": "brace-expansion",
+          "bytes": 6094,
+          "untouchedSame": false,
+          "untouchedLines": 10,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 10
+        },
+        {
+          "name": "cacheable-lookup",
+          "bytes": 7657,
+          "untouchedSame": false,
+          "untouchedLines": 35,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 35
+        },
+        {
+          "name": "chalk",
+          "bytes": 13365,
+          "untouchedSame": false,
+          "untouchedLines": 106,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 106
+        },
+        {
+          "name": "clone-response",
+          "bytes": 2086,
+          "untouchedSame": false,
+          "untouchedLines": 10,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 10
+        },
+        {
+          "name": "combined-stream",
+          "bytes": 4551,
+          "untouchedSame": false,
+          "untouchedLines": 17,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 17
+        },
+        {
+          "name": "content-type",
+          "bytes": 2782,
+          "untouchedSame": false,
+          "untouchedLines": 26,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 26
+        },
+        {
+          "name": "cross-dirname",
+          "bytes": 3118,
+          "untouchedSame": true,
+          "untouchedLines": 0,
+          "editLanded": true,
+          "editSame": true,
+          "editExtraLines": 0
+        },
+        {
+          "name": "cytoscape-cose-bilkent",
+          "bytes": 5307,
+          "untouchedSame": false,
+          "untouchedLines": 31,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 31
+        },
+        {
+          "name": "d3-sankey",
+          "bytes": 14258,
+          "untouchedSame": false,
+          "untouchedLines": 54,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 54
+        },
+        {
+          "name": "deepmerge",
+          "bytes": 5682,
+          "untouchedSame": false,
+          "untouchedLines": 12,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 12
+        },
+        {
+          "name": "delaunator",
+          "bytes": 7299,
+          "untouchedSame": false,
+          "untouchedLines": 18,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 18
+        },
+        {
+          "name": "diff",
+          "bytes": 29130,
+          "untouchedSame": false,
+          "untouchedLines": 66,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 66
+        },
+        {
+          "name": "dot-prop",
+          "bytes": 2689,
+          "untouchedSame": false,
+          "untouchedLines": 20,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 20
+        },
+        {
+          "name": "ee-first",
+          "bytes": 2617,
+          "untouchedSame": false,
+          "untouchedLines": 28,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 28
+        },
+        {
+          "name": "electron-winstaller",
+          "bytes": 9857,
+          "untouchedSame": false,
+          "untouchedLines": 12,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 12
+        },
+        {
+          "name": "encodeurl",
+          "bytes": 3978,
+          "untouchedSame": false,
+          "untouchedLines": 22,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 22
+        },
+        {
+          "name": "es-define-property",
+          "bytes": 2056,
+          "untouchedSame": false,
+          "untouchedLines": 33,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 33
+        },
+        {
+          "name": "es-set-tostringtag",
+          "bytes": 2233,
+          "untouchedSame": false,
+          "untouchedLines": 38,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 38
+        },
+        {
+          "name": "etag",
+          "bytes": 4174,
+          "untouchedSame": false,
+          "untouchedLines": 24,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 24
+        },
+        {
+          "name": "expect-type",
+          "bytes": 38758,
+          "untouchedSame": false,
+          "untouchedLines": 79,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 79
+        },
+        {
+          "name": "fast-check",
+          "bytes": 42102,
+          "untouchedSame": false,
+          "untouchedLines": 318,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 318
+        },
+        {
+          "name": "fast-xml-builder",
+          "bytes": 4911,
+          "untouchedSame": false,
+          "untouchedLines": 9,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 9
+        },
+        {
+          "name": "fdir",
+          "bytes": 3833,
+          "untouchedSame": false,
+          "untouchedLines": 32
+        },
+        {
+          "name": "fill-range",
+          "bytes": 7485,
+          "untouchedSame": false,
+          "untouchedLines": 36,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 36
+        },
+        {
+          "name": "fresh",
+          "bytes": 3348,
+          "untouchedSame": false,
+          "untouchedLines": 22,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 22
+        },
+        {
+          "name": "get-intrinsic",
+          "bytes": 2791,
+          "untouchedSame": false,
+          "untouchedLines": 33,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 33
+        },
+        {
+          "name": "glob-parent",
+          "bytes": 4646,
+          "untouchedSame": false,
+          "untouchedLines": 42,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 42
+        },
+        {
+          "name": "graceful-fs",
+          "bytes": 4741,
+          "untouchedSame": false,
+          "untouchedLines": 2,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 2
+        },
+        {
+          "name": "hono",
+          "bytes": 3656,
+          "untouchedSame": false,
+          "untouchedLines": 42,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 42
+        },
+        {
+          "name": "http2-wrapper",
+          "bytes": 13026,
+          "untouchedSame": false,
+          "untouchedLines": 44,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 44
+        },
+        {
+          "name": "ignore",
+          "bytes": 11797,
+          "untouchedSame": false,
+          "untouchedLines": 97,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 97
+        },
+        {
+          "name": "ini",
+          "bytes": 3184,
+          "untouchedSame": false,
+          "untouchedLines": 4,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 4
+        },
+        {
+          "name": "is-extglob",
+          "bytes": 3466,
+          "untouchedSame": false,
+          "untouchedLines": 12,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 12
+        },
+        {
+          "name": "is-unsafe",
+          "bytes": 23772,
+          "untouchedSame": false,
+          "untouchedLines": 24,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 24
+        },
+        {
+          "name": "js-yaml",
+          "bytes": 8008,
+          "untouchedSame": false,
+          "untouchedLines": 78,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 78
+        },
+        {
+          "name": "json5",
+          "bytes": 10411,
+          "untouchedSame": false,
+          "untouchedLines": 98,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 98
+        },
+        {
+          "name": "khroma",
+          "bytes": 11936,
+          "untouchedSame": false,
+          "untouchedLines": 16,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 16
+        },
+        {
+          "name": "lie",
+          "bytes": 2165,
+          "untouchedSame": false,
+          "untouchedLines": 10,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 10
+        },
+        {
+          "name": "marked",
+          "bytes": 3094,
+          "untouchedSame": false,
+          "untouchedLines": 22,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 22
+        },
+        {
+          "name": "mermaid",
+          "bytes": 25582,
+          "untouchedSame": false,
+          "untouchedLines": 156,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 156
+        },
+        {
+          "name": "mime-types",
+          "bytes": 4472,
+          "untouchedSame": false,
+          "untouchedLines": 20,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 20
+        },
+        {
+          "name": "minipass",
+          "bytes": 27159,
+          "untouchedSame": false,
+          "untouchedLines": 46,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 46
+        },
+        {
+          "name": "node-int64",
+          "bytes": 2705,
+          "untouchedSame": false,
+          "untouchedLines": 3
+        },
+        {
+          "name": "object-keys",
+          "bytes": 2460,
+          "untouchedSame": false,
+          "untouchedLines": 40,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 40
+        },
+        {
+          "name": "open",
+          "bytes": 5663,
+          "untouchedSame": false,
+          "untouchedLines": 6,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 6
+        },
+        {
+          "name": "oxc-resolver",
+          "bytes": 20463,
+          "untouchedSame": false,
+          "untouchedLines": 110,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 110
+        },
+        {
+          "name": "p-cancelable",
+          "bytes": 4755,
+          "untouchedSame": false,
+          "untouchedLines": 8,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 8
+        },
+        {
+          "name": "package-manager-detector",
+          "bytes": 4550,
+          "untouchedSame": false,
+          "untouchedLines": 18,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 18
+        },
+        {
+          "name": "path-browserify",
+          "bytes": 2024,
+          "untouchedSame": false,
+          "untouchedLines": 4,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 4
+        },
+        {
+          "name": "path-to-regexp",
+          "bytes": 7831,
+          "untouchedSame": false,
+          "untouchedLines": 42,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 42
+        },
+        {
+          "name": "points-on-curve",
+          "bytes": 3887,
+          "untouchedSame": false,
+          "untouchedLines": 6,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 6
+        },
+        {
+          "name": "pptxgenjs",
+          "bytes": 8745,
+          "untouchedSame": false,
+          "untouchedLines": 4,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 4
+        },
+        {
+          "name": "promise-retry",
+          "bytes": 3444,
+          "untouchedSame": false,
+          "untouchedLines": 30,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 30
+        },
+        {
+          "name": "prosemirror-tables",
+          "bytes": 9997,
+          "untouchedSame": false,
+          "untouchedLines": 133,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 133
+        },
+        {
+          "name": "pvtsutils",
+          "bytes": 2022,
+          "untouchedSame": false,
+          "untouchedLines": 9,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 9
+        },
+        {
+          "name": "range-parser",
+          "bytes": 2370,
+          "untouchedSame": false,
+          "untouchedLines": 28,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 28
+        },
+        {
+          "name": "reflect-metadata",
+          "bytes": 9984,
+          "untouchedSame": false,
+          "untouchedLines": 35
+        },
+        {
+          "name": "reusify",
+          "bytes": 3242,
+          "untouchedSame": false,
+          "untouchedLines": 10,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 10
+        },
+        {
+          "name": "rope-sequence",
+          "bytes": 2006,
+          "untouchedSame": false,
+          "untouchedLines": 2,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 2
+        },
+        {
+          "name": "run-parallel",
+          "bytes": 3157,
+          "untouchedSame": false,
+          "untouchedLines": 20,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 20
+        },
+        {
+          "name": "samlify",
+          "bytes": 2173,
+          "untouchedSame": false,
+          "untouchedLines": 10,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 10
+        },
+        {
+          "name": "send",
+          "bytes": 9062,
+          "untouchedSame": false,
+          "untouchedLines": 42,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 42
+        },
+        {
+          "name": "side-channel-list",
+          "bytes": 2285,
+          "untouchedSame": false,
+          "untouchedLines": 32,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 32
+        },
+        {
+          "name": "simple-update-notifier",
+          "bytes": 2486,
+          "untouchedSame": false,
+          "untouchedLines": 24,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 24
+        },
+        {
+          "name": "socks",
+          "bytes": 23312,
+          "untouchedSame": false,
+          "untouchedLines": 69,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 69
+        },
+        {
+          "name": "split2",
+          "bytes": 3381,
+          "untouchedSame": false,
+          "untouchedLines": 16,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 16
+        },
+        {
+          "name": "std-env",
+          "bytes": 4329,
+          "untouchedSame": false,
+          "untouchedLines": 10,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 10
+        },
+        {
+          "name": "sumchecker",
+          "bytes": 3128,
+          "untouchedSame": false,
+          "untouchedLines": 15,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 15
+        },
+        {
+          "name": "through2",
+          "bytes": 5233,
+          "untouchedSame": false,
+          "untouchedLines": 10,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 10
+        },
+        {
+          "name": "tinybench",
+          "bytes": 26763,
+          "untouchedSame": false,
+          "untouchedLines": 24,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 24
+        },
+        {
+          "name": "tmp",
+          "bytes": 12531,
+          "untouchedSame": false,
+          "untouchedLines": 44,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 44
+        },
+        {
+          "name": "ts-morph",
+          "bytes": 4341,
+          "untouchedSame": false,
+          "untouchedLines": 13,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 13
+        },
+        {
+          "name": "type-fest",
+          "bytes": 58168,
+          "untouchedSame": false,
+          "untouchedLines": 1083,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 1083
+        },
+        {
+          "name": "unbash",
+          "bytes": 9563,
+          "untouchedSame": false,
+          "untouchedLines": 48,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 48
+        },
+        {
+          "name": "uqr",
+          "bytes": 3462,
+          "untouchedSame": false,
+          "untouchedLines": 25,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 25
+        },
+        {
+          "name": "why-is-node-running",
+          "bytes": 2510,
+          "untouchedSame": false,
+          "untouchedLines": 2,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 2
+        },
+        {
+          "name": "xml",
+          "bytes": 4806,
+          "untouchedSame": false,
+          "untouchedLines": 19,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 19
+        },
+        {
+          "name": "xmlbuilder",
+          "bytes": 3350,
+          "untouchedSame": false,
+          "untouchedLines": 176
+        },
+        {
+          "name": "yaml",
+          "bytes": 6266,
+          "untouchedSame": false,
+          "untouchedLines": 24,
+          "editLanded": true,
+          "editSame": false,
+          "editExtraLines": 24
+        }
+      ],
+      "errors": [],
+      "perf": {
+        "runs": [
+          {
+            "open": 426.80000000004657,
+            "heapMB": 10.604705810546875,
+            "perKeyMs": 81.32926666666667
+          },
+          {
+            "open": 464,
+            "heapMB": 10.59908676147461,
+            "perKeyMs": 84.83836666666666
+          },
+          {
+            "open": 434.9000000001397,
+            "heapMB": 10.60495376586914,
+            "perKeyMs": 82.39580000000001
+          },
+          {
+            "open": 537.5999999998603,
+            "heapMB": 10.599605560302734,
+            "perKeyMs": 83.57966666666667
+          },
+          {
+            "open": 476.69999999995343,
+            "heapMB": 10.603050231933594,
+            "perKeyMs": 85.2039
+          }
+        ],
+        "openMs": 464,
+        "heapMB": 10.603050231933594,
+        "perKeyMs": 83.57966666666667
+      }
+    }
+  }
+}

@@ -92,6 +92,7 @@
     "examples/**",
     "bench/agent-eval/tasks/**",
     "bench/editor-setup/template/**",
-    "infra/**"
+    "infra/**",
+    "bench/editors/**"
   ]
 }
