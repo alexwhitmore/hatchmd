@@ -81,6 +81,8 @@ Apps: `apps/web`, `apps/desktop`, `apps/mobile`, and `apps/server` (Hono and Bet
 
 `scripts/check.sh` runs all of these: typecheck, unit tests and every browser suite, with its own builds and servers. `scripts/check.sh quick` skips the browser suites. Working on the code with an agent? Start with [AGENTS.md](../AGENTS.md), which lists every command.
 
+Unit test files share a process per worker (`isolate: false` in `vitest.config.ts`), so a test that changes state other files can see puts it back when it's done. `scripts/vitest-setup.ts` already resets the server clock, rate limits, fake timers, spies and stubbed globals as each file starts. A test that passes alone but fails in `pnpm test` is usually reading state another file left.
+
 | Command | What it covers |
 | --- | --- |
 | `pnpm test` | Markdown round-trip and edit safety, editor bridge, vault, plugins, themes, MCP, accounts |

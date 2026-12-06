@@ -6,7 +6,7 @@ import { type AuthConfig, createAuth, migrate, openDb } from './auth.ts'
 import { memoryBlobs } from './blobs.ts'
 import { clock } from './clock.ts'
 import { createSchedule } from './schedule.ts'
-import { memoryMailer } from './mail.ts'
+import { forgetRateLimits, memoryMailer } from './mail.ts'
 import type { SitesStore } from './sites.ts'
 import type { SyncStore } from './sync.ts'
 import { createQueue } from './queue.ts'
@@ -26,7 +26,7 @@ import { createAuditStore } from './audit.ts'
  *   await t.queue.work()                   // nor do queued jobs: this runs the ones that are due
  *
  * `confirmEmail` makes new accounts confirm their address by email first.
- * The clock starts at real time for every app, so a test that moved it doesn't leak into the next.
+ * The clock starts at real time and rate limits start empty for every app, so one test doesn't leak into the next.
  */
 
 export const API = 'http://localhost:8787'
@@ -62,6 +62,7 @@ export async function testApp<S extends AppOptions & { sync?: SyncStore; sites?:
   o: { beforeDelete?: AuthConfig['beforeDelete']; origin?: string; confirmEmail?: boolean; originCheck?: boolean; signups?: AuthConfig['signups'] } = {},
 ) {
   clock.reset()
+  forgetRateLimits()
   const origins = ['http://localhost:5173']
   const db = openDb(':memory:')
   const blobs = memoryBlobs()

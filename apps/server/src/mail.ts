@@ -125,6 +125,14 @@ export function memoryMailer() {
   return { configured: true, from: 'Test <test@localhost>', outbox, send: async (m: Mail) => void outbox.push(m) } satisfies Mailer & { outbox: Mail[] }
 }
 
+/** Every in-memory limit's counts, so tests can start each file fresh */
+const allHits = new Set<Map<string, unknown>>()
+
+/** Tests: forget every in-memory count, as a fresh process would (scripts/vitest-setup.ts) */
+export function forgetRateLimits() {
+  for (const hits of allHits) hits.clear()
+}
+
 /**
  * Confirmation emails one inbox gets a day across every site and feature
  * (newsletter, following ideas), plus-tags folded in, so nobody gets flooded.
@@ -155,6 +163,7 @@ export function shareRateLimits(limits: SharedLimits | null) {
  */
 export function rateLimit(name: string, max: number, windowMs: number) {
   const hits = new Map<string, { n: number; until: number }>()
+  allHits.add(hits)
   return (key: string): boolean => {
     if (shared) return shared.hit(`rl:${name}:${createHash('sha256').update(key).digest('base64url').slice(0, 22)}`, max, windowMs).ok
     const now = clock.now()

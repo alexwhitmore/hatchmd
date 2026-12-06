@@ -12,5 +12,9 @@ export default defineConfig({
       'scripts/docs-site/*.test.ts',
     ],
     environment: 'node',
+    // One process per worker for many test files instead of a fresh one each: the suite takes a third of
+    // the time. scripts/vitest-setup.ts puts shared state back as each file starts.
+    isolate: false,
+    setupFiles: ['scripts/vitest-setup.ts'],
   },
 })
