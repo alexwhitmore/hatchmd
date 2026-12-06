@@ -157,6 +157,8 @@ Everything is drawn from CSS variables named `--h-*`. Every rule is scoped to th
 
 To ship the CSS yourself (no flash before scripts run, or a strict Content Security Policy), pass `styles: false` (or `unstyled` on the tag) and link `@hatchmd/editor/style.css`. It's also split into `theme.css`, `ui.css` and `editor.css`.
 
+
+Math uses KaTeX's own stylesheet, `katex/dist/katex.min.css`, which the editor imports the first time a note has math. Vite, webpack, Next.js, Parcel and Rspack put it in the page, with its fonts as ordinary files, and an app that already uses KaTeX loads it once. esbuild writes it to a `.css` file instead (give it `--loader:.woff2=file`): link that file, or `katex/dist/katex.min.css`. Until the stylesheet is there, math is drawn as MathML.
 ## Your own extensions
 
 ```ts

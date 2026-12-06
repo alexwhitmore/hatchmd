@@ -23,6 +23,22 @@ const pkg = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8')) as { 
 const external = Object.keys(pkg.dependencies).filter((d) => !d.startsWith('@hatch/'))
 
 /** Vite's `?inline` CSS imports, as plain strings, so the bundle needs no Vite */
+/**
+ * KaTeX's stylesheet comes from the app's own katex package: its bundler imports
+ * the CSS and ships the fonts as files, and an app that already uses KaTeX loads
+ * it once. Without a bundler the import fails quietly and math draws without
+ * KaTeX's fonts until the page links katex.min.css
+ */
+const sharedKatexCss: Plugin = {
+  name: 'shared-katex-css',
+  setup(b) {
+    b.onLoad({ filter: /packages[\\/]editor[\\/]src[\\/]katexStyle\.ts$/ }, () => ({
+      contents: "export async function katexStyle() { try { await import('katex/dist/katex.min.css') } catch {} return '' }",
+      loader: 'js',
+    }))
+  },
+}
+
 const inlineCss: Plugin = {
   name: 'inline-css',
   setup(b) {
@@ -169,7 +185,7 @@ const result = await build({
   external: [...external, 'react'],
   // The whole stylesheet rides in the bundle, so createEditor can put it in the page (styles.ts)
   define: { __HATCH_EDITOR_CSS__: JSON.stringify(styleCss) },
-  plugins: [inlineCss],
+  plugins: [sharedKatexCss, inlineCss],
   metafile: true,
   legalComments: 'none',
   logLevel: 'warning',

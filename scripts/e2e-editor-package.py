@@ -78,7 +78,7 @@ for name in ('core', 'full', 'react'):
 (tmp / 'element.html').write_text(html.format('element', '<form id="f"><hatch-editor name="body" placeholder="Write"><script type="text/markdown">\n    # From the tag\n\n    Some <b>raw</b> and **bold**.\n  </script></hatch-editor><button type="button" id="other">A page button</button></form>'))
 for name in pages:
     stem = name.split('.')[0]
-    subprocess.run([str(ROOT / 'node_modules/.bin/esbuild'), name, '--bundle', '--format=esm', '--splitting', '--minify', f'--outdir=out-{stem}', '--entry-names=[name].out', '--jsx=automatic', '--log-level=error'], cwd=tmp, check=True)
+    subprocess.run([str(ROOT / 'node_modules/.bin/esbuild'), name, '--bundle', '--format=esm', '--splitting', '--minify', f'--outdir=out-{stem}', '--entry-names=[name].out', '--jsx=automatic', '--loader:.woff2=file', '--loader:.woff=file', '--loader:.ttf=file', '--log-level=error'], cwd=tmp, check=True)
     for f in (tmp / f'out-{stem}').iterdir():
         f.rename(tmp / f.name)
 

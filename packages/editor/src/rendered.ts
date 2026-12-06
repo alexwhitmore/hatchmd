@@ -1,5 +1,6 @@
 import type { Node } from 'prosemirror-model'
 import type { EditorView } from 'prosemirror-view'
+import { katexStyle } from './katexStyle.ts'
 
 /**
  * Math (KaTeX) and Mermaid diagrams, shown rendered and edited as source.
@@ -17,8 +18,19 @@ type Mermaid = (typeof import('mermaid'))['default']
 let katexP: Promise<Katex> | null = null
 let mermaidP: Promise<Mermaid> | null = null
 /** KaTeX's own CSS goes in the lowest layer, so the app's math styles still apply on top of it */
+/** Whether KaTeX's stylesheet is in the page. Without it, math is drawn as MathML, which browsers lay out themselves */
+let katexStyled = true
 async function katexCss() {
-  const css = (await import('katex/dist/katex.min.css?inline')).default
+  const css = await katexStyle()
+  if (!css) {
+    const probe = document.createElement('span')
+    probe.className = 'katex'
+    probe.innerHTML = '<span class="katex-mathml"></span>'
+    document.body.append(probe)
+    katexStyled = getComputedStyle(probe.firstElementChild!).position === 'absolute'
+    probe.remove()
+    return
+  }
   const style = document.createElement('style')
   style.dataset.hatch = 'katex'
   style.textContent = `@layer hatch.vendor{${css}}`
@@ -69,7 +81,7 @@ export function renderMath(el: HTMLElement, tex: string, display: boolean) {
 async function drawMath(el: HTMLElement, tex: string, display: boolean) {
   const k = await katex()
   try {
-    k.render(tex, el, { displayMode: display, throwOnError: true, output: 'htmlAndMathml', strict: 'ignore', trust: false })
+    k.render(tex, el, { displayMode: display, throwOnError: true, output: katexStyled ? 'htmlAndMathml' : 'mathml', strict: 'ignore', trust: false })
     el.classList.remove('h-render-error')
   } catch (e) {
     el.textContent = e instanceof Error ? e.message.replace(/^KaTeX parse error: /, '') : String(e)
