@@ -357,6 +357,26 @@ const RUBY: Lang = {
   ),
 }
 
+// Azure Bicep: single-quoted strings with ${} inside, ''' multi-line strings, @decorators, resource types like 'Microsoft.Web/sites@2023-01-01'
+const BICEP: Lang = {
+  rules: [
+    ['comment', SLASH_COMMENT],
+    ['comment', BLOCK_COMMENT],
+    ['string', /'''[\s\S]*?(?:'''|$)/],
+    ['string', SQ],
+    ['number', NUM],
+    ['function', /@[A-Za-z_][\w.]*/],
+    ['property', /(?<![\w$])[A-Za-z_]\w*(?=\s*:(?!:))/],
+  ],
+  word: /[A-Za-z_]\w*/,
+  classify: cLike(
+    words('targetScope param var resource module output import func type metadata existing if for in using with extension assert'),
+    words('true false null'),
+    words('string int bool object array any resourceInput resourceOutput'),
+    false,
+  ),
+}
+
 const LANGS: Record<string, Lang> = {
   js: JS,
   py: PY,
@@ -378,6 +398,7 @@ const LANGS: Record<string, Lang> = {
   dockerfile: DOCKERFILE,
   nginx: NGINX,
   ruby: RUBY,
+  bicep: BICEP,
 }
 const ALIASES: Record<string, string> = {
   javascript: 'js',
@@ -442,6 +463,7 @@ const ALIASES: Record<string, string> = {
   conf: 'nginx',
   rb: 'ruby',
   https: 'http',
+  bicepparam: 'bicep',
 }
 
 /** The language a fence name means, or null when it isn't one we color */

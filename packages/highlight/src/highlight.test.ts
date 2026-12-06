@@ -33,6 +33,7 @@ describe('highlight', () => {
       ['FROM node AS b\nRUN x # y\n', 'dockerfile'],
       ['server { listen 80; } # c', 'nginx'],
       ['def a; puts "x" if :ok; end', 'ruby'],
+      ["@description('x')\nparam a string = '$" + "{b}' // c\n", 'bicep'],
     ]
     for (const [code, lang] of samples)
       expect(
@@ -137,8 +138,22 @@ describe('highlight', () => {
   })
 })
 
+describe('bicep', () => {
+  it('colors decorators, keywords, strings, types and comments', () => {
+    const code =
+      "@description('Location')\nparam location string = resourceGroup().location\nresource sa 'Microsoft.Storage/storageAccounts@2023-01-01' = {\n  name: 'st$" +
+      "{uniqueString(x)}'\n}\nvar multi = '''\nline\n''' // done\n"
+    expect(of(code, 'bicep', 'function')).toContain('@description')
+    expect(of(code, 'bicep', 'keyword')).toEqual(expect.arrayContaining(['param', 'resource', 'var']))
+    expect(of(code, 'bicep', 'type')).toContain('string')
+    expect(of(code, 'bicep', 'string')).toEqual(expect.arrayContaining(["'Microsoft.Storage/storageAccounts@2023-01-01'", "'''\nline\n'''"]))
+    expect(of(code, 'bicep', 'comment')).toEqual(['// done'])
+    expect(of(code, 'bicep', 'property')).toEqual(expect.arrayContaining(['name']))
+  })
+})
+
 describe('hostile code', () => {
-  const langs = 'js py rust go java c sh sql css html json yaml toml diff md http graphql dockerfile nginx ruby'.split(' ')
+  const langs = 'js py rust go java c sh sql css html json yaml toml diff md http graphql dockerfile nginx ruby bicep'.split(' ')
   const units = ['[', '[[', '1e', '/[', 'a', 'a:', '"', '`', '<a', '{%', '#', '$(', 'a.', '0x', '/*', '<!--', '**', '\\', 'r#', '${']
   // Before these were bounded, 50 KB of "[" took 6 seconds in Markdown and 40 KB of "1e" 3 seconds in JavaScript
   it('stays fast in every language on runs of one opener', () => {
