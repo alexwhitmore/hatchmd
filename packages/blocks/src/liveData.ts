@@ -19,6 +19,9 @@ import type { KeySpec, KeyType } from './defs.ts'
 export interface DataKey extends KeySpec {
   from: string
   itemKeys?: DataKey[]
+  /** For list and items keys: only the first or last this many of the answer's list, like the last 98 days of a daily feed */
+  first?: number
+  last?: number
 }
 
 /** A component's `data` field, read and checked */
@@ -47,10 +50,12 @@ export const DATA_TYPES: readonly KeyType[] = ['text', 'number', 'boolean', 'dat
 /** Answers past this size, or slower than this, are dropped */
 export const DATA_LIMITS = { bytes: 512 * 1024, timeout: 5000, url: 500, text: 500 }
 const FIELDS = ['url', 'every', 'keys', 'token']
-const KEY_FIELDS = ['type', 'from', 'doc', 'description', 'keys']
+const KEY_FIELDS = ['type', 'from', 'doc', 'description', 'keys', 'first', 'last']
 /** Query parameters that carry keys: those go in an environment variable, never in the vault */
 const SECRET_PARAM = /[?&](?:api[_-]?key|apikey|key|token|access[_-]?token|secret|client[_-]?secret|password|auth|sig|signature)=[^&{]/i
 
+/** A dot path into an answer: names, item numbers and * for every item */
+const dataPath = (p: string) => p.length <= 200 && /^[\w$@*-]*(\.[\w$@*-]+)*$/.test(p)
 const isMap = (v: YamlValue | undefined): v is YamlMap => !!v && typeof v === 'object' && !Array.isArray(v)
 const str = (v: YamlValue | undefined) => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '')
 
@@ -76,9 +81,17 @@ function readDataKeys(raw: YamlValue | undefined, where: string, nested: boolean
     if (!DATA_TYPES.includes(type)) throw new TemplateError(`"${where}.${name}" has the type "${type}". Data keys use one of: ${DATA_TYPES.join(', ')}`)
     if (type === 'items' && nested) throw new TemplateError(`"${where}.${name}": items can't hold more items`)
     const from = m.from === undefined || m.from === null ? name : str(m.from)
-    if (from.length > 200 || !/^[\w$@-]*(\.[\w$@-]+)*$/.test(from)) throw new TemplateError(`"${where}.${name}": "from" is a dot path into the answer, like owner.login or items.0.name`)
+    if (!dataPath(from)) throw new TemplateError(`"${where}.${name}": "from" is a dot path into the answer, like owner.login or items.0.name`)
     const key: DataKey = { name, type, doc: str(m.doc).slice(0, 200) || str(m.description).slice(0, 200), from }
     if (type === 'items') key.itemKeys = readDataKeys(m.keys, `${where}.${name}.keys`, true)
+    for (const end of ['first', 'last'] as const) {
+      if (m[end] === undefined) continue
+      const n = m[end]
+      if (type !== 'list' && type !== 'items') throw new TemplateError(`"${where}.${name}": "${end}" is for list and items keys`)
+      if (typeof n !== 'number' || !Number.isInteger(n) || n < 1 || n > LIMITS.items) throw new TemplateError(`"${where}.${name}": "${end}" is a whole number from 1 to ${LIMITS.items}`)
+      key[end] = n
+    }
+    if (key.first && key.last) throw new TemplateError(`"${where}.${name}" takes "first" or "last", not both`)
     return key
   })
 }
@@ -126,6 +139,31 @@ export function readData(raw: YamlValue | undefined, keys: KeySpec[], plugin = f
 }
 
 /**
+ * A chart's live numbers: `url` (written out, no holes), `every`, `x` (where the
+ * labels are, like `days.*.date`) and `y` (where the numbers are), or `series`
+ * with a `title` and `y` each. As a data spec whose values are `labels` and one
+ * list per series (`s0`, `s1`...). A string says what's wrong
+ */
+export function chartData(d: YamlMap): { spec: DataSpec; url: string; titles: string[] } | string {
+  const url = str(d.url)
+  const m = /^https:\/\/([^/?#{}@:\s]+)([/?][^\s#{}]*)?$/i.exec(url)
+  if (!m || url.length > DATA_LIMITS.url) return '"url" is a web address starting with https://, written out in full'
+  const host = m[1]!.toLowerCase()
+  if (!publicHost(host)) return `${host} isn't a public web host. Charts read from public sites only`
+  if (SECRET_PARAM.test(url)) return '"url" has a key in it. Keys never go in your notes'
+  const every = DATA_EVERY[str(d.every) || '1h']
+  if (!every) return `"every" is one of: ${Object.keys(DATA_EVERY).join(', ')}`
+  const x = str(d.x)
+  if (!x || !dataPath(x)) return '"x" says where the labels are in the answer, like days.*.date'
+  const series = Array.isArray(d.series) ? d.series.filter(isMap).map((s, i) => ({ title: str(s.title) || `Series ${i + 1}`, y: str(s.y) })) : [{ title: str(d.title) || 'Values', y: str(d.y) }]
+  if (!series.length || series.some((s) => !s.y || !dataPath(s.y))) return '"y" says where the numbers are in the answer, like days.*.count (one per series under "series")'
+  const last = d.last === undefined ? undefined : Number(d.last)
+  if (last !== undefined && !(Number.isInteger(last) && last >= 1 && last <= LIMITS.items)) return `"last" is a whole number from 1 to ${LIMITS.items}`
+  const keys = [{ name: 'labels', from: x }, ...series.map((s, i) => ({ name: `s${i}`, from: s.y }))].map((k): DataKey => ({ ...k, type: 'list', doc: '', ...(last ? { last } : {}) }))
+  return { spec: { url, host, every, keys }, url: new URL(url).href, titles: series.map((s) => s.title) }
+}
+
+/**
  * The address for a block: the holes filled from its values (or their defaults),
  * percent-encoded. A / stays a / in the path, so `owner/name` works. Null when
  * a hole is empty or the address would leave its host or climb out of its path
@@ -156,15 +194,23 @@ export function dataUrl(spec: DataSpec, values: YamlMap, keys: KeySpec[]): strin
   return u.href
 }
 
+/** The value at a dot path. A `*` takes every item of a list: `days.*.count` is each day's count */
 function at(json: unknown, path: string): unknown {
   if (!path) return json
-  let v = json
-  for (const part of path.split('.')) {
-    if (v === null || typeof v !== 'object') return undefined
-    v = Array.isArray(v) ? (/^\d+$/.test(part) ? v[Number(part)] : undefined) : Object.hasOwn(v, part) ? (v as Record<string, unknown>)[part] : undefined
-  }
-  return v
+  const dot = path.indexOf('.')
+  const part = dot < 0 ? path : path.slice(0, dot)
+  const rest = dot < 0 ? '' : path.slice(dot + 1)
+  if (json === null || typeof json !== 'object') return undefined
+  // Long lists are cut to their items' limit after first or last, so a long daily feed can give its last 98 days
+  if (part === '*') return Array.isArray(json) ? json.slice(0, LIST_READ).map((x) => at(x, rest)) : undefined
+  const v: unknown = Array.isArray(json) ? (/^\d+$/.test(part) ? (json as unknown[])[Number(part)] : undefined) : Object.hasOwn(json, part) ? (json as Record<string, unknown>)[part] : undefined
+  return at(v, rest)
 }
+
+/** How much of a list in an answer is looked at, before `first` or `last` takes its part */
+const LIST_READ = 5000
+/** The part of a list a key takes: its first or last items, never more than the items' limit */
+const taken = (key: DataKey, v: unknown[]) => (key.last ? v.slice(-key.last) : v.slice(0, Math.min(key.first ?? LIMITS.items, LIMITS.items)))
 
 function pickOne(key: DataKey, v: unknown): YamlValue | undefined {
   switch (key.type) {
@@ -180,11 +226,12 @@ function pickOne(key: DataKey, v: unknown): YamlValue | undefined {
       return typeof v === 'string' && /^https?:\/\/[^\s]+$/i.test(v) && v.length <= 2000 ? v : undefined
     case 'list':
       return Array.isArray(v)
-        ? v.slice(0, LIMITS.items).flatMap((x) => (typeof x === 'string' || typeof x === 'number' || typeof x === 'boolean' ? [String(x).slice(0, DATA_LIMITS.text)] : []))
+        ? // An empty value keeps its place, so a chart's numbers stay under their labels
+          taken(key, v).map((x) => (typeof x === 'string' || typeof x === 'number' || typeof x === 'boolean' ? String(x).slice(0, DATA_LIMITS.text) : ''))
         : undefined
     case 'items':
       return Array.isArray(v)
-        ? v.slice(0, LIMITS.items).map((item) => {
+        ? taken(key, v).map((item) => {
             const out: YamlMap = {}
             for (const k of key.itemKeys ?? []) {
               const got = pickOne(k, at(item, k.from))

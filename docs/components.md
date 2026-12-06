@@ -57,6 +57,26 @@ aggregate: average
 - `view`: one of the collection's views. Without `x`, the view's own chart settings are used.
 - On a published site it counts published notes only.
 
+#### Charting live data
+
+A chart can read its numbers from a web address that answers with JSON. It reads again every hour, in notes and on published sites. This one shows a week of npm downloads:
+
+````preview
+```chart
+type: line
+title: vite downloads, last 7 days
+url: https://api.npmjs.org/downloads/range/last-week/vite
+x: downloads.*.day
+y: downloads.*.downloads
+```
+````
+
+- `url`: the address, starting with `https://`. Keys never go in it.
+- `x`: where the labels are in the answer. `y`: where the numbers are. A `*` takes every item of a list, so `downloads.*.day` is each day.
+- For several lines, list them under `series`, each with a `title` and its own `y`.
+- `every`: how often to read again, `5m` to `1d` (default `1h`). `last`: only the last this many points, like `30`.
+- Before the numbers arrive, the chart keeps its size and says so, so nothing moves.
+
 ### Progress
 
 A `progress` block shows how far along something is.
@@ -370,6 +390,7 @@ template: |
 - `keys`: each value's `type` (`text`, `number`, `boolean`, `date`, `link`, `list` or `items`) and `from`, its place in the answer, like `owner.login` or `items.0.name`.
 - The template reads them like any key. `{{#if @data}}` is true once they've arrived.
 - Numbers read short or grouped: `{{stars.short}}` is 74.2k, `{{stars.grouped}}` is 74,213.
+- A `list` or `items` key can take `first: 10` or `last: 98` of a long list, like the last 14 weeks of a daily feed. A `*` in `from` takes every item of a list (`days.*.count`).
 
 > [!note]- When values are read
 > - In a note, when it opens, from your device. They're kept until they're due again.

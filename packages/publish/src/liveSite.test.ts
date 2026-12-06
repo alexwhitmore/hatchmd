@@ -86,4 +86,43 @@ describe('live components on sites', () => {
       vi.useRealTimers()
     }
   })
+
+  it('draws a live chart at build and again in the worker once its numbers are old', async () => {
+    const feed = (n: number) =>
+      Object.defineProperty(
+        new Response(
+          JSON.stringify({
+            downloads: [
+              { day: 'Mon', downloads: n },
+              { day: 'Tue', downloads: n + 1 },
+            ],
+          }),
+        ),
+        'url',
+        { value: 'https://api.npmjs.org/downloads/range/last-week/vite' },
+      )
+    vi.stubGlobal('fetch', async () => feed(100))
+    const vault = await Vault.open(
+      new MemoryFileSystem({
+        'D/index.md': '# Home\n\n```chart\ntype: line\ntitle: Downloads\nurl: https://api.npmjs.org/downloads/range/last-week/vite\nx: downloads.*.day\ny: downloads.*.downloads\n```\n',
+      }),
+    )
+    const built = await buildSite(vault, { title: 'Docs', kind: 'docs', folders: ['D'] })
+    const page = text(built.files, 'index.html')
+    expect(page).toMatch(/<!--hb-live [\w-]+--><figure class="hb-chart"/)
+    expect(page).toContain('<td>100</td>')
+    expect(page).not.toContain('hb-chart-wait')
+    const code = siteWorker({ views: false, live: built.live ?? {}, headers: {} })
+    const worker = (await import(`data:text/javascript,${encodeURIComponent(code)}`)).default as { fetch(r: Request, env: object, ctx: object): Promise<Response> }
+    const env = { ASSETS: { fetch: async () => new Response(page, { headers: { 'content-type': 'text/html; charset=utf-8' } }) } }
+    vi.stubGlobal('fetch', async () => feed(500))
+    vi.setSystemTime(Date.now() + 7_200_000)
+    try {
+      const html = await (await worker.fetch(new Request('https://docs.example/'), env, { waitUntil: () => {} })).text()
+      expect(html).toContain('<td>500</td>')
+      expect(html).toContain('<td>501</td>')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })
