@@ -58,6 +58,10 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 - `@hatchmd/publish`: site building blocks. `style.toc` (`side`, `inline`, `float`, `rail`), post lists `columns` and `grid`, site.json `parts` for blogs and portfolios, and `blockChoices`, `BLOCK_PARTS`, `tocBlock`, `tocHeadings` for listing and drawing them.
 - Plugin API: manifests can name the plugin API they were written for (`"api": 1`). A plugin that needs a newer version doesn't load. `LocalVaultReader` and `localVault()` give built-in plugins the vault's synchronous queries.
 
+### Changed
+
+- `@hatchmd/editor` loads the video player with the first video in a note, so the editor's main chunk is 6 KB smaller (gzip) for notes without one. Until it loads, the video plays with the browser's own controls. `videoHtml` moved to its own module in `@hatchmd/blocks` (still exported from the package), and `@hatchmd/blocks/video` exports the player on its own.
+
 ### Fixed
 
 - `@hatchmd/editor` no longer carries KaTeX's stylesheet with its fonts baked in (266 kB gzip). It imports `katex/dist/katex.min.css` from the app's own katex, so the app's bundler ships the fonts as files and shares a copy the app already has. Without that stylesheet, math is drawn as MathML.

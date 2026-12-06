@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { buildVideoJs, file, source } from '../../../scripts/build-video-js.mjs'
-import { videoHtml } from './video.ts'
+import { videoHtml } from './videoMarkup.ts'
 import { formatTime, parseChapters, parseTime, VIDEO_FILE, videoType } from './videoText.ts'
 
 describe('video player', () => {

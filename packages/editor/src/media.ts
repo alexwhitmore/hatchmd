@@ -1,7 +1,7 @@
 // Pictures, videos and web embeds in the editor: their nodes, views and the lightbox
 
 import { formatImageLabel, type ImageAlign, type ImageLabel, isImage, isImageRow, isVideo, parseImageLabel, rowPart } from '@hatch/markdown'
-import { type Chapter, parseChapters, type VideoPlayer, videoHtml, type WebEmbed, webEmbed, webEmbedSize, wireVideo } from '@hatch/blocks'
+import { type Chapter, parseChapters, type VideoPlayer, videoHtml, type WebEmbed, webEmbed, webEmbedSize } from '@hatch/blocks'
 import type { Node } from 'prosemirror-model'
 import { type Command, type EditorState, NodeSelection, Plugin } from 'prosemirror-state'
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view'
@@ -72,6 +72,9 @@ function webEmbedView(web: WebEmbed, url: string, title: string) {
   }
 }
 
+let playerModule: Promise<typeof import('@hatch/blocks/video')> | null = null
+const loadPlayer = () => (playerModule ??= import('@hatch/blocks/video'))
+
 /** Each editor's videos, so their chapters follow the text under them */
 const videoViews = new WeakMap<EditorView, Set<() => void>>()
 
@@ -100,6 +103,7 @@ function videoView(src: string, title: string, width: number | null, view: Edito
   box.contentEditable = 'false'
   const video = box.querySelector('video')!
   let player: VideoPlayer | null = null
+  let gone = false
   let chapters = ''
   const refresh = () => {
     const pos = getPos()
@@ -117,9 +121,14 @@ function videoView(src: string, title: string, width: number | null, view: Edito
       return
     }
     video.src = url
-    player = wireVideo(box, { resumeKey: options.videoKey?.(src, kind) ?? null })
-    // While the view is being made it has no position yet
-    queueMicrotask(refresh)
+    // The player loads with the first video, so notes without one never pay for it.
+    // Until then the video plays with the browser's own controls
+    void loadPlayer().then(({ wireVideo }) => {
+      if (gone) return
+      player = wireVideo(box, { resumeKey: options.videoKey?.(src, kind) ?? null })
+      // While the view is being made it has no position yet
+      queueMicrotask(refresh)
+    })
   }
   const isUrl = /^(https?|blob|data):/.test(src)
   if (isUrl) start(src)
@@ -140,6 +149,7 @@ function videoView(src: string, title: string, width: number | null, view: Edito
     // The player's keys and clicks are its own. Dragging the video still moves it
     stopEvent: (e: Event) => e.type !== 'dragstart' && e.type !== 'drop' && e.type !== 'dragover',
     destroy: () => {
+      gone = true
       videoViews.get(view)?.delete(refresh)
       player?.destroy()
       video.removeAttribute('src')

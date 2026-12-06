@@ -4,7 +4,7 @@
   "description": "Markdown components: fenced blocks like chart, progress, tabs and form, with checking, autocomplete and HTML.",
   "type": "module",
   "sideEffects": false,
-  "exports": { ".": "./src/index.ts" },
+  "exports": { ".": "./src/index.ts", "./video": "./src/video.ts" },
   "dependencies": {
     "@hatch/yaml": "workspace:*",
     "@hatch/theme": "workspace:*",
