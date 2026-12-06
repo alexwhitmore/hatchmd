@@ -1,4 +1,4 @@
-import { createEditor, type Editor, refreshBlocks } from '@hatch/editor'
+import { codeHighlight, createEditor, type Editor, refreshBlocks } from '@hatch/editor'
 import { parseBlocks, parseFrontmatter } from '@hatch/markdown'
 import { esc, renderBlocks } from '@hatch/text'
 import { isImagePath } from '@hatch/vault'
@@ -27,6 +27,9 @@ import { CoverPicker } from './CoverPicker.tsx'
 import { PageOutline } from './PageOutline.tsx'
 import { LinkPreview } from './LinkPreview.tsx'
 import { listedProp, Properties } from './Properties.tsx'
+
+/** Code blocks are colored in every note */
+const colorCode = codeHighlight()
 
 export function NoteView() {
   const store = useStore()
@@ -103,7 +106,7 @@ export function NoteView() {
     }
     const ed = createEditor({
       mount: host.current,
-      extensions,
+      extensions: [colorCode, ...extensions],
       placeholder: 'Start writing',
       onChange: (e) => {
         sync.changed()

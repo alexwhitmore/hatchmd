@@ -4,13 +4,14 @@ import { Plugin, PluginKey, type Transaction } from 'prosemirror-state'
 import { AttrStep } from 'prosemirror-transform'
 import { Decoration, DecorationSet } from 'prosemirror-view'
 import { iconButton, setIcon } from '@hatch/ui-dom'
+import { defineExtension } from './extension.ts'
 
 /**
  * Colors code blocks as you type. Only the textblocks a change touches are
  * looked at again: their old colors go, and code blocks among them are
  * tokenized afresh. Everything else keeps its decorations, mapped through the
- * change. The set is rebuilt in one pass, since removing decorations one
- * block at a time is quadratic on big blocks.
+ * change. A few blocks' colors are swapped in place; past that the set is
+ * rebuilt in one pass, since removing very many decorations is slow.
  */
 
 export const highlightKey = new PluginKey<DecorationSet>('h-highlight')
@@ -21,30 +22,41 @@ export const colorComponentsAs = (f: (lang: string) => string | null) => {
   componentLang = f
 }
 
+/**
+ * Splits a code block's text into pieces. Each piece with a `kind` gets the class `tok-<kind>`,
+ * which the stylesheet colors (comment, keyword, string, number, function, type, property).
+ * The pieces must add up to the code, in order. `lang` is the fence's language as written.
+ */
+export type Highlighter = (code: string, lang: string) => readonly { kind: string | null; text: string }[]
+
 /** The language to color a block as. A component's source (```chart, ```form) is YAML (see Blocks) */
-function langOf(node: Node): string | null {
-  const lang = node.attrs.lang as string
+function langOf(node: Node, own: boolean): string | null {
+  const lang = (node.attrs.lang as string) ?? ''
+  if (own) return componentLang?.(lang) ?? (lang || null)
   if (resolveLang(lang)) return lang
-  return componentLang?.(lang ?? '') ?? null
+  return componentLang?.(lang) ?? null
 }
 
-function decorate(node: Node, pos: number): Decoration[] {
+function decorate(node: Node, pos: number, highlighter: Highlighter | undefined): Decoration[] {
   if (node.type.name !== 'code_block') return []
-  const lang = langOf(node)
+  const lang = langOf(node, !!highlighter)
   if (!lang) return []
   const out: Decoration[] = []
   let at = pos + 1
-  for (const t of tokenize(node.textContent, lang)) {
+  const end = pos + node.nodeSize - 1
+  for (const t of (highlighter ?? tokenize)(node.textContent, lang)) {
+    // A highlighter whose pieces run past the code would color the next block
+    if (at + t.text.length > end) break
     if (t.kind) out.push(Decoration.inline(at, at + t.text.length, { class: `tok-${t.kind}` }))
     at += t.text.length
   }
   return out
 }
 
-function all(doc: Node): DecorationSet {
+function all(doc: Node, highlighter: Highlighter | undefined): DecorationSet {
   const decos: Decoration[] = []
   doc.descendants((n, pos) => {
-    if (n.type.name === 'code_block') decos.push(...decorate(n, pos))
+    if (n.type.name === 'code_block') decos.push(...decorate(n, pos, highlighter))
     return n.isBlock && !n.isTextblock
   })
   return DecorationSet.create(doc, decos)
@@ -62,11 +74,11 @@ function changedRanges(tr: Transaction): [number, number][] {
   return ranges
 }
 
-export function highlightPlugin() {
+export function highlightPlugin(highlighter?: Highlighter) {
   return new Plugin<DecorationSet>({
     key: highlightKey,
     state: {
-      init: (_, state) => all(state.doc),
+      init: (_, state) => all(state.doc, highlighter),
       apply(tr, set) {
         if (!tr.docChanged) return set
         const doc = tr.doc
@@ -79,7 +91,7 @@ export function highlightPlugin() {
             if (!n.isTextblock) return n.isBlock
             if (touched.some(([a]) => a === pos)) return false
             touched.push([pos, pos + n.nodeSize])
-            fresh.push(...decorate(n, pos))
+            fresh.push(...decorate(n, pos, highlighter))
             return false
           })
         }
@@ -97,6 +109,18 @@ export function highlightPlugin() {
     props: { decorations: (state) => highlightKey.getState(state) },
   })
 }
+
+/**
+ * Colors code blocks as you type. Not in the core set, so an editor without it ships no
+ * tokenizer: `hatchKit()` has it. Hatch's own tokenizer knows about 25 languages; pass
+ * `highlighter` to use another one, such as Shiki or lowlight, mapped to the kinds above.
+ *
+ * @example
+ * ```ts
+ * createEditor({ mount, content, extensions: [codeHighlight()] })
+ * ```
+ */
+export const codeHighlight = (options: { highlighter?: Highlighter } = {}) => defineExtension({ name: 'codeHighlight', plugins: () => [highlightPlugin(options.highlighter)] })
 
 // -- copy button --------------------------------------------------------------------
 

@@ -1,6 +1,6 @@
 // A temporary page with every building block of the app, for review.
 // Open the app with ?kit at the end of the address. Not linked from anywhere.
-import { Blocks, createEditor, editBlock, type Editor, RichRender } from '@hatch/editor'
+import { Blocks, codeHighlight, createEditor, editBlock, type Editor, RichRender } from '@hatch/editor'
 import { parseBlocks } from '@hatch/markdown'
 import { esc, renderBlocks } from '@hatch/text'
 import { applyTheme, hatchDark, hatchLight } from '@hatch/theme'
@@ -224,7 +224,7 @@ export function Kit() {
     let ed: Editor | null = createEditor({
       mount: host.current,
       content: SAMPLE,
-      extensions: [Blocks, RichRender],
+      extensions: [codeHighlight(), Blocks, RichRender],
       renderMarkdown: (md, asset) => renderBlocks(parseBlocks(md), { link: (t) => `#hb-link:${encodeURIComponent(t)}`, asset, math: (tex) => esc(tex), webEmbeds: 'link' }),
     })
     return () => {
@@ -236,7 +236,7 @@ export function Kit() {
   // A second editor that starts with a component's source open, so the Done button shows without a click
   useEffect(() => {
     if (!host2.current) return
-    let ed: Editor | null = createEditor({ mount: host2.current, content: EDITING, extensions: [Blocks, RichRender] })
+    let ed: Editor | null = createEditor({ mount: host2.current, content: EDITING, extensions: [codeHighlight(), Blocks, RichRender] })
     editBlock(ed.view)
     return () => {
       ed?.destroy()

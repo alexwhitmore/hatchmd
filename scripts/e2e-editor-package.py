@@ -18,8 +18,8 @@ from hatch_browser import launch
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / 'packages/editor/dist'
-# gzip bytes for what a page loads first. About 5% over 2026-12-02; lower them when the package gets smaller
-BUDGET = {'core': 202_000, 'full': 230_000}
+# gzip bytes for what a page loads first. About 3% over 2026-12-06; lower them when the package gets smaller
+BUDGET = {'core': 183_000, 'full': 218_000}
 
 failures = []
 def check(name, ok, detail=''):
@@ -138,6 +138,7 @@ with sync_playwright() as pw:
     border = p.evaluate("getComputedStyle(document.querySelector('.h-bubble button')).borderTopWidth")
     check("core: the selection toolbar draws its own buttons, not the browser's", border == '0px', border)
     check('core: typing changes only the edited line', (p.evaluate('window.out') or '') == MD.replace('text.\n', 'text. typed\n', 1), p.evaluate('window.out'))
+    check('core: code stays plain without codeHighlight', p.query_selector('.h-editor [class*="tok-"]') is None)
     check('core: no page errors', not errors, errors)
     p.close()
 
@@ -163,6 +164,7 @@ with sync_playwright() as pw:
     p, errors = page('full')
     p.wait_for_selector('.h-editor .katex', timeout=10000)
     check('full: math is drawn', p.query_selector('.h-editor .katex') is not None)
+    check('full: code is colored', p.query_selector('.h-editor .tok-keyword') is not None)
     p.click('.h-editor h1')
     p.keyboard.press('End')
     p.keyboard.press('Enter')
