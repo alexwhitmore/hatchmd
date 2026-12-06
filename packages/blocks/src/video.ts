@@ -600,7 +600,7 @@ export function wireVideo(box: HTMLElement, o: VideoOptions = {}): VideoPlayer {
     keysBtn.setAttribute('aria-expanded', String(on))
     box.classList.toggle('keys-open', on)
   }
-  keysBtn.addEventListener('click', () => showKeys(keysPanel.hidden))
+  keysBtn.addEventListener('click', () => showKeys(keysPanel.hidden === true))
   keysPanel.addEventListener('pointerup', () => showKeys(false))
 
   // Dragging the volume slider, or its keys
@@ -667,7 +667,7 @@ export function wireVideo(box: HTMLElement, o: VideoOptions = {}): VideoPlayer {
     else if (k === 'f' || k === 'F') toggleFull()
     else if (k === 'i' || k === 'I') togglePip()
     else if (k === 'm' || k === 'M') mute.click()
-    else if (k === '?' || (k === '/' && e.shiftKey)) showKeys(keysPanel.hidden)
+    else if (k === '?' || (k === '/' && e.shiftKey)) showKeys(keysPanel.hidden === true)
     else if (k === 'Escape' && !keysPanel.hidden) showKeys(false)
     else if (/^[0-9]$/.test(k) && duration()) video.currentTime = (Number(k) / 10) * duration()
     else done = false

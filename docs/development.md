@@ -9,8 +9,10 @@ pnpm install
 pnpm dev            # web, http://localhost:5173
 pnpm dev:desktop    # desktop app, opens ~/Documents/Hatch
 pnpm test           # unit tests
-pnpm typecheck
+pnpm typecheck     # TypeScript 7's native compiler, about 4 s
 ```
+
+`pnpm typecheck` runs TypeScript 7 (`@typescript/native`). The `typescript` package stays on 5.9 for the tools that use its JavaScript API (knip, `scripts/api-report.ts`, the copy lint), which TypeScript 7 doesn't have yet.
 
 Open another folder on desktop with `HATCH_VAULT=/path/to/vault pnpm dev:desktop`, or use the vault button in the sidebar.
 
