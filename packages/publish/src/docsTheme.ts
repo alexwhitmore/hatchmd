@@ -677,5 +677,5 @@ span.page-step{opacity:.45;box-shadow:none}
 /* Phones: the docs header keeps one row and stays put, instead of the general sites' wrap */
 @media (max-width:520px){.kind-docs .docs-top{position:sticky;flex-wrap:nowrap;height:56px;min-height:0}.kind-docs .docs-top .brand{flex:0 1 auto}}
 /* Touch: every control is a full 44px target */
-@media (pointer:coarse){.kind-docs :is(.sidebar,.sidebar-list) :is(a,details>summary){min-height:44px}.kind-docs :is(.top-end .btn,.search-field,.page-actions .btn){height:44px}.kind-docs :is(.page-step,.page-more){width:44px;height:44px}.docs-hero-actions .btn{height:44px}.doc-outline a{display:flex;align-items:center;min-height:44px;padding:0}}
+@media (pointer:coarse){.kind-docs :is(.sidebar,.sidebar-list) :is(a,details>summary,details.nav-group>summary.nav-label){min-height:44px}.kind-docs :is(.top-end .btn,.search-field,.page-actions .btn){height:44px}.kind-docs :is(.page-step,.page-more){width:44px;height:44px}.docs-hero-actions .btn{height:44px}.doc-outline a{display:flex;align-items:center;min-height:44px;padding:0}}
 `

@@ -16,6 +16,7 @@ Published sites on phones also fail on (SITE_LAYOUT):
 - body text over 18px or a page title over 34px
 - a page that zooms on a double tap (html needs touch-action: manipulation)
 - a gap over 96px between two blocks of a page
+At every width, post and project lists whose text doesn't line up with the page's fail too.
 
 Usage: python3 scripts/responsive-check.py <url> [shots-dir]
   ONLY=menu,settings   run only states whose name contains one of these
@@ -708,6 +709,8 @@ def build_sites():
         {'name': 'portfolio', 'config': {'title': 'Jun Park', 'kind': 'portfolio', 'folders': ['Portfolio']}, 'files': env['PORTFOLIO'], 'images': b64(env['PORT_IMG'])},
         {'name': 'personal', 'config': {'title': 'Jun Park', 'kind': 'portfolio', 'folders': ['Portfolio'], 'style': {'font': {'body': 'sans', 'headings': 'sans'}, 'size': 16, 'width': 640, 'header': 'plain', 'themeToggle': 'show', 'posts': 'columns', 'labels': 'heading', 'toc': 'rail', 'readingTime': 'show'}},
          'files': {**env['PORTFOLIO'], 'Portfolio/Posts/Wide things.md': '---\ndate: 2026-11-25\n---\n' + wide.split('---\n', 2)[2]}, 'images': b64(env['PORT_IMG'])},
+        {'name': 'sections', 'config': {'title': 'Ana Reyes', 'kind': 'blog', 'folders': ['Posts', 'Projects'], 'home': 'index.md', 'style': {'font': {'body': 'sans', 'headings': 'sans'}, 'size': 16, 'width': 640, 'header': 'plain', 'hero': 'hide', 'posts': 'list', 'labels': 'heading', 'space': 0.8}},
+         'files': {'index.md': '---\npublish: true\n---\n\n# Ana Reyes\n\nI build infrastructure and write about it.\n\n## Work\n\n```cards\nlook: list\nitems:\n  - title: Ledger\n    text: A small tool for tracking things.\n    link: \"[[Ledger]]\"\n```\n\n```posts\ntitle: Writing\n```\n', 'Projects/Ledger.md': '# Ledger\n\nA small tool.\n', 'Posts/First.md': '---\ndate: 2026-11-20\ndescription: A post with a description long enough to wrap onto a second line on a phone.\n---\n# A first post with a fairly long title\n\nText.\n', 'Posts/Second.md': '---\ndate: 2026-10-02\n---\n# Second post\n\nText.\n'}},
         {'name': 'docs', 'config': {'title': 'Larkspur', 'kind': 'docs', 'folders': ['Docs']},
          'files': {**env['DOCS'], 'Docs/Wide things.md': wide, 'Docs/Guides/Deep/A page with a very long name in the sidebar that has to wrap.md': '# A long page name\n\nText.\n'}},
         {'name': 'careers', 'config': {'title': 'Northwind careers', 'kind': 'careers', 'folders': ['Careers'], 'hosted': 'northwind-jobs'}, 'files': {**env['CAREERS'], 'Careers/Jobs/Long.md': long_job}},
@@ -729,16 +732,23 @@ PNG = bytes.fromhex('89504e470d0a1a0a0000000d49484452000000100000000908060000003
 
 # Phone layout on published sites, beyond things sticking out: what a reader sees as a broken page
 SITE_LAYOUT = r"""(W) => {
-  if (W > 600) return []
   const out = []
   const desc = (el) => el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/)[0] : '')
   const html = document.documentElement
-  if (getComputedStyle(html).touchAction !== 'manipulation') out.push({ kind: 'double-tap-zoom', el: 'html', detail: `touch-action ${getComputedStyle(html).touchAction}` })
   const main = document.querySelector('main')
   if (!main) return out
-  // The left edge of the page's text: its first heading or paragraph
-  const lead = main.querySelector('h1, .prose > p, p')
+  // The left edge of the page's text: its first visible heading or paragraph
+  const lead = [...main.querySelectorAll('h1, p')].find((el) => el.getBoundingClientRect().width > 40 && !el.closest('li, .hb-custom'))
   const left = lead ? lead.getBoundingClientRect().left : null
+  // Post and project lists keep their text on the page's text edge (the row's hover fill reaches out past it), at every width
+  for (const sel of ['ul.posts > li > a', 'ul.hb-cards.list .hb-card']) {
+    const t = main.querySelector(sel)
+    if (!t || left === null || !t.getClientRects().length) continue
+    const x = t.getBoundingClientRect().left + parseFloat(getComputedStyle(t).paddingLeft)
+    if (Math.abs(x - left) > 2) out.push({ kind: 'list-misaligned', el: sel, detail: `list text at ${Math.round(x)}px, page text at ${Math.round(left)}px` })
+  }
+  if (W > 600) return out
+  if (getComputedStyle(html).touchAction !== 'manipulation') out.push({ kind: 'double-tap-zoom', el: 'html', detail: `touch-action ${getComputedStyle(html).touchAction}` })
   const brand = document.querySelector('.top .brand')
   const nav = document.querySelector('.top nav')
   if (nav && brand && left !== null && nav.getBoundingClientRect().top >= brand.getBoundingClientRect().bottom - 1) {
