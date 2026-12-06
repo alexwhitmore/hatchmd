@@ -68,6 +68,39 @@ export function hotkeyProblem(hotkey: string, mac: boolean): string | null {
   return null
 }
 
+/**
+ * Shortcuts popular apps take for the whole system, so the app never sees them
+ * while that app runs. Picking one is allowed (not everyone has the app), with a
+ * warning. `mac` true is macOS only, false Windows and Linux only, left out both
+ */
+const GLOBAL: { hotkey: string; does: string; mac?: boolean }[] = [
+  { hotkey: 'Mod-\\', does: 'fills passwords in 1Password' },
+  { hotkey: 'Mod-Shift-Space', does: 'opens 1Password Quick Access', mac: true },
+  { hotkey: 'Ctrl-Shift-Space', does: 'opens 1Password Quick Access', mac: false },
+  { hotkey: 'Alt-Space', does: 'opens Raycast, Alfred or ChatGPT', mac: true },
+  { hotkey: 'Alt-Space', does: 'opens PowerToys Run or the window menu', mac: false },
+  { hotkey: 'Mod-Space', does: 'opens Spotlight', mac: true },
+  { hotkey: 'Ctrl-Space', does: 'switches the input language' },
+  { hotkey: 'Ctrl-Mod-Space', does: 'opens the emoji picker', mac: true },
+  { hotkey: 'Ctrl-Mod-q', does: 'locks the screen', mac: true },
+  { hotkey: 'Ctrl-Mod-f', does: 'makes the window full screen', mac: true },
+  { hotkey: 'Mod-Shift-3', does: 'takes a screenshot', mac: true },
+  { hotkey: 'Mod-Shift-4', does: 'takes a screenshot', mac: true },
+  { hotkey: 'Mod-Shift-5', does: 'takes a screenshot', mac: true },
+  { hotkey: 'Mod-Alt-d', does: 'shows and hides the Dock', mac: true },
+  { hotkey: 'Mod-Shift-Escape', does: 'opens Task Manager', mac: false },
+]
+
+/**
+ * A warning for a shortcut that is allowed but another app or the system may
+ * take first, in a sentence, or null when nothing is known to clash
+ */
+export function hotkeyWarning(hotkey: string, mac: boolean): string | null {
+  const n = normalizeHotkey(hotkey, mac)
+  const hit = GLOBAL.find((g) => (g.mac === undefined || g.mac === mac) && normalizeHotkey(g.hotkey, mac) === n)
+  return hit ? `${hotkeyText(hotkey, mac)} also ${hit.does}, so it may not reach Hatch.` : null
+}
+
 /** The other command that already has `hotkey`, if one does */
 export function hotkeyOwner(hotkey: string, id: string, cmds: BindableCommand[], mac: boolean): BindableCommand | null {
   const n = normalizeHotkey(hotkey, mac)

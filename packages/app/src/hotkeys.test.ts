@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { hotkeyText } from '@hatch/ui-dom'
 import { hotkeyOf, withHotkeys } from './hotkeys.ts'
-import { hotkeyOwner, hotkeyProblem } from './components/settings/hotkeyRules.ts'
+import { sidebarHotkey } from './commands.ts'
+import { hotkeyOwner, hotkeyProblem, hotkeyWarning } from './components/settings/hotkeyRules.ts'
 
 describe('changed shortcuts', () => {
   it("uses the person's shortcut, none, or the one a command comes with", () => {
@@ -43,5 +45,27 @@ describe('changed shortcuts', () => {
     expect(hotkeyOwner('Shift-Mod-g', 'app:new', cmds, true)?.id).toBe('graph:open')
     expect(hotkeyOwner('Mod-n', 'app:new', cmds, true)).toBeNull()
     expect(hotkeyOwner('Ctrl-n', 'x', cmds, false)?.id).toBe('app:new')
+  })
+
+  it('warns, without refusing, about shortcuts other apps take for the whole system', () => {
+    expect(hotkeyWarning('Mod-\\', true)).toBe('⌘\\ also fills passwords in 1Password, so it may not reach Hatch.')
+    expect(hotkeyWarning('Ctrl-\\', false)).toBe('Ctrl+\\ also fills passwords in 1Password, so it may not reach Hatch.')
+    expect(hotkeyWarning('Alt-Space', true)).toContain('Raycast')
+    expect(hotkeyWarning('Alt-Space', false)).toContain('PowerToys')
+    expect(hotkeyWarning('Mod-Space', false)).toContain('input language')
+    expect(hotkeyWarning('Mod-Shift-3', false)).toBeNull()
+    expect(hotkeyProblem('Mod-\\', true)).toBeNull()
+    expect(hotkeyWarning('Mod-Shift-g', true)).toBeNull()
+  })
+
+  it("toggles the sidebar with keys 1Password doesn't take", () => {
+    const mac = { platform: { os: 'mac' } } as Parameters<typeof sidebarHotkey>[0]
+    const pc = { platform: { os: 'windows' } } as Parameters<typeof sidebarHotkey>[0]
+    expect(sidebarHotkey(mac)).toBe('Ctrl-Mod-s')
+    expect(hotkeyText(sidebarHotkey(mac), true)).toBe('⌃⌘S')
+    expect(hotkeyText(sidebarHotkey(pc), false)).toBe('Ctrl+Shift+\\')
+    expect(hotkeyWarning(sidebarHotkey(mac), true)).toBeNull()
+    expect(hotkeyWarning(sidebarHotkey(pc), false)).toBeNull()
+    expect(hotkeyProblem(sidebarHotkey(pc), false)).toBeNull()
   })
 })
