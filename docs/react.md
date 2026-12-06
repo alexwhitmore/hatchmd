@@ -92,7 +92,13 @@ await team.setRule({ folder: 'Finance', who: '*', role: 'none' }) // owners and 
 const { versions, open } = useHistory(client, 'Projects/Plan.md') // newest first, each with who saved it; follows uploads
 ```
 
-`useHistory` takes the sync client (which opens encrypted vaults' versions and refreshes after each upload) or a `vaultTeam`. `settings` is any `get(key, fallback)` and `set(key, value)` store (`memorySettings()` for tests and scripts). An encrypted vault's keys stay in IndexedDB as non-extractable keys. In Node, where IndexedDB does not exist, keys stay in memory and each start asks for the passphrase. Pass `keys` to change that, for example `deviceKeyStore(settings)` when the settings are as private as the vault, since it writes the raw key there. Merges keep the last agreed version of each note in IndexedDB, or in memory without it (`bases` swaps that). The client's timers never keep a Node process alive. Call `stop()` when you're done. Hatch's own notes app uses this same client with the app's settings.
+`useHistory` takes the sync client (which opens encrypted vaults' versions and refreshes after each upload) or a `vaultTeam`. `settings` is any `get(key, fallback)` and `set(key, value)` store (`memorySettings()` for tests and scripts).
+
+An encrypted vault's keys stay in IndexedDB as non-extractable keys. In Node, where IndexedDB does not exist, keys stay in memory and each start asks for the passphrase.
+
+Pass `keys` to change that, for example `deviceKeyStore(settings)` when the settings are as private as the vault, since it writes the raw key there.
+
+Merges keep the last agreed version of each note in IndexedDB, or in memory without it (`bases` swaps that). The client's timers never keep a Node process alive. Call `stop()` when you're done. Hatch's own notes app uses this same client with the app's settings.
 
 ## Live
 
@@ -104,7 +110,11 @@ By default hints reach this device's other tabs (`BroadcastChannel`). To reach o
 <HatchProvider vault={vault} me="Alex" live={{ connect: (key) => serverChannel({ client, vault: id, cipher, key }), refresh }} />
 ```
 
-`refresh` is how the provider reads the disk again when someone says they changed it. Calls never overlap: one runs, and at most one more waits, however many hints arrive. Pass your own when your app already reads the disk on a timer, so the two take turns (Team does, and skips reads while its tab is hidden). `live={false}` keeps everything local. Writing `live` inline is fine: the provider reads it through a ref, so rooms aren't reopened on each render.
+`refresh` is how the provider reads the disk again when someone says they changed it. Calls never overlap: one runs, and at most one more waits, however many hints arrive.
+
+Pass your own when your app already reads the disk on a timer, so the two take turns (Team does, and skips reads while its tab is hidden). `live={false}` keeps everything local.
+
+Writing `live` inline is fine: the provider reads it through a ref, so rooms aren't reopened on each render.
 
 `scope` says which vault this is, so two tabs hear each other only when they have the same one. It's the vault's name unless you pass something more exact, such as the folder's location (Team does).
 

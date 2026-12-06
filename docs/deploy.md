@@ -13,7 +13,11 @@ This guide explains how to host Hatch on your own server. Everything here is rea
 
 Caddy sits in front of everything and gets every certificate itself. Sites get theirs on first visit (on-demand TLS). Caddy asks the server first (`/tls/ask`), so only real sites get one.
 
-For a real launch, put sites on a domain of their own, like `<slug>.example-sites.com`, rather than under the app's domain. A published site runs its owner's scripts, and a script on `x.sites.example.com` can set cookies for all of `example.com`. Nothing in Hatch relies on such cookies today (the apps sign in with tokens), but a separate domain keeps it that way. The `sites.example.com` layout above is fine for trying Hatch out.
+For a real launch, put sites on a domain of their own, like `<slug>.example-sites.com`, rather than under the app's domain.
+
+A published site runs its owner's scripts, and a script on `x.sites.example.com` can set cookies for all of `example.com`.
+
+Nothing in Hatch relies on such cookies today (the apps sign in with tokens), but a separate domain keeps it that way. The `sites.example.com` layout above is fine for trying Hatch out.
 
 ## One machine with Docker
 
@@ -28,7 +32,11 @@ The wildcard also covers `cname.sites.example.com`, the name people point their 
 
 Data lives in Docker volumes: `hatch-data` (the SQLite database and every vault) and `caddy-data` (certificates).
 
-A third volume, `hatch-assets`, keeps earlier builds' code. A tab opened before a deploy (or the copy of the app the service worker serves first) still asks for its own build's files when it opens a canvas, a collection or settings. Each start of the web container copies the new build in beside the old ones (`deploy/web-start.sh`), and a retired build's files are removed 30 days after the deploy that replaced it. Caddy serves the current build from the image first, so losing the volume is harmless: the next start fills it again, and only tabs from before that deploy would need a reload.
+A third volume, `hatch-assets`, keeps earlier builds' code. A tab opened before a deploy (or the copy of the app the service worker serves first) still asks for its own build's files when it opens a canvas, a collection or settings.
+
+Each start of the web container copies the new build in beside the old ones (`deploy/web-start.sh`), and a retired build's files are removed 30 days after the deploy that replaced it.
+
+Caddy serves the current build from the image first, so losing the volume is harmless: the next start fills it again, and only tabs from before that deploy would need a reload.
 
 ## Only on a tailnet
 
@@ -40,7 +48,11 @@ To try Hatch on a machine that already runs something else, without opening it t
    `tailscale serve --bg --https=8443 http://127.0.0.1:8791` and `tailscale serve --bg --https=10000 http://127.0.0.1:8790`.
 4. Open `https://box.tailnet.ts.net:8443` from a device on the tailnet and create an account.
 
-The server is capped at 512 MB of memory (`HATCH_SERVER_MEMORY`) so it can share a small machine. Backups work the same as below. If the bucket also holds another server's backups, give this one its own `HATCH_BACKUP_PATH`, such as `staging/hatch.db`, so the two never mix. To build on a faster computer instead, build the images there for `linux/amd64` and copy them over with `docker save` and `docker load`.
+The server is capped at 512 MB of memory (`HATCH_SERVER_MEMORY`) so it can share a small machine. Backups work the same as below.
+
+If the bucket also holds another server's backups, give this one its own `HATCH_BACKUP_PATH`, such as `staging/hatch.db`, so the two never mix.
+
+To build on a faster computer instead, build the images there for `linux/amd64` and copy them over with `docker save` and `docker load`.
 
 ## Coolify
 
@@ -68,7 +80,9 @@ Owners can move a site to a domain they own, like `blog.someone.com`, from Publi
 - Once the record is seen, Caddy gets a certificate for the domain on its first visit (on-demand TLS asks the server's `/tls/ask` first, which only says yes to proven domains). The site's `<slug>.sites.example.com` address then redirects there.
 - `HATCH_DOMAINS_TARGET` changes the CNAME target if `cname.<sites domain>` doesn't suit.
 
-With Cloudflare in front (below), keep the `cname` record **DNS only** (grey cloud) and pointed straight at the server. Cloudflare refuses a CNAME from someone else's Cloudflare zone to a proxied name in yours, and Caddy needs to answer the certificate challenge itself. Proxying custom domains through Cloudflare too needs Cloudflare for SaaS.
+With Cloudflare in front (below), keep the `cname` record **DNS only** (grey cloud) and pointed straight at the server.
+
+Cloudflare refuses a CNAME from someone else's Cloudflare zone to a proxied name in yours, and Caddy needs to answer the certificate challenge itself. Proxying custom domains through Cloudflare too needs Cloudflare for SaaS.
 
 ## Backups
 
@@ -203,15 +217,29 @@ Rate limits and a hidden field stop most spam. To also check that a person sent 
 1. In Cloudflare, open Turnstile and add a widget. Mode Managed. Hostnames: your sites domain (it covers every site's subdomain) and the API's domain (for the report page).
 2. Set `HATCH_TURNSTILE_SITE_KEY` and `HATCH_TURNSTILE_SECRET`.
 
-Pages with a site's form, a job application, an email signup or a follow form then get the widget when they're served, with nothing to republish. It shows only when Cloudflare can't tell on its own. Sites on an owner's own domain keep the rate limits only, since Turnstile accepts only the hostnames you listed. If Cloudflare can't be reached, those forms wait and say to try again.
+Pages with a site's form, a job application, an email signup or a follow form then get the widget when they're served, with nothing to republish. It shows only when Cloudflare can't tell on its own.
+
+Sites on an owner's own domain keep the rate limits only, since Turnstile accepts only the hostnames you listed. If Cloudflare can't be reached, those forms wait and say to try again.
 
 ## Who can sign up
 
-`HATCH_SIGNUPS` says who can make an account. `open`, the default, lets anyone. `invite` lets in only people with an open invite to a vault or a workspace, and people a workspace's single sign-on or directory (SCIM) brings in. `closed` lets nobody in. Any member can invite, so `invite` means invited by someone already on the server, not only by you. Whatever it says, the first account on an empty server can be made, so make yours before the server is reachable from the internet.
+`HATCH_SIGNUPS` says who can make an account.
+
+- `open`, the default, lets anyone.
+- `invite` lets in only people with an open invite to a vault or a workspace, and people a workspace's single sign-on or directory (SCIM) brings in. Any member can invite, so this means invited by someone already on the server, not only by you.
+- `closed` lets nobody in.
+
+Whatever it says, the first account on an empty server can be made, so make yours before the server is reachable from the internet.
 
 ## Mail
 
-Leave `HATCH_MAIL` empty until mail is set up. Without mail, new accounts skip email confirmation, and password resets and newsletters are turned off. `HATCH_MAIL=log` prints each email to the server's output for trying things out on your own machine. It counts as no mail when `NODE_ENV=production`, because it would print password reset and sign-in links to the logs. The server says so when it starts. Without mail, an invite to an address goes to whoever signs up with that address, so set up mail before inviting people you don't know.
+Leave `HATCH_MAIL` empty until mail is set up. Without mail:
+
+- New accounts skip email confirmation.
+- Password resets and newsletters are turned off.
+- An invite to an address goes to whoever signs up with that address, so set up mail before inviting people you don't know.
+
+`HATCH_MAIL=log` prints each email to the server's output, for trying things out on your own machine. It counts as no mail when `NODE_ENV=production`, because it would print password reset and sign-in links to the logs. The server says so when it starts.
 
 To turn it on, set `HATCH_MAIL` to `resend` or `postmark`, plus `HATCH_MAIL_KEY` and `HATCH_MAIL_FROM`. The sender's domain needs SPF, DKIM and DMARC records from your provider.
 

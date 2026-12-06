@@ -116,7 +116,9 @@ Links have a size limit. When the note is too long for the link, the prompt carr
 
 In Settings, AI, Send to AI: turn assistants on or off, and add one of your own as a web address with `{prompt}` where the prompt goes (`https://chat.example.com/?q={prompt}`). Only `https` addresses are taken, or `http` on this computer.
 
-What Hatch never does: talk to an assistant itself, see its sign-in, or send anything before you press send. Links that send at once (Perplexity's) are left out for that reason. The desktop app opens only the app links in the table, and only with your open vault as the working folder. Turning AI chat off in Settings, Features takes Send to AI away too.
+What Hatch never does: talk to an assistant itself, see its sign-in, or send anything before you press send. Links that send at once (Perplexity's) are left out for that reason.
+
+The desktop app opens only the app links in the table, and only with your open vault as the working folder. Turning AI chat off in Settings, Features takes Send to AI away too.
 
 ## Where keys live
 

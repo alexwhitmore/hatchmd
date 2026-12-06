@@ -37,7 +37,9 @@ The file stays plain Markdown, so Obsidian and other tools open it as a normal n
 
 ## Examples
 
-"Slide decks" in the template gallery (the + at the top of the sidebar, then From the template gallery) opens on "How slides work", a deck about the format itself. It also adds three more: a product pitch, a quarterly review and a talk. Together they use every layout, pictures, tables, charts, progress bars, callouts, code, a diagram and math.
+"Slide decks" in the template gallery (the + at the top of the sidebar, then From the template gallery) opens on "How slides work", a deck about the format itself. It also adds three more: a product pitch, a quarterly review and a talk.
+
+Together they use every layout, pictures, tables, charts, progress bars, callouts, code, a diagram and math.
 
 ## Presenting in the app
 
@@ -61,7 +63,11 @@ Embedded notes (`![[Note]]`, `![[Note#Heading]]`) and collections (`![[Tasks.bas
 
 ## The Slides panel
 
-The Slides panel on the right shows thumbnails for every slide in the open note, like the slide strip in PowerPoint. The slide the caret is in is marked. Pressing one moves the note to it, and Present starts there. A slide that still holds too much with its text at the smallest size says "Too much for one slide", with a Split button that adds a --- line near its middle (before a heading where it can, never just after one, and between list items when the slide is one long list). The thumbnails follow edits a moment after typing stops. Turn the panel off in Settings, Plugins.
+The Slides panel on the right shows thumbnails for every slide in the open note, like the slide strip in PowerPoint. The slide the caret is in is marked. Pressing one moves the note to it, and Present starts there.
+
+A slide that still holds too much with its text at the smallest size says "Too much for one slide", with a Split button that adds a --- line near its middle (before a heading where it can, never just after one, and between list items when the slide is one long list).
+
+The thumbnails follow edits a moment after typing stops. Turn the panel off in Settings, Plugins.
 
 ## Export
 
