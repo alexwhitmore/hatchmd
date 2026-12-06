@@ -1,0 +1,11 @@
+{
+  "name": "@hatch/net",
+  "version": "0.0.1",
+  "description": "Reaching only the public internet from Node: an address check, a DNS lookup that refuses private addresses, and a capped https GET. Used by the server's webhooks and the routines runner.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "license": "MIT"
+}

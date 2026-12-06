@@ -15,6 +15,9 @@
     "mcp": [
       "agents.md"
     ],
+    "runner": [
+      "routines.md"
+    ],
     "react": [
       "webmcp.md",
       "live.md"

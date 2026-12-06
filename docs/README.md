@@ -19,6 +19,7 @@ The guides are also published as a docs site, built with Hatch from this folder:
 |---|---|
 | [ai.md](ai.md) | The chat: providers, local agents, proposed edits |
 | [mcp.md](mcp.md) | Connect Claude Code, Cursor or any MCP client to a vault |
+| [routines.md](routines.md) | Chores that run on a schedule with no model, and `hatch-runner` to run them with the laptop closed |
 | [ai-sdk.md](ai-sdk.md) | A vault as memory for agents built on Vercel's AI SDK, with Vercel and Cloudflare templates |
 | [sessions.md](sessions.md) | Agent sessions on the desktop app |
 | [capture.md](capture.md) | Quick capture from any app to the vault's Inbox (desktop) |

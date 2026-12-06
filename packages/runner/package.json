@@ -1,0 +1,23 @@
+{
+  "name": "@hatch/runner",
+  "version": "0.0.1",
+  "description": "Runs a vault's routines on an always-on machine (a VPS, a NAS, a Raspberry Pi) with the laptop closed: on schedule, only once the owner approves each one, with keys kept outside the vault and sent only to the hosts they belong to.",
+  "type": "module",
+  "sideEffects": false,
+  "bin": {
+    "hatch-runner": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@hatch/net": "workspace:*",
+    "@hatch/routines": "workspace:*",
+    "@hatch/vault": "workspace:*",
+    "tsx": "^4.19.0"
+  },
+  "license": "MIT"
+}

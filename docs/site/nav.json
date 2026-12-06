@@ -49,6 +49,7 @@
       "title": "Agents",
       "pages": [
         "mcp.md",
+        "routines.md",
         "ai.md",
         "capture.md",
         "sessions.md",

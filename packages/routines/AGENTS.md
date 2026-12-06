@@ -13,7 +13,7 @@ Routines are YAML files in `.hatch/routines/` that fetch, pick, query and write 
 ## Rules
 
 - No code from the vault runs, ever. A new kind of step is added here, with a check and tests.
-- Keys never go in routine files. `checkRoutine` refuses key-shaped values, bearer headers and passwords in addresses. A step names a key; the runner binds it to hosts.
+- Keys never go in routine files. `checkRoutine` refuses key-shaped values, bearer headers and passwords in addresses. A step names a key, and the runner binds it to hosts.
 - Never read or write hidden paths or notes kept from agents.
 - Change the guide when the format changes, and the MCP tests that read it.
 

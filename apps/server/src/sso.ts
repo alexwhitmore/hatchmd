@@ -15,7 +15,7 @@ import type { AppEnv, ModuleContext } from './features.ts'
 import type { Limits } from './limits.ts'
 import { clientIp } from './mail.ts'
 import { scimDeactivated } from './scim.ts'
-import { guardedLookup, publicAddress } from './webhooks.ts'
+import { guardedLookup, privateHostName, publicAddress } from '@hatch/net'
 import type { WorkspacesStore } from './workspaces.ts'
 
 /**
@@ -192,8 +192,7 @@ const httpsUrl = (v: unknown): string | null => {
   if (typeof v !== 'string' || v.length > 2000 || !URL.canParse(v)) return null
   const u = new URL(v)
   if (u.protocol !== 'https:' || u.username || u.password) return null
-  const host = u.hostname.replace(/^\[|\]$/g, '')
-  if (isIP(host) ? !publicAddress(host) : !host.includes('.') || /\.(local|localhost|internal|lan|home|corp|arpa)$/i.test(host)) return null
+  if (privateHostName(u.hostname)) return null
   return u.toString()
 }
 
