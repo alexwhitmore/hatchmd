@@ -5,6 +5,9 @@ import type { ResultsProps } from './cells.tsx'
 
 /** The chart view. Part of BasesView.tsx. */
 
+const SHORT_DAY = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })
+/** Dates along the bottom read Nov 29, not 2026-11-29 */
+const axisLabel = (label: string) => (/^\d{4}-\d{2}-\d{2}$/.test(label) ? SHORT_DAY.format(new Date(`${label}T00:00`)) : label.length > 14 ? `${label.slice(0, 13)}…` : label)
 const fmt = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 2, useGrouping: false })
 
 export function Chart({ doc, result }: ResultsProps) {
@@ -23,7 +26,10 @@ export function Chart({ doc, result }: ResultsProps) {
   // Round the top of the scale up to a tidy number, so the lines fall on whole steps
   const top = Math.max(1, ...data.map((d) => d.value))
   const mag = 10 ** Math.floor(Math.log10(top))
-  const max = [1, 2, 2.5, 4, 5, 10].map((m) => m * mag).find((m) => m >= top && (Number.isInteger(m / 4) || m < 4 || !data.every((d) => Number.isInteger(d.value)))) ?? top
+  const whole = data.every((d) => Number.isInteger(d.value))
+  // Small whole numbers (a 1 to 5 score, a few notes) step by 1 or 2, never 1.25
+  const small = whole && top <= 10
+  const max = small ? (top <= 6 ? top : Math.ceil(top / 2) * 2) : ([1, 2, 2.5, 4, 5, 10].map((m) => m * mag).find((m) => m >= top && (Number.isInteger(m / 4) || m < 4 || !whole)) ?? top)
   const table = (
     <table className="h-visually-hidden">
       <caption>{title}</caption>
@@ -71,8 +77,7 @@ export function Chart({ doc, result }: ResultsProps) {
   const step = iw / Math.max(1, data.length)
   const barW = Math.min(step * 0.7, 56)
   const y = (v: number) => pad.t + ih - (Math.max(0, v) / max) * ih
-  const whole = data.every((d) => Number.isInteger(d.value))
-  const ticks = whole && max < 4 ? Array.from({ length: max + 1 }, (_, i) => i) : [0, 0.25, 0.5, 0.75, 1].map((f) => max * f)
+  const ticks = small ? Array.from({ length: max / (max > 6 ? 2 : 1) + 1 }, (_, i) => i * (max > 6 ? 2 : 1)) : [0, 0.25, 0.5, 0.75, 1].map((f) => max * f)
   const every = Math.ceil(data.length / 12)
   return (
     <figure className="h-base-chart">
@@ -105,7 +110,7 @@ export function Chart({ doc, result }: ResultsProps) {
         {data.map((d, i) =>
           i % every ? null : (
             <text key={d.label} x={pad.l + step * (i + 0.5)} y={H - pad.b + 18} textAnchor="middle" className="h-base-axis">
-              {d.label.length > 14 ? `${d.label.slice(0, 13)}…` : d.label}
+              {axisLabel(d.label)}
             </text>
           ),
         )}

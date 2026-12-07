@@ -1,4 +1,4 @@
-import { BaseDate, BaseFile, BaseLink, type BaseDoc, EvalError, type Result, toText, type Value } from '@hatch/bases'
+import { BaseDate, BaseFile, BaseLink, type BaseDoc, EvalError, parseDate, type Result, toText, type Value } from '@hatch/bases'
 import type { FrontmatterValue } from '@hatch/markdown'
 import type { Vault } from '@hatch/vault'
 import { memo } from 'react'
@@ -7,6 +7,7 @@ import { Icon } from '../Icon.tsx'
 
 const DATE_ONLY = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
 const DATE_TIME = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?$/
 
 /** Pieces the result views share: the props they get, value display, and the New row. Part of BasesView.tsx. */
 
@@ -62,10 +63,12 @@ export const ValueView = memo(function ValueView({ v }: { v: Value | EvalError }
     )
   }
   if (typeof v === 'number') return <span className="h-base-num">{v.toLocaleString(undefined, { maximumFractionDigits: 4, useGrouping: false })}</span>
-  if (v instanceof BaseDate)
+  // A property written as 2026-12-20 is a date, so it reads like one (Dec 20, 2026), the way the properties panel shows it
+  const date = v instanceof BaseDate ? v : typeof v === 'string' && ISO_DAY.test(v) ? parseDate(v) : null
+  if (date)
     return (
       <time className="h-base-date" dateTime={toText(v)}>
-        {(v.hasTime ? DATE_TIME : DATE_ONLY).format(v.ms)}
+        {(date.hasTime ? DATE_TIME : DATE_ONLY).format(date.ms)}
       </time>
     )
   return <>{toText(v)}</>
