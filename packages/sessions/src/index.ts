@@ -4,7 +4,7 @@ export { readClaude } from './claude.ts'
 export { readCodex, patchFiles } from './codex.ts'
 export { readGrok } from './grok.ts'
 export { board, place, hookKind, ago, COLUMNS, type Card, type Column, type HookEvent } from './board.ts'
-export { collisions, collisionText, handoff, relative, type Collision, type Place } from './collide.ts'
+export { collisions, collisionText, continuePrompt, handoff, relative, type Collision, type Place } from './collide.ts'
 export { checkPrompt, readChecks, CHECK_MAX } from './check.ts'
 export {
   ruleLines,

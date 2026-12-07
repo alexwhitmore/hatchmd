@@ -19,6 +19,7 @@ function sanitizeName: (name: string) => string
 ## ./sessions
 
 ```ts
+function callerTool: (client: string | undefined) => Tool | undefined
 function createSessionsMcpServer: (o: SessionsMcpOptions) => Promise<{ server: McpServer; sessions: () => Promise<Session[]>; }>
 function fenced: (text: string) => string
 const included: (folder: string | undefined, rules: Record<string, string>) => boolean

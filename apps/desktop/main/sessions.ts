@@ -94,7 +94,7 @@ async function confirm(message: string, detail: string, ok: string): Promise<boo
   return r.response === 0
 }
 
-export function registerSessions(handle: Handle): { stop(): void } {
+export function registerSessions(handle: Handle): { stop(): void; shown(folder: string): boolean } {
   const home = app.getPath('home')
   const dir = join(app.getPath('userData'), 'sessions')
   const script = join(dir, 'hatch-hook.sh')
@@ -104,6 +104,8 @@ export function registerSessions(handle: Handle): { stop(): void } {
     if (old !== null && old !== now) await writeFile(script, now, { mode: 0o755 }).catch(() => {})
   })
   const watchers = new Set<WebContents>()
+  /** Worktrees of sessions the window opened, the only folders "Continue in" may open an agent in */
+  const shownRoots = new Set<string>()
   let changedTimer: ReturnType<typeof setTimeout> | null = null
   const changed = () => {
     if (changedTimer) return
@@ -217,7 +219,10 @@ export function registerSessions(handle: Handle): { stop(): void } {
       }
       story = branchStory(s.branch, same, place.root) || undefined
     }
-    return { session: s, children: l.children(s.id), root: place.root ?? null, resume: resumeCommand(s), handoff: handoff(s, place.root), ...(story ? { story } : {}) }
+    // Outside a git repo the session's own folder, which the person included
+    const folder = place.root ?? s.cwd
+    if (folder) shownRoots.add(folder)
+    return { session: s, children: l.children(s.id), root: place.root ?? null, folder: folder ?? null, resume: resumeCommand(s), handoff: handoff(s, place.root), ...(story ? { story } : {}) }
   })
   handle('sessions:board', async () => {
     const l = await library()
@@ -651,6 +656,7 @@ export function registerSessions(handle: Handle): { stop(): void } {
   )
 
   return {
+    shown: (folder) => shownRoots.has(folder),
     stop() {
       stopReplay()
       if (hot) clearInterval(hot)

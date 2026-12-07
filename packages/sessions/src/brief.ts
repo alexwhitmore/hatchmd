@@ -40,7 +40,7 @@ function ending(s: Session): string {
     const status = r.status === 'partial' ? 'partly done' : r.status
     return `${status}${r.open.length ? `, ${r.open.length} ${r.open.length === 1 ? 'thing' : 'things'} left open (search_sessions has them)` : ''}`
   }
-  return 'no Result line'
+  return s.limit ? 'stopped at the usage limit, no Result line' : 'no Result line'
 }
 
 /** The person's first prompt, first line: their words, not a title a model wrote */

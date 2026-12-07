@@ -37,6 +37,14 @@ function promptText(raw: string): string {
 
 const INTERRUPTED = /^\[Request interrupted by user/
 
+/**
+ * Claude Code writes an API error as an assistant record of its own
+ * (`isApiErrorMessage`), with the error as its text. The usage limit reads
+ * "Claude AI usage limit reached|<time>", "5-hour limit reached ∙ resets 3pm"
+ * or "You've hit your limit · resets 3pm", depending on the version.
+ */
+const LIMIT = /usage limit|limit reached|hit your (?:usage )?limit/i
+
 export function readClaude(text: string, opts: { nativeId?: string; parent?: string } = {}): Session {
   const b = new SessionBuilder('claude', opts.nativeId ?? '')
   if (opts.parent) b.parent = opts.parent
@@ -100,6 +108,16 @@ export function readClaude(text: string, opts: { nativeId?: string; parent?: str
       }
       case 'assistant': {
         const message = obj(rec.message)
+        // An error Claude Code showed, not something the model said
+        if (rec.isApiErrorMessage === true) {
+          const said = arr(message.content)
+            .map(obj)
+            .map((block) => str(block.text))
+            .join(' ')
+          if (rec.error === 'rate_limit' || LIMIT.test(said)) b.limit = at
+          b.time(at)
+          break
+        }
         if (str(message.model) && !str(message.model).startsWith('<')) b.model = str(message.model)
         const id = str(message.id)
         const usage = obj(message.usage)

@@ -94,6 +94,9 @@ export function place(s: SessionSummary, events: HookEvent[], now: number, hooke
   const lastAt = Math.max(s.updated, last?.at ?? 0)
   if (now - lastAt > RECENT) return null
 
+  // Nothing more will happen until the limit resets or the work moves to another agent. Hooks
+  // seconds before the limit (the prompt, the last tool) don't say otherwise: only a new prompt after it does
+  if (s.limit && !(last && last.event === 'prompt' && last.at > s.limit + 2000)) return { session: s, column: 'needs', reason: 'Stopped at the usage limit', waiting: now - s.limit }
   // A hook told us what happened last, unless the transcript has grown since
   if (last && last.at >= s.updated - 2000) {
     switch (last.event) {

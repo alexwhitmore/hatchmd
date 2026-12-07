@@ -232,6 +232,14 @@ export function readCodex(text: string, opts: { nativeId?: string } = {}): Sessi
           case 'turn_aborted':
             b.interrupt(at)
             break
+          // A turn that ended at the usage limit says so in its error ("You've hit your usage limit…")
+          case 'task_complete':
+          case 'error': {
+            const error = p.type === 'error' ? p : obj(p.error)
+            if (str(error.codex_error_info) === 'usage_limit_exceeded' || /usage limit/i.test(str(error.message))) b.limit = at
+            b.time(at)
+            break
+          }
           case 'exec_approval_request':
           case 'apply_patch_approval_request':
           case 'request_permissions':
