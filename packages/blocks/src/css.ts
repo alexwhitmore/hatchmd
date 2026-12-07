@@ -56,6 +56,7 @@ export const BLOCKS_CSS = `
 .hb-card { position: relative; display: flex; flex-direction: column; gap: 4px; height: 100%; box-sizing: border-box; padding: 16px 40px 16px 18px; border: 1px solid var(--h-border); border-radius: var(--h-radius-xl, 12px); color: var(--h-text) !important; text-decoration: none !important; transition: border-color var(--h-dur-1, .1s) ease, background var(--h-dur-1, .1s) ease; }
 @media (hover: hover) and (pointer: fine) { a.hb-card:hover { border-color: var(--h-border-strong, var(--h-border)); background: var(--h-bg-subtle, transparent); } a.hb-card:hover .hb-card-go { color: var(--h-text); transform: translateX(2px); } }
 a.hb-card:focus-visible { outline: 2px solid var(--h-focus, var(--h-accent)); outline-offset: 2px; }
+.hb-card:not(:has(.hb-card-go)) { padding-right: 18px; }
 .hb-card-title { font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
 .hb-card-text { color: var(--h-text-muted); font-size: 0.9em; line-height: 1.5; overflow-wrap: anywhere; }
 .hb-card-go { position: absolute; top: 18px; right: 16px; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; color: var(--h-text-faint); transition: color var(--h-dur-1, .1s) ease, transform var(--h-dur-1, .1s) ease; }

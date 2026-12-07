@@ -149,7 +149,7 @@ views:
       minutes: Sum
 ${F}
 `,
-  'Sessions/2026-12-03 morning.md': `---
+  'Sessions/Dec 3 morning.md': `---
 goal: "[[Ship the side project]]"
 date: 2026-12-03
 minutes: 90
@@ -157,7 +157,7 @@ focus: 4
 done: Sign in screen, first pass
 ---
 `,
-  'Sessions/2026-12-04 run.md': `---
+  'Sessions/Dec 4 run.md': `---
 goal: "[[Run a half marathon]]"
 date: 2026-12-04
 minutes: 45
@@ -165,7 +165,7 @@ focus: 5
 done: 6 km easy, no walking
 ---
 `,
-  'Sessions/2026-12-04 evening.md': `---
+  'Sessions/Dec 4 evening.md': `---
 goal: "[[Ship the side project]]"
 date: 2026-12-04
 minutes: 50
@@ -173,7 +173,7 @@ focus: 3
 done: Fixed the password reset email
 ---
 `,
-  'Sessions/2026-12-05 morning.md': `---
+  'Sessions/Dec 5 morning.md': `---
 goal: "[[Ship the side project]]"
 date: 2026-12-05
 minutes: 75
@@ -181,7 +181,7 @@ focus: 5
 done: Main screen layout
 ---
 `,
-  'Sessions/2026-12-06 run.md': `---
+  'Sessions/Dec 6 run.md': `---
 goal: "[[Run a half marathon]]"
 date: 2026-12-06
 minutes: 55

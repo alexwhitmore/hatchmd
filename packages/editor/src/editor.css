@@ -236,7 +236,8 @@
   font-size: var(--h-text-xs);
 }
 .h-editor .h-link,
-.h-editor .h-wikilink {
+.h-editor .h-wikilink,
+.h-editor .h-rendered-out :is(a.internal, a.external) {
   color: var(--h-link);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--h-link) 40%, transparent);
@@ -250,7 +251,8 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .h-editor .h-link:hover,
-  .h-editor .h-wikilink:hover {
+  .h-editor .h-wikilink:hover,
+  .h-editor .h-rendered-out :is(a.internal, a.external):hover {
     text-decoration-color: var(--h-link);
     background: var(--h-accent-soft);
   }
@@ -898,7 +900,9 @@
 .h-editor p:has(> .h-video) > br.ProseMirror-trailingBreak,
 .h-editor p:has(> .h-video) > img.ProseMirror-separator,
 .h-editor p:has(> .h-web-embed) > br.ProseMirror-trailingBreak,
-.h-editor p:has(> .h-web-embed) > img.ProseMirror-separator {
+.h-editor p:has(> .h-web-embed) > img.ProseMirror-separator,
+.h-editor p:has(> .h-embed-file) > br.ProseMirror-trailingBreak,
+.h-editor p:has(> .h-embed-file) > img.ProseMirror-separator {
   display: none;
 }
 /* Videos in the vault: the player (hb-video in @hatch/blocks), at the column's width */

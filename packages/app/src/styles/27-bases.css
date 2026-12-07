@@ -311,14 +311,20 @@
   opacity: 0;
   color: var(--h-text-faint);
 }
-.h-base-table:hover .h-base-sum-add,
+/* Only the column under the pointer offers a summary, so the row never reads "Summary Summary Summary" */
+.h-base-sum:hover .h-base-sum-add,
 .h-base-sum:focus-visible .h-base-sum-add {
   opacity: 1;
 }
-@media (hover: none), (pointer: coarse) {
-  .h-base-sum-add {
+/* A touch screen can't hover: a table with no summaries offers one, in its first column */
+@media (hover: none) {
+  .h-base-foot-quiet td:first-child .h-base-sum-add {
     opacity: 1;
   }
+}
+/* A collection shown inside a note keeps its footer only for the summaries it has: no empty strip above New */
+.h-base-embed tr.h-base-foot-quiet {
+  display: none;
 }
 
 /* cards */
@@ -629,9 +635,17 @@ tr:hover .h-base-edit,
 .h-base-edit:focus-visible {
   opacity: 1;
 }
-@media (hover: none), (pointer: coarse) {
+/* A touch screen edits a cell with a tap on it, so the pencil would only take the column's width: screen readers still find it */
+@media (hover: none) {
+  .h-base-cell {
+    position: relative;
+  }
   .h-base-edit {
-    opacity: 1;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 .h-base-err {
