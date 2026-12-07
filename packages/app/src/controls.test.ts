@@ -200,6 +200,7 @@ const OTHER_SURFACES: [RegExp, string][] = [
  * `row()` / `.h-row`. Key: `file | tag | classes`.
  */
 const ROWS_AND_CONTENT: Record<string, string> = {
+  'apps/editor-docs/src/toolbar.ts | createElement | button': "The editor docs' example of a toolbar of your own: plain buttons, as a reader's app would make them",
   'packages/app/src/components/Sessions.tsx | button | h-board-card h-sessions-card': 'A session on the board, a card like the folder board’s',
   'packages/app/src/components/Sessions.tsx | button | h-sessions-row': 'A session in the list, a two-line row',
   'packages/app/src/components/SessionsCorrections.tsx | button | h-correction-quote': 'A quote of what was said, a row that opens its session',

@@ -13,6 +13,7 @@
     "apps/desktop/build-main.ts",
     "apps/*/vite.config.ts",
     "apps/mobile/capacitor.config.ts",
+    "apps/editor-docs/build.ts",
     "vitest.config.ts",
     "scripts/*.ts",
     "scripts/docs-site"
