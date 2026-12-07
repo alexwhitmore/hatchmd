@@ -6,9 +6,14 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ## Unreleased
 
+### Added
+
+- `@hatchmd/editor`: `onNewPage` and `onInsertTemplate` options. The `/` menu lists Page and Template only when they're passed, Collection only when `embedBlock` draws ```` ```base ````, and Page tree, Post list and Demo only with `pageTree`, so an editor outside Hatch no longer offers items that do nothing. `SlashItem` takes `when(options)`, and `apply` gets the options as a third argument.
+
 ### Fixed
 
 - `@hatchmd/editor`: a mark an extension adds (underline, say) is saved as its plain text. It used to write `undefined` around it.
+- `@hatchmd/editor`: on a computer, the `/` menu stays at the caret in a narrow window or frame. Only phones get the full-width menu.
 
 ## 0.2.0 (2026-12-06)
 

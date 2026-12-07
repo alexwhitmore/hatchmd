@@ -65,6 +65,8 @@ interface CreateEditorConfig
   linkHeadings?: ((target: string) => readonly { level: number; text: string; }[] | null) | undefined
   onCreateNote?: ((name: string) => void) | undefined
   newLinkNoun?: string | undefined
+  onNewPage?: (() => void) | undefined
+  onInsertTemplate?: (() => void) | undefined
   onCopyBlockLink?: ((id: string) => void) | undefined
   inlineTitle?: (() => string | null) | undefined
   noteIcon?: ((target: string) => string | null) | undefined
@@ -133,6 +135,8 @@ interface EditorOptions
   linkHeadings?: ((target: string) => readonly { level: number; text: string; }[] | null) | undefined
   onCreateNote?: ((name: string) => void) | undefined
   newLinkNoun?: string | undefined
+  onNewPage?: (() => void) | undefined
+  onInsertTemplate?: (() => void) | undefined
   onCopyBlockLink?: ((id: string) => void) | undefined
   inlineTitle?: (() => string | null) | undefined
   noteIcon?: ((target: string) => string | null) | undefined
@@ -236,7 +240,8 @@ interface SlashItem
   group?: string | undefined
   about?: string | undefined
   sample?: ((el: HTMLElement) => void) | undefined
-  apply: (view: prosemirror-view:EditorView, schema: prosemirror-model:Schema) => void
+  when?: ((options: editor/extension:EditorOptions) => boolean) | undefined
+  apply: (view: prosemirror-view:EditorView, schema: prosemirror-model:Schema, options: editor/extension:EditorOptions) => void
 const Table: editor/extension:Extension<{ addRowAfter: () => (state: prosemirror-state:EditorState, dispatch?: (tr: prosemirror-state:Transaction) => void) => boolean; addRowBefore: () => (state: prosemirror-state:EditorState, dispatch?: (tr: prosemirror-state:Transaction) => void) => boolean; addColumnAfter: () => (state: prosemirror-state:EditorState, dispatch?: (tr: prosemirror-state:Transaction) => void) => boolean; addColumnBefore: () => (state: prosemirror-state:EditorState, dispatch?: (tr: prosemirror-state:Transaction) => void) => boolean; deleteRow: () => (state: prosemirror-state:EditorState, dispatch?: (tr: prosemirror-state:Transaction) => void) => boolean; deleteColumn: () => (state: prosemirror-state:EditorState, dispatch?: (tr: prosemirror-state:Transaction) => void) => boolean; deleteTable: () => (state: prosemirror-state:EditorState, dispatch?: (tr: prosemirror-state:Transaction) => void) => boolean; moveRow: (dir: -1 | 1) => prosemirror-state:Command; moveColumn: (dir: -1 | 1) => prosemirror-state:Command; sortColumn: (dir: 1 | -1) => prosemirror-state:Command; duplicateRow: () => prosemirror-state:Command; duplicateColumn: () => prosemirror-state:Command; nudgeColumn: (dir: 1 | -1) => prosemirror-state:Command; resetColumnWidths: () => prosemirror-state:Command; setColumnAlign: (align: "left" | "center" | "right" | null) => prosemirror-state:Command; }>
 interface TextAnchor
   quote: string
@@ -664,6 +669,8 @@ interface HatchEditorProps
   linkHeadings?: ((target: string) => readonly { level: number; text: string; }[] | null) | undefined
   onCreateNote?: ((name: string) => void) | undefined
   newLinkNoun?: string | undefined
+  onNewPage?: (() => void) | undefined
+  onInsertTemplate?: (() => void) | undefined
   onCopyBlockLink?: ((id: string) => void) | undefined
   inlineTitle?: (() => string | null) | undefined
   noteIcon?: ((target: string) => string | null) | undefined
