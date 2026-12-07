@@ -37,7 +37,7 @@ The guides are also published as a docs site, built with Hatch from this folder:
 | [themes.md](themes.md) | Making a theme |
 | [react.md](react.md) | Headless React hooks for building your own app on a vault: boards, chat with typing, search |
 | [webmcp.md](webmcp.md) | Tools for the AI built into the browser (WebMCP): the app's, the shadcn components', your own, alongside UI SDK, and the benchmark |
-| [shadcn.md](shadcn.md) | Hatch's board, chat, search, editor and grid as shadcn components (`npx shadcn@4.23.1 add @hatchmd/board`) |
+| [shadcn.md](shadcn.md) | Hatch's board, chat, search, editor and grid as shadcn components (`npx shadcn@4.24.0 add @hatchmd/board`) |
 | [npm.md](npm.md) | Publishing the packages to npm under `@hatchmd`: the build, the version, what's left out |
 | [stability.md](stability.md) | Versions and stability: what's public, what a patch or a minor may change, deprecation |
 | [changelog.md](changelog.md) | Changes to the packages, the vault format, the HTTP API and the plugin API, release by release |

@@ -151,7 +151,7 @@ Guides: [site-templates.md](https://github.com/alexwhitmore/hatchmd/blob/main/do
 - Custom domains, email subscribers and sending a post to them, site analytics, view counts on posts, link previews, sitemaps, RSS, SEO tags.
 - Templates and typed style settings for a blog's look, a live preview while you write, banners and popups.
 - Forms whose responses come back into the vault as notes, with an optional webhook (Zapier, Slack). Roadmaps take votes and ideas.
-- Docs sites get search, a table of contents, `llms.txt` and `llms-full.txt`, and a Markdown copy of each page.
+- Docs sites get search, a table of contents, `llms.txt` and `llms-full.txt`, a Markdown copy of each page, and sidebar icons from an `icon` property.
 - **No**: e-commerce, payments on a site, comments on published posts, or a drag-and-drop page builder.
 
 ## The AI chat in the app
@@ -209,7 +209,7 @@ Guides: [plugins.md](https://github.com/alexwhitmore/hatchmd/blob/main/docs/plug
 - Themes are small JSON files, with a theme studio that makes one from three colors and keeps it readable.
 - Every design token (`--h-*`) is described in plain words and checked like a type (names, kinds of value, contrast), for people, editors (a JSON schema) and agents (the `design_tokens` tool). Themes read and write the W3C Design Tokens format used by Figma, Tokens Studio and Style Dictionary.
 - npm packages: the editor, headless React hooks, the MCP server, the vault, sync, publishing.
-- shadcn components: board, chat, search, editor and grid (`npx shadcn@4.23.1 add @hatchmd/board`).
+- shadcn components: board, chat, search, editor and grid (`npx shadcn@4.24.0 add @hatchmd/board`).
 - A documented HTTP API for the server, with versioning rules.
 - **No**: running Obsidian community plugins. There is no plugin marketplace in the app yet.
 
