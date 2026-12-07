@@ -157,8 +157,13 @@ type Browser = { newPage(o: object): Promise<Page>; close(): Promise<void> }
 async function launchBrowser(): Promise<Browser | null> {
   let chromium: { launch(o?: object): Promise<Browser> }
   try {
-    // A global install is found through require, which also reads NODE_PATH
-    ;({ chromium } = createRequire(import.meta.url)('playwright') as { chromium: typeof chromium })
+    // Hatch's own, a global install (require reads NODE_PATH), or the site project's (its package.json lists it)
+    const load = (from: string) => createRequire(from)('playwright') as { chromium: typeof chromium }
+    try {
+      ;({ chromium } = load(import.meta.url))
+    } catch {
+      ;({ chromium } = load(join(process.cwd(), 'package.json')))
+    }
   } catch {
     return null
   }
