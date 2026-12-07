@@ -181,6 +181,9 @@ function chart(d: YamlMap, id: string): string {
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2))))
 
+/** An axis number short enough for its gutter: 250000 as 250k, 1500000 as 1.5M. On an axis that reaches 10k, all of them in k (2.5k, 5k, 7.5k, 10k) */
+const tick = (n: number, top: number) => (n === 0 ? '0' : Math.abs(top) >= 1e6 ? `${Number((n / 1e6).toFixed(2))}M` : Math.abs(top) >= 1e4 ? `${Number((n / 1e3).toFixed(1))}k` : fmt(n))
+
 function niceMax(n: number): number {
   if (n <= 0) return 1
   const p = 10 ** Math.floor(Math.log10(n))
@@ -194,16 +197,22 @@ function axes(kind: 'bar' | 'line', labels: string[], series: { data: number[] }
   const B = 28
   const T = 10
   const all = series.flatMap((s) => s.data)
-  const max = all.reduce((a, b) => (b > a ? b : a), 0)
+  // From the data itself, so a chart of only negative numbers (not from zero) doesn't stretch up to 0
+  const max = all.reduce((a, b) => (b > a ? b : a), zero || !all.length ? 0 : all[0]!)
   const min = all.reduce((a, b) => (b < a ? b : a), all.length ? all[0]! : 0)
-  const hi = niceMax(max)
-  const lo = zero ? Math.min(0, min) : Math.min(min, hi)
+  // Not from zero: grid lines on round numbers around the data (180k to 260k), not at its exact ends
+  const step = zero ? 0 : niceMax((max - min) / 4 || Math.abs(max) / 4 || 1)
+  const hi = zero ? niceMax(max) : Math.ceil(max / step) * step
+  const lo = zero ? Math.min(0, min) : Math.min(Math.floor(min / step) * step, hi - step)
   const span = hi - lo || 1
   const y = (v: number) => T + (H - T - B) * (1 - (v - lo) / span)
   const band = (W - L) / Math.max(1, labels.length)
-  const grid = [0, 0.25, 0.5, 0.75, 1]
-    .map((f) => lo + span * f)
-    .map((v) => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="hb-grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="hb-tick">${fmt(Math.round(v * 100) / 100)}</text>`)
+  const lines = step ? Array.from({ length: Math.round(span / step) + 1 }, (_, i) => lo + step * i) : [0, 0.25, 0.5, 0.75, 1].map((f) => lo + span * f)
+  const grid = lines
+    .map(
+      (v) =>
+        `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="hb-grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="hb-tick">${tick(Math.round(v * 100) / 100, Math.max(Math.abs(hi), Math.abs(lo)))}</text>`,
+    )
     .join('')
   // Many labels on a phone would run together: every other one can step aside (css.ts)
   const xl = labels
