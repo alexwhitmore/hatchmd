@@ -195,3 +195,7 @@ Neon then reviewed the same code: 9 findings. Four were the same as Fable's and 
 - A command's output was decoded chunk by chunk, so a character split between two chunks broke: bytes are decoded once, against a byte cap.
 
 Turning a plugin on when its commands aren't allowed still turns it on, on purpose: it can show sample data, and Settings says what isn't allowed with a button to review it.
+
+## Testing in the desktop app
+
+`node scripts/e2e-desktop-data.mjs` (after `pnpm --filter ./apps/desktop build`; under `xvfb-run -a` on Linux without a screen) opens the built Electron app with a throwaway profile and vault, answers the approval dialog from main, and checks a real command's output reaches a component, plus what refuses. `--fleet` runs `examples/fleet` against the computer's real tailnet, and `--shots <dir>` saves the dashboard for design review. It found one bug the browser suites can't: errors from main reached notes as "Error invoking remote method 'local:run': Error: ...". The desktop platform now passes main's own words.

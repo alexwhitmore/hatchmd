@@ -120,10 +120,21 @@ export function createDesktopPlatform(bridge: DesktopBridge = window.hatch!): Pl
     ...(bridge.sessions ? { sessions: bridge.sessions } : {}),
     ...(bridge.privacy ? { privacy: bridge.privacy } : {}),
     ...(bridge.capture ? { capture: bridge.capture } : {}),
-    ...(bridge.local ? { local: bridge.local } : {}),
+    ...(bridge.local ? { local: plainErrors(bridge.local) } : {}),
     ...(bridge.onBeforeFileChange ? { onBeforeFileChange: (fn: (path: string) => Promise<void>) => bridge.onBeforeFileChange!(fn) } : {}),
     ...(bridge.onFilesChanged ? { onFilesChanged: (fn: (path: string) => void) => bridge.onFilesChanged!(fn) } : {}),
     ...(bridge.ai ? { agents: bridge.ai, secrets: bridge.ai.keys } : {}),
     ...(bridge.export ? { saveFile: (name: string, data: Uint8Array) => bridge.export!.save(name, data), savePdf: (name: string, html: string) => bridge.export!.pdf(name, html) } : {}),
   }
+}
+
+/**
+ * Electron puts "Error invoking remote method 'local:run': Error: " in front of what main
+ * threw. Plugins show these messages in notes and Settings, so they get main's words only
+ */
+function plainErrors<T extends object>(api: T): T {
+  const plain = (e: unknown) => new Error((e instanceof Error ? e.message : String(e)).replace(/^Error invoking remote method '[^']*': (?:Error: )?/, ''))
+  return Object.fromEntries(
+    Object.entries(api).map(([k, f]) => [k, typeof f === 'function' ? (...a: unknown[]) => (f as (...a: unknown[]) => Promise<unknown>)(...a).catch((e: unknown) => Promise.reject(plain(e))) : f]),
+  ) as T
 }
