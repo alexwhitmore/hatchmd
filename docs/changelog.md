@@ -71,6 +71,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 - `@hatchmd/editor`: a mark an extension adds (underline, say) is saved as its plain text. It used to write `undefined` around it.
 - `@hatchmd/editor`: on a computer, the `/` menu stays at the caret in a narrow window or frame. Only phones get the full-width menu.
+- Static sites (`hatch-site build`): demo pages load module scripts and the chunks they import, since their files are sent with CORS. The copy button on code blocks stays readable on phones.
 - `@hatchmd/editor` no longer carries KaTeX's stylesheet with its fonts baked in (266 kB gzip). It imports `katex/dist/katex.min.css` from the app's own katex, so the app's bundler ships the fonts as files and shares a copy the app already has. Without that stylesheet, math is drawn as MathML.
 - `@hatchmd/editor` and `@hatchmd/publish` accept Mermaid 11 or 12 and KaTeX 0.16 or 0.19, so an app that has one already doesn't get a second copy.
 - `@hatchmd/editor`: diagrams are drawn dark under `.dark`, `data-theme="dark"` or `data-theme="system"` in dark mode, not only inside the Hatch app.
