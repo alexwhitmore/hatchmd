@@ -13,9 +13,11 @@ For each screen and state it fails on:
 
 Published sites on phones also fail on (SITE_LAYOUT):
 - header links that sit on their own row but don't line up with the page's text
-- body text over 18px or a page title over 34px
+- body text over 18px or under 14.5px, a line height outside 1.35 to 1.9, or a page title over 34px
 - a page that zooms on a double tap (html needs touch-action: manipulation)
 - a gap over 96px between two blocks of a page
+- a footer row that doesn't start on the footer's left edge
+- a chart or diagram picture (by its alt text) shrunk below 35% of its width
 - the site title cut short while the header has room for it
 At every width, post and project lists whose text doesn't line up with the page's fail too, and so do tables
 whose grid lines differ in thickness or whose cells are aligned differently.
@@ -796,6 +798,27 @@ SITE_LAYOUT = r"""(W) => {
     if (el.closest('pre, table, figure, .hb-custom, nav') || !el.getClientRects().length) continue
     const fs = parseFloat(getComputedStyle(el).fontSize)
     if (fs > 18.5) { out.push({ kind: 'text-too-big', el: desc(el), detail: `${fs}px` }); break }
+    if (!el.matches('.prose > p:not([class]), .prose > :is(ul, ol):not([class]) > li')) continue
+    if (fs < 14.5) { out.push({ kind: 'text-too-small', el: desc(el), detail: `${fs}px` }); break }
+    const lh = parseFloat(getComputedStyle(el).lineHeight) / fs
+    if (lh < 1.35 || lh > 1.9) { out.push({ kind: 'line-height-off', el: desc(el), detail: `line height ${lh.toFixed(2)}` }); break }
+  }
+  // The footer's rows all start on its left edge: nothing floats alone on the right of a row of its own
+  const foot = document.querySelector('footer.foot')
+  if (foot && foot.getClientRects().length) {
+    const edge = foot.getBoundingClientRect().left + parseFloat(getComputedStyle(foot).paddingLeft)
+    const items = [...foot.children].filter((el) => el.getClientRects().length && el.getBoundingClientRect().width > 0)
+    const rows = new Map()
+    for (const el of items) { const r = el.getBoundingClientRect(); const key = [...rows.keys()].find((t) => Math.abs(t - r.top) < 6) ?? r.top; rows.set(key, Math.min(rows.get(key) ?? Infinity, r.left)) }
+    for (const x of rows.values()) if (Math.abs(x - edge) > 2) { out.push({ kind: 'footer-misaligned', el: 'footer', detail: `a row starts at ${Math.round(x)}px, the footer's edge is ${Math.round(edge)}px` }); break }
+  }
+  // Charts and diagrams drawn as pictures: shrunk too far on a phone, their words can't be read
+  for (const img of main.querySelectorAll('img')) {
+    // The picture's own pixel width: its width attribute (naturalWidth is scaled by srcset's sizes, and is 0 while it loads lazily)
+    const natural = Number(img.getAttribute('width')) || img.naturalWidth || 0
+    if (!/chart|graph|diagram|plot|table|benchmark/i.test(img.alt || '') || !natural || !img.getClientRects().length) continue
+    const scale = img.getBoundingClientRect().width / natural
+    if (natural >= 1000 && scale < 0.35) out.push({ kind: 'chart-image-too-small', el: 'img', detail: `"${img.alt.slice(0, 40)}" shown at ${Math.round(scale * 100)}% (use a chart block, or a taller picture for phones)` })
   }
   const h1 = main.querySelector('h1')
   if (h1 && h1.getClientRects().length && parseFloat(getComputedStyle(h1).fontSize) > 34.5) out.push({ kind: 'title-too-big', el: 'h1', detail: `${getComputedStyle(h1).fontSize}` })

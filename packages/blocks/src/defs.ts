@@ -120,6 +120,7 @@ export const BLOCKS: BlockDef[] = [
       },
       { name: 'title', type: 'text', doc: 'Shown above the chart' },
       { name: 'beginAtZero', type: 'boolean', doc: 'Start the axis at 0. Default: true' },
+      { name: 'values', type: 'boolean', doc: 'Write each number over its bar. Default: false' },
       { name: 'collection', type: 'link', doc: 'Chart a collection instead, like Books.base' },
       { name: 'view', type: 'text', doc: "The collection's view to use. Default: the first" },
       { name: 'x', type: 'text', doc: 'One bar per value of this property, like status. With url: where the labels are, like days.*.date' },
