@@ -822,6 +822,9 @@ importers:
       '@hatch/sessions':
         specifier: workspace:*
         version: link:../sessions
+      '@hatch/theme':
+        specifier: workspace:*
+        version: link:../theme
       '@hatch/vault':
         specifier: workspace:*
         version: link:../vault

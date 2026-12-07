@@ -196,11 +196,12 @@ Guides: [sessions.md](sessions.md)
 
 ## Plugins and building apps on Hatch
 Extend Hatch, or build your own app on its packages.
-Words: plugins, extensions, api, sdk, developers, build an app, react hooks, shadcn, components library, editor package, headless, embed editor, npm, themes
+Words: plugins, extensions, api, sdk, developers, build an app, react hooks, shadcn, components library, editor package, headless, embed editor, npm, themes, design tokens, figma, css variables
 Guides: [plugins.md](plugins.md), [react.md](react.md), [shadcn.md](shadcn.md), [npm.md](npm.md), [themes.md](themes.md), [stability.md](stability.md), [changelog.md](changelog.md)
 
 - Plugins add commands, views, panels, status items, settings, editor extensions, agent tools and live channels, each behind a permission. Community plugins run in sandboxed frames.
 - Themes are small JSON files, with a theme studio that makes one from three colors and keeps it readable.
+- Every design token (`--h-*`) is described in plain words and checked like a type (names, kinds of value, contrast), for people, editors (a JSON schema) and agents (the `design_tokens` tool). Themes read and write the W3C Design Tokens format used by Figma, Tokens Studio and Style Dictionary.
 - npm packages: the editor, headless React hooks, the MCP server, the vault, sync, publishing.
 - shadcn components: board, chat, search, editor and grid (`npx shadcn@4.23.1 add @hatchmd/board`).
 - A documented HTTP API for the server, with versioning rules.

@@ -35,6 +35,7 @@ import {
   stripExt,
   Vault,
 } from '@hatch/vault'
+import { checkTokens, findTokens, tokenGuide } from '@hatch/theme'
 import { Wiki, WIKI_NOTE, wikiTools } from '@hatch/wiki-model'
 import { z } from 'zod'
 import { registerRoutineTools } from './routineTools.ts'
@@ -304,6 +305,27 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
       },
     },
     async ({ template, style }) => text(problemsText(checkStyle(template, style, (await readSiteTemplates({ fs })).templates))),
+  )
+
+  server.registerTool(
+    'design_tokens',
+    {
+      title: 'Design tokens',
+      description:
+        'Every --h-* token (colors, fonts, sizes, motion) the app, editor, components and themes use: what it does, its kind and the words that mean it. find: best matches for a request ("rounder cards"). check: names and values to check (kind, safety, contrast) before writing them.',
+      inputSchema: {
+        find: z.string().max(200).optional(),
+        check: z.record(z.string(), z.string()).optional().describe('Like {"--h-accent": "#0a7"}'),
+        dark: z.boolean().optional(),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ find, check, dark }) => {
+      if (check) return text(problemsText(checkTokens(check, dark ? { appearance: 'dark' } : {}).map((p) => `${p.token}: ${p.problem}`)))
+      if (!find) return text(tokenGuide())
+      const hits = findTokens(find)
+      return hits.length ? json(hits) : text(`No token matches "${find}". Call without find for all of them.`)
+    },
   )
 
   server.registerTool(

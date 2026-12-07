@@ -49,6 +49,7 @@ describe('hatch mcp', () => {
       'check_site_style',
       'components',
       'create_note',
+      'design_tokens',
       'list_notes',
       'list_tags',
       'make_component',
@@ -94,6 +95,15 @@ describe('hatch mcp', () => {
     expect(look).toContain('- style.width is 2000; it takes 360 to 960.')
     expect(await raw('check_site_style', { template: 'quiet', style: { space: 2.2 } })).toBe('No problems')
     expect(await raw('check_site_style', { style: { colour: 'red' } })).toBe("- style.colour isn't a style setting.")
+  })
+
+  it('describes design tokens and checks values', async () => {
+    const { client } = await connect()
+    const raw = async (name: string, args: Record<string, unknown> = {}) => ((await client.callTool({ name, arguments: args })) as { content: { text: string }[] }).content[0]!.text
+    expect(await raw('design_tokens')).toContain('- --h-accent (color; theme key accent): The brand color')
+    expect(JSON.parse(await raw('design_tokens', { find: 'rounder cards' }))[0].name).toBe('--h-radius')
+    expect(await raw('design_tokens', { check: { '--h-radius': '12px' } })).toBe('No problems')
+    expect(await raw('design_tokens', { check: { '--h-acent': '#0a7' } })).toBe('- --h-acent: isn’t a Hatch token. Did you mean --h-accent?')
   })
 
   it('makes components that are checked before they are saved', async () => {

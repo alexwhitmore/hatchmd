@@ -20,7 +20,7 @@ interface BuildCache
   drawn: WeakMap<markdown/ast:MarkdownDocument, Map<string, Drawn>>
   data?: publish/siteData:DataCache | undefined
 interface BuildOptions
-  themes?: theme/index:Theme[] | undefined
+  themes?: theme/core:Theme[] | undefined
   mermaid?: ((src: string) => Promise<string>) | undefined
   images?: publish/fingerprint:ImageSizer | undefined
   cards?: publish/socialCards:CardRaster | undefined
@@ -38,7 +38,7 @@ interface BuiltSite
   connect?: string[] | undefined
   live?: Record<string, { file: string; source: string; plugin: boolean; }> | undefined
 type CardRaster = publish/socialCards:CardRaster
-function cardSvg: (o: { title: string; site: string; date: string | null; theme: theme/index:Theme; font: string; }) => string
+function cardSvg: (o: { title: string; site: string; date: string | null; theme: theme/core:Theme; font: string; }) => string
 function checkStyle: (template: unknown, style: unknown, own?: readonly publish/siteStyle:OwnTemplate[]) => string[]
 function checkTemplate: (id: string, data: unknown) => string[]
 function collectionTable: (src: string, ctx: bases/base:BaseContext, pageUrl: (path: string) => string | null) => string | null

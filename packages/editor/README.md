@@ -167,6 +167,22 @@ Everything is drawn from CSS variables named `--h-*`. Every rule is scoped to th
 }
 ```
 
+The ones most people change:
+
+| Variable | What it changes |
+| --- | --- |
+| `--h-accent` | The brand color: the caret, checked boxes, buttons, the focus ring |
+| `--h-bg`, `--h-text` | Page background and main text |
+| `--h-font-text` | Typeface of the note |
+| `--h-font-mono` | Code and inline code |
+| `--h-editor-size` | Size of note text. Headings and gaps scale with it |
+| `--h-gap` | Space between paragraphs |
+| `--h-gap-block` | Space around pictures, tables, code and components |
+| `--h-radius` | Corners of code blocks, cards and pictures |
+| `--h-link`, `--h-highlight`, `--h-code-bg` | Links, ==marked== text, code background |
+
+Every variable is listed with what it does, its kind of value and its default in `TOKENS` from `@hatchmd/theme`. `checkTokens()` from the same package checks values before you ship them: a misspelled name gets the nearest real one, a wrong kind of value (`round` for a size) is named, and colors that make text unreadable are flagged. Agents get the same through the `design_tokens` tool of Hatch's MCP server. To move colors between Hatch and Figma, Tokens Studio or Style Dictionary, use `toDesignTokens()` and `fromDesignTokens()`, which read and write the W3C Design Tokens format.
+
 The look is a stylesheet, `@hatchmd/editor/style.css`, so it loads with your CSS (no flash before scripts run) and works under a strict Content Security Policy. Leave it out for a fully unstyled editor. It's also split into `theme.css` (the `--h-*` tokens), `ui.css` (toolbar, menus, tooltips) and `editor.css` (the note). Where you can't import CSS, `installEditorStyles()` puts it in the page from JavaScript, as `<hatch-editor>` does.
 
 
