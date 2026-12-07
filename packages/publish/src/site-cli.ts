@@ -119,7 +119,7 @@ async function buildTo(dir: string) {
   // Link preview pictures are drawn in a browser: Playwright's, when it's installed
   const cards = conf.url && conf.cards !== false && (conf.kind === 'blog' || conf.kind === 'portfolio') ? await cardRaster() : null
   if (conf.url && conf.cards !== false && !cards && (conf.kind === 'blog' || conf.kind === 'portfolio'))
-    console.log('No link preview pictures: drawing them needs Playwright (npm i -g playwright && npx playwright install chromium).')
+    console.log('No link preview pictures: drawing them needs Playwright (npm i -g playwright) and Chromium (npx playwright install chromium) or Google Chrome.')
   let site: Awaited<ReturnType<typeof buildSite>>
   try {
     // Keys for live components come from the environment, never the vault (HATCH_DATA_... only)
@@ -153,15 +153,23 @@ async function buildTo(dir: string) {
 type Page = { goto(u: string, o: object): Promise<unknown>; evaluate<T>(js: string): Promise<T>; setContent(html: string): Promise<void>; screenshot(o: object): Promise<Uint8Array> }
 type Browser = { newPage(o: object): Promise<Page>; close(): Promise<void> }
 
-/** Playwright's Chromium, or null when it isn't installed */
+/** Playwright's Chromium, else the computer's own Chrome (Playwright drives it too), or null when neither is there */
 async function launchBrowser(): Promise<Browser | null> {
+  let chromium: { launch(o?: object): Promise<Browser> }
   try {
     // A global install is found through require, which also reads NODE_PATH
-    const { chromium } = createRequire(import.meta.url)('playwright') as { chromium: { launch(): Promise<Browser> } }
-    return await chromium.launch()
+    ;({ chromium } = createRequire(import.meta.url)('playwright') as { chromium: typeof chromium })
   } catch {
     return null
   }
+  for (const opts of [{}, { channel: 'chrome' }]) {
+    try {
+      return await chromium.launch(opts)
+    } catch {
+      // Not downloaded: try the next
+    }
+  }
+  return null
 }
 
 /** Turns link preview cards (SVG) into PNG in a headless browser */
