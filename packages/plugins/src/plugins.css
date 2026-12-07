@@ -400,7 +400,8 @@
 
 /* Template chooser */
 
-@media (max-width: 759px) {
+/* Phones only, the same test as popup.ts: a narrow window or frame on a computer keeps the menu at the caret */
+@media (hover: none) and (pointer: coarse) and (max-width: 759px) {
   .h-slash {
     left: 8px !important;
     right: 8px;

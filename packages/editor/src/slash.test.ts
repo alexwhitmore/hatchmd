@@ -26,3 +26,15 @@ describe('slash menu filter', () => {
     expect(filter(defaultSlashItems(), 'table')[0]?.title).toBe('Table')
   })
 })
+
+describe('items that need the host', () => {
+  const listed = (options: Parameters<NonNullable<SlashItem['when']>>[0]) => ids(defaultSlashItems().filter((it) => !it.when || it.when(options)))
+
+  it('lists Page, Template and Collection only when the host can do them', () => {
+    expect(listed({})).not.toContain('page')
+    expect(listed({})).not.toContain('template')
+    expect(listed({})).not.toContain('collection')
+    const all = listed({ onNewPage: () => {}, onInsertTemplate: () => {}, embedBlock: (lang) => (lang === 'base' ? () => ({ update() {}, destroy() {} }) : null) })
+    expect(all).toEqual(expect.arrayContaining(['page', 'template', 'collection']))
+  })
+})
