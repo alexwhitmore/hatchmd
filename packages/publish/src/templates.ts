@@ -486,7 +486,7 @@ ${darkCss([
 .prose div.hb-pre>pre:not(.wrap)>code{display:block;min-width:max-content;padding-right:92px}
 /* Copy sits on a patch of the code background that reaches the box's edge, so code passing under it never peeks out beside it */
 .prose div.hb-pre .hb-copy{box-shadow:var(--h-shadow-button),0 0 0 10px var(--h-code-bg)}.prose div.hb-pre .hb-copy:focus-visible{box-shadow:var(--h-shadow-button),var(--h-focus-ring),0 0 0 10px var(--h-code-bg)}
-@media (hover:none){.hb-copy{opacity:1}.prose pre{scrollbar-width:none}.prose pre::-webkit-scrollbar{display:none}}
+@media (hover:none){.hb-copy{opacity:1;z-index:1;box-shadow:var(--h-shadow-button),0 0 0 8px var(--h-code-bg)}.prose pre{scrollbar-width:none}.prose pre::-webkit-scrollbar{display:none}}
 .prose pre code{background:none;padding:0;color:var(--h-text);font-size:inherit;line-height:inherit}
 /* Code split into lines: marked rows, added and removed rows, numbers, wrapping. Rows reach the block's edges */
 .prose pre:has(.line) code{display:block;min-width:max-content}

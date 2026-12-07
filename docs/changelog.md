@@ -14,6 +14,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 - `@hatchmd/editor`: a mark an extension adds (underline, say) is saved as its plain text. It used to write `undefined` around it.
 - `@hatchmd/editor`: on a computer, the `/` menu stays at the caret in a narrow window or frame. Only phones get the full-width menu.
+- Static sites (`hatch-site build`): demo pages load module scripts and the chunks they import, since their files are sent with CORS. The copy button on code blocks stays readable on phones.
 
 ## 0.2.0 (2026-12-06)
 
