@@ -15,10 +15,12 @@ import {
   customPart,
   customVersion,
   onCustomBlocks,
+  redrawKeepingMore,
   renderBlock,
   showTab,
   syncScrollers,
   wireCharts,
+  wireMore,
   wireScrollers,
   wireTabs,
 } from '@hatch/blocks'
@@ -252,7 +254,7 @@ function blockView(options: EditorOptions) {
       // Same picture: leave the DOM alone, so a click in progress isn't lost
       if (html === lastHtml) return tipActions(out, options)
       lastHtml = html
-      keepActionFocus(out, () => (out.innerHTML = html))
+      keepActionFocus(out, () => redrawKeepingMore(out, html))
       tipActions(out, options)
       // The first time, the tab the block asks for ("open: Linux")
       showTab(
@@ -275,6 +277,7 @@ function blockView(options: EditorOptions) {
     const unwireTabs = wireTabs(out)
     const unwireCharts = wireCharts(out)
     const unwireScroll = wireScrollers(out)
+    const unwireMore = wireMore(out)
     // The vault's components changed: redraw, or become plain code when this one is gone
     const unlisten = onCustomBlocks(() => {
       if (!claims(lang, node.textContent)) rebuild(view)
@@ -284,6 +287,7 @@ function blockView(options: EditorOptions) {
       unwireTabs()
       unwireCharts()
       unwireScroll()
+      unwireMore()
       unlisten()
     }
     // Contents follow the headings, charts their collection, and action buttons their plugin
@@ -314,7 +318,9 @@ function blockView(options: EditorOptions) {
     })
     // The form preview works: typing and picking stay in it, Send says where it would go
     const control = (t: EventTarget | null) =>
-      !!(t as HTMLElement | null)?.closest?.('.hb-form :is(input, select, textarea, button, label), [data-hb-custom] button:is([data-hb-scroll], [data-hb-at], [data-hb-action], [aria-disabled])')
+      !!(t as HTMLElement | null)?.closest?.(
+        '.hb-form :is(input, select, textarea, button, label), [data-hb-custom] :is(button:is([data-hb-scroll], [data-hb-at], [data-hb-action], [data-hb-more], [aria-disabled]), [data-hb-n][tabindex])',
+      )
     out.addEventListener('click', (e) => {
       const send = (e.target as HTMLElement).closest('[data-hb-preview-send]')
       const note = send?.closest('.hb-form')?.querySelector('.hb-form-note')

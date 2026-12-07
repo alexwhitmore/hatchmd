@@ -19,7 +19,7 @@ const SPENDS = new Set(['Cash', 'Credit card'])
 /** Plaid's personal finance categories, in the words of Categories.md */
 const PLAID = { FOOD_AND_DRINK: 'Dining out', GENERAL_MERCHANDISE: 'Shopping', TRAVEL: 'Travel', TRANSPORTATION: 'Transport', ENTERTAINMENT: 'Entertainment', RENT_AND_UTILITIES: 'Utilities', MEDICAL: 'Health', PERSONAL_CARE: 'Health', INCOME: 'Income', TRANSFER_IN: 'Transfer', TRANSFER_OUT: 'Transfer', LOAN_PAYMENTS: 'Transfer', BANK_FEES: 'Fees', GENERAL_SERVICES: 'Services', HOME_IMPROVEMENT: 'Home' }
 const MONTH = /^\d{4}-\d{2}$/
-const MAX_ROWS = 100
+const MAX_ROWS = 500
 
 // -- Reading what's in the vault ---------------------------------------------------------
 
@@ -495,13 +495,13 @@ export default {
         return { label: monthName(ym), before: monthName(prevMonth(ym), 'short'), total: whole(total), rows, count: rows.length }
       }),
 
-      source('transactions', 'Transactions', 'Transactions, newest first. month=YYYY-MM or all, account=<name> or all, category=<name> or all, limit= (up to 100)', (L, params) => {
+      source('transactions', 'Transactions', 'Transactions, newest first. month=YYYY-MM or all, account=<name> or all, category=<name> or all, limit= (up to 500, the default)', (L, params) => {
         const ym = params.month === 'all' ? '' : monthOf(L, params.month)
         const only = (v) => (v && v.toLowerCase() !== 'all' ? v : '')
         const acct = only(params.account).toLowerCase()
         const cat = only(params.category).toLowerCase()
         const list = L.txns.filter((t) => (!ym || t.date.startsWith(ym)) && (!acct || t.account.toLowerCase() === acct) && (!cat || t.category.toLowerCase() === cat))
-        const limit = Math.min(MAX_ROWS, Math.max(1, Number(params.limit) || 50))
+        const limit = Math.min(MAX_ROWS, Math.max(1, Number(params.limit) || MAX_ROWS))
         // In and out: money that counts as income or spending, not moves between your own accounts
         const inflow = list.filter((t) => counts(t) && t.amount > 0).reduce((s, t) => s + t.amount, 0)
         const outflow = -list.filter((t) => counts(t) && t.amount < 0).reduce((s, t) => s + t.amount, 0)
@@ -509,7 +509,7 @@ export default {
           scope: [ym ? monthName(ym) : 'All months', only(params.account), only(params.category)].filter(Boolean).join(' · '),
           count: list.length,
           shown: Math.min(limit, list.length),
-          more: list.length > limit,
+          capped: list.length > limit,
           empty: cat === 'uncategorized' ? 'Every transaction has a category.' : 'No transactions match.',
           inflow: whole(inflow),
           outflow: whole(outflow),
@@ -883,8 +883,8 @@ ${MONTH_KEY}
     doc: Only this category. Default all
   limit:
     type: number
-    default: 50
-    doc: How many to show, up to 100
+    default: 500
+    doc: How many to read, newest first, up to 500. 50 show at first, the rest behind Show more
 data:
   source: finance/transactions?month={{month}}&account={{account}}&category={{category}}&limit={{limit}}
   every: 1m
@@ -893,7 +893,7 @@ data:
     empty: { type: text }
     count: { type: number }
     shown: { type: number }
-    more: { type: boolean }
+    capped: { type: boolean }
     inflow: { type: text }
     outflow: { type: text }
     rows:
@@ -907,12 +907,12 @@ data:
         amount: { type: text }
         tone: { type: text }
         chip: { type: text }
+more: { key: rows, step: 50 }
 example: |
   month: latest
-  limit: 25
 template: |
   <section class="fin" aria-label="Transactions">
-    <header class="head"><h3>{{#if @data}}{{scope}}{{else}}Transactions{{/if}}</h3>{{#if rows}}<span><strong>{{count}}</strong> transactions</span><span>{{inflow}} in</span><span>{{outflow}} out</span>{{/if}}</header>
+    <header class="head"><h3>{{#if @data}}{{scope}}{{else}}Transactions{{/if}}</h3>{{#if rows}}<span><strong>{{count}}</strong> transactions</span>{{#if capped}}<span>newest {{shown}} listed</span>{{/if}}<span>{{inflow}} in</span><span>{{outflow}} out</span>{{/if}}</header>
     {{#if @data}}
     {{#if rows}}
     <div class="cols" aria-hidden="true"><span>Date</span><span>Payee</span><span>Category</span><span>Account</span><span>Amount</span></div>
@@ -927,7 +927,6 @@ template: |
       </li>
       {{/each}}
     </ul>
-    {{#if more}}<p class="note">Showing the newest {{shown}}. Set a month, account or category to narrow it down.</p>{{/if}}
     {{else}}
     <p class="wait">{{empty}}</p>
     {{/if}}

@@ -352,6 +352,7 @@ style: |
 
 - `keys` are what a block takes. Types: `text`, `number`, `boolean`, `enum` (with `values`, lowercase so they work as classes), `list`, `link`, `image` and `items` (a list of maps with their own `keys`). A key can be `required` and have a `default` of its own type.
 - `part` (optional): `toc`, `posts` or `pager` makes it a building block a blog or portfolio can use in place of its On this page, post lists or Older and Newer. The site fills its keys, so it may only have the keys that part gives (see [site-templates.md](site-templates.md), Your own blocks).
+- `more` (optional): a long list shown a part at a time. `more: rows` draws the first 50 items of the `rows` key with a **Show 50 more** button and a count (`50 of 312`) under the component, and lets that list run to 1,000 items instead of 100 (fewer when its rows are long: a component draws at most about 500 KB). A `first` or `last` on that key still takes at most 100. `more: { key: rows, step: 25 }` sets how many come in each time. Its `{{#each rows}}` is written once, not inside another `{{#each}}`, and each item is an element (a `<li>` or a row's `<div>`). Every item prints when the page is printed or saved as a PDF. The rows that were open stay open when live values redraw it, and it works on published sites too.
 - Only these fields are read. A misspelled one (`descripton`, `styles`) is an error that names the field it meant.
 - `template` is HTML with holes: `{{key}}`, `{{#each key}}...{{/each}}` and `{{#if key}}...{{else}}...{{/if}}`.
 - `style` is CSS for the component only. Colors and fonts come from the theme (`var(--h-text)`, `var(--h-surface)` and the rest), so it matches every theme, light and dark. `@media` and `@container` work, one level deep: give an element `container-type: inline-size` and `@container (min-width: 900px)` lays the component out by its own width, so it reads as a table in a wide note and as a list in a narrow one.
@@ -448,7 +449,7 @@ Nothing in a component runs, so one from someone else's vault is as safe as a no
 - Values are always escaped. Links and pictures go through the same checks as the rest of Hatch.
 - CSS is scoped to the component, can't load anything (`url()`, `@import`) and can't use colors outside the theme.
 - A component is clipped to its own box, so it can never cover the app or the page around it.
-- The one behavior is scrolling: a button with `data-hb-scroll="prev"` or `"next"` scrolls the element with `data-hb-track`, like a carousel's arrows.
+- The behaviors come from Hatch: a button with `data-hb-scroll="prev"` or `"next"` scrolls the element with `data-hb-track`, like a carousel's arrows, and `more:` adds Show more under a long list.
 - Live data comes only from public `https://` hosts named in the file, never from addresses on your network, or from a plugin you turned on. Values are checked against their type before they show.
 - A button with `data-hb-action` runs a plugin's action only when you click it.
 

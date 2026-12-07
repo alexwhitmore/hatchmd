@@ -51,12 +51,13 @@ const customPart: (def: blocks/defs:BlockDef | undefined) => blocks/custom:Custo
 interface CustomPart
   file: string
   error: string | null
-  template: ({ t: "textstringelstringtextstringeach"; key: string; kids: ({ t: "textstringif"; key: string; yes: ({ t: "textstringtextstringif"; key: string; yes: ({ t: "textstringtextstringeach"; key: string; kids: ({ t: "textstringelstringtextstringif"; key: string; yes: ({ t: "textstringtextstringif"; key: string; yes: ({ t: "textstringtextstringif"; key: string; yes: ({ t: "textstringelstringtextstringif"; key: string; yes: ({ t: "textstringtextstringeach"; key: string; kids: ({ t: "textstringif"; key: string; yes: ({ t: "textstringtextstringtextstringelstringtextstringif"; key: string; yes: ({ t: "textstringtextstringeach"; key: string; kids: ({ t: "textstringif"; key: string; yes: ({ t: "textstringtext"; parts: ({ lit: string; } | { expr: string; })[]; } | any | any | any)[]; })[]; } | any)[]; })[]
+  template: blocks/custom:TNode[]
   css: string
   part?: "toc" | "posts" | "pager" | "landing" | undefined
   data?: blocks/liveData:DataSpec | undefined
   source?: { text: string; plugin: boolean; } | undefined
   owner?: string | undefined
+  more?: { key: string; step: number; } | undefined
 const customVersion: number
 const DATA_EVERY: Readonly<Record<string, number>>
 const DATA_LIMITS: { bytes: number; timeout: number; url: number; text: number; }
@@ -67,6 +68,7 @@ interface DataKey
   itemKeys?: blocks/liveData:DataKey[] | undefined
   first?: number | undefined
   last?: number | undefined
+  max?: number | undefined
   name: string
   type: blocks/defs:KeyType
   doc: string
@@ -155,6 +157,9 @@ interface LoadOptions
   headers?: Record<string, string> | undefined
 const MAX_COLUMNS: 4
 const MAX_COMPONENTS: 50
+const MORE_JS: string
+const moreRow: (step: number, total: number) => string
+const moreShown: (box: Element) => number
 const NUMBER_PARTS: readonly string[]
 function onCustomBlocks: (fn: () => void) => () => void
 interface PageNode
@@ -190,6 +195,7 @@ function readLiveMark: (s: string) => blocks/liveData:LiveMark | null
 interface ReadOptions
   reserved?: ((name: string) => boolean) | undefined
   plugin?: boolean | undefined
+function redrawKeepingMore: (out: HTMLElement, html: string) => void
 function redrawLive: (html: string, components: blocks/liveRedraw:LiveComponents, values: blocks/liveRedraw:LiveValues) => Promise<string | null>
 function renderBlock: (name: string, src: string, ctx: blocks/render:RenderContext) => string
 interface RenderContext
@@ -213,6 +219,7 @@ function scopeCss: (name: string, css: string) => string
 const SCROLL_JS: string
 function setCustomBlocks: (list: blocks/defs:BlockDef[]) => void
 function setFlag: (source: string, at: string, value: boolean) => string | null
+function showMore: (box: Element, upto: number) => HTMLElement | null
 function showTab: (root: HTMLElement, index: number) => void
 const SITE_PARTS: { readonly toc: { readonly label: "On this page"; readonly help: "The list of a page’s headings"; readonly keys: { readonly title: "The words \"On this page\""; readonly items: "One per heading"; }; readonly items: { readonly title: "The heading’s words"; readonly link: "Its address, like #setup"; readonly level: "2 or 3"; }; }; readonly posts: { readonly label: "Post lists"; readonly help: string; readonly keys: { readonly items: "One per post, newest first"; }; readonly items: { readonly title: "The post’s title"; readonly link: "Its address"; readonly date: "Its date, like 2026-06-14 (may be empty)"; readonly description: "Its description (may be empty)"; readonly tags: "Its tags, a list"; }; }; readonly pager: { readonly label: "Older and Newer"; readonly help: "The links under a post to the posts before and after it"; readonly keys: { readonly prevTitle: "The older post’s title (empty on the oldest)"; readonly prevLink: "Its address"; readonly nextTitle: "The newer post’s title (empty on the newest)"; readonly nextLink: "Its address"; readonly title: "This page’s title"; readonly markdown: "This page as Markdown (docs sites only)stringHome page part"; readonly help: "A part of a docs home page, named in landing.parts"; readonly keys: { readonly title: "The site’s or home note’s title"; readonly description: "The home note’s description"; readonly actions: "The home note’s buttons"; readonly sections: "One per section of the docs"; readonly llms: "The address of llms.txt"; }; readonly items: { readonly label: "A button’s or section’s name"; readonly url: "Its address"; readonly text: "A section’s description"; readonly count: "How many pages a section holds"; }; }; }
 type SitePart = "toc" | "posts" | "pager" | "landing"
@@ -233,6 +240,7 @@ const TEMPLATE_ARIA: ReadonlySet<string>
 const TEMPLATE_ATTRS: ReadonlySet<string>
 const TEMPLATE_TAGS: ReadonlySet<string>
 const THEME_TOKENS: readonly string[]
+type TNode = blocks/custom:TNode
 function topKeyLines: (lines: string[]) => Map<string, number>
 function treeFolder: (target: string, from: string, folders: readonly string[]) => string | null
 interface TreeNote
@@ -263,6 +271,7 @@ function webEmbedHtml: (e: blocks/web:WebEmbed, title: string) => string
 function webEmbedSize: (e: blocks/web:WebEmbed) => string
 function wireCharts: (root: HTMLElement | Document) => () => void
 function wireCopy: (root: Document) => void
+function wireMore: (root: HTMLElement | Document) => () => void
 function wireScrollers: (root: HTMLElement | Document) => () => void
 function wireTabs: (root: HTMLElement | Document) => () => void
 function withPluginComponents: (own: readonly blocks/custom:ReadComponent[], fromPlugins?: readonly { name: string; source: string; pluginId?: string; }[], o?: blocks/custom:ReadOptions) => blocks/defs:BlockDef[]

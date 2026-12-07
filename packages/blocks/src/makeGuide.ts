@@ -126,7 +126,7 @@ A block missing a required key, or with a value of the wrong type, shows the pro
 
 HTML with holes:
 - {{key}}: the value, always escaped. A missing value is empty (or the key's default).
-- {{#each key}}...{{/each}}: once per item of an items or list key. Inside, the item's keys are in scope, and so are {{@index}} (from 0), {{@number}} (from 1), {{@count}}, {{@first}}, {{@last}}, and {{this}} for a list's plain values. At most 100 items are drawn.
+- {{#each key}}...{{/each}}: once per item of an items or list key. Inside, the item's keys are in scope, and so are {{@index}} (from 0), {{@number}} (from 1), {{@count}}, {{@first}}, {{@last}}, and {{this}} for a list's plain values. At most 100 items are drawn, or 1,000 for the list named in more:.
 - {{#if key}}...{{else}}...{{/if}} and {{#unless key}}...{{/unless}}: on whether a value is there (not empty, false, 0 or an empty list). There is no comparing values.
 - Styling on a condition: {{#if}} can't go inside an attribute, so either put an enum's value in the class (class="plan {{tier}}"), or draw a different element in each branch ({{#if featured}}<div class="plan featured">...</div>{{else}}<div class="plan">...</div>{{/if}}, repeating the inside), or put a marker inside and style the parent with :has() (.plan:has(.badge)).
 - A wrapper whose contents are all optional: wrap it in {{#if}} too, so an empty one leaves no gap (CSS :empty never matches, because the template's spaces stay inside).
@@ -169,6 +169,8 @@ Scrolling. A <button data-hb-scroll="prev"> or "next" scrolls the element with d
   .slide { flex: 0 0 100%; margin: 0; scroll-snap-align: start; }
 
 Draw arrows with CSS (a ::before with two borders, rotated) rather than characters, so they match the app's icons.
+
+Long lists. For a table or feed that can run long (transactions, orders, log lines), add a top-level field more: rows (rows being the items key). Hatch draws the first 50 items, holds back the rest, and puts its own Show 50 more button and a count under the component. more: { key: rows, step: 25 } changes how many come each time. Write {{#each rows}} once, not inside another {{#each}}, with each item as one element (<li> or a row's <div>). Never write a Show more button or "N more" text yourself, and never cut the list with a limit key just to keep it short.
 
 ## Bars and counts
 

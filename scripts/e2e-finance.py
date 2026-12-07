@@ -1,6 +1,6 @@
 """The finance example: a dashboard from bank exports in the vault, sandboxed.
 
-Covers its five components reading their sources, Hatch's charts on its public ones, a
+Covers its five components reading their sources, Show more under the transactions, Hatch's charts on its public ones, a
 note's own `width`, the budget following an edit to Budget.md, nothing overflowing at phone
 width, and both themes.
 
@@ -72,6 +72,42 @@ with sync_playwright() as pw:
 
     p.evaluate("__hatch.open('Transactions.md')")
     check('transactions draw newest first', wait_for(lambda: p.locator('.hb-x-finance-transactions .tx').count() > 20))
+    # Show more: 50 at first, then 50 more a click, and a redraw keeps them open
+    tx = p.locator('.hb-x-finance-transactions').first
+    shown = lambda: tx.locator('.tx:visible').count()
+    check('a long list shows its first 50', wait_for(lambda: shown() == 50), shown())
+    check('Show more says how many come next', tx.locator('[data-hb-more]').inner_text() == 'Show 50 more' and tx.locator('.hb-more-count').inner_text().startswith('50 of '), tx.locator('.hb-more').inner_text())
+    tx.locator('[data-hb-more]').scroll_into_view_if_needed()
+    top = tx.locator('.tx').first.bounding_box()['y']
+    tx.locator('[data-hb-more]').click()
+    check('a click shows 50 more', wait_for(lambda: shown() == 100), shown())
+    check('nothing above the list moves', abs(tx.locator('.tx').first.bounding_box()['y'] - top) < 1, (top, tx.locator('.tx').first.bounding_box()['y']))
+    check('focus goes to the first new row', p.evaluate("document.activeElement.matches('.tx') && [...document.activeElement.parentElement.children].indexOf(document.activeElement) === 50"))
+    check('the count follows', tx.locator('.hb-more-count').inner_text().startswith('100 of '), tx.locator('.hb-more-count').inner_text())
+    p.keyboard.press('Tab')
+    check('Tab from the new rows reaches Show more', p.evaluate("document.activeElement.matches('[data-hb-more]')"))
+    p.keyboard.press('Enter')
+    check('Enter on Show more shows 50 more', wait_for(lambda: shown() == 150), shown())
+    note = lambda: p.evaluate("__hatch.state.vault.fs.readText('Transactions.md')")
+    before_text = note()
+    for key in ('Backspace', 'Enter', 'a'):
+        p.keyboard.press(key)
+    time.sleep(0.5)
+    check('keys on a shown row never edit the note', note() == before_text and p.evaluate("document.activeElement.dataset.hbN") == '100', p.evaluate("document.activeElement.outerHTML.slice(0, 80)"))
+    # A new rule recategorizes the newest row: the list redraws with the new words and stays open
+    payee = tx.locator('.tx .payee').first.inner_text()
+    p.evaluate("""async (payee) => {
+      const t = await __hatch.state.vault.fs.readText('Categories.md')
+      await __hatch.state.vault.write('Categories.md', t.replace('| --- | --- |\\n', '| --- | --- |\\n| ' + payee.toLowerCase() + ' | Gifts |\\n'))
+    }""", payee)
+    check('the list redraws after a rule changes', wait_for(lambda: tx.locator('.tx .cat').first.inner_text() == 'Gifts', 25000), tx.locator('.tx .cat').first.inner_text())
+    check('a redraw keeps the rows that were open', shown() == 150, shown())
+    check('a redraw keeps focus on the same row', p.evaluate("document.activeElement.dataset.hbN") == '100', p.evaluate("document.activeElement.outerHTML.slice(0, 80)"))
+    while tx.locator('.hb-more:visible').count():
+        tx.locator('[data-hb-more]').click()
+    total = int(tx.locator('.hb-more').get_attribute('data-hb-total'))
+    check('the last click shows every row and the button goes', shown() == total and total == 500, (shown(), total))
+    check('a list cut at 500 says so', 'newest 500 listed' in tx.locator('.head').inner_text(), tx.locator('.head').inner_text())
     check('an empty filter says so', wait_for(lambda: 'Every transaction has a category' in p.locator('.hb-x-finance-transactions').nth(1).inner_text()))
     p.evaluate("__hatch.open('Spending.md')")
     check('spending lists each category', wait_for(lambda: p.locator('.hb-x-finance-spending .cat').count() >= 5))

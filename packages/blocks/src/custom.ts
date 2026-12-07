@@ -7,6 +7,8 @@ import { BLOCKS, type BlockDef, type KeySpec, type KeyType } from './defs.ts'
 import { partProblem, type SitePart } from './siteParts.ts'
 import { LIMITS, scopeCss, TemplateError } from './customCss.ts'
 import { codeFrame, codeFrameText, errorLine, type FrameLine } from './codeFrame.ts'
+import { moreRow, readMore } from './customMore.ts'
+import { designProblems } from './customDesign.ts'
 
 /**
  * Components people make themselves. Each is one YAML file in the vault's
@@ -28,11 +30,14 @@ import { codeFrame, codeFrameText, errorLine, type FrameLine } from './codeFrame
  * button with `data-hb-check="done"` is a checkbox for a boolean key: in a
  * note, ticking it writes the new value into the block's text.
  * `data-hb-percent="{{n}}"` hands a number to CSS as --hb-percent, for bars.
+ * `more: rows` draws a long list a part at a time, with a Show more button
+ * under it (interact.ts reveals the rest, in the app and on sites).
  */
 
 export { scopeCss, THEME_TOKENS } from './customCss.ts'
 export { DATE_PARTS, ITEMS_PARTS, NUMBER_PARTS } from './customParts.ts'
 export { addPictures, pictureSlot, setFlag } from './customEdit.ts'
+export { moreRow } from './customMore.ts'
 
 /** Where components live in a vault */
 export const COMPONENTS_DIR = '.hatch/components'
@@ -43,7 +48,8 @@ export const componentFile = (path: string): string | null => /^\.hatch\/compone
 // -- the template ------------------------------------------------------------------------
 
 type Part = { lit: string } | { expr: string }
-type TNode =
+/** A checked template, as a tree: text with holes, elements, {{#each}} and {{#if}} */
+export type TNode =
   | { t: 'text'; parts: Part[] }
   | { t: 'el'; tag: string; attrs: { name: string; parts: Part[] }[]; kids: TNode[] }
   | { t: 'each'; key: string; kids: TNode[] }
@@ -67,6 +73,8 @@ export interface CustomPart {
   source?: { text: string; plugin: boolean }
   /** The plugin that brought it: its private sources and its actions without asking (data-sources.md) */
   owner?: string
+  /** A list drawn `step` items at a time, the rest behind Show more (`more: rows`) */
+  more?: { key: string; step: number }
 }
 
 /** Tags a template may use */
@@ -305,7 +313,7 @@ const isMap = (v: YamlValue | undefined): v is YamlMap => !!v && typeof v === 'o
 const text = (v: YamlValue | undefined, max: number) => (typeof v === 'string' || typeof v === 'number' ? String(v).trim().slice(0, max) : '')
 const scalar = (v: YamlValue | undefined) => (v === null || v === undefined || typeof v === 'object' ? undefined : String(v))
 
-const FILE_FIELDS = ['title', 'description', 'icon', 'keywords', 'part', 'keys', 'data', 'example', 'template', 'style']
+const FILE_FIELDS = ['title', 'description', 'icon', 'keywords', 'part', 'keys', 'data', 'more', 'example', 'template', 'style']
 const KEY_FIELDS = ['type', 'doc', 'description', 'required', 'default', 'values', 'keys']
 /** Whether a is b with one or two letters wrong, missing, extra or swapped */
 function typo(a: string, b: string): boolean {
@@ -420,6 +428,8 @@ export function readComponent(path: string, source: string, o: ReadOptions = {})
       def.custom.source = { text: source, plugin: !!o.plugin }
     }
     def.custom.template = compile(raw.template, [...def.keys, ...(def.custom.data?.keys ?? [])], !!def.custom.data)
+    if (isMap(raw.more)) onlyFields(raw.more, ['key', 'step'], '"more"')
+    if (raw.more !== undefined) def.custom.more = readMore(raw.more, def.keys, def.custom.data?.keys ?? [], def.custom.template)
     def.custom.css = typeof raw.style === 'string' ? scopeCss(name, raw.style) : ''
     return { def, error: null }
   } catch (e) {
@@ -557,28 +567,39 @@ export function drawCustom(def: BlockDef, data: YamlMap, ctx: DrawContext): stri
     }
     return out
   }
-  const walk = (nodes: TNode[], scopes: Scope[]): string =>
+  const more = custom.more
+  const most = more ? LIMITS.moreOutput : LIMITS.output
+  // How many items of the long list were drawn, for the Show more row under it
+  let total = 0
+  // `mark` is an item of the long list: its top elements get data-hb-n, and data-hb-later when it waits behind Show more
+  const walk = (nodes: TNode[], scopes: Scope[], mark?: string): string =>
     nodes
       .map((n): string => {
-        if (size > LIMITS.output) return ''
+        if (size > most) return ''
         let out = ''
         switch (n.t) {
           case 'text':
             out = esc(fill(scopes, n.parts))
+            size += out.length
             break
           case 'if':
-            out = walk(truthy(lookup(scopes, n.key).value) ? n.yes : n.no, scopes)
+            out = walk(truthy(lookup(scopes, n.key).value) ? n.yes : n.no, scopes, mark)
             break
           case 'each': {
             const { value, spec } = lookup(scopes, n.key)
-            const list = (Array.isArray(value) ? value : []).slice(0, LIMITS.items)
-            out = list
-              .map((item, index) => {
-                const data = isMap(item) ? item : {}
-                const path = `${scopes.at(-1)!.path}${n.key}.${index}.`
-                return walk(n.kids, [...scopes, { data, specs: spec?.itemKeys ?? [], item: isMap(item) ? null : item, index, count: list.length, path }])
-              })
-              .join('')
+            // The long list (readMore: never inside another each): all of it, the first `step` showing
+            const long = more?.key === n.key && scopes.length === 1
+            const list = (Array.isArray(value) ? value : []).slice(0, long ? LIMITS.moreItems : LIMITS.items)
+            const items: string[] = []
+            // Each item whole or not at all: the long list stops at the size limit, and its count says how many were drawn
+            for (const [index, item] of list.entries()) {
+              if (size > most) break
+              const data = isMap(item) ? item : {}
+              const path = `${scopes.at(-1)!.path}${n.key}.${index}.`
+              items.push(walk(n.kids, [...scopes, { data, specs: spec?.itemKeys ?? [], item: isMap(item) ? null : item, index, count: list.length, path }], long ? ` data-hb-n="${index}"${index >= more.step ? ' data-hb-later' : ''}` : undefined))
+            }
+            if (long) total = items.length
+            out = items.join('')
             break
           }
           case 'el': {
@@ -604,11 +625,14 @@ export function drawCustom(def: BlockDef, data: YamlMap, ctx: DrawContext): stri
               .join('')
             let extra = n.tag === 'button' ? ' type="button"' : n.tag === 'a' && /href="https?:/i.test(attrs) ? ' rel="noopener noreferrer"' : ''
             extra += hatchAttrs(n, scopes)
-            out = VOID.has(n.tag) ? `<${n.tag}${extra}${attrs}>` : `<${n.tag}${extra}${attrs}>${walk(n.kids, scopes)}</${n.tag}>`
+            if (mark) extra += mark
+            const open = `<${n.tag}${extra}${attrs}>`
+            // Only an element's own tags count here: its contents count where they're drawn
+            size += open.length + n.tag.length + 3
+            out = VOID.has(n.tag) ? open : `${open}${walk(n.kids, scopes)}</${n.tag}>`
             break
           }
         }
-        size += out.length
         return out
       })
       .join('')
@@ -616,7 +640,8 @@ export function drawCustom(def: BlockDef, data: YamlMap, ctx: DrawContext): stri
   // A block can't set its data keys: they come from the source only
   const root: YamlMap = { ...data }
   for (const k of spec?.keys ?? []) delete root[k.name]
-  const html = `<div class="hb-custom hb-x-${def.name}" data-hb-custom="${esc(def.name)}">${walk(custom.template, [{ data: { ...root, ...got?.values }, specs: [...def.keys, ...(spec?.keys ?? [])], path: '' }])}</div>`
+  const body = walk(custom.template, [{ data: { ...root, ...got?.values }, specs: [...def.keys, ...(spec?.keys ?? [])], path: '' }])
+  const html = `<div class="hb-custom hb-x-${def.name}" data-hb-custom="${esc(def.name)}">${body}${more && total > more.step ? moreRow(more.step, total) : ''}</div>`
   const problem = answer && 'problem' in answer ? `<p class="hb-live-problem" role="note">${esc(answer.problem)}</p>` : ''
   // A plugin's source is read only in the app, so its blocks never get a mark for a site's worker
   if (!ctx.live || !url || frozen || spec?.source) return html + problem
@@ -687,36 +712,6 @@ export function checkComponent(path: string, source: string, o: ReadOptions = {}
   }
   warnings.push(...designProblems(customPart(def)!))
   return { def, errors, warnings }
-}
-
-/** Where a component falls short of Hatch's look or of people using a keyboard or screen reader */
-function designProblems(c: CustomPart): string[] {
-  const out = new Set<string>()
-  const hasText = (nodes: TNode[]): boolean => nodes.some((n) => (n.t === 'text' ? n.parts.some((p) => 'expr' in p || p.lit.trim()) : n.t === 'el' ? hasText(n.kids) : n.t === 'each' ? hasText(n.kids) : hasText(n.yes) || hasText(n.no)))
-  const walk = (nodes: TNode[]) => {
-    for (const n of nodes) {
-      if (n.t === 'el') {
-        const has = (a: string) => n.attrs.some((x) => x.name === a)
-        if (n.tag === 'img' && !has('alt')) out.add('Every <img> needs alt="{{key}}" (or alt="" when it is only decoration)')
-        if (n.tag === 'button' && !has('aria-label') && !hasText(n.kids)) out.add('A <button> with no text needs an aria-label, like aria-label="Next"')
-        walk(n.kids)
-      } else if (n.t === 'text' && n.parts.some((p) => 'lit' in p && /[☐☑☒✓✔✗✘]/.test(p.lit))) out.add('Draw a checkbox as <button data-hb-check="done" aria-label="..."></button>, not with ☐ ✓ characters: it then looks like Hatch\'s and ticks')
-      else if (n.t === 'each') walk(n.kids)
-      else if (n.t === 'if') {
-        walk(n.yes)
-        walk(n.no)
-      }
-    }
-  }
-  walk(c.template)
-  // Fills that vanish: a --h-bg-subtle or --h-surface-hover box on a --h-surface one
-  const fills = [...c.css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter(([, sel]) => !/:hover|:focus|:active/.test(sel!)).map(([, , body]) => /background(?:-color)?:\s*var\((--h-[a-z-]+)\)/.exec(body!)?.[1])
-  if (fills.includes('--h-surface') && fills.some((f) => f === '--h-bg-subtle' || f === '--h-surface-hover')) out.add('A --h-bg-subtle or --h-surface-hover fill inside a --h-surface box is nearly invisible. Use --h-bg with a --h-border-strong border, or --h-surface-active')
-  for (const [, v] of c.css.matchAll(/font-weight:\s*([^;}]+)/g)) if (!/^(400|500|normal|inherit|var\(--h-weight-(regular|medium)\))$/.test(v!.trim())) out.add(`font-weight is ${v!.trim()}: use 400 or 500 only`)
-  for (const [, v] of c.css.matchAll(/(?:transition|animation)(?:-duration)?:\s*([^;}]+)/g)) {
-    for (const [, n, unit] of v!.matchAll(/(\d*\.?\d+)(ms|s)\b/g)) if (Number(n) * (unit === 's' ? 1000 : 1) > 300) out.add('Transitions are 300ms at most: use var(--h-dur-1)')
-  }
-  return [...out]
 }
 
 /** At most this many components per vault. Files past it are listed with a problem */

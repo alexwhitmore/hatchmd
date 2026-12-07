@@ -14,6 +14,13 @@ const CUSTOM_RESET = [
   '.hb-custom [data-hb-at]:not(.h-editor *) { pointer-events: none; cursor: default; }',
   // On touch screens the box takes a finger: a 44px target around it, without changing how it looks
   '@media (pointer: coarse) { .hb-custom [data-hb-at] { position: relative; } .hb-custom [data-hb-at]::before { content: ""; position: absolute; inset: -14px; } }',
+  // A long list's items past the first part wait behind Show more (more: in the component's file)
+  '@media screen { .hb-custom [data-hb-later] { display: none !important; } }',
+  // On paper every item prints and the button doesn't
+  '@media print { .hb-custom .hb-more { display: none !important; } }',
+  '.hb-custom .hb-more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--h-space-2, 8px) var(--h-space-3, 12px); margin-top: var(--h-space-3, 12px); }',
+  '.hb-custom .hb-more[hidden] { display: none; }',
+  '.hb-custom .hb-more-count { color: var(--h-text-muted); font-family: var(--h-font-ui); font-size: var(--h-text-sm, 13px); font-variant-numeric: tabular-nums; }',
 ].join('\n')
 
 /** The CSS of the vault's own components, each scoped to its blocks */
