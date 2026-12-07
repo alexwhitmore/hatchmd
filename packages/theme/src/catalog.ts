@@ -182,6 +182,7 @@ const OTHERS: readonly TokenInfo[] = [
   t('--h-field', 'dimension', 'control', '32px', 'Height of text fields and dropdowns'),
   t('--h-menu-item', 'dimension', 'control', '32px', 'Height of a row in menus and lists', ['roomier or denser menus']),
   t('--h-tap', 'dimension', 'control', '44px', 'Smallest touch target on phones'),
+  t('--h-menu-hover', 'color', 'control', 'color-mix(in srgb, var(--h-text) 9%, var(--h-surface-elevated))', 'The highlighted row of a menu, list of suggestions or picker'),
   t(
     '--h-shadow-button',
     'shadow',
