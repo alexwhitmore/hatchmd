@@ -2,7 +2,7 @@ import { parseBase, runView, vaultFiles, views, viewTemplate } from '@hatch/base
 import { claims, parseBlock } from '@hatch/blocks'
 import { MemoryFileSystem, Vault } from '@hatch/vault'
 import { describe, expect, it } from 'vitest'
-import { GALLERY, plan } from './gallery.ts'
+import { addsList, GALLERY, plan } from './gallery.ts'
 import { fillTemplate, splitTemplate } from './templates.ts'
 
 describe('template gallery', () => {
@@ -63,5 +63,31 @@ describe('template gallery', () => {
       GALLERY.find((g) => g.id === 'goals')!,
     )
     expect(goals.open).toBe('Goals.md')
+  })
+  it('setups link up: every link finds its note, and collections inside notes show their notes', async () => {
+    for (const item of GALLERY.filter((g) => g.kind === 'Setup')) {
+      // A vault that already has a folder with the setup's name, so it lands in "<name> 2"
+      const v = await Vault.open(new MemoryFileSystem({ [`${item.title}/old.md`]: 'x' }))
+      const { files } = await plan(v, item)
+      for (const [p, text] of files) await v.write(p, text)
+      await v.syncFromDisk()
+      const all = vaultFiles(v)
+      const notes = files.filter(([p]) => p.endsWith('.md') && !p.startsWith('Templates/'))
+      for (const [p, text] of notes) {
+        expect(text, p).not.toMatch(/\{\{/)
+        for (const m of text.matchAll(/!?\[\[([^\]|#]+)/g)) expect(v.resolveLink(m[1]!, p), `${item.id}: ${p} links to ${m[1]}`).toBeTruthy()
+        const self = all.find((f) => f.path === p)!
+        const ctx = { files: all, self, resolve: (t: string, from: string) => v.resolveLink(t, from), backlinks: () => [], now: new Date(2026, 11, 6).getTime() }
+        for (const m of text.matchAll(/```base\n([\s\S]*?)```/g)) {
+          expect(m[1]!.match(/^\w+:/gm), `${p} has each key once`).toEqual([...new Set(m[1]!.match(/^\w+:/gm))])
+          const doc = parseBase(m[1]!)
+          const r = runView(doc, 0, ctx)
+          expect(r.errors, `${item.id}: ${p}`).toEqual([])
+          // A someday goal has no sessions yet. The rest show their notes
+          expect(r.rows.length > 0 || /Learn to cook/.test(p), `${item.id}: ${p} shows notes`).toBe(true)
+        }
+      }
+      expect(addsList(item).length, item.id).toBeLessThan(14)
+    }
   })
 })

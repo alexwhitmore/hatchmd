@@ -343,7 +343,8 @@
   .h-gallery-detail {
     max-height: 45%;
   }
-  .h-gallery-files {
+  .h-gallery-files,
+  .h-gallery-detail .h-gallery-files-h {
     display: none;
   }
 }

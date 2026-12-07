@@ -183,7 +183,8 @@ export interface AppState {
   deleteCandidates: string[] | null
   /** The template picker is open: to insert into the open note, or to start a new one */
   templatePicker: 'insert' | 'new' | null
-  galleryOpen: boolean
+  /** The template gallery is open. A category name opens it on that category */
+  galleryOpen: boolean | 'Setups'
   /** A note being presented as slides, full screen */
   presenting: PresentDeck | null
   /** The start screen for a new vault: what are you making? */

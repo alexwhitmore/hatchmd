@@ -57,7 +57,7 @@ with sync_playwright() as pw:
     dialog = p.locator('dialog.h-welcome')
     check('it asks what you are making', dialog.get_by_role('heading', name='What are you making?').is_visible())
     cards = dialog.locator('.h-welcome-grid button')
-    check('notes and the four site kits', cards.all_inner_texts() and [t.split('\n')[0] for t in cards.all_inner_texts()] == ['Notes', 'Blog', 'Newsletter', 'Portfolio', 'Docs'], cards.all_inner_texts())
+    check('notes, a ready setup and the four site kits', cards.all_inner_texts() and [t.split('\n')[0] for t in cards.all_inner_texts()] == ['Notes', 'A ready setup', 'Blog', 'Newsletter', 'Portfolio', 'Docs'], cards.all_inner_texts())
     check('focus starts inside it', p.evaluate("document.activeElement.closest('dialog.h-welcome') !== null"))
     p.wait_for_timeout(400)
     if SHOTS: p.screenshot(path=f'{SHOTS}/welcome-{dark}.png')

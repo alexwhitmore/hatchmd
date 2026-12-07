@@ -120,7 +120,7 @@ function Shell() {
   )
   const gallery = useDeferred(
     galleryCode,
-    useAppState((s) => s.galleryOpen),
+    useAppState((s) => !!s.galleryOpen),
   )
   useEffect(() => {
     if (ready) warmDeferred(store.state.features)

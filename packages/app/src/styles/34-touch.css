@@ -404,6 +404,11 @@ select {
   flex-wrap: wrap;
   max-width: 100%;
 }
+/* Except the gallery's categories: one line that scrolls sideways (this layer comes after 10-dialogs.css, so it says so here) */
+.h-gallery-cats .h-segmented {
+  flex-wrap: nowrap;
+  max-width: none;
+}
 .h-kit .h-kit-static {
   max-width: 100%;
 }

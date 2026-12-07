@@ -127,6 +127,16 @@ with sync_playwright() as pw:
     check('New starts from the view\'s template', wait_true(p, "__hatch.state.activePath?.startsWith('Reading list/Untitled')") and (lambda t: 'Why I picked it' in t and 'status: reading' in t)(read(p, p.evaluate('__hatch.state.activePath'))), read(p, p.evaluate('__hatch.state.activePath')))
     check('its template joins the templates folder', 'Templates/Book.md' in p.evaluate("__hatch.state.vault.allNotes().map(n => n.path)"))
 
+    # A setup: opened on its category, it adds a folder that works together. Its home page shows collections of its own notes
+    p.evaluate("__hatch.set({ galleryOpen: 'Setups' })")
+    p.wait_for_selector('.h-gallery-card:has-text("Goals and focus")')
+    check('the gallery opens on Setups', p.locator('.h-gallery-card').count() == 5, p.locator('.h-gallery-card').count())
+    p.click('.h-gallery-card:has-text("Goals and focus")')
+    check('a setup lists its folders, not every file', 'Sessions, 5 notes' in p.inner_text('.h-gallery-files'), p.inner_text('.h-gallery-files'))
+    p.click('.h-gallery-detail button:has-text("Add to vault")')
+    check('a setup opens its home page', wait_true(p, "__hatch.state.activePath === 'Goals and focus/Start here.md'"))
+    check('its goals and sessions show in the page', wait_true(p, "document.querySelectorAll('.h-base-bcard').length === 3") and wait_true(p, "document.querySelectorAll('.h-base-embed tbody tr, .h-base-embed [role=row]').length >= 5"))
+
     check('no page errors', not errors, errors)
     b.close()
 
