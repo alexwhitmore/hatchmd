@@ -4,9 +4,11 @@
 // The sidebar, the landing page and the site's settings are in docs/site/nav.json.
 // --vault keeps the vault it builds from (a temporary folder otherwise), --preview
 // serves it on localhost and rebuilds the site when the vault changes.
+// The editor's docs (apps/editor-docs) are built into <out>/editor/, so a deploy of the
+// folder keeps them: --no-editor leaves them out.
 // Deploy the folder to Cloudflare Pages with: npx wrangler@4 pages deploy <out> --project-name hatch-docs
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -34,10 +36,28 @@ for (const [path, data] of files) {
 console.log(`Wrote ${files.size} files to the vault at ${vault}`)
 
 const cli = join(root, 'packages/publish/src/site-cli.ts')
+const out = resolve(flag('--out') ?? join(root, 'docs-site'))
 const run = args.includes('--preview')
   ? ['tsx', cli, 'preview', vault, ...(flag('--port') ? ['--port', flag('--port')!] : [])]
   : // Web Analytics is on for the hatch-docs Pages project: its beacon needs to get through the site's CSP
-    ['tsx', cli, 'build', vault, '--out', resolve(flag('--out') ?? join(root, 'docs-site')), '--cloudflare-analytics']
+    ['tsx', cli, 'build', vault, '--out', out, '--cloudflare-analytics']
 const done = spawnSync('npx', run, { stdio: 'inherit', cwd: root })
 if (!flag('--vault') && !run.includes('preview')) rmSync(vault, { recursive: true, force: true })
-process.exit(done.status ?? 1)
+if (done.status !== 0 || run.includes('preview') || args.includes('--no-editor')) process.exit(done.status ?? 1)
+
+// Pages reads one _headers file at the root: the editor site's own rules move there under
+// /editor/, all but its "/*" block, which the docs site already has
+const editor = join(out, 'editor')
+const built = spawnSync('npx', ['tsx', join(root, 'apps/editor-docs/build.ts'), '--out', editor], { stdio: 'inherit', cwd: root })
+if (built.status !== 0) process.exit(built.status ?? 1)
+const blocks = readFileSync(join(editor, '_headers'), 'utf8')
+  .trim()
+  .split(/\n\s*\n/)
+appendFileSync(
+  join(out, '_headers'),
+  `\n${blocks
+    .filter((b) => !b.startsWith('/*'))
+    .map((b) => `/editor${b}`)
+    .join('\n\n')}\n`,
+)
+rmSync(join(editor, '_headers'))
