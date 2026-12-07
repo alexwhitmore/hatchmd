@@ -15,6 +15,21 @@ Everything is drawn from CSS variables named `--h-*`. Restyle by overriding them
 - Every rule is scoped to the editor's own classes, so nothing else on your page changes, and a reset like Tailwind's preflight doesn't flatten the note.
 - For anything the variables don't cover, write rules that name `.h-editor`.
 
+## Buttons and fields around the editor
+
+`style.css` also holds Hatch's own controls, so a toolbar or a form next to the editor can match it without CSS of your own:
+
+```html
+<button class="h-btn primary" type="submit">Post</button>
+<button class="h-btn">Cancel</button>
+<button class="h-btn sm ghost" aria-pressed="true">Bold</button>
+<input class="h-input" placeholder="Title" />
+```
+
+- `.h-btn` is a raised button with a soft shadow. Add `primary` for the main action, `flat` for a tint, `ghost` for one that shows only when hovered, `danger` for a delete.
+- `sm` and `lg` change the size. A `ghost` button with `aria-pressed="true"` shows as on.
+- They follow the same variables, so they change with your colors and with dark mode.
+
 ## The variables
 
 | Variable | What it changes |
