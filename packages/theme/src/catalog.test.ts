@@ -21,7 +21,7 @@ describe('token catalogue', () => {
       '--h-z-popover',
       '--h-z-toast',
       '--h-border-field',
-      '--h-menu-hover',
+
       '--h-on-image',
       '--h-font-emoji',
     ])

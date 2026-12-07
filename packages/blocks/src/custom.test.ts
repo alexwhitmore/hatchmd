@@ -279,6 +279,9 @@ describe('custom components', () => {
     const g = componentMakingGuide()
     for (const t of TEMPLATE_TAGS) expect(g).toContain(t)
     expect(g).toContain('--h-surface-elevated')
+    // Each token comes with what it's for, from the theme's catalogue
+    expect(g).toContain('- --h-accent: The brand color')
+    expect(g).toContain('- --h-radius: Corners of large buttons, cards')
     expect(g).toContain(EXAMPLE_COMPONENT.trimEnd())
     // The guide shows a different component, so a carousel is the chat's own work
     expect(g).not.toContain('title: Carousel')

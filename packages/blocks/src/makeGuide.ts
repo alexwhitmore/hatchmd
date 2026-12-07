@@ -1,3 +1,4 @@
+import { tokenInfo } from '@hatch/theme'
 import { COMPONENTS_DIR, DATE_PARTS, ITEMS_PARTS, KEY_TYPES, TEMPLATE_ARIA, TEMPLATE_ATTRS, TEMPLATE_TAGS, THEME_TOKENS } from './custom.ts'
 import { DATA_EVERY, DATA_TYPES } from './liveData.ts'
 import { SITE_PARTS } from './siteParts.ts'
@@ -51,6 +52,8 @@ style: |
 `
 
 const list = (s: Iterable<string>) => [...s].join(', ')
+// One line per token, with what it does from the theme's catalogue (the same words design_tokens gives)
+const described = (tokens: readonly string[]) => tokens.map((t) => `- ${t}${tokenInfo(t) ? `: ${tokenInfo(t)!.does}` : ''}`).join('\n')
 
 /** Each site part a component can stand in for, and what the site gives it */
 const partsList = () =>
@@ -227,9 +230,13 @@ Plain CSS rules. Each selector is scoped to the component: ".title" means ".hb-x
 - Colors, backgrounds, borders, shadows and fonts may only use theme tokens and plain words (none, solid, transparent, currentColor, inherit). No #hex, rgb(), hsl() or color names. color-mix(in srgb, var(--h-text) 8%, transparent) is fine for tints.
 - No url(), attr(), @import, @font-face or @keyframes. Quoted text only in content, one piece, like content: "—" or content: "\\2014".
 - Leave fonts alone: the component inherits the page's font. Use var(--h-font-mono) for code-like text.
-- Color tokens: ${list(colors)}.
-- Size, corner, shadow and timing tokens: ${list(sizes)}.
-- Unknown tokens are refused, so use only the ones listed.
+- Unknown tokens are refused, so use only the ones listed below. Each says what Hatch uses it for: pick by meaning, not by how the color looks in one theme.
+
+Color tokens:
+${described(colors)}
+
+Size, corner, shadow and timing tokens:
+${described(sizes)}
 
 ## Look like Hatch
 
