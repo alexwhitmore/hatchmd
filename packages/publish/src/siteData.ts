@@ -47,11 +47,12 @@ export async function siteData(blocks: Iterable<Block[]>, o: DataOptions, warn: 
       // A chart that reads a url
       if (def?.name === 'chart') {
         const c = chartData(parseBlock('chart', b.text).data)
-        if (typeof c !== 'string') wanted.set(dataKey(c.url, c.spec), { url: c.url, spec: c.spec })
+        // A plugin's source is read only in the app: a site shows what the chart shows before values arrive
+        if (typeof c !== 'string' && !c.spec.source) wanted.set(dataKey(c.url, c.spec), { url: c.url, spec: c.spec })
         continue
       }
       const part = customPart(def)
-      if (!def || !part?.data || part.error) continue
+      if (!def || !part?.data || part.error || part.data.source) continue
       const url = dataUrl(part.data, parseBlock(def.name, b.text).data, def.keys)
       if (part.source) components[def.name] = { file: part.file, source: part.source.text, plugin: part.source.plugin }
       if (url) wanted.set(dataKey(url, part.data), { url, spec: part.data })

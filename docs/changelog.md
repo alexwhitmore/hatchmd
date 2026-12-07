@@ -12,6 +12,10 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 - `@hatchmd/theme`: every `--h-*` token described in `TOKENS` (what it does, kind of value, default, the words that mean it), with `checkTokens()`, `findTokens()`, `tokenGuide()`, `themeSchema()`, and `toDesignTokens()` / `fromDesignTokens()` for the W3C Design Tokens format. Theme files may be design tokens files. MCP tool `design_tokens` (find and check).
 - `@hatchmd/bases`: a view's `groupBy.order` puts board columns in that order and shows them even when empty (`GroupRule`, `groupByYaml()`). Chart views take `min` (where the scale starts) and `title`.
 - `@hatchmd/publish`: `footer.copyright` in site.json. `false` leaves "© author" out of the footer.
+- Plugin API: data sources. The `data` permission gives `ctx.data.addSource`, `addAction` and `refresh`; the `local` permission gives `ctx.local.run`, `fetch` with a key and `hasSecret`, for the commands and keys a manifest's `local` block lists (desktop app only). Components read a source with `data: { source: plugin/name?q={{key}} }`, charts with `source:`, and buttons run actions with `data-hb-action`.
+- `@hatchmd/blocks`: `DataSpec.source` and `owner`, `DataProblem` (a render context's `data` may return one; it shows as a line under the block), `RenderContext.actions`, `parseSource()` and `SOURCE_EVERY`. `every` takes `30s` and `1m` for sources.
+- `@hatchmd/editor`: `onAction(address, { owner })` and `actionTitle(address)` options, for component buttons with `data-hb-action`.
+- `@hatchmd/platform`: `Platform.local` (`LocalBridge`), the desktop's commands and keys for plugins.
 - `@hatchmd/editor`: `onNewPage` and `onInsertTemplate` options. The `/` menu lists Page and Template only when they're passed, Collection only when `embedBlock` draws ```` ```base ````, and Page tree, Post list and Demo only with `pageTree`, so an editor outside Hatch no longer offers items that do nothing. `SlashItem` takes `when(options)`, and `apply` gets the options as a third argument.
 
 ### Fixed

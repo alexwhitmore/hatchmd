@@ -22,6 +22,7 @@ Read the one closest to what you're making, all of it. Both are short and commen
 | A screen with live updates and messages (chat, comments, a feed) | `examples/plugins/chat/` |
 | A board or list of notes with properties (tasks, a CRM, a reading list) | `examples/plugins/tasks/` |
 | A status bar item or a command on the open note | `fixtures/demo-vault/.hatch/plugins/word-goal/` |
+| Live data in notes from an API, a command or a key (a dashboard) | `examples/fleet/.hatch/plugins/fleet/` |
 
 ## 2. Rules that keep it working
 
@@ -47,6 +48,8 @@ Read the one closest to what you're making, all of it. Both are short and commen
 | `agent` | `ctx.agent`: `addTool`, `addInstructions` for Hatch's AI chat |
 | `editor` | `ctx.editor.active()`: the open note's text and properties |
 | `network` | `fetch` to `https:` addresses |
+| `data` | `ctx.data`: `addSource`, `addAction`, `refresh` |
+| `local` | `ctx.local`: `run`, `fetch` with a key, `hasSecret`, `available` (desktop app only; the manifest lists the commands and keys) |
 
 In a plugin, `search`, `backlinks`, `resolveLink`, `tags` and `tree` return promises: always `await` them. `notes()` and `get()` don't.
 
@@ -74,6 +77,14 @@ ctx.agent.addTool({
 ctx.agent.addInstructions('Tasks are notes in Tasks/. Use tasks__create_task to make one.')
 ```
 The chat sees the tool as `<plugin id>__<name>`. Also write `AGENTS.md` beside the manifest with the exact note format: agents outside Hatch read it through the MCP `vault_guide` and use plain note tools.
+
+**Data in notes** (`data`, plus `site` for components):
+```js
+ctx.data.addSource({ name: 'stars', title: 'Stars', async read({ repo }) { return { stars: 12 } } }) // JSON, 128 KB max
+ctx.data.addAction({ name: 'star', title: 'Star this repo', confirm: 'Star {repo}?', async run({ repo }) {} })
+ctx.site.addComponent({ name: 'my-stars', source: YAML }) // its data: { source: myplugin/stars?repo={{repo}} }
+```
+A source is private to the plugin's own components unless `public: true` (charts read public ones only). A button runs an action with `data-hb-action="myplugin/star?repo={{repo}}"`, with no `title` (the tooltip is the action's). After an action the plugin's sources are read again. Give every source a `sample=yes` mode so the component can be seen without real data. Commands and keys go in the manifest's `local` block, with typed arguments (`host`, `number`, `word`); never a shell or an interpreter. The full rules are in `docs/plugins.md`, Data sources.
 
 ## 5. Check it
 

@@ -29,6 +29,7 @@ import { type EditorState, Plugin, Selection, TextSelection } from 'prosemirror-
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view'
 import { defineExtension, type EditorOptions, type EmbedRenderer } from './extension.ts'
 import { caretPopup } from './popup.ts'
+import { hasActions, keepActionFocus, tipActions, wireActions } from './blockActions.ts'
 import { codeBlockView, drawsMermaid, editingKey, type EditingState } from './codeBlocks.ts'
 import { colorComponentsAs } from './highlight.ts'
 import type { SlashItem } from './slash.ts'
@@ -225,7 +226,7 @@ function blockView(options: EditorOptions) {
       const heads = lang === 'toc' ? headingsOf(view.state.doc).map(({ level, text, id }) => ({ level, text, id })) : []
       const own = customPart(blockDef(lang))
       // Charts follow their collection, and live components their values
-      const follows = lang === 'chart' || lang === 'pages' || !!own?.data
+      const follows = lang === 'chart' || lang === 'pages' || !!own?.data || (!!own && hasActions(own.template))
       const k = `${src}\n${JSON.stringify(heads)}\n${follows ? (dataVersion.get(view) ?? 0) : ''}\n${own ? customVersion : ''}`
       if (k === last) return
       last = k
@@ -246,11 +247,13 @@ function blockView(options: EditorOptions) {
         ...(options.pageTree ? { pages: (folder: string, depth: number) => linkTree(options.pageTree!(folder, depth)) } : {}),
         asset: assetFor(options),
         ...(options.liveData ? { data: options.liveData } : {}),
+        ...(options.onAction ? { actions: true } : {}),
       })
       // Same picture: leave the DOM alone, so a click in progress isn't lost
-      if (html === lastHtml) return
+      if (html === lastHtml) return tipActions(out, options)
       lastHtml = html
-      out.innerHTML = html
+      keepActionFocus(out, () => (out.innerHTML = html))
+      tipActions(out, options)
       // The first time, the tab the block asks for ("open: Linux")
       showTab(
         out,
@@ -283,8 +286,9 @@ function blockView(options: EditorOptions) {
       unwireScroll()
       unlisten()
     }
-    // Contents follow the headings, and charts follow their collection
-    if (lang === 'toc' || lang === 'chart' || lang === 'pages' || customPart(blockDef(lang))?.data) {
+    // Contents follow the headings, charts their collection, and action buttons their plugin
+    const part = customPart(blockDef(lang))
+    if (lang === 'toc' || lang === 'chart' || lang === 'pages' || part?.data || (part && hasActions(part.template))) {
       if (!tocs.has(view)) tocs.set(view, new Set())
       tocs.get(view)!.add(draw)
     }
@@ -310,12 +314,13 @@ function blockView(options: EditorOptions) {
     })
     // The form preview works: typing and picking stay in it, Send says where it would go
     const control = (t: EventTarget | null) =>
-      !!(t as HTMLElement | null)?.closest?.('.hb-form :is(input, select, textarea, button, label), [data-hb-custom] button:is([data-hb-scroll], [data-hb-at])')
+      !!(t as HTMLElement | null)?.closest?.('.hb-form :is(input, select, textarea, button, label), [data-hb-custom] button:is([data-hb-scroll], [data-hb-at], [data-hb-action], [aria-disabled])')
     out.addEventListener('click', (e) => {
       const send = (e.target as HTMLElement).closest('[data-hb-preview-send]')
       const note = send?.closest('.hb-form')?.querySelector('.hb-form-note')
       if (note) note.textContent = 'This is a preview, so nothing was sent. On your published site, this sends the form.'
     })
+    wireActions(out, options, () => customPart(blockDef(lang))?.owner)
     // A component's checkbox: ticking it writes the new value into the block's text, which redraws it
     out.addEventListener('click', (e) => {
       const box = (e.target as HTMLElement).closest<HTMLElement>('[data-hb-custom] [data-hb-at]')

@@ -50,6 +50,8 @@ export interface DesktopBridge {
   onFilesChanged?(fn: (path: string) => void): () => void
   /** Main is about to write a file in the vault. Missing in older shells */
   onBeforeFileChange?(fn: (path: string) => Promise<void>): void
+  /** Plugins' commands and keys on this computer. Missing in older shells */
+  local?: NonNullable<Platform['local']>
   /** Chat: local agents, and API keys kept by the system keychain. Missing in older shells */
   ai?: AgentBridge & {
     keys: {
@@ -118,6 +120,7 @@ export function createDesktopPlatform(bridge: DesktopBridge = window.hatch!): Pl
     ...(bridge.sessions ? { sessions: bridge.sessions } : {}),
     ...(bridge.privacy ? { privacy: bridge.privacy } : {}),
     ...(bridge.capture ? { capture: bridge.capture } : {}),
+    ...(bridge.local ? { local: bridge.local } : {}),
     ...(bridge.onBeforeFileChange ? { onBeforeFileChange: (fn: (path: string) => Promise<void>) => bridge.onBeforeFileChange!(fn) } : {}),
     ...(bridge.onFilesChanged ? { onFilesChanged: (fn: (path: string) => void) => bridge.onFilesChanged!(fn) } : {}),
     ...(bridge.ai ? { agents: bridge.ai, secrets: bridge.ai.keys } : {}),

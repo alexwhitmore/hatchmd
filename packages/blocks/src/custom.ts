@@ -2,7 +2,7 @@ import { resolveLang } from '@hatch/highlight'
 import { parseYaml, YamlError, type YamlMap, type YamlValue } from '@hatch/yaml'
 import { dayNumber, parseWith } from './check.ts'
 import { DATE_PARTS, datePart, itemsPart, NUMBER_PARTS, numberPart } from './customParts.ts'
-import { type DataSpec, type DataValues, dataUrl, LIVE_CLOSE, liveOpen, readData } from './liveData.ts'
+import { actionProblem, type DataProblem, type DataSpec, type DataValues, dataUrl, LIVE_CLOSE, liveOpen, readData } from './liveData.ts'
 import { BLOCKS, type BlockDef, type KeySpec, type KeyType } from './defs.ts'
 import { partProblem, type SitePart } from './siteParts.ts'
 import { LIMITS, scopeCss, TemplateError } from './customCss.ts'
@@ -65,13 +65,15 @@ export interface CustomPart {
   data?: DataSpec
   /** For live components: the file as written and whether a plugin brought it, so a site's worker can read it again */
   source?: { text: string; plugin: boolean }
+  /** The plugin that brought it: its private sources and its actions without asking (data-sources.md) */
+  owner?: string
 }
 
 /** Tags a template may use */
 export const TEMPLATE_TAGS: ReadonlySet<string> = new Set(['a', 'article', 'aside', 'b', 'blockquote', 'br', 'button', 'code', 'div', 'em', 'figcaption', 'figure', 'footer', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hr', 'i', 'img', 'li', 'mark', 'nav', 'ol', 'p', 'section', 'small', 'span', 'strong', 'sub', 'sup', 'time', 'ul'])
 const VOID = new Set(['br', 'hr', 'img'])
 /** Attributes a template may use, besides the aria ones */
-export const TEMPLATE_ATTRS: ReadonlySet<string> = new Set(['class', 'id', 'role', 'title', 'alt', 'src', 'href', 'loading', 'width', 'height', 'tabindex', 'datetime', 'data-hb-scroll', 'data-hb-track', 'data-hb-check', 'data-hb-percent'])
+export const TEMPLATE_ATTRS: ReadonlySet<string> = new Set(['class', 'id', 'role', 'title', 'alt', 'src', 'href', 'loading', 'width', 'height', 'tabindex', 'datetime', 'data-hb-scroll', 'data-hb-track', 'data-hb-check', 'data-hb-percent', 'data-hb-action'])
 /** aria attributes a template may use */
 export const TEMPLATE_ARIA: ReadonlySet<string> = new Set(['aria-label', 'aria-hidden', 'aria-live', 'aria-roledescription', 'aria-current', 'aria-controls', 'aria-labelledby', 'aria-describedby'])
 /** Attributes that name other elements: their ids get the block's prefix, so two blocks never clash */
@@ -264,6 +266,8 @@ function compile(src: string, keys: KeySpec[], live = false): TNode[] {
           if (!literal || spec(raw)?.type !== 'boolean' || 'from' in spec(raw)!) throw new TemplateError(`Line ${line()}: data-hb-check names a boolean key, like data-hb-check="done" (no {{ }})`)
           if (attrs.some((x) => x.name === 'role')) throw new TemplateError(`Line ${line()}: a data-hb-check button gets its role from Hatch, so leave role out`)
         }
+        const act = an === 'data-hb-action' ? actionProblem(tag, raw, attrs.map((x) => x.name)) : an === 'title' && attrs.some((x) => x.name === 'data-hb-action') ? actionProblem(tag, 'x/y', ['title']) : null
+        if (act) throw new TemplateError(`Line ${line()}: ${act}`)
         if (an === 'role' && attrs.some((x) => x.name === 'data-hb-check')) throw new TemplateError(`Line ${line()}: a data-hb-check button gets its role from Hatch, so leave role out`)
         if (an === 'data-hb-percent' && !(parts.length === 1 && 'expr' in parts[0]!)) throw new TemplateError(`Line ${line()}: data-hb-percent is one number, like data-hb-percent="{{progress}}"`)
         if (attrs.some((x) => x.name === an)) throw new TemplateError(`Line ${line()}: <${tag}> has "${an}" twice`)
@@ -454,9 +458,11 @@ export interface DrawContext {
   /** #links point at the page's own headings (a site's On this page), not at ids in the block */
   pageAnchors?: boolean
   /** Values for a component's live data, by address: null when they failed, undefined when not there yet */
-  data?(url: string, spec: DataSpec): DataValues | null | undefined
+  data?(url: string, spec: DataSpec): DataValues | DataProblem | null | undefined
   /** Mark live blocks so a site's worker can draw them again with newer values (liveData.ts) */
   live?: boolean
+  /** Buttons with data-hb-action run a plugin's action here (the app). Elsewhere they're drawn turned off, without the action */
+  actions?: boolean
 }
 
 type Scope = { data: YamlMap; specs: KeySpec[]; item?: YamlValue; index?: number; count?: number; path: string }
@@ -468,7 +474,8 @@ export function drawCustom(def: BlockDef, data: YamlMap, ctx: DrawContext): stri
   let size = 0
   const spec = custom.data
   const url = spec ? dataUrl(spec, data, def.keys) : null
-  const got = url && spec ? ctx.data?.(url, spec) : undefined
+  const answer = url && spec ? ctx.data?.(url, spec) : undefined
+  const got = answer && 'values' in answer ? answer : undefined
   // What the worker needs to draw it again the same: the links this block resolved. A picture from the vault keeps it as built
   const links: Record<string, string> = {}
   let frozen = false
@@ -536,6 +543,12 @@ export function drawCustom(def: BlockDef, data: YamlMap, ctx: DrawContext): stri
       if (!n.attrs.some((a) => a.name === 'class')) out += ' class="h-checkbox"'
       out += ` role="checkbox" aria-checked="${truthy(lookup(scopes, key).value)}" data-hb-at="${esc(`${at?.path ?? ''}${key}`)}"`
     }
+    const action = n.attrs.find((a) => a.name === 'data-hb-action')
+    if (action) {
+      // Values go in the query percent-encoded, so one can't add a parameter or name another action
+      const v = action.parts.map((p) => ('lit' in p ? p.lit : encodeURIComponent(String(show(scopes, p.expr))))).join('')
+      out += ctx.actions ? ` data-hb-action="${esc(v)}"` : ' aria-disabled="true" data-tip="This button works in the Hatch app"'
+    }
     const percent = n.attrs.find((a) => a.name === 'data-hb-percent')
     if (percent) {
       const v = Math.round(Math.min(100, Math.max(0, Number(fill(scopes, percent.parts)) || 0)))
@@ -573,6 +586,7 @@ export function drawCustom(def: BlockDef, data: YamlMap, ctx: DrawContext): stri
             const checkbox = n.attrs.some((a) => a.name === 'data-hb-check')
             const attrs = n.attrs
               .map(({ name, parts }) => {
+                if (name === 'data-hb-action') return ''
                 let v = fill(scopes, parts)
                 if (IDREFS.has(name)) v = v.split(/\s+/).filter((t) => /^[\w-]+$/.test(t)).map((t) => `${ctx.id}-${t}`).join(' ')
                 else if (name === 'class') v = [...v.split(/\s+/).filter((t) => /^[\w-]+$/.test(t)), ...(checkbox ? ['h-checkbox'] : [])].join(' ')
@@ -603,7 +617,9 @@ export function drawCustom(def: BlockDef, data: YamlMap, ctx: DrawContext): stri
   const root: YamlMap = { ...data }
   for (const k of spec?.keys ?? []) delete root[k.name]
   const html = `<div class="hb-custom hb-x-${def.name}" data-hb-custom="${esc(def.name)}">${walk(custom.template, [{ data: { ...root, ...got?.values }, specs: [...def.keys, ...(spec?.keys ?? [])], path: '' }])}</div>`
-  if (!ctx.live || !url || frozen) return html
+  const problem = answer && 'problem' in answer ? `<p class="hb-live-problem" role="note">${esc(answer.problem)}</p>` : ''
+  // A plugin's source is read only in the app, so its blocks never get a mark for a site's worker
+  if (!ctx.live || !url || frozen || spec?.source) return html + problem
   // Only the values the template or address reads go in the mark: the rest of the block stays out of the page
   const used = namesUsed(custom.template)
   for (const [, n] of spec!.url.matchAll(/\{\{\s*([^}]*?)\s*\}\}/g)) used.add(n!)
@@ -663,6 +679,8 @@ export function checkComponent(path: string, source: string, o: ReadOptions = {}
   }
   if (!def.doc) warnings.push('Add a "description:", one line on what it is for. The / menu shows it')
   const used = namesUsed(customPart(def)!.template)
+  // A key that only fills the data address is used too
+  for (const [, n] of (customPart(def)!.data?.url ?? '').matchAll(/\{\{\s*([^}]*?)\s*\}\}/g)) used.add(n!)
   for (const k of def.keys) {
     if (!used.has(k.name)) warnings.push(`The key "${k.name}" isn't used in the template`)
     for (const i of k.itemKeys ?? []) if (!used.has(i.name)) warnings.push(`The key "${k.name}.${i.name}" isn't used in the template`)
@@ -750,7 +768,7 @@ export function pluginComponents(components: readonly { name: string; source: st
  * read separately so plugins never push the vault's own past the limit. The vault's own wins
  * on a name both use. The app and the site builder both use this, so they can't drift apart
  */
-export function withPluginComponents(own: readonly ReadComponent[], fromPlugins: readonly { name: string; source: string }[] = [], o: ReadOptions = {}): BlockDef[] {
+export function withPluginComponents(own: readonly ReadComponent[], fromPlugins: readonly { name: string; source: string; pluginId?: string }[] = [], o: ReadOptions = {}): BlockDef[] {
   const extra = readComponents(
     pluginComponents(
       fromPlugins,
@@ -758,5 +776,12 @@ export function withPluginComponents(own: readonly ReadComponent[], fromPlugins:
     ),
     { ...o, plugin: true },
   )
+  // A plugin's own components may read its private sources (data.source): the rest of the vault can't
+  for (const c of extra) {
+    const owner = fromPlugins.find((p) => p.name === c.def?.name)?.pluginId
+    if (!owner || !c.def?.custom) continue
+    c.def.custom.owner = owner
+    if (c.def.custom.data) c.def.custom.data.owner = owner
+  }
   return [...own, ...extra].flatMap((c) => (c.def ? [c.def] : []))
 }

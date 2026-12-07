@@ -75,7 +75,9 @@ interface CreateEditorConfig
   renderMarkdown?: ((md: string, asset: (src: string) => string | null) => string) | undefined
   embedBlock?: ((lang: string) => editor/extension:EmbedRenderer | null) | undefined
   collectionChart?: ((target: string, o: { view: string | null; x: string | null; y: string | null; aggregate: string | null; }) => { labels: string[]; series: { title: string; data: number[]; }[]; } | string) | undefined
-  liveData?: ((url: string, spec: blocks/liveData:DataSpec) => blocks/liveData:DataValues | null | undefined) | undefined
+  liveData?: ((url: string, spec: blocks/liveData:DataSpec) => blocks/liveData:DataValues | blocks/liveData:DataProblem | null | undefined) | undefined
+  onAction?: ((address: string, o: { owner?: string; }) => void) | undefined
+  actionTitle?: ((address: string) => { title: string; ready: boolean; }) | undefined
   pageTree?: ((folder: string, depth: number) => blocks/pageTree:PageNode[] | string) | undefined
   embedFile?: ((target: string) => editor/extension:EmbedRenderer | null) | undefined
   onComment?: ((sel: { from: number; to: number; quote: string; prefix: string; suffix: string; }) => void) | undefined
@@ -148,7 +150,9 @@ interface EditorOptions
   renderMarkdown?: ((md: string, asset: (src: string) => string | null) => string) | undefined
   embedBlock?: ((lang: string) => editor/extension:EmbedRenderer | null) | undefined
   collectionChart?: ((target: string, o: { view: string | null; x: string | null; y: string | null; aggregate: string | null; }) => { labels: string[]; series: { title: string; data: number[]; }[]; } | string) | undefined
-  liveData?: ((url: string, spec: blocks/liveData:DataSpec) => blocks/liveData:DataValues | null | undefined) | undefined
+  liveData?: ((url: string, spec: blocks/liveData:DataSpec) => blocks/liveData:DataValues | blocks/liveData:DataProblem | null | undefined) | undefined
+  onAction?: ((address: string, o: { owner?: string; }) => void) | undefined
+  actionTitle?: ((address: string) => { title: string; ready: boolean; }) | undefined
   pageTree?: ((folder: string, depth: number) => blocks/pageTree:PageNode[] | string) | undefined
   embedFile?: ((target: string) => editor/extension:EmbedRenderer | null) | undefined
   onComment?: ((sel: { from: number; to: number; quote: string; prefix: string; suffix: string; }) => void) | undefined
@@ -717,7 +721,9 @@ interface HatchEditorProps
   renderMarkdown?: ((md: string, asset: (src: string) => string | null) => string) | undefined
   embedBlock?: ((lang: string) => editor/extension:EmbedRenderer | null) | undefined
   collectionChart?: ((target: string, o: { view: string | null; x: string | null; y: string | null; aggregate: string | null; }) => { labels: string[]; series: { title: string; data: number[]; }[]; } | string) | undefined
-  liveData?: ((url: string, spec: blocks/liveData:DataSpec) => blocks/liveData:DataValues | null | undefined) | undefined
+  liveData?: ((url: string, spec: blocks/liveData:DataSpec) => blocks/liveData:DataValues | blocks/liveData:DataProblem | null | undefined) | undefined
+  onAction?: ((address: string, o: { owner?: string; }) => void) | undefined
+  actionTitle?: ((address: string) => { title: string; ready: boolean; }) | undefined
   pageTree?: ((folder: string, depth: number) => blocks/pageTree:PageNode[] | string) | undefined
   embedFile?: ((target: string) => editor/extension:EmbedRenderer | null) | undefined
   onComment?: ((sel: { from: number; to: number; quote: string; prefix: string; suffix: string; }) => void) | undefined

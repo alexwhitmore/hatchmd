@@ -868,6 +868,9 @@ importers:
 
   packages/plugin-api:
     dependencies:
+      '@hatch/blocks':
+        specifier: workspace:*
+        version: link:../blocks
       '@hatch/editor':
         specifier: workspace:*
         version: link:../editor

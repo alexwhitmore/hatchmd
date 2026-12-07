@@ -69,6 +69,13 @@ export interface EditorOptions {
    * before values arrive, and opening a note reads nothing from the network
    */
   liveData?: RenderContext['data']
+  /**
+   * A component button's plugin action was clicked (`data-hb-action`, its filled address).
+   * `owner`: the plugin whose component it is, if one brought it. Without it, those buttons are drawn turned off
+   */
+  onAction?: (address: string, o: { owner?: string }) => void
+  /** What an action does, for its button's tooltip, or why it can't run (a plugin that's off) */
+  actionTitle?: (address: string) => { title: string; ready: boolean }
   /** The notes a ```pages block lists, as a tree (see pageTree in @hatch/blocks). Links are note paths or names, opened like [[links]]. A string is a problem to show */
   pageTree?: RenderContext['pages']
   /** An ![[embed]] the host draws itself, like a collection file. `src` is the link target */

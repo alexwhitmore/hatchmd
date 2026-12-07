@@ -1,4 +1,6 @@
+import { pickData } from '@hatch/blocks'
 import { PluginHost } from '@hatch/plugin-api'
+import { forgetSources, refreshSources, setSourceReader } from './liveData.ts'
 import type { Store } from './store.ts'
 
 /**
@@ -6,7 +8,7 @@ import type { Store } from './store.ts'
  * views, safe note writes and live channels. Built once by the store.
  */
 export function createPluginHost(store: Store): PluginHost {
-  return new PluginHost({
+  const host = new PluginHost({
     vault: () => store.state.vault,
     showPanel: (id) => {
       if (store.state.panel !== id) store.togglePanel(id)
@@ -26,7 +28,20 @@ export function createPluginHost(store: Store): PluginHost {
     openView: (path) => store.open(path),
     edit: (path, change) => editNote(store, path, change),
     channel: (key) => store.syncing.pluginChannel(key),
+    data: {
+      ...(store.platform.local ? { local: store.platform.local } : {}),
+      refresh: (id) => refreshSources(id),
+    },
   })
+  // Blocks that read a plugin's source ask the host, and pick their values out of its answer like any other
+  setSourceReader(async (address, spec) => {
+    const got = await host.data.read(address, spec.owner)
+    return 'json' in got ? { values: pickData(spec, got.json) } : got
+  })
+  // A plugin turned on or off, or another vault's: what sources said before may not hold
+  host.data.sources.subscribe(() => forgetSources())
+  host.data.actions.subscribe(() => forgetSources())
+  return host
 }
 
 /**

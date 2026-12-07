@@ -15,6 +15,7 @@ import { embedFor, fileEmbedFor } from '../embeds.tsx'
 import { useAutosize, useDraft } from '../hooks.ts'
 import { collectionChartFor } from '../collectionCharts.ts'
 import { liveData, onLiveData } from '../liveData.ts'
+import { pluginActionTitle, runPluginAction } from './PluginAction.tsx'
 import { pageTreeFor } from '../pageTrees.ts'
 import { askAi } from '../ai/askAi.ts'
 import { openSendTo } from '../ai/sendTo.ts'
@@ -167,6 +168,9 @@ export function NoteView() {
       pageTree: pageTreeFor(store, () => sync.path),
       // Components with live data: values read from this device, kept for every note
       liveData,
+      // Component buttons that run a plugin's action
+      onAction: (address, o) => runPluginAction(store, address, o.owner),
+      actionTitle: (address) => pluginActionTitle(store, address),
       collectionChart: collectionChartFor(
         store,
         () => sync.path,

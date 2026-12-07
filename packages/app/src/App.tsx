@@ -16,6 +16,7 @@ import { TagColorMenu } from './tagColorPicker.tsx'
 import { RightPanel, StatusBar, Toasts, TopBar } from './components/Chrome.tsx'
 import { CommandPalette } from './components/CommandPalette.tsx'
 import { NoteView } from './components/NoteView.tsx'
+import { PluginActionConfirm } from './components/PluginAction.tsx'
 import { SignIn } from './components/SignIn.tsx'
 import { Sidebar } from './components/Sidebar.tsx'
 import { type AccountClient, Store, StoreContext, useAppState, useStore } from './store.ts'
@@ -313,6 +314,7 @@ function Shell() {
           {ready && vault && <RightPanel />}
           {ready && vault && <Peek />}
           <CommandPalette />
+          <PluginActionConfirm />
           {settings && <settings.Settings />}
           {importer && <importer.ImportDialog />}
           {emailing && (

@@ -31,7 +31,7 @@ interface RenderHooks
   math: (tex: string, display: boolean) => string
   mermaid?: ((src: string) => string | null) | undefined
   form?: ((src: string) => string | null) | undefined
-  data?: ((url: string, spec: blocks/liveData:DataSpec) => blocks/liveData:DataValues | null | undefined) | undefined
+  data?: ((url: string, spec: blocks/liveData:DataSpec) => blocks/liveData:DataValues | blocks/liveData:DataProblem | null | undefined) | undefined
   liveMarks?: boolean | undefined
   base?: ((src: string) => string | null) | undefined
   webEmbeds?: "link" | "frame" | undefined

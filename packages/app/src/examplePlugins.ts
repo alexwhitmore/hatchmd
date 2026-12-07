@@ -20,7 +20,8 @@ function examples(): HatchPlugin[] {
   for (const [path, raw] of Object.entries(manifests)) {
     const id = folder(path)
     const load = code[path.replace(/manifest\.json$/, 'main.js')]
-    if (raw.id !== id || !load) continue
+    // One that runs things on this computer needs its manifest in the vault, where the desktop checks it: copy that one in
+    if (raw.id !== id || !load || (Array.isArray(raw.permissions) && raw.permissions.includes('local'))) continue
     const manifest: PluginManifest = {
       id,
       name: str(raw.name) ?? id,

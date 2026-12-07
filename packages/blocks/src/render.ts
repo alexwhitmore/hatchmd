@@ -32,9 +32,11 @@ export interface RenderContext {
   /** The notes a page tree lists: `folder` as written in the block (empty for the note's own folder). A string is a problem to show. Without it, the tree says where it shows */
   pages?(folder: string, depth: number): PageNode[] | string
   /** Values for a custom component's live data, by address (see liveData.ts). Without it, components show what they show before values arrive */
-  data?(url: string, spec: import('./liveData.ts').DataSpec): import('./liveData.ts').DataValues | null | undefined
+  data?(url: string, spec: import('./liveData.ts').DataSpec): import('./liveData.ts').DataValues | import('./liveData.ts').DataProblem | null | undefined
   /** Mark live blocks for a site's worker, which draws them again with newer values */
   live?: boolean
+  /** Component buttons with data-hb-action run a plugin's action (the app). Without it they're drawn turned off */
+  actions?: boolean
   /** Numbers from a collection, for a chart. A string is a problem to show instead */
   collection?(target: string, o: { view: string | null; x: string | null; y: string | null; aggregate: string | null }): { labels: string[]; series: { title: string; data: number[] }[] } | string
 }
@@ -63,12 +65,14 @@ function draw(name: string, title: string, src: string, ctx: RenderContext): str
   const d = p.data
   switch (def.name) {
     case 'chart': {
-      if (d.url !== undefined && d.url !== null) {
+      if ((d.url !== undefined && d.url !== null) || (d.source !== undefined && d.source !== null)) {
         const c = chartData(d)
         if (typeof c === 'string') return `<div class="hb-error" role="note">Chart: ${esc(c)}</div>`
-        const got = ctx.data?.(c.url, c.spec)
-        const html = liveChart(d, ctx.id, got)
-        return ctx.live ? liveOpen({ c: '@chart', v: d, id: ctx.id, l: {}, t: got?.at ?? 0 }) + html + LIVE_CLOSE : html
+        const answer = ctx.data?.(c.url, c.spec)
+        const got = answer && 'values' in answer ? answer : answer === null ? null : undefined
+        const html = liveChart(d, ctx.id, got) + (answer && 'problem' in answer ? `<p class="hb-live-problem" role="note">${esc(answer.problem)}</p>` : '')
+        // A plugin's source is read only in the app: no mark for a site's worker
+        return ctx.live && !c.spec.source ? liveOpen({ c: '@chart', v: d, id: ctx.id, l: {}, t: got?.at ?? 0 }) + html + LIVE_CLOSE : html
       }
       if (d.collection === undefined || d.collection === null) return chart(d, ctx.id)
       const target = str(d.collection).replace(/^\[\[|\]\]$/g, '')
@@ -129,6 +133,7 @@ function custom(def: BlockDef, src: string, ctx: RenderContext): string {
     ...(ctx.now ? { now: ctx.now } : {}),
     ...(ctx.data ? { data: ctx.data } : {}),
     ...(ctx.live ? { live: true } : {}),
+    ...(ctx.actions ? { actions: true } : {}),
   })
 }
 

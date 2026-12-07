@@ -3,7 +3,7 @@ import type { Theme } from '@hatch/theme'
 import type { NoteMeta, SearchHit, TreeNode, VaultEvent } from '@hatch/vault'
 
 /** What a plugin may touch. Anything not granted is missing from its context. */
-export type Permission = 'vault:read' | 'vault:write' | 'editor' | 'ui' | 'network' | 'site' | 'live' | 'agent'
+export type Permission = 'vault:read' | 'vault:write' | 'editor' | 'ui' | 'network' | 'site' | 'live' | 'agent' | 'data' | 'local'
 
 /** Describes a plugin: who it is and what it is allowed to touch. Community plugins ship it as `manifest.json`. */
 export interface PluginManifest {
@@ -27,6 +27,45 @@ export interface PluginManifest {
   builtin?: boolean
   /** Community plugins: hash of main.js and the permissions. Consent is tied to it. */
   fingerprint?: string
+  /** With the `local` permission: the commands it may run and the keys it may use, on the desktop only. See `LocalApi` */
+  local?: PluginLocal
+}
+
+/**
+ * A command a plugin may run on this computer, written out in its manifest. Nothing is run
+ * through a shell: `run` is the program and its arguments, as they are. `{name}` fills one
+ * whole argument from what the plugin passes, checked against its type in `args`.
+ *
+ * @example
+ * ```json
+ * { "run": ["ssh", "-o", "BatchMode=yes", "--", "{host}", "uptime"], "args": { "host": "host" } }
+ * ```
+ */
+export interface LocalCommand {
+  /** The program (a name found on PATH, or a full path) and its arguments. The program can't be a placeholder */
+  run: string[]
+  /** The type of each `{name}` in `run`: host (a host name, or user@host), number (digits) or word (letters, digits, dots, dashes, underscores). None may start with a dash */
+  args?: Record<string, 'host' | 'number' | 'word'>
+  /** One line about what it does, shown when the person approves it */
+  description?: string
+}
+
+/** A key a plugin may use, written in its manifest. The person types it in Settings, Plugins. The plugin never sees it */
+export interface LocalSecret {
+  /** What it is, like "GitHub token with read access to Actions" */
+  label: string
+  /** The only hosts it is sent to, written out (no wildcards, ports or addresses), like ["api.github.com"] */
+  hosts: string[]
+  /** The methods it may be sent with. Default: GET only */
+  methods?: string[]
+  /** Paths it may be sent to start with one of these, like ["/repos/"]. Default: any path on its hosts */
+  paths?: string[]
+}
+
+/** The `local` field of a manifest */
+export interface PluginLocal {
+  commands?: Record<string, LocalCommand>
+  secrets?: Record<string, LocalSecret>
 }
 
 /** Something you can undo later. Every `add*` and `register*` call returns one. */
@@ -421,6 +460,106 @@ export interface SiteApi {
   addLook(look: PluginLook): Disposable
 }
 
+/** What a source's `read` and an action's `run` get: the address's query, as plain strings */
+export type DataParams = Record<string, string>
+
+/**
+ * Data your plugin brings, for components and charts to show. A component reads it with
+ * `data: { source: <plugin id>/<name> }`, picking values out of the answer the same way it
+ * would from a web address. Read only in the app, while a block that shows it is on screen.
+ *
+ * @example
+ * ```ts
+ * ctx.data.addSource({
+ *   name: 'hosts',
+ *   title: 'Machines on the tailnet',
+ *   async read() {
+ *     const r = await ctx.local.run('tailnet')
+ *     return JSON.parse(r.stdout)
+ *   },
+ * })
+ * ```
+ */
+export interface DataSource {
+  /** Lowercase with dashes, like "hosts". Its address is "<plugin id>/<name>" */
+  name: string
+  /** What it is, for people and agents */
+  title?: string
+  /** More about what it answers and what it takes */
+  description?: string
+  /** Components and charts anywhere in the vault may read it. Default: only your plugin's own components (`ctx.site.addComponent`) */
+  public?: boolean
+  /** The answer: any JSON, 128 KB at most, within 20 seconds. `params` is the address's query. Throw to say what's wrong */
+  read(params: DataParams): Json | Promise<Json>
+}
+
+/**
+ * Something a button in a component can do through your plugin: a template's button with
+ * `data-hb-action="fleet/snooze?host={{name}}"`. Nothing runs without
+ * a click. Give anything that changes a machine or an account a `confirm`.
+ */
+export interface DataAction {
+  /** Lowercase with dashes, like "snooze" */
+  name: string
+  /** What it does, shown as the button's tooltip (whatever the button says) */
+  title: string
+  /** Asked first in Hatch's own dialog, with {param} filled in, like "Restart the runner on {host}?" */
+  confirm?: string
+  /** Runs it. Sources the plugin owns are read again after. Throw to say what went wrong */
+  run(params: DataParams): void | Promise<void>
+}
+
+/** Sources and actions. Needs the `data` permission */
+export interface DataApi {
+  /** Add a source components and charts can read */
+  addSource(source: DataSource): Disposable
+  /** Add an action component buttons can run */
+  addAction(action: DataAction): Disposable
+  /** Read your sources again now, because something changed */
+  refresh(): void
+}
+
+/** What a local command printed */
+export interface LocalResult {
+  /** Its exit code, or null when it was stopped */
+  code: number | null
+  stdout: string
+  stderr: string
+}
+
+/** An answer to `ctx.local.fetch` */
+export interface LocalResponse {
+  status: number
+  /** The body as text (1 MB at most) */
+  text: string
+  /** Its content-type */
+  type: string
+}
+
+/**
+ * This computer: the commands and keys your manifest lists (`local`). Needs the `local`
+ * permission, and runs in the desktop app only. The app shows the person every command line
+ * and key host before the first run, and asks again when they change.
+ *
+ * @example
+ * ```ts
+ * if (ctx.local.available) {
+ *   const r = await ctx.local.run('stats', { host: 'ci-1' })
+ *   const runners = await ctx.local.fetch('https://api.github.com/orgs/acme/actions/runners', { secret: 'github' })
+ * }
+ * ```
+ */
+export interface LocalApi {
+  /** False on the web and phones, where every call refuses */
+  available: boolean
+  /** Run one of the manifest's commands. 20 seconds at most, 1 MB of output */
+  run(command: string, args?: Record<string, string | number>): Promise<LocalResult>
+  /** An HTTPS request with one of the manifest's keys added (`Authorization: Bearer`), only to the hosts, methods and paths it lists */
+  fetch(url: string, options?: { secret?: string; method?: string; body?: string; headers?: Record<string, string> }): Promise<LocalResponse>
+  /** Whether the person has given this key yet. If not, point them to Settings, Plugins */
+  hasSecret(name: string): Promise<boolean>
+}
+
 /**
  * Small values your plugin remembers on this device. Never put secrets in the vault.
  *
@@ -459,6 +598,10 @@ export interface PluginContext {
   live?: LiveApi
   /** Present with `agent` */
   agent?: AgentApi
+  /** Present with `data` */
+  data?: DataApi
+  /** Present with `local` */
+  local?: LocalApi
   /** Anything pushed here is cleaned up when the plugin is disabled */
   subscriptions: Cleanup[]
 }

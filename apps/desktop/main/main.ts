@@ -9,6 +9,7 @@ import { NodeFileSystem } from '@hatch/vault/node'
 import { safeAppLink } from '@hatch/ai/sendTo'
 import { watchProcess } from '@hatch/errors/node'
 import { registerAi } from './ai.ts'
+import { registerLocal } from './localIpc.ts'
 import { registerSessions } from './sessions.ts'
 import { type CaptureSettings, registerCapture } from './capture.ts'
 import { type Bounds, MIN_HEIGHT, MIN_WIDTH, openingBounds } from './windowState.ts'
@@ -187,6 +188,11 @@ function registerIpc() {
   })
   // Chat: local agents and API keys. Agents only start in a vault this session opened
   const ai = registerAi(handle, (vault) => opened.has(vault))
+  // Plugins' commands and keys on this computer: checked against the manifest in the open vault, approved in main's own dialog
+  registerLocal(handle, () => {
+    const fs = vaultPath ? opened.get(vaultPath) : undefined
+    return fs ? { path: vaultPath, fs } : null
+  })
   // Settings, Privacy: what the app sends on its own. Crash reports change at once, update checks at the next start
   ipcMain.on('privacy:start', (e) => {
     e.returnValue = trusted(e) && crashReports

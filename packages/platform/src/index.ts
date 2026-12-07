@@ -106,6 +106,12 @@ export interface Platform {
   onFilesChanged?(fn: (path: string) => void): () => void
   /** Desktop: the shell is about to write `path` (a quick capture). The app saves what's being typed in it first */
   onBeforeFileChange?(fn: (path: string) => Promise<void>): void
+  /**
+   * Desktop: plugins' commands and keys on this computer (`ctx.local`). The main
+   * process reads the plugin's manifest from the open vault, asks the person to
+   * approve its exact command lines in its own dialog, and keeps keys to itself
+   */
+  local?: LocalBridge
   /** Desktop: the app's own choices about what it sends, kept where the main process reads them at start */
   privacy?: {
     get(): Promise<PrivacyChoices>
@@ -177,4 +183,26 @@ export function detectOS(): OS {
   if (/Win/.test(ua)) return 'windows'
   if (/Linux/.test(ua)) return 'linux'
   return 'unknown'
+}
+
+/** What a plugin's local command printed */
+export interface LocalRun {
+  code: number | null
+  stdout: string
+  stderr: string
+}
+
+/** A plugin's commands and keys on this computer, as the desktop shell runs them */
+export interface LocalBridge {
+  /** Ask the person, in main's own dialog, to allow what the plugin lists. True when allowed */
+  approve(pluginId: string): Promise<boolean>
+  /** Whether it's allowed, the lines approved, and each key with where it goes and whether it's there (never the key itself) */
+  status(
+    pluginId: string,
+  ): Promise<{ approved: boolean; lines: string[]; keys: { name: string; label: string; hosts: string[]; methods: string[]; paths: string[]; set: boolean }[]; where: 'keychain' | 'session' }>
+  run(pluginId: string, command: string, args: Record<string, string>): Promise<LocalRun>
+  fetch(pluginId: string, url: string, o: { secret?: string; method?: string; body?: string; headers?: Record<string, string> }): Promise<{ status: number; text: string; type: string }>
+  hasSecret(pluginId: string, name: string): Promise<boolean>
+  setSecret(pluginId: string, name: string, value: string): Promise<void>
+  removeSecret(pluginId: string, name: string): Promise<void>
 }
