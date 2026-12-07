@@ -35,6 +35,8 @@ const buttons: { label: string; mark?: string; run: () => boolean }[] = [
 const els = buttons.map((b) => {
   const el = document.createElement('button')
   el.type = 'button'
+  // Hatch's own small ghost button, from @hatchmd/editor/style.css
+  el.className = 'h-btn sm ghost'
   el.textContent = b.label
   if (b.mark) el.setAttribute('aria-pressed', 'false')
   // Keep the selection in the editor while pressing

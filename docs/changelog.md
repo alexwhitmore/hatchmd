@@ -17,6 +17,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 - `@hatchmd/editor`: `onAction(address, { owner })` and `actionTitle(address)` options, for component buttons with `data-hb-action`.
 - `@hatchmd/platform`: `Platform.local` (`LocalBridge`), the desktop's commands and keys for plugins.
 - `@hatchmd/editor`: `onNewPage` and `onInsertTemplate` options. The `/` menu lists Page and Template only when they're passed, Collection only when `embedBlock` draws ```` ```base ````, and Page tree, Post list and Demo only with `pageTree`, so an editor outside Hatch no longer offers items that do nothing. `SlashItem` takes `when(options)`, and `apply` gets the options as a third argument.
+- `@hatchmd/editor/style.css`: a `.h-btn.ghost` with `aria-pressed="true"` shows as on, for toolbar toggles next to the editor.
 
 ### Fixed
 

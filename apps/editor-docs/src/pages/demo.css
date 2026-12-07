@@ -89,42 +89,11 @@ pre:focus-visible {
   border-bottom: 1px solid var(--h-border);
   background: var(--h-bg-subtle);
 }
-.bar button,
-.actions button {
-  height: var(--h-control);
-  padding: 0 var(--h-space-3);
-  border: 1px solid var(--h-border-control);
-  border-radius: var(--h-radius-sm);
-  background: var(--h-bg);
-  color: var(--h-text);
-  font: var(--h-weight-medium) var(--h-text-ui) / 1 var(--h-font-ui);
-  cursor: pointer;
-}
-.bar button[aria-pressed='true'] {
-  border-color: var(--h-accent-border);
-  background: var(--h-accent-soft);
-  color: var(--h-accent-text);
-}
-.bar button:focus-visible,
-.actions button:focus-visible {
-  outline: 2px solid var(--h-focus);
-  outline-offset: 1px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .bar button:hover,
-  .actions button:hover {
-    background: var(--h-surface-hover);
-  }
-}
 .actions {
   display: flex;
   gap: var(--h-space-2);
-  padding: var(--h-space-2) var(--h-space-4) var(--h-space-3);
-}
-.actions .primary {
-  border-color: var(--h-accent);
-  background: var(--h-accent);
-  color: var(--h-accent-fg);
+  padding: var(--h-space-3) var(--h-space-5);
+  border-top: 1px solid var(--h-border);
 }
 #posted {
   flex: none;

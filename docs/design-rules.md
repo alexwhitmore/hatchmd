@@ -93,7 +93,7 @@ Weights: `--h-weight-regular` (400) and `--h-weight-medium` (500). Nothing else 
 ### Controls
 
 - Heights: 26px (`sm`), 30px (default), 40px (`lg`). Fields are 32px. Menu items are 32px.
-- Buttons: `.h-btn` (lit white), `.primary` (dark), `.flat` (tint), `.ghost` (nothing until hovered), `.danger`.
+- Buttons: `.h-btn` (lit white), `.primary` (dark), `.flat` (tint), `.ghost` (nothing until hovered), `.danger`. A ghost button that toggles has `aria-pressed="true"` when on.
 - A control's label is one line. When space runs short, the text beside it wraps or the control moves under it, never the label itself. The shared classes set `white-space: nowrap`, and `controlLabels.test.ts` fails on a stylesheet that undoes it.
 - Icon buttons: `.h-icon-btn` (30px), `.sm` (26px) and `.sm.xs` (22px, `size="xs"`). A button inside a row (a file in the tree) is `xs`, so the row's hover shows all around it, never edge to edge. `.raised` is lit, for one that floats over content. `.on-image` reads on a photo. A toggle that is on has `aria-pressed="true"`.
 - Toolbars: `.h-toolbar` holds buttons that float together (canvas tools, the toolbar over selected text, zoom on the graph). `.sm` is the tight one for small icon buttons. `.h-toolbar-sep` divides groups.
