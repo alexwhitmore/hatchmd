@@ -2,7 +2,7 @@ import { F, inFolder } from './shared.ts'
 
 // Student planner: courses, assignments by due date and lecture notes
 export const STUDENT: Record<string, string> = {
-  'Start here.md': `# Semester
+  'Start here.md': `# Student planner
 
 Everything for this term in one place: what you're taking, what's due and what you learned.
 
@@ -10,14 +10,14 @@ ${F}cards
 cols: 3
 items:
   - title: Courses
-    text: Every class with its teacher, room and times.
+    text: Every class with its teacher, room and schedule.
     link: "[[Course list.base]]"
   - title: Assignments
     text: What's due, on a board and a calendar.
     link: "[[Assignment board.base]]"
   - title: Lectures
     text: Notes from class, listed on their course.
-    link: "[[Cell signalling]]"
+    link: "[[Cell signaling]]"
 ${F}
 
 ## Due soon
@@ -34,7 +34,7 @@ properties:
     displayName: Due
 views:
   - type: table
-    name: Due soon
+    name: Not submitted yet
     order:
       - file.name
       - course
@@ -47,7 +47,7 @@ ${F}
   'Courses/Biology 101.md': `---
 teacher: Dr. Okafor
 room: Science 204
-when: Mon and Wed, 10:00
+schedule: Mon and Wed, 10:00
 credits: 4
 ---
 # Biology 101
@@ -66,7 +66,7 @@ properties:
     displayName: Due
 views:
   - type: table
-    name: Assignments
+    name: By due date
     order:
       - file.name
       - status
@@ -85,7 +85,7 @@ filters:
     - file.hasProperty("lecture")
 views:
   - type: list
-    name: Lectures
+    name: Newest first
     order:
       - file.name
     sort:
@@ -96,7 +96,7 @@ ${F}
   'Courses/Modern history.md': `---
 teacher: Ms. Lindqvist
 room: Hall B
-when: Tue and Thu, 13:30
+schedule: Tue and Thu, 13:30
 credits: 3
 ---
 # Modern history
@@ -115,7 +115,7 @@ properties:
     displayName: Due
 views:
   - type: table
-    name: Assignments
+    name: By due date
     order:
       - file.name
       - status
@@ -161,11 +161,11 @@ weight: 5
 
 Got 18 of 20. Review membrane transport.
 `,
-  'Lectures/Cell signalling.md': `---
+  'Lectures/Cell signaling.md': `---
 course: "[[Biology 101]]"
 lecture: 2026-12-03
 ---
-# Cell signalling
+# Cell signaling
 
 ## Key ideas
 
@@ -176,13 +176,22 @@ lecture: 2026-12-03
 
 - Why do some signals act in seconds and others over days?
 `,
-  'Course list.base': `${inFolder('Courses')}views:
+  'Course list.base': `${inFolder('Courses')}properties:
+  note.teacher:
+    displayName: Teacher
+  note.schedule:
+    displayName: Schedule
+  note.room:
+    displayName: Room
+  note.credits:
+    displayName: Credits
+views:
   - type: cards
     name: Courses
     order:
       - file.name
       - teacher
-      - when
+      - schedule
       - room
   - type: table
     name: Credits

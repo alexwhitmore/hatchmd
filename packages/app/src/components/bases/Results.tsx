@@ -242,9 +242,12 @@ function EditableCell({ row, id, label, onAnnounce }: { row: Row; id: string; la
 function Cell({ row, id, label, onAnnounce }: { row: Row; id: string; label: string; onAnnounce(s: string): void }) {
   const open = useOpen()
   if (id === 'file.name' || id === 'file.basename') {
+    const name = row.file.ext === 'md' || id === 'file.basename' ? row.file.basename : row.file.name
+    // A daily note named 2026-12-05 stays on one line, not broken at its dashes
+    const day = /^\d{4}-\d{2}-\d{2}\b/.test(name)
     return (
       <button type="button" className="h-base-name" data-path={row.file.path} onClick={(e) => open(row.file.path, e)}>
-        {row.file.ext === 'md' || id === 'file.basename' ? row.file.basename : row.file.name}
+        {day ? <span className="h-base-date">{name}</span> : name}
       </button>
     )
   }

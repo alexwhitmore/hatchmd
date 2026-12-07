@@ -37,6 +37,32 @@
     --h-fade-bottom: 0;
   }
 }
+@property --h-fade-start {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --h-fade-end {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes h-fade-start {
+  from {
+    --h-fade-start: 0;
+  }
+  to {
+    --h-fade-start: 1;
+  }
+}
+@keyframes h-fade-end {
+  from {
+    --h-fade-end: 1;
+  }
+  to {
+    --h-fade-end: 0;
+  }
+}
 @keyframes h-fade-show {
   from {
     opacity: 0;
@@ -129,5 +155,21 @@
     mask-image: linear-gradient(transparent, #000);
     animation-name: h-fade-hide;
     animation-range: calc(100% - var(--h-fade-edge)) 100%;
+  }
+
+  /* Rows that scroll sideways: a collection's wide table, a row of view tabs, the gallery's categories. They fade at
+     the left and right instead, and the soft shadow a wide table drew before (34-touch.css) goes */
+  .h-base-scroll,
+  .h-base-tabs,
+  .h-gallery-cats {
+    background: none;
+    mask-image: linear-gradient(to right, transparent, #000 calc(var(--h-fade-start) * var(--h-fade-edge)), #000 calc(100% - var(--h-fade-end) * var(--h-fade-edge)), transparent);
+    animation-name: h-fade-start, h-fade-end;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(self inline);
+    animation-range:
+      0 var(--h-fade-edge),
+      calc(100% - var(--h-fade-edge)) 100%;
   }
 }

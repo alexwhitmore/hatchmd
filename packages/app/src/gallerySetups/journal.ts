@@ -152,15 +152,15 @@ Great week to end on.
 
 Cooked for six people. Nobody noticed the burnt bread.
 `,
-  'Start here.md': `# Journal
+  'Start here.md': `# Daily journal
 
 Write one entry a day, even if it's a single line. Open [[Journal.base|the journal]] and press New: today's entry starts from the template, with a few questions to answer.
 
-The table shows every day with averages at the bottom, the calendar shows which days you wrote, and this line shows how your days felt:
+**Entries** lists every day with averages at the bottom, **Calendar** shows which days you wrote, and **Mood over time** shows how your days felt:
 
 ![[Journal.base#Mood over time]]
 
-At the end of each month, start a note from the **Monthly review** template.
+At the end of each month, run **New note from template** from the command palette and pick **Monthly review**.
 `,
   '@templates/Journal entry.md': `---
 date: {{date}}

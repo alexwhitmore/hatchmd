@@ -2,7 +2,7 @@ import { F, inFolder } from './shared.ts'
 
 // Zettelkasten: quick notes become lasting, linked notes in your own words
 export const ZETTELKASTEN: Record<string, string> = {
-  'Start here.md': `# Start here
+  'Start here.md': `# Zettelkasten
 
 A Zettelkasten is a web of small notes, each one idea in your own words, linked to the notes it builds on.
 
@@ -25,7 +25,7 @@ Everything starts from [[Index]].
 > [!tip] Titles that say something
 > "Spacing beats cramming" is easier to link to than "Memory".
 
-## Lasting notes
+## Your notes
 
 ![[Lasting notes.base]]
 `,

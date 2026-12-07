@@ -2,7 +2,7 @@ import { F, inFolder } from './shared.ts'
 
 // Goals and focus: goals with their to-dos, and a log of focus sessions toward them
 export const FOCUS: Record<string, string> = {
-  'Start here.md': `# Focus
+  'Start here.md': `# Goals and focus
 
 Pick a goal, pick the next to-do under it, and work on only that until the session ends. Then log it.
 
@@ -21,14 +21,14 @@ ${F}
 
 ![[Goal board.base]]
 
-## Recent sessions
+## Focus sessions
 
 ![[Focus log.base]]
 `,
   'Goals/Run a half marathon.md': `---
 status: Active
 area: Health
-by: 2027-04-12
+target: 2027-04-12
 ---
 # Run a half marathon
 
@@ -41,7 +41,7 @@ To prove to myself I can train for something for months.
 - [x] Pick a race
 - [x] Buy proper shoes
 - [ ] Run 10 km without stopping
-- [ ] Follow the 12 week plan
+- [ ] Follow the 12-week plan
 - [ ] Book the hotel
 
 ## Sessions
@@ -58,7 +58,7 @@ properties:
     displayName: What got done
 views:
   - type: table
-    name: Sessions
+    name: Newest first
     order:
       - file.name
       - minutes
@@ -73,7 +73,7 @@ ${F}
   'Goals/Ship the side project.md': `---
 status: Active
 area: Work
-by: 2027-01-31
+target: 2027-01-31
 ---
 # Ship the side project
 
@@ -102,7 +102,7 @@ properties:
     displayName: What got done
 views:
   - type: table
-    name: Sessions
+    name: Newest first
     order:
       - file.name
       - minutes
@@ -117,7 +117,7 @@ ${F}
   'Goals/Learn to cook ten dinners.md': `---
 status: Someday
 area: Home
-by:
+target:
 ---
 # Learn to cook ten dinners
 
@@ -140,7 +140,7 @@ properties:
     displayName: What got done
 views:
   - type: table
-    name: Sessions
+    name: Newest first
     order:
       - file.name
       - minutes
@@ -198,7 +198,7 @@ properties:
     displayName: Area
   formula.sessions:
     displayName: Sessions
-  note.by:
+  note.target:
     displayName: Target date
 views:
   - type: board
@@ -209,7 +209,7 @@ views:
       direction: ASC
     order:
       - file.name
-      - by
+      - target
       - formula.sessions
   - type: table
     name: All goals
@@ -218,7 +218,7 @@ views:
       - file.name
       - status
       - area
-      - by
+      - target
       - formula.sessions
 `,
   'Focus log.base': `${inFolder('Sessions')}properties:
@@ -260,7 +260,7 @@ views:
   '@templates/Goal.md': `---
 status: Active
 area: ""
-by:
+target:
 ---
 # {{title}}
 
@@ -284,7 +284,7 @@ properties:
     displayName: What got done
 views:
   - type: table
-    name: Sessions
+    name: Newest first
     order:
       - file.name
       - minutes

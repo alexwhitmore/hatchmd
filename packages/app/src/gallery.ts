@@ -68,6 +68,19 @@ export function addsList(item: GalleryItem): { icon: 'base' | 'file' | 'folder';
   return out
 }
 
+/** What an item adds, in one line for a phone, where the list doesn't fit: "Adds 13 notes, 2 collections and 2 templates" */
+export function addsSummary(item: GalleryItem): string {
+  const paths = Object.keys(item.files)
+  const count = (n: number, one: string) => (n ? [`${n} ${one}${n === 1 ? '' : 's'}`] : [])
+  const parts = [
+    ...count(paths.filter((p) => !p.startsWith('@templates/') && p.endsWith('.md')).length, 'note'),
+    ...count(paths.filter((p) => p.endsWith('.base')).length, 'collection'),
+    ...count(paths.filter((p) => p.startsWith('@templates/')).length, 'template'),
+    ...count(paths.filter((p) => !p.endsWith('.md') && !p.endsWith('.base')).length, 'file'),
+  ]
+  return `Adds ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0]}`
+}
+
 const book = (title: string, author: string, status: string, rating: number | null, extra = '') =>
   `---\nauthor: ${author}\nstatus: ${status}\n${rating === null ? '' : `rating: ${rating}\n`}tags: [book]\n---\n${extra}`
 

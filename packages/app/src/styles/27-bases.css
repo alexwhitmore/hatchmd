@@ -269,6 +269,10 @@
 .h-base-num {
   font-variant-numeric: tabular-nums;
 }
+/* Dec 20, 2026 stays on one line in a narrow column */
+.h-base-date {
+  white-space: nowrap;
+}
 .h-base-err {
   color: var(--h-danger);
   font-size: var(--h-text-ui);
@@ -749,6 +753,7 @@ tr:hover .h-base-edit,
   width: 100%;
   height: auto;
   overflow: visible;
+  font-size: var(--h-text-ui);
 }
 .h-base-grid {
   stroke: var(--h-border);
@@ -758,6 +763,20 @@ tr:hover .h-base-edit,
   fill: var(--h-text-faint);
   font: var(--h-text-xs) var(--h-font-ui);
   font-variant-numeric: tabular-nums;
+}
+/* The chart is drawn 720 wide and scaled to fit, so on a phone its labels would shrink to a few pixels: draw them bigger there */
+.h-base-chart {
+  container-type: inline-size;
+}
+@container (max-width: 560px) {
+  .h-base-axis {
+    font-size: 1.5em;
+  }
+}
+@container (max-width: 400px) {
+  .h-base-axis {
+    font-size: 1.8em;
+  }
 }
 .h-base-chart-bar {
   fill: var(--h-accent);
@@ -886,6 +905,12 @@ tr:hover .h-base-edit,
 .h-base-embed .h-base-results {
   max-height: 480px;
   padding: 4px 12px 8px;
+}
+/* A phone scrolls the page, so a collection in a note shows all its rows and its New button rather than a box that scrolls inside the page */
+@media (max-width: 640px) {
+  .h-base-embed .h-base-results {
+    max-height: none;
+  }
 }
 .h-base-embed .h-base-table {
   margin: 0;

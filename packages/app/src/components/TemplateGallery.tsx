@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { addsList, GALLERY, type GalleryCategory, type GalleryItem, galleryFeature } from '../gallery.ts'
+import { addsList, addsSummary, GALLERY, type GalleryCategory, type GalleryItem, galleryFeature } from '../gallery.ts'
 import { useAppState, useStore } from '../store.ts'
 import { Icon } from './Icon.tsx'
 import { Dialog, Segmented } from './ui.tsx'
@@ -59,7 +59,8 @@ export function TemplateGallery() {
         {picked && (
           <aside className="h-gallery-detail" aria-label={picked.title}>
             <h3>{picked.title}</h3>
-            <p>{picked.description}</p>
+            <p className="h-gallery-detail-desc">{picked.description}</p>
+            <p className="h-gallery-adds">{addsSummary(picked)}</p>
             <p className="h-gallery-files-h">Adds</p>
             <ul className="h-gallery-files">
               {addsList(picked).map((a) => (
