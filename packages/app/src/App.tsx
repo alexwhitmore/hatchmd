@@ -167,18 +167,6 @@ function Shell() {
   useEffect(() => installKeyboardWatch(), [])
   // A window made narrow: the sidebar and side panel stop covering the note
   useEffect(() => watchNarrow(store), [store])
-  // The editor's /template block asks for the picker
-  useEffect(() => {
-    const open = () => store.openTemplatePicker('insert')
-    addEventListener('hatch:template', open)
-    return () => removeEventListener('hatch:template', open)
-  }, [store])
-  // The editor's /page block makes a page inside the open note
-  useEffect(() => {
-    const make = () => void store.newSubpage()
-    addEventListener('hatch:subpage', make)
-    return () => removeEventListener('hatch:subpage', make)
-  }, [store])
   // Hosted sites: bring form responses and job applications into the vault now and then
   // Again once sync links the vault: that makes a hiring team, and lets teammates pull
   const remoteId = useAppState((s) => s.cloud.remote?.id)

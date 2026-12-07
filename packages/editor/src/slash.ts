@@ -24,7 +24,9 @@ export interface SlashItem {
   about?: string
   /** Draws a small example of what it makes, above `about` */
   sample?(el: HTMLElement): void
-  apply(view: EditorView, schema: Schema): void
+  /** List it only when this says yes, given the editor's options (an item that needs the host to do something) */
+  when?(options: EditorOptions): boolean
+  apply(view: EditorView, schema: Schema, options: EditorOptions): void
 }
 
 const run = (view: EditorView, cmd: (s: EditorState, d?: (tr: Transaction) => void) => boolean) => cmd(view.state, view.dispatch)
@@ -63,7 +65,15 @@ const SLASH_ICONS: Record<string, IconName> = {
 
 /** The `/` menu Hatch ships: text, headings, lists, quotes, code, tables, pictures, math and diagrams. With Blocks in the editor, every component joins it after Divider */
 export function defaultSlashItems(): SlashItem[] {
-  const block = (id: string, title: string, glyph: string, keywords: string, hint: string, fn: (view: EditorView, s: Schema) => void): SlashItem => ({ id, title, glyph, keywords, hint, apply: fn })
+  const block = (id: string, title: string, glyph: string, keywords: string, hint: string, fn: (view: EditorView, s: Schema, o: EditorOptions) => void): SlashItem => ({
+    id,
+    title,
+    glyph,
+    keywords,
+    hint,
+    apply: fn,
+  })
+  const when = (item: SlashItem, test: (o: EditorOptions) => boolean): SlashItem => ({ ...item, when: test })
   return [
     block('text', 'Text', 'Aa', 'paragraph plain', '', (v, s) => run(v, setBlockType(s.nodes.paragraph!))),
     block('h1', 'Heading 1', 'H1', 'title big', '#', (v, s) => run(v, setBlockType(s.nodes.heading!, { level: 1 }))),
@@ -105,28 +115,33 @@ export function defaultSlashItems(): SlashItem[] {
       tr.setSelection(TextSelection.create(tr.doc, after + 1))
       v.dispatch(tr.scrollIntoView())
     }),
-    block('collection', 'Collection', '▦', 'base table database view embed query', '```base', (v, s) => {
-      // Notes in the same folder as this one, as a table: a starting point to edit
-      const src = 'filters:\n  and:\n    - file.folder == this.file.folder\n    - file.ext == "md"\nviews:\n  - type: table\n    name: Notes here\n    order:\n      - file.name\n      - file.mtime'
-      const { $from } = v.state.selection
-      const node = s.nodes.code_block!.create({ lang: 'base' }, s.text(src))
-      const empty = $from.parent.content.size === 0
-      const at = empty ? $from.before() : $from.after()
-      const tr = empty ? v.state.tr.replaceWith(at, $from.after(), node) : v.state.tr.insert(at, node)
-      // Caret after the block, so the collection shows instead of its source
-      const after = tr.mapping.map(at) + node.nodeSize
-      if (after >= tr.doc.content.size || !tr.doc.resolve(after).nodeAfter) tr.insert(after, s.nodes.paragraph!.create())
-      tr.setSelection(TextSelection.create(tr.doc, after + 1))
-      v.dispatch(tr.scrollIntoView())
-    }),
-    block('page', 'Page', '▤', 'subpage sub page child note new link nested', '[[', (v) => {
-      // The app owns notes: it makes the page, links it here and opens it
-      v.dom.dispatchEvent(new CustomEvent('hatch:subpage', { bubbles: true }))
-    }),
-    block('template', 'Template', '⎘', 'snippet boilerplate insert', '', (v) => {
-      // The app owns templates: it opens its picker and inserts at the caret
-      v.dom.dispatchEvent(new CustomEvent('hatch:template', { bubbles: true }))
-    }),
+    // A collection only shows where the host draws ```base blocks
+    when(
+      block('collection', 'Collection', '▦', 'base table database view embed query', '```base', (v, s) => {
+        // Notes in the same folder as this one, as a table: a starting point to edit
+        const src = 'filters:\n  and:\n    - file.folder == this.file.folder\n    - file.ext == "md"\nviews:\n  - type: table\n    name: Notes here\n    order:\n      - file.name\n      - file.mtime'
+        const { $from } = v.state.selection
+        const node = s.nodes.code_block!.create({ lang: 'base' }, s.text(src))
+        const empty = $from.parent.content.size === 0
+        const at = empty ? $from.before() : $from.after()
+        const tr = empty ? v.state.tr.replaceWith(at, $from.after(), node) : v.state.tr.insert(at, node)
+        // Caret after the block, so the collection shows instead of its source
+        const after = tr.mapping.map(at) + node.nodeSize
+        if (after >= tr.doc.content.size || !tr.doc.resolve(after).nodeAfter) tr.insert(after, s.nodes.paragraph!.create())
+        tr.setSelection(TextSelection.create(tr.doc, after + 1))
+        v.dispatch(tr.scrollIntoView())
+      }),
+      (o) => !!o.embedBlock?.('base'),
+    ),
+    // The host owns notes and templates: it makes the page, or opens its picker and inserts at the caret
+    when(
+      block('page', 'Page', '▤', 'subpage sub page child note new link nested', '[[', (_v, _s, o) => o.onNewPage?.()),
+      (o) => !!o.onNewPage,
+    ),
+    when(
+      block('template', 'Template', '⎘', 'snippet boilerplate insert', '', (_v, _s, o) => o.onInsertTemplate?.()),
+      (o) => !!o.onInsertTemplate,
+    ),
     block('table', 'Table', '▦', 'grid columns rows', '| |', (v, s) => {
       const t = s.nodes.table
       if (!t) return
@@ -202,7 +217,7 @@ function withOwn(all: SlashItem[], options: EditorOptions): SlashItem[] {
     const at = all.findIndex((it) => it.id === 'divider') + 1 || all.length
     items = [...all.slice(0, at), ...own, ...all.slice(at)]
   }
-  return hidden.size ? items.filter((it) => !hidden.has(it.id)) : items
+  return items.filter((it) => !hidden.has(it.id) && (!it.when || it.when(options)))
 }
 
 /** The card's contents for an item: its example (when there is one) and what it makes */
@@ -347,7 +362,7 @@ export function slashExtension(items: SlashItem[] = defaultSlashItems()) {
               return true
             }
             if (e.key === 'Enter' || e.key === 'Tab') {
-              choose(view, list[st.index]!, st)
+              choose(view, list[st.index]!, st, options)
               return true
             }
             return false
@@ -386,7 +401,7 @@ export function slashExtension(items: SlashItem[] = defaultSlashItems()) {
               st.index,
               st.from,
               {
-                pick: (i) => list[i] && choose(view, list[i], key.getState(view.state)!),
+                pick: (i) => list[i] && choose(view, list[i], key.getState(view.state)!, options),
                 hover: (i) => {
                   if (key.getState(view.state)!.index !== i) view.dispatch(view.state.tr.setMeta(key, { index: i }))
                 },
@@ -400,10 +415,10 @@ export function slashExtension(items: SlashItem[] = defaultSlashItems()) {
     ],
   })
 
-  function choose(view: EditorView, item: SlashItem, st: SlashState) {
+  function choose(view: EditorView, item: SlashItem, st: SlashState, options: EditorOptions) {
     const tr = view.state.tr.delete(st.from, view.state.selection.from).setMeta(key, 'close')
     view.dispatch(tr)
-    item.apply(view, view.state.schema)
+    item.apply(view, view.state.schema, options)
     view.focus()
   }
 }

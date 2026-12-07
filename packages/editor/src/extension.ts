@@ -37,6 +37,10 @@ export interface EditorOptions {
   onCreateNote?: (name: string) => void
   /** What the [[ menu calls a note it would make: "page" in a wiki, "doc" in a team app. Default "note" */
   newLinkNoun?: string
+  /** The `/` menu's Page item: make a page inside the open note and link it. Without this, the item isn't listed */
+  onNewPage?: () => void
+  /** The `/` menu's Template item: let the person pick a template to insert at the caret. Without this, the item isn't listed */
+  onInsertTemplate?: () => void
   /** A block's menu offers "Copy synced block" with this: the host copies an embed of the block by its ^id */
   onCopyBlockLink?: (id: string) => void
   /** The note's name, which the host shows above it as its title while the note has no `# heading` first */

@@ -14,6 +14,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- `@hatchmd/editor`: `onNewPage` and `onInsertTemplate` options. The `/` menu lists Page and Template only when they're passed, Collection only when `embedBlock` draws ```` ```base ````, and Page tree, Post list and Demo only with `pageTree`, so an editor outside Hatch no longer offers items that do nothing. `SlashItem` takes `when(options)`, and `apply` gets the options as a third argument.
 - `@hatchmd/markdown`: `reviseSource(src, fresh)` writes a changed block over its old source, so the lines, `_` or `*` and table rows a change didn't touch keep their bytes. `serializeDocument` and `@hatchmd/editor` use it.
 
 - Routines read RSS and Atom feeds as well as JSON: `parseFeed` and `looksLikeFeed` in `@hatchmd/routines`. `deploy/Dockerfile` has a `runner` target, and `deploy/runner.compose.yml` runs it on its own ([routines.md](routines.md#with-docker)).
@@ -69,6 +70,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 ### Fixed
 
 - `@hatchmd/editor`: a mark an extension adds (underline, say) is saved as its plain text. It used to write `undefined` around it.
+- `@hatchmd/editor`: on a computer, the `/` menu stays at the caret in a narrow window or frame. Only phones get the full-width menu.
 - `@hatchmd/editor` no longer carries KaTeX's stylesheet with its fonts baked in (266 kB gzip). It imports `katex/dist/katex.min.css` from the app's own katex, so the app's bundler ships the fonts as files and shares a copy the app already has. Without that stylesheet, math is drawn as MathML.
 - `@hatchmd/editor` and `@hatchmd/publish` accept Mermaid 11 or 12 and KaTeX 0.16 or 0.19, so an app that has one already doesn't get a second copy.
 - `@hatchmd/editor`: diagrams are drawn dark under `.dark`, `data-theme="dark"` or `data-theme="system"` in dark mode, not only inside the Hatch app.

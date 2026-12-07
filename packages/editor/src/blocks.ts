@@ -726,9 +726,17 @@ export const Blocks = defineExtension({
 })
 
 /** The `/` menu item for a component: inserts its example */
+/**
+ * Components that list or frame a vault's notes and files. A host that hands the
+ * editor its notes (pageTree) has a vault; an editor on its own page doesn't, so
+ * the `/` menu leaves them out there
+ */
+const VAULT_ONLY = new Set(['pages', 'posts', 'demo'])
+
 function componentItem(d: BlockDef): SlashItem {
   return {
     id: `block-${d.name}`,
+    ...(VAULT_ONLY.has(d.name) ? { when: (o: EditorOptions) => !!o.pageTree } : {}),
     title: d.title,
     glyph: d.glyph,
     keywords: `${d.name} ${d.keywords} component`,

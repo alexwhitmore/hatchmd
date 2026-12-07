@@ -148,6 +148,9 @@ export function NoteView() {
       onCreateNote: (name) => {
         createLinkedNote(vault, name, sync.path).catch((error: unknown) => store.notify(`${name} could not be created. ${error instanceof Error ? error.message : ''}`.trim(), 'error'))
       },
+      // The / menu's Page and Template items
+      onNewPage: () => void store.newSubpage(),
+      onInsertTemplate: () => store.openTemplatePicker('insert'),
       // Copy synced block: an embed of the block, by the shortest name that finds this note
       onCopyBlockLink: (id) => {
         const path = sync.path
