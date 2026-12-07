@@ -179,8 +179,8 @@ importers:
         version: 19.3.1(react@19.3.1)
     devDependencies:
       '@capacitor/android':
-        specifier: ^7.0.0
-        version: 7.6.11(@capacitor/core@7.6.11)
+        specifier: ^9.0.0
+        version: 9.0.0(@capacitor/core@7.6.11)
       '@capacitor/cli':
         specifier: ^7.0.0
         version: 7.6.11
@@ -1393,10 +1393,10 @@ packages:
   '@braintree/sanitize-url@7.1.2':
     resolution: {integrity: sha512-jigsZK+sMF/cuiB7sERuo9V7N9jx+dhmHHnQyDSVdpZwVutaBu7WvNYqMDLSgFgfB30n452TP3vjDAvFC973mA==}
 
-  '@capacitor/android@7.6.11':
-    resolution: {integrity: sha512-ukNpc4yWUAn6p69kL6PbhtdyCc0bhA5+0RJ2P1wb+6HsBl0/p/YH3qI7bfjNLorSxPUm5eyqO80w/c4ylvkH6w==}
+  '@capacitor/android@9.0.0':
+    resolution: {integrity: sha512-Utw6UPfVUytTRgcaN7ijBci8YJGLqQnzpvfYIvmSwjm/3h4i9AHoUNlae+rlCoDbgXfVTYpoCkH9Z+hthLZDmQ==}
     peerDependencies:
-      '@capacitor/core': ^7.6.0
+      '@capacitor/core': ^9.0.0
 
   '@capacitor/app@7.1.2':
     resolution: {integrity: sha512-d4I/oF/PRu4megL7/IGKYfe5j7yzSON1FRFgq6kH+m5kH6g7V+wyjHRLauCzGNjdRx4S+nWOumINds0qcRBtKg==}
@@ -5960,7 +5960,7 @@ snapshots:
 
   '@braintree/sanitize-url@7.1.2': {}
 
-  '@capacitor/android@7.6.11(@capacitor/core@7.6.11)':
+  '@capacitor/android@9.0.0(@capacitor/core@7.6.11)':
     dependencies:
       '@capacitor/core': 7.6.11
 
