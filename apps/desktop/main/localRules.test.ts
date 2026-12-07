@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -61,5 +61,12 @@ describe('local commands', () => {
     chmodSync(join(root, 'bin', 'tool'), 0o755)
     await expect(findProgram(join(root, 'bin', 'tool'), tmpdir(), root)).rejects.toThrow("isn't installed")
     expect(await findProgram(join(root, 'bin', 'tool'), tmpdir(), join(root, 'other'))).toContain('tool')
+  })
+})
+
+describe('the Fleet example', () => {
+  it('passes the rules, so the desktop app accepts it', () => {
+    const manifest = JSON.parse(readFileSync(join(import.meta.dirname, '../../../examples/fleet/.hatch/plugins/fleet/manifest.json'), 'utf8')) as { local: unknown }
+    expect(Object.keys(readLocal(manifest.local).commands)).toEqual(['tailnet', 'stats', 'macload', 'macmemory', 'macdisk'])
   })
 })

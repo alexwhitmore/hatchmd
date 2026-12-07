@@ -22,7 +22,7 @@
           "-o", "ClearAllForwardings=yes",
           "--",
           "{host}",
-          "sh -c 'if [ -r /proc/loadavg ]; then cat /proc/loadavg; nproc; free -b | sed -n 2p; df -kP / | tail -1; else sysctl -n vm.loadavg hw.ncpu hw.memsize; vm_stat; df -kP /System/Volumes/Data | tail -1; fi'"
+          "sh -c 'if [ -r /proc/loadavg ]; then cat /proc/loadavg; nproc; free -b|sed -n 2p; df -kP /|tail -1; else sysctl -n vm.loadavg hw.ncpu hw.memsize; vm_stat; df -kP /System/Volumes/Data|tail -1; fi'"
         ],
         "args": { "host": "host" },
         "description": "Read a Linux machine's or a Mac's load, memory and disk over SSH, with your own SSH keys"
