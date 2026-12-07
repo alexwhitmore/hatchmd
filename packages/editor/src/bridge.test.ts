@@ -50,6 +50,20 @@ describe('editing through ProseMirror', () => {
     expect(pmToMarkdown(edited, meta)).toBe('*   odd   list\n\nChanged \\*text\\*\n\n```js\nx\n```\n')
   })
 
+  it("saves a mark Markdown can't write as its plain text", () => {
+    const withUnderline = createSchema([{ name: 'underline', marks: { underline: { parseDOM: [{ tag: 'u' }], toDOM: () => ['u', 0] } } }])
+    const { doc, meta } = markdownToPM(withUnderline, 'one two three\n')
+    const edited = doc.type.create(
+      null,
+      withUnderline.nodes.paragraph!.create(null, [
+        withUnderline.text('one '),
+        withUnderline.text('two', [withUnderline.marks.underline!.create(), withUnderline.marks.strong!.create()]),
+        withUnderline.text(' three'),
+      ]),
+    )
+    expect(pmToMarkdown(edited, meta)).toBe('one **two** three\n')
+  })
+
   it('new blocks get blank-line gaps and empty paragraphs are dropped', () => {
     const { doc, meta } = markdownToPM(schema, '# Title\nbody\n')
     const p = schema.nodes.paragraph!

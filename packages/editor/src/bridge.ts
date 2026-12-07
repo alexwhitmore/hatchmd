@@ -115,8 +115,17 @@ export function markdownToPM(schema: Schema, md: string): { doc: Node; meta: Doc
 
 // -- ProseMirror -> Markdown ---------------------------------------------------
 
+/** Marks Markdown can write. A mark an extension adds (underline, say) has no syntax, so its text is saved without it */
+const MD_MARKS = new Set<string>(['strong', 'em', 'strike', 'highlight', 'code', 'raw'] satisfies MdMark['type'][])
+
 function mdMarks(marks: readonly Mark[]): MdMark[] {
-  return marks.map((m) => (m.type.name === 'link' ? { type: 'link', href: m.attrs.href as string, ...(m.attrs.title ? { title: m.attrs.title as string } : {}) } : ({ type: m.type.name } as MdMark)))
+  return marks.flatMap((m): MdMark[] =>
+    m.type.name === 'link'
+      ? [{ type: 'link', href: m.attrs.href as string, ...(m.attrs.title ? { title: m.attrs.title as string } : {}) }]
+      : MD_MARKS.has(m.type.name)
+        ? [{ type: m.type.name } as MdMark]
+        : [],
+  )
 }
 
 /** The attributes the editor's own nodes carry (schema.ts), as Markdown types */

@@ -68,6 +68,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Fixed
 
+- `@hatchmd/editor`: a mark an extension adds (underline, say) is saved as its plain text. It used to write `undefined` around it.
 - `@hatchmd/editor` no longer carries KaTeX's stylesheet with its fonts baked in (266 kB gzip). It imports `katex/dist/katex.min.css` from the app's own katex, so the app's bundler ships the fonts as files and shares a copy the app already has. Without that stylesheet, math is drawn as MathML.
 - `@hatchmd/editor` and `@hatchmd/publish` accept Mermaid 11 or 12 and KaTeX 0.16 or 0.19, so an app that has one already doesn't get a second copy.
 - `@hatchmd/editor`: diagrams are drawn dark under `.dark`, `data-theme="dark"` or `data-theme="system"` in dark mode, not only inside the Hatch app.

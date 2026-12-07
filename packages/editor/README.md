@@ -169,24 +169,31 @@ The look is a stylesheet, `@hatchmd/editor/style.css`, so it loads with your CSS
 
 
 Math uses KaTeX's own stylesheet, `katex/dist/katex.min.css`, which the editor imports the first time a note has math. Vite, webpack, Next.js, Parcel and Rspack put it in the page, with its fonts as ordinary files, and an app that already uses KaTeX loads it once. esbuild writes it to a `.css` file instead (give it `--loader:.woff2=file`): link that file, or `katex/dist/katex.min.css`. Until the stylesheet is there, math is drawn as MathML.
+
 ## Your own extensions
 
 ```ts
-import { defineExtension } from '@hatchmd/editor'
-import { toggleMark } from 'prosemirror-commands'
+import { createEditor, defineExtension, hatchKit } from '@hatchmd/editor'
+import { InputRule } from 'prosemirror-inputrules'
+import type { Command } from 'prosemirror-state'
 
-const Underline = defineExtension({
-  name: 'underline',
-  marks: { underline: { parseDOM: [{ tag: 'u' }], toDOM: () => ['u', 0] } },
-  keymap: ({ schema }) => ({ 'Mod-u': toggleMark(schema.marks.underline!) }),
-  commands: ({ schema }) => ({ toggleUnderline: () => toggleMark(schema.marks.underline!) }),
+const insertDate: Command = (state, dispatch) => {
+  dispatch?.(state.tr.insertText(new Date().toISOString().slice(0, 10)))
+  return true
+}
+
+const Typography = defineExtension({
+  name: 'typography',
+  inputRules: () => [new InputRule(/->$/, '→'), new InputRule(/\(c\)$/, '©')],
+  keymap: () => ({ 'Mod-Shift-d': insertDate }),
+  commands: () => ({ insertDate: () => insertDate }),
 })
 
-const editor = createEditor({ mount, content, extensions: [...hatchKit(), Underline] })
-editor.commands.toggleUnderline() // typed
+const editor = createEditor({ mount, content, extensions: [...hatchKit(), Typography] })
+editor.commands.insertDate() // typed
 ```
 
-An extension can add nodes, marks, input rules, keymaps, ProseMirror plugins, node views and commands. The built-in blocks use the same API.
+An extension can add nodes, marks, input rules, keymaps, ProseMirror plugins, node views and commands. The built-in blocks use the same API. What an extension writes into the text, like the `→` above, is saved like any other text. A mark or node an extension adds is drawn and edited, but Markdown has no syntax for it, so `getMarkdown()` saves its text without it.
 
 ## Editing together
 
