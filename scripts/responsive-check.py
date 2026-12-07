@@ -16,7 +16,8 @@ Published sites on phones also fail on (SITE_LAYOUT):
 - body text over 18px or a page title over 34px
 - a page that zooms on a double tap (html needs touch-action: manipulation)
 - a gap over 96px between two blocks of a page
-At every width, post and project lists whose text doesn't line up with the page's fail too.
+At every width, post and project lists whose text doesn't line up with the page's fail too, and so do tables
+whose grid lines differ in thickness or whose cells are aligned differently.
 
 Usage: python3 scripts/responsive-check.py <url> [shots-dir]
   ONLY=menu,settings   run only states whose name contains one of these
@@ -746,6 +747,28 @@ SITE_LAYOUT = r"""(W) => {
     if (!t || left === null || !t.getClientRects().length) continue
     const x = t.getBoundingClientRect().left + parseFloat(getComputedStyle(t).paddingLeft)
     if (Math.abs(x - left) > 2) out.push({ kind: 'list-misaligned', el: sel, detail: `list text at ${Math.round(x)}px, page text at ${Math.round(left)}px` })
+  }
+  // Tables: every inner column line the same thickness, and every row line (cell borders plus any inset shadow standing in for one),
+  // and every cell aligned the same way, so a wrapped cell doesn't sit higher than its neighbours
+  const inset = (s, side) => [...s.boxShadow.matchAll(/(-?[\d.]+)px (-?[\d.]+)px 0px 0px inset/g)].reduce((n, m) => n + (side === 'r' ? Math.max(0, -m[1]) : side === 'l' ? Math.max(0, +m[1]) : side === 'b' ? Math.max(0, -m[2]) : Math.max(0, +m[2])), 0)
+  for (const t of main.querySelectorAll('.prose table')) {
+    if (!t.getClientRects().length) continue
+    const collapse = getComputedStyle(t).borderCollapse === 'collapse'
+    const join = (a, b) => (collapse ? Math.max(a, b) : a + b)
+    const cols = new Set(), rowLines = new Set(), aligns = new Set()
+    const rows = [...t.rows]
+    rows.forEach((row, i) => [...row.cells].forEach((c, j) => {
+      const s = getComputedStyle(c)
+      aligns.add(s.verticalAlign)
+      const next = row.cells[j + 1]
+      if (next) { const n = getComputedStyle(next); cols.add(join(parseFloat(s.borderRightWidth), parseFloat(n.borderLeftWidth)) + inset(s, 'r') + inset(n, 'l')) }
+      // the line under a header row may differ on purpose: compare the lines between rows of the same section
+      const below = rows[i + 1] && rows[i + 1].parentElement === row.parentElement && rows[i + 1].cells[j]
+      if (below) { const n = getComputedStyle(below); rowLines.add(join(parseFloat(s.borderBottomWidth), parseFloat(n.borderTopWidth)) + inset(s, 'b') + inset(n, 't')) }
+    }))
+    if (cols.size > 1) out.push({ kind: 'table-lines-uneven', el: 'table', detail: `column lines of ${[...cols].join(', ')}px` })
+    if (rowLines.size > 1) out.push({ kind: 'table-lines-uneven', el: 'table', detail: `row lines of ${[...rowLines].join(', ')}px` })
+    if (aligns.size > 1) out.push({ kind: 'table-cells-misaligned', el: 'table', detail: `cells aligned ${[...aligns].join(', ')}` })
   }
   if (W > 600) return out
   if (getComputedStyle(html).touchAction !== 'manipulation') out.push({ kind: 'double-tap-zoom', el: 'html', detail: `touch-action ${getComputedStyle(html).touchAction}` })

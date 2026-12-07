@@ -524,6 +524,7 @@ span.page-step{opacity:.45;box-shadow:none}
 .kind-docs .prose .table{border:1px solid var(--h-border);border-radius:var(--h-radius-xl)}
 .kind-docs .prose .table table{font-size:14.5px}
 .kind-docs .prose .table :is(th,td){border-width:0 0 1px;padding:10px 14px}
+.kind-docs .prose .table table>:first-child>tr:first-child>*{border-top-width:0}
 .kind-docs .prose .table tr:last-child td{border-bottom:0}
 .kind-docs .prose .table th{background:var(--h-bg-subtle)}
 /* Row lines only: the first column stays put when a wide table scrolls, but looks like every other column */

@@ -510,8 +510,14 @@ ${HIGHLIGHT_CSS}
 .prose table{border-collapse:collapse;font-size:15px;width:100%}
 .prose th,.prose td{border:1px solid var(--h-border);padding:8px 12px;text-align:left}
 .prose th{background:var(--h-surface);font-weight:var(--h-weight-medium)}
+/* Tables in a scroll box keep separate borders: with collapsed borders a sticky first column drops its own
+   border while scrolling, and a stand-in shadow drew that line twice as thick as the others. Each cell draws
+   its right and bottom edge, the first row and column add the top and left, so every line is 1px. */
 .prose .table{overflow-x:auto}
-.prose .table tr>:first-child{position:sticky;left:0;background:var(--h-bg);box-shadow:inset -1px 0 0 var(--h-border)}
+.prose .table table{border-collapse:separate;border-spacing:0}
+.prose .table :is(th,td){border:0 solid var(--h-border);border-right-width:1px;border-bottom-width:1px;vertical-align:top}
+.prose .table tr>:first-child{position:sticky;left:0;z-index:1;background:var(--h-bg);border-left-width:1px}
+.prose .table table>:first-child>tr:first-child>*{border-top-width:1px}
 .prose .table tr>th:first-child{background:var(--h-surface)}
 .prose ul.tasks{list-style:none;padding-left:.2em}
 /* A task on a page can't be ticked, but it isn't switched off: it shows at full strength */
