@@ -49,7 +49,7 @@ FAKE = r"""
     get: async (id) => {
       const s = sessions.find((x) => x.id === id)
       if (!s) return null
-      return { session: { ...s, nativeId: id.split(':')[1], turns, commands: 1, redacted: 2, usage: { input: 1000, output: 200, cached: 0, costUsd: 0.42 } }, children: [], root: home + '/dev/shop', resume: `cd ${home}/dev/shop && claude --resume a1`, handoff: '# Picking up\n\nFix the export button.', ...(id === 'claude:a1' ? { story: '# Review notes: fix/export' } : {}) }
+      return { session: { ...s, nativeId: id.split(':')[1], turns, commands: 1, redacted: 2, ...(id === 'claude:a1' ? { limit: now - 25 * min } : {}), usage: { input: 1000, output: 200, cached: 0, costUsd: 0.42 } }, children: [], root: home + '/dev/shop', resume: `cd ${home}/dev/shop && claude --resume a1`, handoff: '# Picking up\n\nFix the export button.', ...(id === 'claude:a1' ? { story: '# Review notes: fix/export' } : {}) }
     },
     board: async () => ({
       cards: [
@@ -186,7 +186,17 @@ with sync_playwright() as pw:
     steps.click()
     check('and open to show each one', p.locator('.h-session-step').count() == 3)
     check('the answer is drawn as Markdown', p.locator('.h-session-timeline .h-chat-md strong').inner_text() == 'downloads')
-    check('a stop shows where it was stopped', p.locator('.h-session-stopped').count() == 1)
+    check('a stop shows where it was stopped', p.locator('.h-session-stopped', has_text='You stopped it here').count() == 1)
+    check('and the timeline ends where the usage limit stopped it', p.locator('.h-session-timeline > :last-child').inner_text() == "It stopped here at Claude Code's usage limit")
+    p.evaluate("__hatch.platform.openApp = (url) => window.__calls.push(['openApp', url])")
+    p.locator('.h-session-head button', has_text='Continue in').click()
+    agents = p.locator('.h-menu [role="menuitem"]').all_inner_texts()
+    check('Continue in lists the coding agents, no chats', 'Claude Code' in agents and 'ChatGPT' not in agents and 'Claude' not in agents, agents)
+    if SHOTS: p.screenshot(path=f'{SHOTS}/sessions-continue-light.png')
+    p.locator('.h-menu [role="menuitem"]', has_text='Claude Code').click()
+    opened = calls(p, 'openApp')
+    link = opened[-1][1] if opened else ''
+    check('and opens the agent in the session folder with the hand-off waiting', link.startswith('claude-cli://open?cwd=%2FUsers%2Fsam%2Fdev%2Fshop&q=Pick%20up%20where%20a%20Claude%20Code%20session%20left%20off%20when%20it%20ran%20out%20of%20usage') and 'Picking%20up' in link, link[:200])
     check('files changed, with counts', '+12' in p.locator('.h-session-files').inner_text() and 'src/export.ts' in p.locator('.h-session-files').inner_text())
     check('it says secrets were left out', p.locator('.h-sessions-note', has_text='2 secrets').count() == 1)
     if SHOTS: p.screenshot(path=f'{SHOTS}/sessions-page-light.png')

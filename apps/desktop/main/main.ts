@@ -221,10 +221,10 @@ function registerIpc() {
   ipcMain.on('open-external', (e, url: string) => {
     if (trusted(e) && typeof url === 'string' && /^(https?:\/\/|mailto:)/.test(url)) void shell.openExternal(url)
   })
-  // Send to AI: an assistant's app with a prompt waiting in it. Only the links Hatch knows, and a folder only when it is a vault this app opened
+  // Send to AI and Continue in: an assistant's app with a prompt waiting in it. Only the links Hatch knows, and a folder only when it is a vault this app opened or the worktree of a session the Sessions view showed
   ipcMain.on('open-app', (e, url: unknown) => {
     if (!trusted(e)) return
-    const link = safeAppLink(url, (folder) => opened.has(folder))
+    const link = safeAppLink(url, (folder) => opened.has(folder) || sessions.shown(folder))
     // Rebuilt from its parts: only the known parameters, encoded, reach the system
     if (link) void shell.openExternal(link)
     else console.error('[hatch] refused an assistant link')

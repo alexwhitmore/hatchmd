@@ -1,4 +1,17 @@
-import { ago, type Card, collisionText, COLUMNS, type SessionDetail, type SessionsBridge, type SessionsStatus, type SessionSummary, type Tool, TOOL_NAMES, type Turn } from '@hatch/sessions'
+import {
+  ago,
+  type Card,
+  collisionText,
+  COLUMNS,
+  continuePrompt,
+  type SessionDetail,
+  type SessionsBridge,
+  type SessionsStatus,
+  type SessionSummary,
+  type Tool,
+  TOOL_NAMES,
+  type Turn,
+} from '@hatch/sessions'
 import { type KeyboardEvent, useEffect, useId, useMemo, useState } from 'react'
 import { useLive } from '../sessionsLive.ts'
 import { Markdown } from '../ai/ChatPanel.tsx'
@@ -10,7 +23,8 @@ import { Icon } from './Icon.tsx'
 import { Corrections } from './SessionsCorrections.tsx'
 import { Usage } from './SessionsUsage.tsx'
 import { SessionsSetup } from './SessionsSetup.tsx'
-import { Button, Confirm, Disclosure, MenuButton, Segmented } from './ui.tsx'
+import { Button, Confirm, Disclosure, Menu, MenuButton, Segmented } from './ui.tsx'
+import { menuAssistants, openAgentWith } from '../ai/sendTo.ts'
 
 /**
  * Agent sessions (desktop): what Claude Code, Codex and Grok did on this
@@ -402,6 +416,7 @@ function SessionPage({ bridge, id, home }: { bridge: SessionsBridge; id: string;
           <Button icon="copy" tooltip="A brief for the next agent: what was asked, done and left open" onClick={() => copy(detail.handoff, 'Hand-off copied. Paste it into the next session.')}>
             Copy hand-off
           </Button>
+          <ContinueIn detail={detail} />
           {detail.story && (
             <Button
               icon="copy"
@@ -430,6 +445,7 @@ function SessionPage({ bridge, id, home }: { bridge: SessionsBridge; id: string;
             </Button>
           )}
           {all.slice(start).map((b) => (b.kind === 'steps' ? <StepsBlock key={b.key} steps={b.steps} /> : <TurnBlock key={b.key} turn={b.turn} />))}
+          {s.limit && <p className="h-session-stopped">It stopped here at {TOOL_NAMES[s.tool]}'s usage limit</p>}
         </section>
         <aside className="h-session-side">
           {s.files.length > 0 && <FilesChanged detail={detail} home={home} />}
@@ -461,6 +477,41 @@ function SessionPage({ bridge, id, home }: { bridge: SessionsBridge; id: string;
         }}
       />
     </div>
+  )
+}
+
+/**
+ * Another coding agent, opened in the session's worktree with its hand-off
+ * waiting in the message box, for when this one ran out of usage or the
+ * person wants a different tool. Nothing is sent until they press send.
+ */
+function ContinueIn({ detail }: { detail: SessionDetail }) {
+  const store = useStore()
+  const [at, setAt] = useState<HTMLElement | null>(null)
+  const s = detail.session
+  // Only agents: a chat can't see the code. The session's own tool stays, for a fresh session after a limit resets
+  const agents = menuAssistants(store).filter((a) => a.kind === 'agent')
+  if (!agents.length || !s.turns.some((t) => t.kind === 'user')) return null
+  const root = detail.root ?? undefined
+  const folder = detail.folder ?? root
+  return (
+    <>
+      <Button icon="send" aria-haspopup="menu" aria-expanded={!!at} tooltip="Open another agent here with the hand-off waiting" onClick={(e) => setAt(at ? null : e.currentTarget)}>
+        Continue in
+      </Button>
+      {at && (
+        <Menu
+          anchor={at}
+          label="Continue in"
+          items={agents.map((a) => ({
+            label: a.label,
+            icon: 'command' as const,
+            onSelect: () => openAgentWith(store, a, (fits) => continuePrompt(s, root, fits), a.folder ? folder : undefined),
+          }))}
+          onClose={() => setAt(null)}
+        />
+      )}
+    </>
   )
 }
 

@@ -60,6 +60,7 @@ interface ContextPart
   kind: "web" | "other" | "reads" | "commands" | "searches" | "mcp" | "images"
   tokens: number
   big: number
+function continuePrompt: (s: sessions/types:Session, root: string | undefined, fits: (prompt: string) => boolean) => string
 interface Correction
   id: string
   rule: string
@@ -173,7 +174,7 @@ interface GuardOutcome
   unknown: number
 function guardOutcomes: (blocks: sessions/falsealarms:GuardBlock[], sessions: sessions/types:Session[]) => Map<string, sessions/falsealarms:GuardOutcome>
 function guardScript: (guards: sessions/guards:Guard[], log?: string, read?: sessions/guards:ReadGuard, outbound?: sessions/guards:Outbound) => string
-function handoff: (s: sessions/types:Session, root?: string) => string
+function handoff: (s: sessions/types:Session, root?: string, o?: { max?: number; }) => string
 function hasBriefHook: (text: string) => boolean
 function hasGateHook: (text: string) => boolean
 function hasHooks: (text: string) => boolean
@@ -432,12 +433,14 @@ interface Session
   parent?: string | undefined
   account?: string | undefined
   tail: sessions/types:Tail
+  limit?: number | undefined
   unparsed: number
   redacted: number
 interface SessionDetail
   session: sessions/types:Session
   children: sessions/types:SessionSummary[]
   root: string | null
+  folder?: string | null | undefined
   resume: string
   handoff: string
   story?: string | undefined
@@ -524,6 +527,7 @@ interface SessionSummary
   parent?: string | undefined
   account?: string | undefined
   tail: sessions/types:Tail
+  limit?: number | undefined
   unparsed: number
   last?: string | undefined
 const SKILL_MARK: ".hatch-skill"

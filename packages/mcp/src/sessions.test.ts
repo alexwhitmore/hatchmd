@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { createSessionsMcpServer, fenced, included } from './sessions.ts'
+import { callerTool, createSessionsMcpServer, fenced, included } from './sessions.ts'
 
 /** A Claude Code transcript: one prompt, one answer, in `cwd` */
 const transcript = (id: string, cwd: string, prompt: string, answer: string, at = Date.now() - 3600_000) =>
@@ -161,6 +161,46 @@ describe('sessions MCP', () => {
     expect((await (await connect(w.home, w.blog, w.data))('active_sessions', {})).text).toMatch(/^No agent sessions/)
   })
 
+  it('picks up from the latest session that is not the one asking, and says it stopped at the limit', async () => {
+    const w = world()
+    const dir = join(w.home, '.claude', 'projects', w.shop.replace(/[/.]/g, '-'))
+    const limit = JSON.stringify({
+      sessionId: 'l1',
+      cwd: w.shop,
+      type: 'assistant',
+      timestamp: new Date(Date.now() - 1700_000).toISOString(),
+      isApiErrorMessage: true,
+      error: 'rate_limit',
+      message: { model: '<synthetic>', content: [{ type: 'text', text: "You've hit your limit" }] },
+    })
+    writeFileSync(join(dir, 'l1.jsonl'), transcript('l1', w.shop, 'Move the checkout to the new payments API', 'Halfway: the webhook handler is next.', Date.now() - 1800_000) + '\n' + limit)
+    // The session asking: a minute old, one prompt, nothing changed
+    writeFileSync(join(dir, 'z1.jsonl'), transcript('z1', w.shop, 'continue where the last one stopped', 'Looking.', Date.now() - 60_000))
+    const call = await connect(w.home, w.shop, w.data)
+    const r = await call('pick_up', {})
+    expect(r.text).toContain('# Picking up: Move the checkout to the new payments API')
+    expect(r.text).toContain('stopped at its usage limit')
+    expect(r.text).toContain("It stopped at Claude Code's usage limit")
+    expect(r.text).not.toContain('# Picking up: continue where')
+    expect(r.text).toContain('claude:a1')
+    expect((await call('pick_up', { from: 'codex' })).text).toBe('No earlier Codex session in shop to pick up from.')
+    // A minute-old session that hit its limit before changing anything is the one to pick up, not the asker
+    const fresh = JSON.stringify({
+      sessionId: 'f1',
+      cwd: w.shop,
+      type: 'assistant',
+      timestamp: new Date(Date.now() - 20_000).toISOString(),
+      isApiErrorMessage: true,
+      error: 'rate_limit',
+      message: { model: '<synthetic>', content: [{ type: 'text', text: "You've hit your limit" }] },
+    })
+    writeFileSync(join(dir, 'f1.jsonl'), transcript('f1', w.shop, 'Plan the payments move', 'Reading the code.', Date.now() - 90_000) + '\n' + fresh)
+    const again = await connect(w.home, w.shop, w.data)
+    const r2 = await again('pick_up', {})
+    expect(r2.text).toContain('# Picking up: Plan the payments move')
+    expect(r2.text).not.toContain('# Picking up: continue where')
+  })
+
   it('marks transcript text as data, and a fake closing tag can’t end it', async () => {
     const w = world()
     const call = await connect(w.home, w.shop, w.data)
@@ -220,6 +260,12 @@ describe('sessions MCP', () => {
     writeFileSync(join(w.data, 'settings.json'), '{}')
     const call = await connect(w.home, w.shop, w.data)
     expect((await call('search_sessions', { query: '' })).text).toContain('No past sessions')
+  })
+
+  it('knows the asking tool from its client name', () => {
+    expect(callerTool('claude-code')).toBe('claude')
+    expect(callerTool('codex-mcp-client')).toBe('codex')
+    expect(callerTool('cursor-vscode')).toBeUndefined()
   })
 
   it('applies the longest folder rule', () => {

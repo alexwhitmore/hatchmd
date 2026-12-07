@@ -15,6 +15,7 @@ import {
   findCorrections,
   correctionLine,
   followUp,
+  continuePrompt,
   handoff,
   hasHooks,
   hookScript,
@@ -233,6 +234,15 @@ describe('board', () => {
     expect(board([later], [ev], now, new Set(['claude']))[0]!.column).toBe('working')
   })
 
+  it('puts a session that stopped at its usage limit in Needs you, even right after a hook, until a new prompt', () => {
+    const s = summarize(session('l', { tail: 'agent', updated: now - 60_000, limit: now - 60_000 }))
+    expect(board([s], [], now, new Set())[0]).toMatchObject({ column: 'needs', reason: 'Stopped at the usage limit' })
+    const tool: HookEvent = { tool: 'claude', session: 'l', event: 'tool', at: now - 61_000 }
+    expect(board([s], [tool], now, new Set(['claude']))[0]!.column).toBe('needs')
+    const prompt: HookEvent = { tool: 'claude', session: 'l', event: 'prompt', at: now - 10_000 }
+    expect(board([s], [prompt], now, new Set(['claude']))[0]!.column).toBe('working')
+  })
+
   it('without hooks, a quiet mid-turn session is idle, never needs you', () => {
     const s = summarize(session('b', { tail: 'tool', updated: now - 300_000 }))
     expect(board([s], [], now, new Set())[0]).toMatchObject({ column: 'working', reason: 'Idle 5m' })
@@ -303,6 +313,83 @@ describe('hand-off', () => {
     expect(brief).toContain('## Next steps\n\n1. Fix the build\n2. Add the budget\n3. Open the PR\n\n## Waiting on\n\n- Should the porch face south?')
     expect(brief).toContain('- The person had to say: “no, use pnpm not npm”')
     expect(brief).toContain('- `pnpm build` failed')
+  })
+})
+
+describe('usage limits', () => {
+  const line = (o: object) => JSON.stringify(o)
+  it('reads a Claude Code limit as how the session stopped, not as something the agent said', () => {
+    const text = [
+      fixture('claude.jsonl').trimEnd(),
+      line({
+        type: 'assistant',
+        timestamp: '2099-01-01T10:00:00Z',
+        isApiErrorMessage: true,
+        error: 'rate_limit',
+        message: { model: '<synthetic>', content: [{ type: 'text', text: "You've hit your limit · resets 3pm" }] },
+      }),
+    ].join('\n')
+    const s = readClaude(text)
+    expect(s.limit).toBe(Date.parse('2099-01-01T10:00:00Z'))
+    expect(s.turns.some((t) => t.kind === 'agent' && t.text.includes('hit your limit'))).toBe(false)
+    const note = handoff(s, '/Users/dev/cabin')
+    expect(note).toContain("It stopped at Claude Code's usage limit, so the step it was on may be half done.")
+    expect(note).toContain('Should I add a budget table too?')
+  })
+
+  it('reads a Codex turn that ended at the limit, and forgets a limit the session got past', () => {
+    const limited = line({
+      timestamp: '2099-01-01T10:00:00Z',
+      type: 'event_msg',
+      payload: { type: 'task_complete', last_agent_message: null, error: { message: "You've hit your usage limit. Try again at 4:07 AM.", codex_error_info: 'usage_limit_exceeded' } },
+    })
+    const s = readCodex([fixture('codex.jsonl').trimEnd(), limited].join('\n'))
+    expect(s.limit).toBe(Date.parse('2099-01-01T10:00:00Z'))
+    const later = line({ timestamp: '2099-01-02T10:00:00Z', type: 'event_msg', payload: { type: 'user_message', message: 'continue' } })
+    expect(readCodex([fixture('codex.jsonl').trimEnd(), limited, later].join('\n')).limit).toBeUndefined()
+    // Stopping it after the limit doesn't mean it got past it
+    const abort = line({ timestamp: '2099-01-01T10:00:05Z', type: 'event_msg', payload: { type: 'turn_aborted' } })
+    expect(readCodex([fixture('codex.jsonl').trimEnd(), limited, abort].join('\n')).limit).toBe(Date.parse('2099-01-01T10:00:00Z'))
+  })
+
+  it('keeps the end of a busy note, and never cuts an emoji in half', () => {
+    const s = readClaude(fixture('claude.jsonl'))
+    const step = (at: number, command: string) => ({ kind: 'step' as const, at, id: `p${at}`, tool: 'Bash', title: 'Bash', status: 'ok' as const, command })
+    for (let i = 0; i < 10; i++)
+      s.turns.push({ kind: 'user', at: 9_000_000_000_000 + i, text: `${'🏡'.repeat(140)} ask ${i}` }, step(9_000_000_000_100 + i, `pnpm test packages/${'x'.repeat(180)}${i}`))
+    s.turns.push({ kind: 'user', at: 9_000_000_000_500, text: 'no, use pnpm not npm' }, { kind: 'agent', at: 9_000_000_000_600, text: 'Next:\n1. Open the PR' })
+    for (const max of [6000, 3000, 1500]) {
+      const note = handoff(s, '/Users/dev/cabin', { max })
+      expect(note.length).toBeLessThanOrEqual(max)
+      expect(note).toContain('1. Open the PR')
+      expect(note).toContain('The person had to say')
+      expect(note).toContain('Run `git status`')
+      expect(() => encodeURIComponent(note)).not.toThrow()
+    }
+  })
+
+  it('fits the continue prompt to the link, and says so when even a short note does not fit', () => {
+    const s = readClaude(fixture('claude.jsonl'))
+    s.limit = 1
+    const p = continuePrompt(s, '/Users/dev/cabin', (x) => x.length <= 1500)
+    expect(p.length).toBeLessThanOrEqual(1500)
+    expect(p).toMatch(/^Pick up where a Claude Code session left off when it ran out of usage\. Below is/)
+    expect(p).toContain('# Picking up:')
+    const tiny = continuePrompt(s, undefined, (x) => x.length <= 300)
+    expect(tiny).not.toContain('Below is')
+    expect(tiny).toContain('call pick_up')
+  })
+
+  it('keeps a long note under its size by trimming the middle, never the next steps', () => {
+    const s = readClaude(fixture('claude.jsonl'))
+    s.turns.push({ kind: 'agent', at: 9_000_000_000_000, text: 'x '.repeat(4000) + '\n\nNext:\n1. Open the PR' })
+    for (let i = 0; i < 12; i++) s.turns.push({ kind: 'user', at: 9_000_000_000_001 + i, text: `ask number ${i}` })
+    const note = handoff(s, '/Users/dev/cabin', { max: 2500 })
+    expect(note.length).toBeLessThanOrEqual(2500)
+    expect(note).toContain('1. Open the PR')
+    expect(note).toContain('- ask number 11')
+    expect(note).not.toContain('- ask number 3\n')
+    expect(note).toMatch(/Latest asks \(\d+ earlier ones left out\)/)
   })
 })
 

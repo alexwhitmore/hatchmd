@@ -78,6 +78,8 @@ export interface Session {
   /** Claude Code: the config folder it came from, since people run several accounts side by side */
   account?: string
   tail: Tail
+  /** When the session stopped at the tool's usage limit, if nothing happened after that */
+  limit?: number
   /** Lines the reader didn't understand. Kept so a newer format shows up instead of being silently dropped */
   unparsed: number
   /** Secrets taken out while reading */
@@ -100,6 +102,8 @@ export interface SessionSummary {
   parent?: string
   account?: string
   tail: Tail
+  /** When it stopped at the tool's usage limit */
+  limit?: number
   unparsed: number
   /** The last thing the agent said, cut short */
   last?: string
@@ -122,6 +126,7 @@ export function summarize(s: Session): SessionSummary {
     parent: s.parent,
     ...(s.account ? { account: s.account } : {}),
     tail: s.tail,
+    ...(s.limit ? { limit: s.limit } : {}),
     unparsed: s.unparsed,
     last: lastAgent?.kind === 'agent' ? clip(lastAgent.text, 280) : undefined,
   }
@@ -145,7 +150,8 @@ export function accountName(dir: string | undefined): string {
 export function clip(text: string, max: number): string {
   const t = text.replace(/\s+/g, ' ').trim()
   if (t.length <= max) return t
-  const cut = t.slice(0, max - 1)
+  // Never half an emoji: a lone surrogate breaks encodeURIComponent and JSON consumers
+  const cut = t.slice(0, max - 1).replace(/[\uD800-\uDBFF]$/, '')
   const space = cut.lastIndexOf(' ')
   return (space > max * 0.6 ? cut.slice(0, space) : cut) + '…'
 }

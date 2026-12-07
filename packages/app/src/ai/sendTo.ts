@@ -118,6 +118,38 @@ export function sendToAssistant(store: Store, assistant: Assistant, selection = 
   }
 }
 
+/** A prompt's length in a link. A lone surrogate can't be encoded: it counts as too long rather than throwing */
+const encoded = (p: string) => {
+  try {
+    return encodeURIComponent(p).length
+  } catch {
+    return Infinity
+  }
+}
+
+/**
+ * Open an agent with a prompt Hatch wrote for something other than a note,
+ * like a session's hand-off. `build` makes the prompt as long as `fits`
+ * allows. Without a link that fills the box, the prompt goes on the clipboard.
+ */
+export function openAgentWith(store: Store, assistant: Assistant, build: (fits: (prompt: string) => boolean) => string, folder?: string): void {
+  const fits = (p: string) => p.length <= assistant.maxPrompt && (assistant.maxLink === undefined || encoded(p) <= assistant.maxLink)
+  let link: string | null
+  let prompt: string
+  try {
+    prompt = build(fits)
+    link = assistant.link(prompt, folder)
+  } catch {
+    return store.notify(`Hatch couldn't open ${assistant.label}.`, 'error')
+  }
+  if (link) return openLink(store, link)
+  if (assistant.open) openLink(store, assistant.open)
+  void navigator.clipboard?.writeText(prompt).then(
+    () => store.notify(`Prompt copied. Paste it into ${assistant.label}.`),
+    () => store.notify(`Hatch couldn't copy the prompt for ${assistant.label}.`, 'error'),
+  )
+}
+
 /** Copy the prompt for any assistant Hatch doesn't list */
 export function copyForAi(store: Store, selection = selectedText(store)): void {
   const path = store.activeFile()

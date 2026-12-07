@@ -27,6 +27,8 @@ export class SessionBuilder {
   version?: string
   parent?: string
   usage?: Usage
+  /** The last time the tool said its usage limit was reached */
+  limit?: number
 
   constructor(
     readonly tool: Tool,
@@ -183,6 +185,8 @@ export class SessionBuilder {
             .trim()
         : ''
     const title = this.title?.trim() || clip(words, 120) || 'Untitled session'
+    // A limit the session got past (the person waited and went on) is history, not how it ended
+    const limit = this.limit && !this.turns.some((t) => t.kind !== 'interrupt' && t.at > this.limit!) ? this.limit : undefined
     return {
       id: `${this.tool}:${this.nativeId}`,
       tool: this.tool,
@@ -200,6 +204,7 @@ export class SessionBuilder {
       files: [...this.files.values()],
       commands: this.commands,
       tail: this.tail(),
+      ...(limit ? { limit } : {}),
       unparsed: this.unparsed,
       redacted: this.redacted,
     }

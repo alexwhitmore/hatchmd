@@ -80,6 +80,8 @@ export interface SessionDetail {
   children: SessionSummary[]
   /** The worktree's top folder, when the session ran inside one */
   root: string | null
+  /** Where another agent opens to continue it: the worktree, or the session's folder outside a repo. Older desktop builds leave it out */
+  folder?: string | null
   /** The command that opens it again in its tool */
   resume: string
   /** A brief to start the next session from */

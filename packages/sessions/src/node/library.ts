@@ -74,7 +74,7 @@ interface Entry {
 }
 
 /** Bump when the readers learn something new from the same files, so sessions still on disk are read again */
-const READER = 6
+const READER = 7
 
 type Skipped = { size: number; mtime: number; cwd?: string; sub: boolean }
 
