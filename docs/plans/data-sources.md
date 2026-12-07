@@ -128,7 +128,7 @@ Planned as `ctx.data.alert`. Left out after review: an alert only means somethin
 
 `examples/fleet/` (a whole vault: the plugin in `.hatch/plugins/fleet/`, plus `Fleet.md`), plain JavaScript, original code, no build step. It isn't offered under Settings, Plugins as an example, because it runs commands:
 
-- Sources: `hosts` (`tailscale status --json`, with SSH stats per host when asked: load, memory, disk; only DNS names tailscale gives go to `ssh`, which runs with `BatchMode`, `StrictHostKeyChecking=yes` and no forwarding), `runners` (a repo's self-hosted runners and latest failed runs, through the `github` key), `runs` (public: runs started and failed per hour, for the chart).
+- Sources: `hosts` (`tailscale status --json`, with SSH stats per host when asked: load, memory, disk, from `/proc` on Linux or `sysctl`, `vm_stat` and `df` on a Mac, and the same three run locally for the Mac Hatch runs on; only DNS names tailscale gives go to `ssh`, which runs with `BatchMode`, `StrictHostKeyChecking=yes` and no forwarding), `runners` (a repo's self-hosted runners and latest failed runs, through the `github` key), `runs` (public: runs started and failed per hour, for the chart).
 - Actions: `snooze` and `unsnooze` (no confirm), `rerun` a failed run (confirm).
 - Warnings in the machines list: offline, disk or CPU over 90 percent, SSH not answering. Snooze hides one for an hour.
 - Components (from the plugin, `site` permission): `fleet-hosts` (a table with status dots and bars), `fleet-runners` (status list), plus the chart block reading `fleet/runs` for a jobs-per-hour chart.

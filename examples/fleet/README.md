@@ -10,7 +10,7 @@ A Hatch vault that shows the machines on your tailnet (load, memory, disk) and a
 
 ## Use your own
 
-- **Machines:** set `sample: no` in the `fleet-hosts` block. Fleet reads `tailscale status --json`, then each online Linux machine over SSH with your own keys (`BatchMode=yes`, so it never asks for a password, and only hosts already in your `known_hosts`). Set `stats: no` to skip SSH.
+- **Machines:** set `sample: no` in the `fleet-hosts` block. Fleet reads `tailscale status --json`, then each online Linux machine or Mac over SSH (the Mac Hatch runs on reads its own numbers, without SSH) with your own keys (`BatchMode=yes`, so it never asks for a password, and only hosts already in your `known_hosts`). Set `stats: no` to skip SSH.
 - **Runners:** under Fleet in Settings, Plugins, paste a fine-grained GitHub token for the repository with Actions and Administration read (and Actions write, to re-run). Then set `repo:` and `sample: no` in the `fleet-runners` block, and the chart's `source:`.
 - **Snooze:** a machine that needs a look has a Snooze 1h button. Fleet remembers it on this device.
 

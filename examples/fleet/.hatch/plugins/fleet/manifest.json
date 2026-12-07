@@ -22,10 +22,22 @@
           "-o", "ClearAllForwardings=yes",
           "--",
           "{host}",
-          "cat /proc/loadavg; nproc; free -b | sed -n 2p; df -kP / | tail -1"
+          "sh -c 'if [ -r /proc/loadavg ]; then cat /proc/loadavg; nproc; free -b | sed -n 2p; df -kP / | tail -1; else sysctl -n vm.loadavg hw.ncpu hw.memsize; vm_stat; df -kP /System/Volumes/Data | tail -1; fi'"
         ],
         "args": { "host": "host" },
-        "description": "Read a Linux machine's load, memory and disk over SSH, with your own SSH keys"
+        "description": "Read a Linux machine's or a Mac's load, memory and disk over SSH, with your own SSH keys"
+      },
+      "macload": {
+        "run": ["/usr/sbin/sysctl", "-n", "vm.loadavg", "hw.ncpu", "hw.memsize"],
+        "description": "Read this Mac's load, cores and memory size"
+      },
+      "macmemory": {
+        "run": ["/usr/bin/vm_stat"],
+        "description": "Read how much of this Mac's memory is in use"
+      },
+      "macdisk": {
+        "run": ["/bin/df", "-kP", "/System/Volumes/Data"],
+        "description": "Read how full this Mac's disk is"
       }
     },
     "secrets": {
