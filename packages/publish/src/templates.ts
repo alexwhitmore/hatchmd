@@ -427,7 +427,10 @@ main{min-width:0;padding:48px 0 72px;outline:none;overflow-wrap:break-word}
 .foot-links{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center}
 .foot-links a{color:var(--h-text-muted);text-decoration:none}
 .foot-links a:hover{color:var(--h-text)}
-@media (max-width:520px){.foot{flex-wrap:wrap}.foot-links{order:-1;width:100%;justify-content:flex-start}}
+/* An empty side (no author, or © turned off) takes no room, so the rest doesn't sit off-center */
+.foot>span:empty{display:none}
+/* Phones: the links on one row, then © and Made with Hatch together under them, all on the same left edge */
+@media (max-width:520px){.foot{flex-wrap:wrap;justify-content:flex-start;gap:8px 16px}.foot-links{order:-1;width:100%;justify-content:flex-start}}
 .foot a{color:inherit;text-decoration-color:var(--h-border-strong)}
 
 /* Pages */
@@ -519,6 +522,8 @@ ${HIGHLIGHT_CSS}
 .prose .table tr>:first-child{position:sticky;left:0;z-index:1;background:var(--h-bg);border-left-width:1px}
 .prose .table table>:first-child>tr:first-child>*{border-top-width:1px}
 .prose .table tr>th:first-child{background:var(--h-surface)}
+/* Phones: tables a step smaller with tighter cells, so a three-column table fits without its numbers wrapping */
+@media (max-width:520px){.prose .table table{font-size:14px}.prose .table :is(th,td){padding:7px 10px}}
 .prose ul.tasks{list-style:none;padding-left:.2em}
 /* A task on a page can't be ticked, but it isn't switched off: it shows at full strength */
 .prose li.task .h-checkbox{margin-right:.4em;vertical-align:-2px;opacity:1}
