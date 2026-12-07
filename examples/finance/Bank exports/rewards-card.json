@@ -1,0 +1,501 @@
+{
+  "accounts": [
+    {
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "name": "Rewards Visa",
+      "official_name": "Venture Rewards Visa Signature",
+      "mask": "0921",
+      "type": "credit",
+      "subtype": "credit card",
+      "balances": {
+        "current": 416.19,
+        "iso_currency_code": "USD"
+      }
+    }
+  ],
+  "added": [
+    {
+      "transaction_id": "pl000000",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2025-12-17",
+      "amount": 9.99,
+      "iso_currency_code": "USD",
+      "name": "Apple",
+      "merchant_name": "Apple",
+      "personal_finance_category": {
+        "primary": "GENERAL_MERCHANDISE"
+      }
+    },
+    {
+      "transaction_id": "pl000001",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2025-12-24",
+      "amount": 17.0,
+      "iso_currency_code": "USD",
+      "name": "New York Times",
+      "merchant_name": "New York Times",
+      "personal_finance_category": {
+        "primary": "ENTERTAINMENT"
+      }
+    },
+    {
+      "transaction_id": "pl000002",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-01-12",
+      "amount": -26.99,
+      "iso_currency_code": "USD",
+      "name": "Payment Thank You",
+      "merchant_name": null,
+      "personal_finance_category": {
+        "primary": "TRANSFER_IN"
+      }
+    },
+    {
+      "transaction_id": "pl000003",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-01-17",
+      "amount": 9.99,
+      "iso_currency_code": "USD",
+      "name": "Apple",
+      "merchant_name": "Apple",
+      "personal_finance_category": {
+        "primary": "GENERAL_MERCHANDISE"
+      }
+    },
+    {
+      "transaction_id": "pl000004",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-01-24",
+      "amount": 17.0,
+      "iso_currency_code": "USD",
+      "name": "New York Times",
+      "merchant_name": "New York Times",
+      "personal_finance_category": {
+        "primary": "ENTERTAINMENT"
+      }
+    },
+    {
+      "transaction_id": "pl000005",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-02-12",
+      "amount": -26.99,
+      "iso_currency_code": "USD",
+      "name": "Payment Thank You",
+      "merchant_name": null,
+      "personal_finance_category": {
+        "primary": "TRANSFER_IN"
+      }
+    },
+    {
+      "transaction_id": "pl000006",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-02-17",
+      "amount": 9.99,
+      "iso_currency_code": "USD",
+      "name": "Apple",
+      "merchant_name": "Apple",
+      "personal_finance_category": {
+        "primary": "GENERAL_MERCHANDISE"
+      }
+    },
+    {
+      "transaction_id": "pl000007",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-02-24",
+      "amount": 17.0,
+      "iso_currency_code": "USD",
+      "name": "New York Times",
+      "merchant_name": "New York Times",
+      "personal_finance_category": {
+        "primary": "ENTERTAINMENT"
+      }
+    },
+    {
+      "transaction_id": "pl000008",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-03-06",
+      "amount": 420.0,
+      "iso_currency_code": "USD",
+      "name": "Airbnb",
+      "merchant_name": "Airbnb",
+      "personal_finance_category": {
+        "primary": "TRAVEL"
+      }
+    },
+    {
+      "transaction_id": "pl000009",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-03-12",
+      "amount": -26.99,
+      "iso_currency_code": "USD",
+      "name": "Payment Thank You",
+      "merchant_name": null,
+      "personal_finance_category": {
+        "primary": "TRANSFER_IN"
+      }
+    },
+    {
+      "transaction_id": "pl000010",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-03-17",
+      "amount": 9.99,
+      "iso_currency_code": "USD",
+      "name": "Apple",
+      "merchant_name": "Apple",
+      "personal_finance_category": {
+        "primary": "GENERAL_MERCHANDISE"
+      }
+    },
+    {
+      "transaction_id": "pl000011",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-03-24",
+      "amount": 17.0,
+      "iso_currency_code": "USD",
+      "name": "New York Times",
+      "merchant_name": "New York Times",
+      "personal_finance_category": {
+        "primary": "ENTERTAINMENT"
+      }
+    },
+    {
+      "transaction_id": "pl000012",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-04-12",
+      "amount": -446.99,
+      "iso_currency_code": "USD",
+      "name": "Payment Thank You",
+      "merchant_name": null,
+      "personal_finance_category": {
+        "primary": "TRANSFER_IN"
+      }
+    },
+    {
+      "transaction_id": "pl000013",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-04-17",
+      "amount": 9.99,
+      "iso_currency_code": "USD",
+      "name": "Apple",
+      "merchant_name": "Apple",
+      "personal_finance_category": {
+        "primary": "GENERAL_MERCHANDISE"
+      }
+    },
+    {
+      "transaction_id": "pl000014",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-04-24",
+      "amount": 17.0,
+      "iso_currency_code": "USD",
+      "name": "New York Times",
+      "merchant_name": "New York Times",
+      "personal_finance_category": {
+        "primary": "ENTERTAINMENT"
+      }
+    },
+    {
+      "transaction_id": "pl000015",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-05-12",
+      "amount": -26.99,
+      "iso_currency_code": "USD",
+      "name": "Payment Thank You",
+      "merchant_name": null,
+      "personal_finance_category": {
+        "primary": "TRANSFER_IN"
+      }
+    },
+    {
+      "transaction_id": "pl000016",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-05-17",
+      "amount": 9.99,
+      "iso_currency_code": "USD",
+      "name": "Apple",
+      "merchant_name": "Apple",
+      "personal_finance_category": {
+        "primary": "GENERAL_MERCHANDISE"
+      }
+    },
+    {
+      "transaction_id": "pl000017",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-05-24",
+      "amount": 17.0,
+      "iso_currency_code": "USD",
+      "name": "New York Times",
+      "merchant_name": "New York Times",
+      "personal_finance_category": {
+        "primary": "ENTERTAINMENT"
+      }
+    },
+    {
+      "transaction_id": "pl000018",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-06-12",
+      "amount": -26.99,
+      "iso_currency_code": "USD",
+      "name": "Payment Thank You",
+      "merchant_name": null,
+      "personal_finance_category": {
+        "primary": "TRANSFER_IN"
+      }
+    },
+    {
+      "transaction_id": "pl000019",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-06-17",
+      "amount": 9.99,
+      "iso_currency_code": "USD",
+      "name": "Apple",
+      "merchant_name": "Apple",
+      "personal_finance_category": {
+        "primary": "GENERAL_MERCHANDISE"
+      }
+    },
+    {
+      "transaction_id": "pl000020",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-06-24",
+      "amount": 17.0,
+      "iso_currency_code": "USD",
+      "name": "New York Times",
+      "merchant_name": "New York Times",
+      "personal_finance_category": {
+        "primary": "ENTERTAINMENT"
+      }
+    },
+    {
+      "transaction_id": "pl000021",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-07-02",
+      "amount": 612.4,
+      "iso_currency_code": "USD",
+      "name": "Alaska Airlines",
+      "merchant_name": "Alaska Airlines",
+      "personal_finance_category": {
+        "primary": "TRAVEL"
+      }
+    },
+    {
+      "transaction_id": "pl000022",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-07-11",
+      "amount": 884.1,
+      "iso_currency_code": "USD",
+      "name": "Hotel Cascadia",
+      "merchant_name": "Hotel Cascadia",
+      "personal_finance_category": {
+        "primary": "TRAVEL"
+      }
+    },
+    {
+      "transaction_id": "pl000023",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-07-12",
+      "amount": -26.99,
+      "iso_currency_code": "USD",
+      "name": "Payment Thank You",
+      "merchant_name": null,
+      "personal_finance_category": {
+        "primary": "TRANSFER_IN"
+      }
+    },
+    {
+      "transaction_id": "pl000024",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-07-13",
+      "amount": 286.55,
+      "iso_currency_code": "USD",
+      "name": "Hertz",
+      "merchant_name": "Hertz",
+      "personal_finance_category": {
+        "primary": "TRAVEL"
+      }
+    },
+    {
+      "transaction_id": "pl000025",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-07-17",
+      "amount": 9.99,
+      "iso_currency_code": "USD",
+      "name": "Apple",
+      "merchant_name": "Apple",
+      "personal_finance_category": {
+        "primary": "GENERAL_MERCHANDISE"
+      }
+    },
+    {
+      "transaction_id": "pl000026",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-07-24",
+      "amount": 17.0,
+      "iso_currency_code": "USD",
+      "name": "New York Times",
+      "merchant_name": "New York Times",
+      "personal_finance_category": {
+        "primary": "ENTERTAINMENT"
+      }
+    },
+    {
+      "transaction_id": "pl000027",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-08-12",
+      "amount": -1810.04,
+      "iso_currency_code": "USD",
+      "name": "Payment Thank You",
+      "merchant_name": null,
+      "personal_finance_category": {
+        "primary": "TRANSFER_IN"
+      }
+    },
+    {
+      "transaction_id": "pl000028",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-08-17",
+      "amount": 9.99,
+      "iso_currency_code": "USD",
+      "name": "Apple",
+      "merchant_name": "Apple",
+      "personal_finance_category": {
+        "primary": "GENERAL_MERCHANDISE"
+      }
+    },
+    {
+      "transaction_id": "pl000029",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-08-24",
+      "amount": 17.0,
+      "iso_currency_code": "USD",
+      "name": "New York Times",
+      "merchant_name": "New York Times",
+      "personal_finance_category": {
+        "primary": "ENTERTAINMENT"
+      }
+    },
+    {
+      "transaction_id": "pl000030",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-09-12",
+      "amount": -26.99,
+      "iso_currency_code": "USD",
+      "name": "Payment Thank You",
+      "merchant_name": null,
+      "personal_finance_category": {
+        "primary": "TRANSFER_IN"
+      }
+    },
+    {
+      "transaction_id": "pl000031",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-09-17",
+      "amount": 9.99,
+      "iso_currency_code": "USD",
+      "name": "Apple",
+      "merchant_name": "Apple",
+      "personal_finance_category": {
+        "primary": "GENERAL_MERCHANDISE"
+      }
+    },
+    {
+      "transaction_id": "pl000032",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-09-24",
+      "amount": 17.0,
+      "iso_currency_code": "USD",
+      "name": "New York Times",
+      "merchant_name": "New York Times",
+      "personal_finance_category": {
+        "primary": "ENTERTAINMENT"
+      }
+    },
+    {
+      "transaction_id": "pl000033",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-10-12",
+      "amount": -26.99,
+      "iso_currency_code": "USD",
+      "name": "Payment Thank You",
+      "merchant_name": null,
+      "personal_finance_category": {
+        "primary": "TRANSFER_IN"
+      }
+    },
+    {
+      "transaction_id": "pl000034",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-10-17",
+      "amount": 9.99,
+      "iso_currency_code": "USD",
+      "name": "Apple",
+      "merchant_name": "Apple",
+      "personal_finance_category": {
+        "primary": "GENERAL_MERCHANDISE"
+      }
+    },
+    {
+      "transaction_id": "pl000035",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-10-24",
+      "amount": 17.0,
+      "iso_currency_code": "USD",
+      "name": "New York Times",
+      "merchant_name": "New York Times",
+      "personal_finance_category": {
+        "primary": "ENTERTAINMENT"
+      }
+    },
+    {
+      "transaction_id": "pl000036",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-11-12",
+      "amount": -26.99,
+      "iso_currency_code": "USD",
+      "name": "Payment Thank You",
+      "merchant_name": null,
+      "personal_finance_category": {
+        "primary": "TRANSFER_IN"
+      }
+    },
+    {
+      "transaction_id": "pl000037",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-11-17",
+      "amount": 9.99,
+      "iso_currency_code": "USD",
+      "name": "Apple",
+      "merchant_name": "Apple",
+      "personal_finance_category": {
+        "primary": "GENERAL_MERCHANDISE"
+      }
+    },
+    {
+      "transaction_id": "pl000038",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-11-20",
+      "amount": 389.2,
+      "iso_currency_code": "USD",
+      "name": "Delta Air Lines",
+      "merchant_name": "Delta Air Lines",
+      "personal_finance_category": {
+        "primary": "TRAVEL"
+      }
+    },
+    {
+      "transaction_id": "pl000039",
+      "account_id": "vzeNDwK7KQIm4yEog683uElbp9GRLEFXGK98D",
+      "date": "2026-11-24",
+      "amount": 17.0,
+      "iso_currency_code": "USD",
+      "name": "New York Times",
+      "merchant_name": "New York Times",
+      "personal_finance_category": {
+        "primary": "ENTERTAINMENT"
+      }
+    }
+  ],
+  "modified": [],
+  "removed": [],
+  "has_more": false
+}

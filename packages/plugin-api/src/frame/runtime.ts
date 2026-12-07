@@ -374,7 +374,8 @@ async function handle(m: HostMsg) {
         const ed = editorFacade()
         for (const fn of listeners.editor) fn(ed)
       }
-      if ('notes' in next) for (const fn of listeners.vault) fn({ type: 'reindexed' })
+      // Which notes changed isn't sent, so empty lists: "re-read what you need", as VaultEvent says
+      if ('notes' in next) for (const fn of listeners.vault) fn({ type: 'reindexed', changed: [], removed: [] })
       refreshStatus()
       break
     }
