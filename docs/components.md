@@ -354,7 +354,7 @@ style: |
 - `part` (optional): `toc`, `posts` or `pager` makes it a building block a blog or portfolio can use in place of its On this page, post lists or Older and Newer. The site fills its keys, so it may only have the keys that part gives (see [site-templates.md](site-templates.md), Your own blocks).
 - Only these fields are read. A misspelled one (`descripton`, `styles`) is an error that names the field it meant.
 - `template` is HTML with holes: `{{key}}`, `{{#each key}}...{{/each}}` and `{{#if key}}...{{else}}...{{/if}}`.
-- `style` is CSS for the component only. Colors and fonts come from the theme (`var(--h-text)`, `var(--h-surface)` and the rest), so it matches every theme, light and dark.
+- `style` is CSS for the component only. Colors and fonts come from the theme (`var(--h-text)`, `var(--h-surface)` and the rest), so it matches every theme, light and dark. `@media` and `@container` work, one level deep: give an element `container-type: inline-size` and `@container (min-width: 900px)` lays the component out by its own width, so it reads as a table in a wide note and as a list in a narrow one.
 - Problems show in Settings with the bad line marked and a Fix with the chat button. A block using a broken component says what's wrong instead of drawing.
 - The chat and the MCP server won't save a component with problems, including design issues like an image without alt text or a font weight above 500.
 

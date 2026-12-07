@@ -14,7 +14,10 @@ const NO_TYPES: PropertyTypes = {}
 
 const HEADER_KEYS = new Set(['icon', 'cover', 'cover_y', 'banner', 'title', 'locked'])
 /** Properties listed under the title: not the header's own, and not `agents: false`, which the ⋯ menu's Hide from agents shows */
-export const listedProp = ([k, v]: [string, unknown]) => !HEADER_KEYS.has(k) && !(k === AGENTS_KEY && hiddenFromAgents({ [k]: v as FrontmatterValue }))
+export const listedProp = ([k, v]: [string, unknown]) => !HEADER_KEYS.has(k) && !(k === AGENTS_KEY && hiddenFromAgents({ [k]: v as FrontmatterValue })) && !(k === 'width' && pageWidth(v))
+
+/** `width: narrow | wide | full` sets this note's text width, over the one in Settings. A dashboard note wants the whole window */
+export const pageWidth = (v: unknown): string | null => (v === 'narrow' ? '600px' : v === 'wide' ? '820px' : v === 'full' ? '100%' : null)
 
 /** The kinds of property you can add. Each is just how its value is written in the note */
 type PropKind = 'text' | 'number' | 'date' | 'checkbox' | 'list'

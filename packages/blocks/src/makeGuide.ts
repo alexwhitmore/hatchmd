@@ -225,7 +225,7 @@ Nothing else is worked out: beyond date parts, number parts and item counts, no 
 
 ## Style
 
-Plain CSS rules. Each selector is scoped to the component: ".title" means ".hb-x-<name> .title", and "&" is the component's own box ("&:hover"). Any selector works inside that (classes, tags, :hover, :focus-visible, :has(), :first-child, :only-child, ::before). Only @media is allowed as an at-rule, one level deep. Any property is fine (opacity, transform, text-decoration, grid...) as long as its value follows these rules:
+Plain CSS rules. Each selector is scoped to the component: ".title" means ".hb-x-<name> .title", and "&" is the component's own box ("&:hover"). Any selector works inside that (classes, tags, :hover, :focus-visible, :has(), :first-child, :only-child, ::before). Only @media and @container are allowed as at-rules, one level deep (give an element inside the component "container-type: inline-size" and @container sizes the layout to the component, not the window). Any property is fine (opacity, transform, text-decoration, grid...) as long as its value follows these rules:
 
 - Colors, backgrounds, borders, shadows and fonts may only use theme tokens and plain words (none, solid, transparent, currentColor, inherit). No #hex, rgb(), hsl() or color names. color-mix(in srgb, var(--h-text) 8%, transparent) is fine for tints.
 - No url(), attr(), @import, @font-face or @keyframes. Quoted text only in content, one piece, like content: "—" or content: "\\2014".

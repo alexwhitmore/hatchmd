@@ -163,7 +163,9 @@ describe('embed origins', () => {
         .replace(/&amp;/g, '&'),
     )
     expect(data).toEqual({ type: 'bar', labels: ['A', 'B'], series: [{ title: 'Visits', data: [1, 2] }] })
-    expect(html.match(/data-hb-i=/g)).toHaveLength(2)
+    // One hover area per label in each drawing: the usual one and the wide one
+    expect(html.match(/data-hb-i=/g)).toHaveLength(4)
+    expect(html.match(/class="hb-svg hb-svg-wide"/g)).toHaveLength(1)
   })
 
   it('form previews can be filled in, progress bars take a title', () => {

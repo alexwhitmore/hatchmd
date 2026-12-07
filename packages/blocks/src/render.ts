@@ -171,7 +171,10 @@ function chart(d: YamlMap, id: string): string {
       ? `<ul class="hb-legend" aria-hidden="true">${(type === 'pie' ? labels : series.map((s) => s.title)).map((t, i) => `<li><span style="background:${color(i)}"></span>${esc(t)}</li>`).join('')}</ul>`
       : ''
   const head = title ? `<figcaption class="hb-chart-title">${esc(title)}</figcaption>` : ''
-  const svg = type === 'pie' ? pie(series[0]?.data ?? []) : axes(type === 'line' ? 'line' : 'bar', labels, series, d.beginAtZero !== false, d.values === true)
+  const kind = type === 'line' ? 'line' : 'bar'
+  // Two drawings: the usual one, and a wider one a wide note (width: full) shows instead, so its bars and words keep their size
+  const svg =
+    type === 'pie' ? pie(series[0]?.data ?? []) : axes(kind, labels, series, d.beginAtZero !== false, d.values === true) + axes(kind, labels, series, d.beginAtZero !== false, d.values === true, true)
   const tipData = esc(JSON.stringify({ type: type === 'pie' ? 'pie' : type === 'line' ? 'line' : 'bar', labels, series }))
   return `<figure class="hb-chart" id="${esc(id)}" data-hb-chart="${tipData}">${head}<div aria-hidden="true">${svg}</div>${legend}${table}</figure>`
 }
@@ -184,9 +187,9 @@ function niceMax(n: number): number {
   return [1, 2, 2.5, 5, 10].map((m) => m * p).find((x) => x >= n)!
 }
 
-function axes(kind: 'bar' | 'line', labels: string[], series: { data: number[] }[], zero: boolean, values = false): string {
-  const W = 600
-  const H = 260
+function axes(kind: 'bar' | 'line', labels: string[], series: { data: number[] }[], zero: boolean, values = false, wide = false): string {
+  const W = wide ? 1100 : 600
+  const H = wide ? 240 : 260
   const L = 44
   const B = 28
   const T = 10
@@ -202,7 +205,13 @@ function axes(kind: 'bar' | 'line', labels: string[], series: { data: number[] }
     .map((f) => lo + span * f)
     .map((v) => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="hb-grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="hb-tick">${fmt(Math.round(v * 100) / 100)}</text>`)
     .join('')
-  const xl = labels.map((l, i) => `<text x="${L + band * (i + 0.5)}" y="${H - 8}" text-anchor="middle" class="hb-tick">${esc(l.length > 12 ? `${l.slice(0, 11)}…` : l)}</text>`).join('')
+  // Many labels on a phone would run together: every other one can step aside (css.ts)
+  const xl = labels
+    .map(
+      (l, i) =>
+        `<text x="${L + band * (i + 0.5)}" y="${H - 8}" text-anchor="middle" class="hb-tick${labels.length > 8 && i % 2 ? ' hb-tick-alt' : ''}">${esc(l.length > 12 ? `${l.slice(0, 11)}…` : l)}</text>`,
+    )
+    .join('')
   // One hover area per label, under the marks: it lights the band and shows the tooltip
   const hits = labels.map((_, i) => `<rect class="hb-hit" data-hb-i="${i}" x="${L + band * i}" y="${T}" width="${band}" height="${H - T - B}" rx="4"/>`).join('')
   let marks = ''
@@ -225,7 +234,7 @@ function axes(kind: 'bar' | 'line', labels: string[], series: { data: number[] }
       marks += s.data.map((v, i) => `<circle cx="${L + band * (i + 0.5)}" cy="${y(v)}" r="3.5" fill="${color(si)}"/>`).join('')
     })
   }
-  return `<svg viewBox="0 0 ${W} ${H}" class="hb-svg">${grid}${hits}<g class="hb-marks">${marks}</g>${xl}</svg>`
+  return `<svg viewBox="0 0 ${W} ${H}" class="hb-svg${wide ? ' hb-svg-wide' : ''}">${grid}${hits}<g class="hb-marks">${marks}</g>${xl}</svg>`
 }
 
 function pie(data: number[]): string {

@@ -127,11 +127,11 @@ try {
   await page.evaluate((note) => __hatch.open(note), fleet ? 'Live.md' : 'Probe.md')
 
   if (fleet) {
-    await page.waitForSelector('.hb-x-fleet-hosts .row, .hb-live-problem', { timeout: 40_000 })
+    await page.waitForSelector('.hb-x-fleet-hosts .row:not(.head), .hb-live-problem', { timeout: 40_000 })
     const problem = await page.locator('.hb-live-problem').allInnerTexts()
     check("a problem reads as Hatch wrote it, without Electron's wrapping", !problem.some((p) => /remote method/.test(p)), problem.join(' | '))
     check('Fleet reads the tailnet', problem.length === 0, problem.join(' | '))
-    const rows = await page.locator('.hb-x-fleet-hosts .row').count()
+    const rows = await page.locator('.hb-x-fleet-hosts .row:not(.head)').count()
     check('and lists its machines', rows > 0, rows)
     const meters = await page.locator('.hb-x-fleet-hosts .meter').count()
     console.log(`  ${rows} machines, ${meters / 3} with load figures`)

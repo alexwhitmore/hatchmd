@@ -4,7 +4,7 @@ import { esc, renderBlocks } from '@hatch/text'
 import { isImagePath } from '@hatch/vault'
 import { VIDEO_FILE } from '@hatch/blocks'
 import { isImeKey } from '@hatch/ui-dom'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { COVER_GRADIENTS } from '../emoji.ts'
 import { useAppState, useExternal, useStore } from '../store.ts'
 import { Button } from './ui.tsx'
@@ -27,7 +27,7 @@ import { LivePeerList } from './LivePeers.tsx'
 import { CoverPicker } from './CoverPicker.tsx'
 import { PageOutline } from './PageOutline.tsx'
 import { LinkPreview } from './LinkPreview.tsx'
-import { listedProp, Properties } from './Properties.tsx'
+import { listedProp, pageWidth, Properties } from './Properties.tsx'
 
 /** Code blocks are colored in every note */
 const colorCode = codeHighlight()
@@ -348,12 +348,13 @@ export function NoteView() {
   const icon = typeof frontmatter.icon === 'string' ? frontmatter.icon : null
   const coverRaw = typeof frontmatter.cover === 'string' ? frontmatter.cover : typeof frontmatter.banner === 'string' ? frontmatter.banner : null
   const coverY = typeof frontmatter.cover_y === 'number' ? frontmatter.cover_y : 0.5
+  const width = pageWidth(frontmatter.width)
 
   return (
     <div className={`h-note ${locked ? 'is-locked' : ''}`}>
       <div className={`h-scroll ${coverRaw ? 'has-cover' : ''}`}>
         {coverRaw && path && <Cover value={coverRaw} y={coverY} path={path} />}
-        <div className="h-page">
+        <div className="h-page" style={width ? ({ '--h-measure': width } as CSSProperties) : undefined}>
           <div ref={headerRef} className={`h-page-header ${icon ? 'has-icon' : ''} ${coverRaw ? 'has-cover' : ''}`}>
             {icon && path && <PageIcon icon={icon} path={path} />}
             {path && !locked && <HeaderControls path={path} hasIcon={!!icon} hasCover={!!coverRaw} />}
