@@ -62,6 +62,7 @@ Until you delete a line, `vault_guide` shows the last ten problems to every agen
 | Writing | `create_note` (from a template, with properties and tags), `append_to_note`, `add_to_section`, `replace_in_note`, `move_note` (updates links to it), `add_to_daily_note`, `report_friction` |
 | Routines | `routines` (the format and this vault's routines), `check_routine`, `save_routine` |
 | Components and sites | `components`, `make_component`, `check_component`, `check_component_file`, `save_component`, `slides`, `site_look`, `check_site_style` |
+| Design tokens | `design_tokens`: every `--h-*` token, what it does and the words that mean it. `find` gives the best matches for a request, `check` checks names and values (kind, safety, contrast) |
 
 `search_notes` ends with up to two notes the search didn't find but its top hits link to or are linked from, each marked `related` with the reason (`links to People/Dana.md`). An agent that finds a person's note also sees the decision it points at, without searching again. Notes kept from agents never show up there.
 

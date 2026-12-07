@@ -28,6 +28,20 @@ When the system asks for more contrast (`prefers-contrast: more`), hints use the
 - Hatch works them out from your `borderStrong` and `borderControl`, so you don't need to set them. You can if you want other colors.
 - In high-contrast mode, Hatch switches borders to those two tokens automatically.
 
+## Every token, described
+
+Each token has a plain description, a kind of value and the words people use for it, in `TOKENS` from `@hatch/theme` (`--h-accent` is "the brand color", "more room between paragraphs" is `--h-gap`). The same map drives:
+
+- `.hatch/theme.schema.json`, written by "Create a starter theme". A theme that points at it with `"$schema": "../theme.schema.json"` gets each token explained on hover in VS Code, and a misspelled one flagged.
+- `checkTokens()`, which checks names and values the way a type checker would: unknown names get the nearest real one, a size must be a length, a time must be a time, nothing may load a file, and colors that change readable pairs must still pass contrast.
+- The MCP tool `design_tokens` (the whole map, the best matches for a request in words, or a check of values), so an agent picks the right token and checks it before writing.
+
+## Design tokens (Figma, Tokens Studio, Style Dictionary)
+
+`toDesignTokens(theme)` writes a theme in the W3C Design Tokens format (2025.10), every token with its `$type` and `$description`. Colors and shadows come from the theme, and fonts, sizes, corners, weights and motion from Hatch's defaults.
+
+A design tokens file works as a theme file too. Put it in `.hatch/themes/` with the theme's id and appearance in its root `$extensions["md.hatch"]` (`toDesignTokens` writes them). A token counts when its last name is a theme key (`accent`, `bg-subtle`), and aliases like `{brand.primary}` are followed. `fromDesignTokens()` returns what it found, the paths it couldn't place and any problems.
+
 ## Overriding tokens
 
 You can override any theme token, such as `link`, `tag`, `codeText` or `surfaceElevated`. Values must be plain colors: hex, `rgb()`, `rgba()`, `hsl()` or `hsla()`. Shadows accept plain box-shadow lists. Anything else is ignored, so a theme can't load images or URLs.

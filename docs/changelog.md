@@ -8,6 +8,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- `@hatchmd/theme`: every `--h-*` token described in `TOKENS` (what it does, kind of value, default, the words that mean it), with `checkTokens()`, `findTokens()`, `tokenGuide()`, `themeSchema()`, and `toDesignTokens()` / `fromDesignTokens()` for the W3C Design Tokens format. Theme files may be design tokens files. MCP tool `design_tokens` (find and check).
 - `@hatchmd/editor`: `onNewPage` and `onInsertTemplate` options. The `/` menu lists Page and Template only when they're passed, Collection only when `embedBlock` draws ```` ```base ````, and Page tree, Post list and Demo only with `pageTree`, so an editor outside Hatch no longer offers items that do nothing. `SlashItem` takes `when(options)`, and `apply` gets the options as a third argument.
 
 ### Fixed

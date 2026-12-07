@@ -15,6 +15,36 @@ Everything is drawn from CSS variables named `--h-*`. Restyle by overriding them
 - Every rule is scoped to the editor's own classes, so nothing else on your page changes, and a reset like Tailwind's preflight doesn't flatten the note.
 - For anything the variables don't cover, write rules that name `.h-editor`.
 
+## The variables
+
+| Variable | What it changes |
+| --- | --- |
+| `--h-accent` | The brand color: the caret, checked boxes, buttons, the focus ring |
+| `--h-bg`, `--h-text` | Page background and main text |
+| `--h-font-text` | Typeface of the note |
+| `--h-font-mono` | Code and inline code |
+| `--h-editor-size` | Size of note text. Headings and gaps scale with it |
+| `--h-gap` | Space between paragraphs |
+| `--h-gap-block` | Space around pictures, tables, code and components |
+| `--h-radius` | Corners of code blocks, cards and pictures |
+| `--h-link`, `--h-highlight`, `--h-code-bg` | Links, ==marked== text, code background |
+
+## Every variable, described and checked
+
+`@hatchmd/theme` lists every variable in `TOKENS`, each with what it does, its kind of value, its default and the words people use for it ("rounder cards" is `--h-radius`).
+
+```ts
+import { checkTokens } from '@hatchmd/theme'
+
+checkTokens({ '--h-acent': '#0a7', '--h-radius': 'round' })
+// --h-acent: isn’t a Hatch token. Did you mean --h-accent?
+// --h-radius: "round" isn’t a length, like 16px or 1rem
+```
+
+- `checkTokens()` also flags colors that make text unreadable, and refuses values that could load files.
+- Agents get the same through the `design_tokens` tool of Hatch's MCP server.
+- `toDesignTokens()` and `fromDesignTokens()` read and write the W3C Design Tokens format, the JSON Figma variables, Tokens Studio and Style Dictionary use.
+
 ## Dark mode
 
 It's light by default. On an ancestor, put:

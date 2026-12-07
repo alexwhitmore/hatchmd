@@ -1,4 +1,4 @@
-import { checkTheme, type Theme } from '@hatch/theme'
+import { checkTheme, THEME_SCHEMA_FILE, themeSchema, type Theme } from '@hatch/theme'
 import { useState } from 'react'
 import { useAppState, useStore } from '../../store.ts'
 import { ThemeStudio } from '../ThemeStudio.tsx'
@@ -145,7 +145,9 @@ export function CommunityThemes() {
           onClick={() => {
             if (!vault) return
             store.attempt(async () => {
-              const sample = { id: 'my-theme', name: 'My theme', appearance: 'light', tokens: { bg: '#fdfcf8', text: '#1f2328', accent: '#3b6fd8' } }
+              // The schema makes editors and agents explain each token and flag a misspelled one
+              await vault.fs.writeText(THEME_SCHEMA_FILE, JSON.stringify(themeSchema(), null, 2) + '\n')
+              const sample = { $schema: '../theme.schema.json', id: 'my-theme', name: 'My theme', appearance: 'light', tokens: { bg: '#fdfcf8', text: '#1f2328', accent: '#3b6fd8' } }
               await vault.fs.writeText('.hatch/themes/my-theme.json', JSON.stringify(sample, null, 2) + '\n')
               await store.loadVaultThemes(vault)
               refresh((n) => n + 1)
