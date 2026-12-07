@@ -181,6 +181,88 @@ export function syncScrollers(root: HTMLElement): void {
   root.querySelectorAll<HTMLElement>('[data-hb-custom] [data-hb-track]').forEach((track) => track.dispatchEvent(new Event('scroll')))
 }
 
+/**
+ * Show more under a long list in a component (`more:` in its file). Each
+ * item's elements carry `data-hb-n="<index>"`, and those past the first part
+ * also `data-hb-later`, which CSS keeps out of view. Showing up to `upto` items
+ * lets them in and keeps the row's words true. When every item shows, the row
+ * stays in the page, hidden, so a redraw can find how many were showing.
+ * Returns the first item that came in, or the last one showing when none did.
+ */
+export function showMore(box: Element, upto: number): HTMLElement | null {
+  const row = box.querySelector<HTMLElement>(':scope > .hb-more')
+  if (!row) return null
+  const step = Number(row.dataset.hbStep) || 1
+  const total = Number(row.dataset.hbTotal) || 0
+  const shown = Math.min(total, Math.max(step, upto))
+  let first: HTMLElement | null = null
+  for (const el of box.querySelectorAll<HTMLElement>('[data-hb-later]')) {
+    if (Number(el.dataset.hbN) >= shown) continue
+    first ??= el
+    el.removeAttribute('data-hb-later')
+  }
+  row.dataset.hbShown = String(shown)
+  const button = row.querySelector<HTMLElement>('[data-hb-more]')
+  if (button) button.textContent = `Show ${Math.min(step, total - shown)} more`
+  const count = row.querySelector('.hb-more-count')
+  if (count) count.textContent = `${shown} of ${total}`
+  row.hidden = shown >= total
+  return first ?? [...box.querySelectorAll<HTMLElement>('[data-hb-n]:not([data-hb-later])')].at(-1) ?? null
+}
+
+/** How many items show in the long list of the component `box`, or 0 when it has none */
+export const moreShown = (box: Element): number => Number(box.querySelector<HTMLElement>(':scope > .hb-more')?.dataset.hbShown) || 0
+
+/** Focus an item of a long list, which isn't focusable by itself */
+const focusItem = (el: HTMLElement) => {
+  if (!el.matches('a[href], button, [tabindex]')) el.tabIndex = -1
+  el.focus({ preventScroll: true })
+}
+
+/**
+ * Clicks on Show more. Focus moves to the first item that came in, so a
+ * keyboard carries on from there and the button can go once all show. The app
+ * listens on the whole page and an editor on its own blocks: whichever hears a
+ * click first takes it. Returns a cleanup
+ */
+export function wireMore(root: HTMLElement | Document): () => void {
+  const click = (e: Event) => {
+    const b = (e.target as Element).closest?.<HTMLElement>('[data-hb-more]')
+    const box = b?.closest('[data-hb-custom]')
+    if (!b || !box || e.defaultPrevented) return
+    e.preventDefault()
+    const step = Number(b.closest<HTMLElement>('.hb-more')?.dataset.hbStep) || 1
+    const first = showMore(box, moreShown(box) + step)
+    if (first) focusItem(first)
+  }
+  root.addEventListener('click', click)
+  return () => root.removeEventListener('click', click)
+}
+
+/**
+ * Put new HTML in a block's drawing, keeping each long list as far open as it
+ * was and keyboard focus on the same Show more button or item. The lists are
+ * opened before the HTML goes in, so their counts aren't read out again
+ */
+export function redrawKeepingMore(out: HTMLElement, html: string): void {
+  const boxes = [...out.querySelectorAll('[data-hb-custom]')]
+  const shown = boxes.map(moreShown)
+  const active = document.activeElement
+  const at = active && out.contains(active) ? boxes.findIndex((b) => b.contains(active)) : -1
+  const focus = at < 0 ? null : active!.matches('[data-hb-more]') ? 'more' : (active!.closest('[data-hb-n]')?.getAttribute('data-hb-n') ?? null)
+  const t = document.createElement('template')
+  t.innerHTML = html
+  t.content.querySelectorAll('[data-hb-custom]').forEach((b, i) => {
+    if (shown[i]) showMore(b, shown[i])
+  })
+  out.replaceChildren(t.content)
+  if (focus === null) return
+  const box = out.querySelectorAll('[data-hb-custom]')[at]
+  const el =
+    focus === 'more' ? box?.querySelector<HTMLElement>(':scope > .hb-more:not([hidden]) [data-hb-more]') : box?.querySelector<HTMLElement>(`[data-hb-n="${CSS.escape(focus)}"]:not([data-hb-later])`)
+  if (el) focusItem(el)
+}
+
 // -- The same, as scripts for published sites -----------------------------------------
 // Plain ES2017 that only touches document, navigator and setTimeout. No optional
 // chaining, no helpers from outside, nothing a compiler has rewritten.
@@ -242,6 +324,19 @@ var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce
 track.scrollBy({left:(b.getAttribute('data-hb-scroll')==='prev'?-1:1)*track.clientWidth,behavior:reduce?'auto':'smooth'})});
 document.addEventListener('scroll',function(e){var t=e.target;if(t&&t.matches&&t.matches('[data-hb-track]'))sync(t)},true);
 var all=document.querySelectorAll('[data-hb-custom] [data-hb-track]');for(var n=0;n<all.length;n++)sync(all[n]);
+})();`
+
+/** Show more under long lists in components for published sites: `wireMore(document)` by hand */
+export const MORE_JS = `(function(){
+document.addEventListener('click',function(e){var t=e.target;var b=t&&t.closest?t.closest('[data-hb-more]'):null;var box=b?b.closest('[data-hb-custom]'):null;var row=b?b.closest('.hb-more'):null;if(!box||!row||e.defaultPrevented)return;e.preventDefault();
+var step=Number(row.getAttribute('data-hb-step'))||1;var total=Number(row.getAttribute('data-hb-total'))||0;
+var shown=Math.min(total,(Number(row.getAttribute('data-hb-shown'))||step)+step);var first=null;
+var later=box.querySelectorAll('[data-hb-later]');for(var i=0;i<later.length;i++){var el=later[i];if(Number(el.getAttribute('data-hb-n'))>=shown)continue;if(!first)first=el;el.removeAttribute('data-hb-later')}
+row.setAttribute('data-hb-shown',String(shown));b.textContent='Show '+Math.min(step,total-shown)+' more';
+var count=row.querySelector('.hb-more-count');if(count)count.textContent=shown+' of '+total;
+row.hidden=shown>=total;
+if(!first){var all=box.querySelectorAll('[data-hb-n]:not([data-hb-later])');first=all.length?all[all.length-1]:null}
+if(first){if(!first.matches('a[href], button, [tabindex]'))first.tabIndex=-1;first.focus({preventScroll:true})}});
 })();`
 
 /** Long code folded under View code (a code block marked `collapse` on a published page) */

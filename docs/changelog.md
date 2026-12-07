@@ -18,9 +18,11 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 - `@hatchmd/platform`: `Platform.local` (`LocalBridge`), the desktop's commands and keys for plugins.
 - `@hatchmd/editor`: `onNewPage` and `onInsertTemplate` options. The `/` menu lists Page and Template only when they're passed, Collection only when `embedBlock` draws ```` ```base ````, and Page tree, Post list and Demo only with `pageTree`, so an editor outside Hatch no longer offers items that do nothing. `SlashItem` takes `when(options)`, and `apply` gets the options as a third argument.
 - `@hatchmd/editor/style.css`: a `.h-btn.ghost` with `aria-pressed="true"` shows as on, for toolbar toggles next to the editor.
+- `@hatchmd/blocks`: components take `more: rows` (or `more: { key: rows, step: 25 }`): a long list drawn 50 items at a time with a Show more button and a count, up to 1,000 items from block values or a source. `showMore()`, `moreShown()`, `wireMore()`, `redrawKeepingMore()`, `moreRow()`, `MORE_JS` (in `BLOCKS_JS`), `DataKey.max`, `CustomPart.more` and the `TNode` type. The editor keeps each list open across redraws.
 
 ### Fixed
 
+- `@hatchmd/blocks`: a component's size limit counts each character once. Nested markup used to count several times, so a component could stop drawing at a fraction of its limit.
 - `@hatchmd/editor`: a mark an extension adds (underline, say) is saved as its plain text. It used to write `undefined` around it.
 - `@hatchmd/editor`: on a computer, the `/` menu stays at the caret in a narrow window or frame. Only phones get the full-width menu.
 - Static sites (`hatch-site build`): demo pages load module scripts and the chunks they import, since their files are sent with CORS. The copy button on code blocks stays readable on phones.

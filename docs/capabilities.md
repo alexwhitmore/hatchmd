@@ -32,11 +32,12 @@ Guides: [components.md](components.md), [tree.md](tree.md)
 
 ## Components in notes
 Charts, forms, tabs and other blocks written as fenced code in a note.
-Words: blocks, components, chart, graph, bar chart, progress, tabs, button, form, table of contents, toc, page list, custom block, widget, live data, github stars, api data, json, refresh
+Words: blocks, components, show more, pagination, load more, long list, chart, graph, bar chart, progress, tabs, button, form, table of contents, toc, page list, custom block, widget, live data, github stars, api data, json, refresh
 Guides: [components.md](components.md)
 
 - Built in: chart, progress, tabs, steps, columns, cards, button, toc (table of contents), form, posts (a list of posts), pages (a folder's notes as nested links that follow the folder), files, preview and demo. Each is a fenced block, with suggestions as you type and problems marked on their line.
 - Your own components (a carousel, a pull quote) as YAML files in `.hatch/components/`. They are data with checked CSS, never code.
+- Long tables and feeds in your own components show a part at a time with a Show more button (`more: rows` in the file, 50 at a time, up to 1,000 items), in notes and on published sites. No pagination.
 - Charts can read their numbers from a collection instead of copied values.
 - Built-in components have settings for the common changes, so a near fit needs a setting, not a new component: tabs `sync` (which tabs switch together, or `off`) and `open` (the tab shown first), steps `start`, cards `look` and `cols`, pages `look`, chart `type`, button `style`, form `align`. The `components` tool lists every setting.
 - Live data: your own components can show current values from any public JSON address (a repo's stars, a status page), read in notes, at build, and again on Cloudflare Pages as pages go out (`data:` in the component file, `every: 1h`). Keys stay in environment variables, never the vault.

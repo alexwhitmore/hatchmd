@@ -19,11 +19,11 @@ export { VIDEO_JS } from './videoScript.ts'
 export * from './interact.ts'
 export * from './guide.ts'
 import { TABS_JS } from './render.ts'
-import { CHARTS_JS, COPY_JS, FOLD_JS, SCROLL_JS } from './interact.ts'
+import { CHARTS_JS, COPY_JS, FOLD_JS, MORE_JS, SCROLL_JS } from './interact.ts'
 /**
  * Everything published pages need for blocks: tabs, chart tooltips, code copy buttons and folded code.
  * Each part is hand-written script text, so it doesn't depend on how this package was compiled.
  */
-export const BLOCKS_JS = `${TABS_JS}\n${CHARTS_JS}\n${COPY_JS}\n${SCROLL_JS}\n${FOLD_JS}\n`
+export const BLOCKS_JS = `${TABS_JS}\n${CHARTS_JS}\n${COPY_JS}\n${SCROLL_JS}\n${MORE_JS}\n${FOLD_JS}\n`
 export * from './slidesGuide.ts'
 export * from './makeGuide.ts'

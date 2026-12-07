@@ -22,6 +22,8 @@ export interface DataKey extends KeySpec {
   /** For list and items keys: only the first or last this many of the answer's list, like the last 98 days of a daily feed */
   first?: number
   last?: number
+  /** A list the component shows a part of at a time (`more:`): it may take this many items, past the usual limit */
+  max?: number
 }
 
 /** A component's `data` field, read and checked */
@@ -297,7 +299,7 @@ function at(json: unknown, path: string): unknown {
 /** How much of a list in an answer is looked at, before `first` or `last` takes its part */
 const LIST_READ = 5000
 /** The part of a list a key takes: its first or last items, never more than the items' limit */
-const taken = (key: DataKey, v: unknown[]) => (key.last ? v.slice(-key.last) : v.slice(0, Math.min(key.first ?? LIMITS.items, LIMITS.items)))
+const taken = (key: DataKey, v: unknown[]) => (key.last ? v.slice(-key.last) : v.slice(0, Math.min(key.first ?? key.max ?? LIMITS.items, key.max ?? LIMITS.items)))
 
 function pickOne(key: DataKey, v: unknown): YamlValue | undefined {
   switch (key.type) {

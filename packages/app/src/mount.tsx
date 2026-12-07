@@ -1,3 +1,4 @@
+import { wireMore } from '@hatch/blocks'
 import { whenDrawn } from '@hatch/editor'
 import type { Platform } from '@hatch/platform'
 import { createRoot } from 'react-dom/client'
@@ -21,6 +22,8 @@ const MAX_MS = 3000
 export function mountHatch(el: HTMLElement, platform: Platform, account?: AccountClient) {
   // Before the router touches the address: an invite link's code waits for Account and sync, through sign-in
   keepInviteFromAddress()
+  // Show more under long lists, wherever a component is drawn: notes, embeds, canvas cards, the chat
+  wireMore(document)
   const root = createRoot(el)
   const store = new Store(platform, account ?? null)
   const draw = () => root.render(<HatchApp platform={platform} account={account} store={store} />)

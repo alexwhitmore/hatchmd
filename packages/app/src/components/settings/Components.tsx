@@ -1,4 +1,4 @@
-import { type BlockDef, type FrameLine, renderBlock, syncScrollers, wireScrollers } from '@hatch/blocks'
+import { type BlockDef, type FrameLine, renderBlock, syncScrollers, wireMore, wireScrollers } from '@hatch/blocks'
 import type { Vault } from '@hatch/vault'
 import { useEffect, useRef, useState } from 'react'
 import { useAppState, useStore } from '../../store.ts'
@@ -142,10 +142,12 @@ function ComponentPreview({ def, vault }: { def: BlockDef; vault: Vault }) {
     // Every value in it is escaped by the component's drawing, the same HTML a note shows
     el.innerHTML = html
     const off = wireScrollers(el)
+    const offMore = wireMore(el)
     const frame = requestAnimationFrame(() => syncScrollers(el))
     return () => {
       cancelAnimationFrame(frame)
       off()
+      offMore()
     }
   }, [html])
   return <div ref={box} className="h-component-preview" role="group" aria-label={`${def.title}, drawn with its example`} />

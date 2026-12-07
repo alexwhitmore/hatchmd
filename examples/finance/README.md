@@ -23,7 +23,7 @@ A Hatch vault that turns the files your bank lets you download into a dashboard:
 3. In `Categories.md`, add rules: a payee that contains these words goes in that category. Anything left over shows under Uncategorized in `Transactions.md`.
 4. In `Budget.md`, set each category's monthly amount.
 
-Each time you download a newer export, replace the old file. The dashboard follows within a minute. Every component but the accounts takes `month: 2026-11` to show another month. `finance-transactions` also takes `account`, `category` and `limit`, `finance-budget` takes `show: watch` for only the categories that need a look, and `finance-accounts` takes `detail: no` for a total per kind.
+Each time you download a newer export, replace the old file. The dashboard follows within a minute. Every component but the accounts takes `month: 2026-11` to show another month. `finance-transactions` also takes `account` and `category` (it shows 50 and the rest behind Show more), `finance-budget` takes `show: watch` for only the categories that need a look, and `finance-accounts` takes `detail: no` for a total per kind.
 
 What it reads:
 

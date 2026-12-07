@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { claims } from './check.ts'
 import { customBlocksCss } from './css.ts'
+import { pickData } from './liveData.ts'
 import {
   addPictures,
   setFlag,
@@ -291,5 +292,64 @@ describe('custom components', () => {
     expect(g).toContain(EXAMPLE_COMPONENT.trimEnd())
     // The guide shows a different component, so a carousel is the chat's own work
     expect(g).not.toContain('title: Carousel')
+  })
+})
+
+describe('show more under a long list', () => {
+  const list = (n: number) => `items:\n${Array.from({ length: n }, (_, i) => `  - name: N${i}\n`).join('')}`
+  const rows = '<ul>{{#each items}}<li>{{name}}</li>{{/each}}</ul>'
+
+  it('draws the first part, holds back whole items and says how many show', () => {
+    setCustomBlocks([readComponent(FILE, card(rows, 'more: { key: items, step: 2 }\n')).def!])
+    const html = renderBlock('card', list(5), ctx)
+    expect(html).toContain('<li data-hb-n="0">N0</li><li data-hb-n="1">N1</li><li data-hb-n="2" data-hb-later>N2</li>')
+    expect(html).toContain('<li data-hb-n="4" data-hb-later>N4</li>')
+    expect(html).toContain(
+      '<div class="hb-more" data-hb-step="2" data-hb-total="5" data-hb-shown="2"><button type="button" class="hb-button secondary" data-hb-more>Show 2 more</button><span class="hb-more-count" aria-live="polite">2 of 5</span></div></div>',
+    )
+    // A short list has no row at all
+    expect(renderBlock('card', list(2), ctx)).not.toContain('hb-more')
+  })
+
+  it('lets the list run past the usual 100 items', () => {
+    setCustomBlocks([readComponent(FILE, card(rows, 'more: items\n')).def!])
+    const html = renderBlock('card', list(250), ctx)
+    expect(html).toContain('<li data-hb-n="249" data-hb-later>N249</li>')
+    expect(html).toContain('Show 50 more')
+    expect(html).toContain('50 of 250')
+    // Without more, still 100
+    setCustomBlocks([readComponent(FILE, card(rows)).def!])
+    expect(renderBlock('card', list(250), ctx)).not.toContain('N100')
+  })
+
+  it('counts only the items it could draw when rows are long', () => {
+    setCustomBlocks([readComponent(FILE, card('<ul>{{#each items}}<li><div><span>{{name}}</span></div></li>{{/each}}</ul>', 'more: items\n')).def!])
+    const long = `items:\n${Array.from({ length: 1000 }, (_, i) => `  - name: ${String(i).padEnd(600, 'x')}\n`).join('')}`
+    const html = renderBlock('card', long, ctx)
+    const drawn = html.match(/<li /g)!.length
+    expect(drawn).toBeLessThan(1000)
+    expect(html).toContain(`data-hb-total="${drawn}"`)
+    expect(html.length).toBeLessThan(560_000)
+  })
+
+  it('wants an element in every item, not only inside an if', () => {
+    expect(error('<ul>{{#each items}}{{#if name}}<li>{{name}}</li>{{/if}}{{/each}}</ul>', 'more: items\n')).toMatch(/at least one element outside/)
+  })
+
+  it('takes more than 100 items from a source', () => {
+    const file = `title: Feed\nkeys:\n  q: text\ndata:\n  source: shop/orders?q={{q}}\n  keys:\n    orders:\n      type: items\n      keys:\n        id: { type: text }\nmore: orders\ntemplate: |\n  <ul>{{#each orders}}<li>{{id}}</li>{{/each}}</ul>\n`
+    const def = readComponent('.hatch/components/feed.yaml', file, { plugin: true }).def!
+    expect(def.custom!.error).toBeNull()
+    const got = pickData(def.custom!.data!, { orders: Array.from({ length: 300 }, (_, i) => ({ id: `o${i}` })) })
+    expect((got.orders as unknown[]).length).toBe(300)
+  })
+
+  it('says what is wrong with a more setting', () => {
+    expect(error(rows, 'more: title\n')).toMatch(/"title" isn't of type items or list/)
+    expect(error(rows, 'more: nope\n')).toMatch(/there is no key of type items or list named "nope"/)
+    expect(error(rows, 'more: { key: items, step: 0 }\n')).toMatch(/"more.step" is a whole number from 1 to 100/)
+    expect(error(rows, 'more: { key: items, size: 3 }\n')).toMatch(/"more" has "size", which Hatch doesn.t read/)
+    expect(error('<p>Nothing</p>', 'more: items\n')).toMatch(/should have one \{\{#each items\}\}, and has 0/)
+    expect(error('<ul>{{#each items}}{{name}}{{/each}}</ul>', 'more: items\n')).toMatch(/put each item in an element/)
   })
 })

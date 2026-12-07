@@ -7,7 +7,8 @@ import { builtinThemes, FOUNDATION, themeToCss } from '@hatch/theme'
  */
 
 /** How big a component's parts may be */
-export const LIMITS = { template: 20_000, css: 20_000, keys: 30, items: 100, depth: 32, output: 200_000 }
+/** `more` lets one list run longer (moreItems, drawn moreStep at a time) and the drawing grow to moreOutput */
+export const LIMITS = { template: 20_000, css: 20_000, keys: 30, items: 100, depth: 32, output: 200_000, moreItems: 1000, moreStep: 50, moreOutput: 500_000 }
 /** A problem in a component's template or CSS, shown to its author */
 export class TemplateError extends Error {}
 
