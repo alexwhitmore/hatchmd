@@ -15,7 +15,7 @@ describe('moved notes on a published site', () => {
     expect(target(files, 'docs/d/index.html')).toBe('../../docs/b/')
     expect(new TextDecoder().decode(files.get('docs/b/index.html'))).toContain('X')
   })
-  it("drops apostrophes from addresses, and the old split address (hatch-s) leads to the new one", async () => {
+  it('drops apostrophes from addresses, and the old split address (hatch-s) leads to the new one', async () => {
     const v = await Vault.open(new MemoryFileSystem({ "Posts/Swapping Hatch's Editor.md": '# Hi\n\n## Don’t panic\n' }))
     const { files } = await buildSite(v, { title: 'B', kind: 'blog', folders: ['Posts'] })
     const page = new TextDecoder().decode(files.get('posts/swapping-hatchs-editor/index.html'))
@@ -24,7 +24,8 @@ describe('moved notes on a published site', () => {
   })
   it('leaves © author out of the footer with copyright: false', async () => {
     const v = await Vault.open(new MemoryFileSystem({ 'Posts/A.md': '# A\n' }))
-    const page = async (footer?: { copyright: boolean }) => new TextDecoder().decode((await buildSite(v, { title: 'B', kind: 'blog', folders: ['Posts'], author: 'Ada Lin', footer })).files.get('index.html'))
+    const page = async (footer?: { copyright: boolean }) =>
+      new TextDecoder().decode((await buildSite(v, { title: 'B', kind: 'blog', folders: ['Posts'], author: 'Ada Lin', footer })).files.get('index.html'))
     expect(await page()).toContain('© Ada Lin')
     expect(await page({ copyright: false })).not.toContain('© Ada Lin')
   })

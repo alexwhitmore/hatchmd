@@ -206,7 +206,7 @@ interface SiteConfig
   favicon?: string | false | undefined
   css?: string | undefined
   slots?: { header?: string; footer?: string; post?: string; } | undefined
-  footer?: { links?: { label: string; url: string; }[]; credit?: boolean; } | undefined
+  footer?: { links?: { label: string; url: string; }[]; credit?: boolean; copyright?: boolean; } | undefined
   redirects?: { from: string; to: string; }[] | undefined
   api?: boolean | undefined
   openapi?: publish/apiReference:ApiReferenceConfig | publish/apiReference:ApiReferenceConfig[] | undefined

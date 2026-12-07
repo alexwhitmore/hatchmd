@@ -109,7 +109,11 @@ const PROPS: Record<keyof SiteConfig, Schema> = {
   css: str('A CSS file in the vault, added after the theme'),
   footer: {
     type: 'object',
-    properties: { links: { type: 'array', items: link }, credit: { type: 'boolean', description: 'false leaves out "Made with Hatch"' }, copyright: { type: 'boolean', description: 'false leaves out "© author"' } },
+    properties: {
+      links: { type: 'array', items: link },
+      credit: { type: 'boolean', description: 'false leaves out "Made with Hatch"' },
+      copyright: { type: 'boolean', description: 'false leaves out "© author"' },
+    },
     additionalProperties: false,
     description: 'The footer: links, and whether it says Made with Hatch',
   },
