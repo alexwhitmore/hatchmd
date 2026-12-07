@@ -1,0 +1,20 @@
+{
+  "title": "Hatch Editor",
+  "kind": "docs",
+  "description": "A rich text editor whose content is Markdown. You give it Markdown, people write like in a notes app, and you get the same Markdown back.",
+  "url": "https://hatch-editor-docs.pages.dev/",
+  "folders": ["Editor docs"],
+  "home": "Editor docs/index.md",
+  "links": [
+    { "label": "npm", "url": "https://www.npmjs.com/package/@hatchmd/editor" },
+    { "label": "GitHub", "url": "https://github.com/alexwhitmore/hatchmd/tree/main/packages/editor" }
+  ],
+  "footer": {
+    "links": [
+      { "label": "Hatch", "url": "https://hatch-docs.pages.dev/" },
+      { "label": "GitHub", "url": "https://github.com/alexwhitmore/hatchmd" },
+      { "label": "License (MIT)", "url": "https://github.com/alexwhitmore/hatchmd/blob/main/LICENSE" }
+    ]
+  },
+  "editUrl": "https://github.com/alexwhitmore/hatchmd/edit/main/apps/editor-docs/vault/{path}"
+}

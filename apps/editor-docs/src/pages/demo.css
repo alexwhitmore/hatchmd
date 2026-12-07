@@ -1,0 +1,145 @@
+/* Inside each demo frame. The docs page draws the frame's border; the editor's own look is style.css */
+html,
+body {
+  margin: 0;
+  background: transparent;
+}
+body {
+  font: var(--h-text-base) / 1.5 var(--h-font-ui);
+  color: var(--h-text);
+  -webkit-font-smoothing: antialiased;
+  /* The demo fills its frame, whatever height the page gives it */
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+body > *:first-child {
+  flex: 1;
+  min-height: 0;
+}
+.card,
+.react {
+  display: flex;
+  flex-direction: column;
+}
+.card > #editor,
+.card > hatch-editor,
+.react > .demo-editor {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.card {
+  background: var(--h-bg);
+}
+form + pre {
+  border-top: 1px solid var(--h-border);
+}
+#editor,
+hatch-editor,
+.demo-editor {
+  display: block;
+  padding: var(--h-space-4) var(--h-space-5);
+}
+.pane-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--h-space-3);
+  padding: var(--h-space-2) var(--h-space-4);
+  border-top: 1px solid var(--h-border);
+  border-bottom: 1px solid var(--h-border);
+  background: var(--h-bg-subtle);
+  font: var(--h-text-sm) / 1.4 var(--h-font-mono);
+  color: var(--h-text-muted);
+}
+.pane-count.is-changed {
+  color: var(--h-accent-text);
+}
+.pane-source {
+  margin: 0;
+  height: 160px;
+  overflow: auto;
+  padding: var(--h-space-2) 0;
+  font: var(--h-text-sm) / 1.6 var(--h-font-mono);
+  color: var(--h-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+}
+.pane-source:focus-visible,
+pre:focus-visible {
+  outline: 2px solid var(--h-focus);
+  outline-offset: -2px;
+}
+.line {
+  display: block;
+  padding: 0 var(--h-space-4);
+}
+.line.is-changed {
+  border-left: 2px solid var(--h-accent);
+  padding-left: calc(var(--h-space-4) - 2px);
+  background: var(--h-accent-soft);
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--h-space-1);
+  padding: var(--h-space-2);
+  border-bottom: 1px solid var(--h-border);
+  background: var(--h-bg-subtle);
+}
+.bar button,
+.actions button {
+  height: var(--h-control);
+  padding: 0 var(--h-space-3);
+  border: 1px solid var(--h-border-control);
+  border-radius: var(--h-radius-sm);
+  background: var(--h-bg);
+  color: var(--h-text);
+  font: var(--h-weight-medium) var(--h-text-ui) / 1 var(--h-font-ui);
+  cursor: pointer;
+}
+.bar button[aria-pressed='true'] {
+  border-color: var(--h-accent-border);
+  background: var(--h-accent-soft);
+  color: var(--h-accent-text);
+}
+.bar button:focus-visible,
+.actions button:focus-visible {
+  outline: 2px solid var(--h-focus);
+  outline-offset: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .bar button:hover,
+  .actions button:hover {
+    background: var(--h-surface-hover);
+  }
+}
+.actions {
+  display: flex;
+  gap: var(--h-space-2);
+  padding: var(--h-space-2) var(--h-space-4) var(--h-space-3);
+}
+.actions .primary {
+  border-color: var(--h-accent);
+  background: var(--h-accent);
+  color: var(--h-accent-fg);
+}
+#posted {
+  flex: none;
+  max-height: 40%;
+  overflow: auto;
+  margin: 0;
+  padding: var(--h-space-3) var(--h-space-4);
+  background: var(--h-bg-subtle);
+  font: var(--h-text-sm) / 1.6 var(--h-font-mono);
+  white-space: pre-wrap;
+}
+.demo-meta {
+  margin: 0;
+  padding: var(--h-space-2) var(--h-space-5);
+  border-top: 1px solid var(--h-border);
+  font-size: var(--h-text-ui);
+  color: var(--h-text-muted);
+}

@@ -1,0 +1,18 @@
+{
+  "name": "@hatch/editor-docs",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "description": "The docs site for @hatchmd/editor, built with Hatch's docs kit, with live examples of the published package.",
+  "scripts": {
+    "build": "tsx build.ts",
+    "preview": "tsx build.ts --preview"
+  },
+  "dependencies": {
+    "@hatchmd/editor": "workspace:@hatch/editor@*",
+    "prosemirror-inputrules": "^1.4.0",
+    "prosemirror-state": "^1.4.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
