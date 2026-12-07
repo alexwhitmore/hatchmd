@@ -6,6 +6,10 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ## Unreleased
 
+### Fixed
+
+- `@hatchmd/editor`: a mark an extension adds (underline, say) is saved as its plain text. It used to write `undefined` around it.
+
 ## 0.2.0 (2026-12-06)
 
 ### Breaking
