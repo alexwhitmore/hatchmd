@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A form field</title>
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <script type="module" src="form.js"></script>
+  </head>
+  <body>
+    <form class="card" method="post" action="#">
+      <hatch-editor name="body" unstyled placeholder="Write something">
+        <script type="text/markdown">
+          Edit me, then press **Post**.
+
+          The form sends this Markdown under `body`, like a textarea.
+        </script>
+      </hatch-editor>
+      <div class="actions"><button class="primary">Post</button><button type="reset">Reset</button></div>
+    </form>
+    <pre id="posted" tabindex="0" aria-label="What the form posted" hidden></pre>
+  </body>
+</html>

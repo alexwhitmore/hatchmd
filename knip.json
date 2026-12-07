@@ -83,6 +83,13 @@
       "entry": [
         "vitest.oracle.config.ts"
       ]
+    },
+    "apps/editor-docs": {
+      "entry": [
+        "build.ts",
+        "src/*.{ts,tsx}",
+        "src/pages/*.js"
+      ]
     }
   },
   "ignore": [
