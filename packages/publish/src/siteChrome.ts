@@ -32,7 +32,7 @@ export function siteChrome(
   else if (css) warnings.push(`The stylesheet "${css}" isn't a CSS file in the vault.`)
   const foot = config.footer && typeof config.footer === 'object' ? config.footer : {}
   const links = (Array.isArray(foot.links) ? foot.links : []).filter((l) => l && typeof l.label === 'string' && typeof l.url === 'string' && l.label.trim() && safeLink(l.url)).slice(0, 24)
-  if (links.length || foot.credit === false) out.footer = { links, credit: foot.credit !== false }
+  if (links.length || foot.credit === false || foot.copyright === false) out.footer = { links, credit: foot.credit !== false, copyright: foot.copyright !== false }
   return out
 }
 

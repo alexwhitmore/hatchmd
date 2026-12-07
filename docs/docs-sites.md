@@ -108,7 +108,7 @@ In `.hatch/site.json`, next to the usual fields. Publish shows them under Docs.
 | `words` | The site's own words (On this page, Search) by language, keyed by the English word. See The site's own words. |
 | `favicon` | A picture in the vault for the browser tab. Falls back to the logo, then to the site's first letter in its accent color. `false` for none. |
 | `css` | A CSS file in the vault, loaded after the theme. |
-| `footer` | `{ links: [{ label, url }], credit }`. `credit: false` leaves out Made with Hatch. |
+| `footer` | `{ links: [{ label, url }], credit, copyright }`. `credit: false` leaves out Made with Hatch; `copyright: false` leaves out © and the author's name. |
 | `editUrl` | Adds Edit this page under each page. `{path}` becomes the note's vault path. |
 | `lastUpdated` | Shows when each page last changed, from its `updated` property or the file's time. |
 | `redirects` | `{ from, to }` pairs. Each `from` becomes a small page that sends people on, keeping a `#section` in `to`. A real page is never replaced, and a redirect to itself, `..` or a script link is dropped. A Mintlify import brings its redirects, apart from wildcards. On a Hatch server, an old address with `.html` on the end (VitePress, Docusaurus) moves to the page’s clean one with a 301, so no redirects are needed for those. |
