@@ -1,16 +1,22 @@
 import { useId, useState } from 'react'
-import { GALLERY, type GalleryCategory, type GalleryItem, galleryFeature } from '../gallery.ts'
+import { addsList, GALLERY, type GalleryCategory, type GalleryItem, galleryFeature } from '../gallery.ts'
 import { useAppState, useStore } from '../store.ts'
 import { Icon } from './Icon.tsx'
 import { Dialog, Segmented } from './ui.tsx'
 
-const CATEGORIES: ('All' | GalleryCategory)[] = ['All', 'Work', 'Personal', 'Planning', 'Writing']
+const CATEGORIES: ('All' | GalleryCategory)[] = ['All', 'Setups', 'Work', 'Personal', 'Planning', 'Writing']
 
 /** Ready-made templates and collections, copied into the vault as plain files */
 export function TemplateGallery() {
   const store = useStore()
   const open = useAppState((s) => s.galleryOpen)
   const [cat, setCat] = useState<(typeof CATEGORIES)[number]>('All')
+  // Opened on a category (the start screen opens it on Setups): show that one each time it opens
+  const [openedOn, setOpenedOn] = useState(open)
+  if (open !== openedOn) {
+    setOpenedOn(open)
+    setCat(typeof open === 'string' ? open : 'All')
+  }
   const [picked, setPicked] = useState<GalleryItem | null>(null)
   const [busy, setBusy] = useState(false)
   const listId = useId()
@@ -33,7 +39,7 @@ export function TemplateGallery() {
   }
 
   return (
-    <Dialog open={open} onClose={close} title="Template gallery" className="h-gallery">
+    <Dialog open={!!open} onClose={close} title="Template gallery" className="h-gallery">
       <p className="h-gallery-lede">Pick one to copy it into your vault. It's yours to change: nothing stays linked to the gallery.</p>
       <div className="h-gallery-cats">
         <Segmented<(typeof CATEGORIES)[number]> label="Category" value={cat} options={CATEGORIES.map((c) => ({ value: c, label: c }))} onChange={setCat} />
@@ -56,10 +62,10 @@ export function TemplateGallery() {
             <p>{picked.description}</p>
             <p className="h-gallery-files-h">Adds</p>
             <ul className="h-gallery-files">
-              {Object.keys(picked.files).map((f) => (
-                <li key={f}>
-                  <Icon name={f.endsWith('.base') ? 'base' : 'file'} size={14} />
-                  <span>{f.startsWith('@templates/') ? `Templates / ${f.slice(11).replace(/\.md$/, '')}` : f.replace(/\.(md|base)$/, '')}</span>
+              {addsList(picked).map((a) => (
+                <li key={a.label}>
+                  <Icon name={a.icon} size={14} />
+                  <span>{a.label}</span>
                 </li>
               ))}
             </ul>

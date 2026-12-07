@@ -1,5 +1,10 @@
 import { joinPath, type Vault } from '@hatch/vault'
 import { DECK_FILES } from './galleryDecks.ts'
+import { FOCUS } from './gallerySetups/focus.ts'
+import { JOURNAL } from './gallerySetups/journal.ts'
+import { SECOND_BRAIN } from './gallerySetups/secondBrain.ts'
+import { STUDENT } from './gallerySetups/student.ts'
+import { ZETTELKASTEN } from './gallerySetups/zettelkasten.ts'
 import type { FeatureId } from './features.ts'
 import { readTemplateSettings } from './templates.ts'
 
@@ -12,7 +17,7 @@ import { readTemplateSettings } from './templates.ts'
  * The rest go in a new folder named after the item.
  */
 
-export type GalleryCategory = 'Work' | 'Personal' | 'Planning' | 'Writing'
+export type GalleryCategory = 'Setups' | 'Work' | 'Personal' | 'Planning' | 'Writing'
 
 export interface GalleryItem {
   id: string
@@ -20,7 +25,7 @@ export interface GalleryItem {
   description: string
   category: GalleryCategory
   /** What it adds, in a few words, for the card */
-  kind: 'Template' | 'Collection' | 'Page' | 'Slides'
+  kind: 'Setup' | 'Template' | 'Collection' | 'Page' | 'Slides'
   /** The file opened after adding */
   open: string
   files: Record<string, string>
@@ -29,16 +34,89 @@ export interface GalleryItem {
 /** The feature an item needs to be of use (Settings, Features). The gallery leaves it out while that's off */
 export function galleryFeature(item: GalleryItem): FeatureId | null {
   if (item.kind === 'Slides') return 'slides'
-  if (item.kind === 'Collection') return 'collections'
+  if (item.kind === 'Collection' || item.kind === 'Setup') return 'collections'
   // A page with a form only takes replies on a published site
   if (item.id === 'contact-page') return 'publish'
   return null
+}
+
+/** What an item adds, for the gallery's detail panel. A setup's folders show as one line each, with how many notes they hold */
+export function addsList(item: GalleryItem): { icon: 'base' | 'file' | 'folder'; label: string }[] {
+  const out: { icon: 'base' | 'file' | 'folder'; label: string }[] = []
+  const folders = new Map<string, number>()
+  for (const f of Object.keys(item.files)) {
+    if (f.startsWith('@templates/')) continue
+    const slash = f.indexOf('/')
+    if (item.kind === 'Setup' && slash > 0) folders.set(f.slice(0, slash), (folders.get(f.slice(0, slash)) ?? 0) + 1)
+    else
+      out.push({
+        icon: f.endsWith('.base') ? 'base' : 'file',
+        label: f.replace(/\.(md|base)$/, ''),
+      })
+  }
+  for (const [name, n] of folders)
+    out.push({
+      icon: 'folder',
+      label: `${name.replace(/^\d+ /, '')}, ${n} ${n === 1 ? 'note' : 'notes'}`,
+    })
+  for (const f of Object.keys(item.files))
+    if (f.startsWith('@templates/'))
+      out.push({
+        icon: 'file',
+        label: `Templates / ${f.slice(11).replace(/\.md$/, '')}`,
+      })
+  return out
 }
 
 const book = (title: string, author: string, status: string, rating: number | null, extra = '') =>
   `---\nauthor: ${author}\nstatus: ${status}\n${rating === null ? '' : `rating: ${rating}\n`}tags: [book]\n---\n${extra}`
 
 export const GALLERY: GalleryItem[] = [
+  {
+    id: 'second-brain',
+    title: 'Second brain',
+    description: 'Projects, areas, resources and an archive, sorted by how soon you act on them. A home page shows what you are doing now.',
+    category: 'Setups',
+    kind: 'Setup',
+    open: 'Start here.md',
+    files: SECOND_BRAIN,
+  },
+  {
+    id: 'goals-focus',
+    title: 'Goals and focus',
+    description: 'Goals with their to-dos, and a log of focus sessions that adds up the time you put into each one.',
+    category: 'Setups',
+    kind: 'Setup',
+    open: 'Start here.md',
+    files: FOCUS,
+  },
+  {
+    id: 'zettelkasten',
+    title: 'Zettelkasten',
+    description: 'Quick notes become lasting ones in your own words, linked to each other, with maps that tie a topic together.',
+    category: 'Setups',
+    kind: 'Setup',
+    open: 'Start here.md',
+    files: ZETTELKASTEN,
+  },
+  {
+    id: 'journal',
+    title: 'Daily journal',
+    description: 'A short entry a day with mood, energy and sleep, a calendar of the days you wrote, and a monthly review.',
+    category: 'Setups',
+    kind: 'Setup',
+    open: 'Start here.md',
+    files: JOURNAL,
+  },
+  {
+    id: 'student',
+    title: 'Student planner',
+    description: 'Courses, assignments on a board and a calendar, and lecture notes that show up on their course.',
+    category: 'Setups',
+    kind: 'Setup',
+    open: 'Start here.md',
+    files: STUDENT,
+  },
   {
     id: 'meeting',
     title: 'Meeting notes',
@@ -267,10 +345,15 @@ export async function plan(vault: Vault, item: GalleryItem): Promise<{ files: [s
     where.set(p, path)
     files.push([path, text])
   }
-  // Collections find their notes by folder
+  // Collections find their notes by folder, and so do collections inside a setup's notes. Templates keep their own {{...}}
+  const isTemplate = new Set([...where].filter(([p]) => p.startsWith('@templates/')).map(([, to]) => to))
   const out = files.map(([path, text]): [string, string] => [
     path,
-    path.endsWith('.base') ? text.replaceAll('{{folder}}', folder).replace(/\{\{template:([^}]+)\}\}/g, (_, t: string) => where.get(`@templates/${t}`) ?? '') : text,
+    path.endsWith('.base')
+      ? text.replaceAll('{{folder}}', folder).replace(/\{\{template:([^}]+)\}\}/g, (_, t: string) => where.get(`@templates/${t}`) ?? '')
+      : isTemplate.has(path)
+        ? text
+        : text.replaceAll('{{folder}}', folder),
   ])
   return { files: out, open: where.get(item.open)! }
 }

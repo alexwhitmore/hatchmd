@@ -44,6 +44,8 @@ export function Welcome() {
   }
   // Publishing is turned off (Settings, Features): the only way to start is notes, so there's nothing to ask
   const publish = useAppState((s) => s.features.publish)
+  // Setups are made of collections, so they're offered only while collections are on
+  const collections = useAppState((s) => s.features.collections)
   useEffect(() => {
     if (!open || publish) return
     sidebarCards(store).begin('notes')
@@ -57,7 +59,10 @@ export function Welcome() {
     if (!vault || !kit || busy) return
     setBusy(true)
     try {
-      const config = await startSite(vault, kit, { title: title.trim() || defaultTitle(kit, user?.name), examples: true })
+      const config = await startSite(vault, kit, {
+        title: title.trim() || defaultTitle(kit, user?.name),
+        examples: true,
+      })
       close()
       if (config.home) store.open(config.home)
       // Its home note opens, and the sidebar card's next step is publishing, so no toast repeats it over the card
@@ -104,6 +109,22 @@ export function Welcome() {
             <span className="h-gallery-desc">Write and link notes in plain Markdown files. Start from the welcome note.</span>
           </button>
         </li>
+        {collections && (
+          <li>
+            <button
+              type="button"
+              className="h-gallery-card"
+              data-kit="setups"
+              onClick={() => {
+                close()
+                store.set({ galleryOpen: 'Setups' })
+              }}
+            >
+              <span className="h-gallery-title">A ready setup</span>
+              <span className="h-gallery-desc">A second brain, a journal, goals with focus sessions and more, with example notes to change.</span>
+            </button>
+          </li>
+        )}
         {SITE_KITS.map((k) => (
           <li key={k.id}>
             <button type="button" className="h-gallery-card" data-kit={k.id} onClick={() => pick(k)}>

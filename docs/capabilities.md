@@ -26,7 +26,7 @@ Guides: [components.md](components.md), [tree.md](tree.md)
 - A `/` menu, a toolbar over selected text, page icons and covers, columns, side-by-side pictures.
 - Math with KaTeX (`$x^2$`) and Mermaid diagrams, loaded only when a note uses them.
 - Pictures go beside the note in `Note.assets/`. Resize by dragging a corner. YouTube, Vimeo, Loom, Figma, Google Maps, CodePen and Spotify embed from a link.
-- Templates with `{{title}}`, `{{date}}`, `{{time}}`, a template gallery, and daily notes.
+- Templates with `{{title}}`, `{{date}}`, `{{time}}`, a template gallery, and daily notes. The gallery's setups start a whole system with example notes: a second brain (PARA), goals with focus sessions, a Zettelkasten, a daily journal with mood tracking, and a student planner.
 - Outline, backlinks and tags panels, and a graph of linked notes (also as a keyboard-friendly list).
 - **No**: Templater syntax, colored highlights beyond `==text==`, or a fixed Word-style toolbar.
 
