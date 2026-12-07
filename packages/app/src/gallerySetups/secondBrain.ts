@@ -23,24 +23,27 @@ items:
     link: "[[Moved the blog]]"
 ${F}
 
-New thoughts go in the inbox first. Once a week, move each one to where it belongs.
+New thoughts go in the inbox first. Once a week, move each one to where it belongs. Every project is on the [[Project board.base|project board]].
 
-## Doing now
+## Active projects
 
 ${F}base
 filters:
   and:
     - file.inFolder("{{folder}}/1 Projects")
-    - status == "Doing"
+    - status == "Active"
 properties:
   note.due:
     displayName: Due
 views:
   - type: list
-    name: Projects
+    name: Due first
     order:
       - file.name
       - due
+    sort:
+      - property: due
+        direction: ASC
 ${F}
 
 ## Everything here
@@ -60,7 +63,7 @@ Drop anything here: a link, a quote, an idea for a project. Don't decide where i
 During your weekly review, give each note a home in Projects, Areas or Resources, or delete it.
 `,
   '1 Projects/Launch the newsletter.md': `---
-status: Doing
+status: Active
 area: "[[Writing]]"
 due: 2026-12-20
 ---
@@ -99,7 +102,7 @@ Raised beds planted by mid March.
 - [ ] Add compost
 `,
   '1 Projects/Move savings to a better account.md': `---
-status: Doing
+status: Active
 area: "[[Money]]"
 due: 2026-12-31
 ---
@@ -112,7 +115,7 @@ due: 2026-12-31
 - [ ] Move the money
 `,
   '1 Projects/Sleep by eleven for a month.md': `---
-status: Doing
+status: Active
 area: "[[Health]]"
 due: 2026-12-31
 ---

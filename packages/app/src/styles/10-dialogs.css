@@ -314,6 +314,14 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.h-gallery-adds {
+  display: none;
+}
+@media (max-width: 640px) {
+  .h-gallery-detail .h-gallery-adds {
+    display: block;
+  }
+}
 .h-gallery-detail .h-btn {
   align-self: flex-start;
   gap: 4px;
@@ -343,8 +351,10 @@
   .h-gallery-detail {
     max-height: 45%;
   }
+  /* The card above already says what it is: the sheet says what it adds instead */
   .h-gallery-files,
-  .h-gallery-detail .h-gallery-files-h {
+  .h-gallery-detail .h-gallery-files-h,
+  .h-gallery-detail .h-gallery-detail-desc {
     display: none;
   }
 }

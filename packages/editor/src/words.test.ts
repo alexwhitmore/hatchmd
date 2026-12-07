@@ -9,4 +9,10 @@ describe('word count', () => {
     // "build" and "A" are two words, not "buildA"
     expect(countWords(doc)).toBe(7)
   })
+
+  it('leaves out the settings of a collection block', () => {
+    const md = 'Two words.\n\n```base\nviews:\n  - type: table\n    name: All notes\n```\n\n```js\nconst x = 1\n```\n'
+    const { doc } = markdownToPM(createSchema(), md)
+    expect(countWords(doc)).toBe(5)
+  })
 })
