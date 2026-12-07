@@ -49,6 +49,8 @@ const buttons = [
 const els = buttons.map((b) => {
   const el = document.createElement('button')
   el.type = 'button'
+  // Hatch's own small ghost button, from @hatchmd/editor/style.css
+  el.className = 'h-btn sm ghost'
   el.textContent = b.label
   // Keep the selection in the editor while pressing
   el.addEventListener('mousedown', (e) => e.preventDefault())

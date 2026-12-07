@@ -252,6 +252,16 @@
     color: var(--h-text);
   }
 }
+/* A toggle that is on: a stronger tint than a hover, so it still shows while hovered */
+.h-btn.ghost[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--h-text) 13%, transparent);
+  color: var(--h-text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-btn.ghost[aria-pressed='true']:hover:not(:disabled, [aria-disabled='true']) {
+    background: color-mix(in srgb, var(--h-text) 16%, transparent);
+  }
+}
 /* On a photo: a dark scrim, with text that reads on any picture */
 .h-btn.on-image {
   box-shadow: none;

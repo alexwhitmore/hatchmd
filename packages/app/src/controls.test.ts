@@ -187,7 +187,8 @@ const OTHER_SURFACES: [RegExp, string][] = [
  * `row()` / `.h-row`. Key: `file | tag | classes`.
  */
 const ROWS_AND_CONTENT: Record<string, string> = {
-  'apps/editor-docs/src/toolbar.ts | createElement | button': "The editor docs' example of a toolbar of your own: plain buttons, as a reader's app would make them",
+  'apps/editor-docs/src/toolbar.ts | createElement | button':
+    "The editor docs' example of a toolbar of your own: the shared .h-btn from the editor's style.css, made by hand so readers can copy it (@hatch/ui-dom isn't published)",
   'packages/app/src/components/Sessions.tsx | button | h-board-card h-sessions-card': 'A session on the board, a card like the folder board’s',
   'packages/app/src/components/Sessions.tsx | button | h-sessions-row': 'A session in the list, a two-line row',
   'packages/app/src/components/SessionsCorrections.tsx | button | h-correction-quote': 'A quote of what was said, a row that opens its session',
@@ -279,9 +280,13 @@ function walk(dir: string, out: string[] = []): string[] {
     if (name === 'node_modules' || name === 'dist') continue
     const path = join(dir, name)
     if (statSync(path).isDirectory()) walk(path, out)
-    else if (/\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name)) out.push(path)
+    else if (/\.(tsx?|html)$/.test(name) && !/\.test\.tsx?$/.test(name)) out.push(path)
   }
   return out
+}
+
+function walkCss(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => (statSync(join(dir, name)).isDirectory() ? walkCss(join(dir, name)) : name.endsWith('.css') ? [join(dir, name)] : []))
 }
 
 function sourceFiles(): string[] {
@@ -388,6 +393,21 @@ describe('no one-off controls', () => {
       }
     }
     expect(bad, 'use data-tip (or the tooltip prop of Button and IconButton) instead of title').toEqual([])
+  })
+
+  it('demo pages style no control of their own', () => {
+    // The editor docs' demos load the editor's style.css, which has the shared buttons and
+    // fields. A rule of their own for a control is how the Post button went unreadable in dark
+    const bad: string[] = []
+    for (const dir of ['apps/editor-docs/src/pages']) {
+      for (const f of walkCss(join(root, dir))) {
+        const css = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+        for (const m of css.matchAll(/([^{}]+)\{/g)) {
+          if (/(^|[\s,>+~(])(button|input|select|textarea)\b|\.h-(btn|icon-btn|input|ghost-btn)\b|\.primary\b/.test(m[1]!)) bad.push(`${relative(root, f)}: ${m[1]!.trim()}`)
+        }
+      }
+    }
+    expect(bad, 'use the shared classes (.h-btn, .h-input...) and leave their look to them').toEqual([])
   })
 
   it('built-in plugins and the editor make no controls by hand at all', () => {

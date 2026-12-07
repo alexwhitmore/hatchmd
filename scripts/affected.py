@@ -12,7 +12,7 @@ before a merge: this is for the loop while building.
 import json, subprocess, sys
 from pathlib import Path
 
-LOCAL = ['e2e', 'e2e-ai', 'e2e-site-kits', 'e2e-welcome', 'e2e-safety', 'a11y-check', 'e2e-tree', 'e2e-plugins', 'e2e-import', 'e2e-docs', 'e2e-images', 'e2e-video', 'e2e-theme-studio', 'e2e-bigvault', 'e2e-canvas', 'e2e-git-backup', 'e2e-history', 'e2e-instant', 'e2e-steady', 'perf-budget', 'e2e-bases', 'e2e-templates', 'e2e-blocks', 'e2e-block-layout', 'e2e-comments', 'e2e-export', 'e2e-routes', 'e2e-tooltips', 'e2e-slides', 'e2e-page-menu', 'e2e-page-outline', 'e2e-link-preview', 'e2e-resize', 'e2e-properties', 'e2e-peek', 'e2e-calendar', 'responsive-check', 'e2e-sidebar-cards', 'e2e-sessions', 'fit-check', 'e2e-privacy', 'e2e-select', 'e2e-site-page', 'e2e-keyboard', 'e2e-editor-package', 'device-check', 'e2e-features', 'e2e-site-look', 'e2e-ask-ai', 'e2e-scroll-fade', 'e2e-plugin-apps', 'e2e-data-sources', 'e2e-hotkeys', 'e2e-team', 'e2e-shadcn', 'e2e-webmcp', 'e2e-wiki', 'e2e-send-to', 'e2e-focus-ring']
+LOCAL = ['e2e', 'e2e-ai', 'e2e-site-kits', 'e2e-welcome', 'e2e-safety', 'a11y-check', 'e2e-tree', 'e2e-plugins', 'e2e-import', 'e2e-docs', 'e2e-images', 'e2e-video', 'e2e-theme-studio', 'e2e-bigvault', 'e2e-canvas', 'e2e-git-backup', 'e2e-history', 'e2e-instant', 'e2e-steady', 'perf-budget', 'e2e-bases', 'e2e-templates', 'e2e-blocks', 'e2e-block-layout', 'e2e-comments', 'e2e-export', 'e2e-routes', 'e2e-tooltips', 'e2e-slides', 'e2e-page-menu', 'e2e-page-outline', 'e2e-link-preview', 'e2e-resize', 'e2e-properties', 'e2e-peek', 'e2e-calendar', 'responsive-check', 'e2e-sidebar-cards', 'e2e-sessions', 'fit-check', 'e2e-privacy', 'e2e-select', 'e2e-site-page', 'e2e-keyboard', 'e2e-editor-package', 'e2e-editor-docs', 'device-check', 'e2e-features', 'e2e-site-look', 'e2e-ask-ai', 'e2e-scroll-fade', 'e2e-plugin-apps', 'e2e-data-sources', 'e2e-hotkeys', 'e2e-team', 'e2e-shadcn', 'e2e-webmcp', 'e2e-wiki', 'e2e-send-to', 'e2e-focus-ring']
 SERVER = ['e2e-sync', 'e2e-sharing', 'e2e-publish', 'e2e-domains', 'e2e-analytics', 'e2e-careers', 'e2e-roadmap', 'e2e-live', 'e2e-billing', 'e2e-security', 'e2e-workspaces', 'e2e-team-sync', 'e2e-wiki-team']
 # Builds the desktop app and opens it: run on its own after the browser suites, so its timings aren't crowded
 DESKTOP = ['desktop-budget']
@@ -199,8 +199,10 @@ RULES = [
     ("packages/editor/src/askAi.ts", ['e2e-ask-ai', 'e2e-editor-package']),
     ("packages/editor/src/bubble.ts", ['e2e', 'e2e-ask-ai', 'e2e-send-to', 'e2e-editor-package']),
     # The editor as an installed package: its code, and the app styles its ui.css is built from
-    ("packages/editor/", ['e2e-editor-package']),
-    ("packages/app/src/styles/01-buttons.css", ['e2e-editor-package']),
+    ("packages/editor/", ['e2e-editor-package', 'e2e-editor-docs']),
+    ("packages/app/src/styles/01-buttons.css", ['e2e-editor-package', 'e2e-editor-docs']),
+    # The editor docs' live demos
+    ("apps/editor-docs/", ['e2e-editor-docs']),
     ("packages/app/src/styles/08-menus.css", ['e2e-editor-package']),
     ("packages/app/src/styles/28-live.css", ['e2e-editor-package']),
     ("packages/plugins/src/plugins.css", ['e2e-editor-package']),
@@ -349,6 +351,7 @@ def self_test() -> None:
         ('packages/vault/AGENTS.md', []),
         ('.claude/skills/x/SKILL.md', []),
         ('scripts/e2e-tree.py', ['e2e-tree']),
+        ('apps/editor-docs/src/pages/demo.css', ['e2e-editor-docs']),
         ('packages/app/src/careers.ts', ['e2e-careers']),
         ('packages/app/src/careersMail.ts', ['e2e-careers']),
         ('scripts/e2e-ai.py', ['e2e-ai']),
