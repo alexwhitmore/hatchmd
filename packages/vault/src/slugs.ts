@@ -3,9 +3,10 @@ import type { Vault } from './vault.ts'
 /** Only .md comes off: a folder or note named "v1.2 notes" keeps its dot */
 const noMd = (p: string) => p.replace(/\.md$/i, '')
 
-/** A name as an address part: "Launch plan" is launch-plan. Letters of any script stay; accents and punctuation go */
+/** A name as an address part: "Launch plan" is launch-plan, "Hatch's" is hatchs. Letters of any script stay; accents and punctuation go */
 export const slug = (s: string) =>
   s
+    .replace(/['\u2019\u02bc]/g, '')
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()

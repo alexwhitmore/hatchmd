@@ -6,6 +6,8 @@ import { Vault } from './vault.ts'
 describe('clean addresses', () => {
   it('slugs names the way people type them', () => {
     expect(slug('Launch plan')).toBe('launch-plan')
+    expect(slug("Hatch's editor")).toBe('hatchs-editor')
+    expect(slug('Don’t panic')).toBe('dont-panic')
     expect(slug('Café: Q3 & Q4!')).toBe('cafe-q3-q4')
     expect(slug('日本語 メモ')).toBe('日本語-メモ')
     expect(slugPath('Docs/Launch plan/Pricing notes.md')).toBe('docs/launch-plan/pricing-notes')

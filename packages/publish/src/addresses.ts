@@ -65,6 +65,23 @@ function pageBase(config: SiteConfig, only: string | undefined, path: string, fr
 }
 
 /**
+ * Pages whose names have an apostrophe: addresses made before apostrophes were dropped split the word
+ * (hatch-s-editor), and those lead to the address now (hatchs-editor)
+ */
+const APOSTROPHES = /['\u2019\u02bc]/g
+
+export function apostropheMoves(notes: NoteMeta[], urls: Map<string, string>, pageBase: (path: string, frontmatter: Record<string, unknown>) => string) {
+  const out: { from: string; to: string }[] = []
+  for (const n of notes) {
+    const now = urls.get(n.path)
+    if (!now || n.path.search(APOSTROPHES) < 0) continue
+    const then = pageBase(n.path.replace(APOSTROPHES, '-'), n.frontmatter)
+    if (then !== now) out.push({ from: `/${then}`, to: `/${now}` })
+  }
+  return out
+}
+
+/**
  * Published notes renamed or moved in Hatch (the vault's move log): each
  * address one had before leads to its address now. A page at the old
  * address wins (the loop that writes redirects skips those).
