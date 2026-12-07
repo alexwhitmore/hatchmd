@@ -135,7 +135,7 @@ You don't need the official name. Find the words you'd use in the left column: e
 
 ## Components in notes (blocks)
 
-Each is a fenced block in Markdown, defined in `packages/blocks/src/defs.ts` (the source of truth) and drawn by `packages/blocks/src/render.ts`. Suites: e2e-blocks, and e2e-block-layout (every block on one page: grips beside the first line, the text column, the block rhythm, in notes and on sites; a new component must be added to it). Guide: `docs/components.md`.
+Each is a fenced block in Markdown, defined in `packages/blocks/src/defs.ts` (the source of truth) and drawn by `packages/blocks/src/render.ts`. Suites: e2e-blocks, and e2e-block-layout (every block on one page: grips beside the first line, the text column, the block rhythm, in notes and on sites; a new component must be added to it), and e2e-focus-ring (the tabs' keyboard focus ring: focus color, 2px, clear of the open tab's line). Guide: `docs/components.md`.
 
 | Name | Also called | Code | Suite |
 |---|---|---|---|
