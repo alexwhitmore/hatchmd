@@ -10,7 +10,7 @@
     "./sendTo": "./src/sendTo.ts"
   },
   "dependencies": {
-    "@agentclientprotocol/sdk": "2.12.0",
+    "@agentclientprotocol/sdk": "2.12.1",
     "@hatch/about": "workspace:*",
     "@hatch/bases": "workspace:*",
     "@hatch/blocks": "workspace:*",
