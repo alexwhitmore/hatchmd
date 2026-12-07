@@ -17,7 +17,7 @@
     "ai": ">=7"
   },
   "devDependencies": {
-    "ai": "7.0.188"
+    "ai": "7.1.0"
   },
   "license": "MIT"
 }
