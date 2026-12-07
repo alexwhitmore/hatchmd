@@ -48,12 +48,15 @@ os.symlink((ROOT / 'node_modules/@types/react').resolve(), mods / '@types-react'
 os.rename(mods / '@types-react', mods / '@types/react')
 (tmp / 'consumer.tsx').write_text("""import { createEditor, hatchKit, defineExtension } from '@hatch/editor'
 import { HatchEditorElement } from '@hatch/editor/element'
-import { HatchEditor } from '@hatch/editor/react'
+import { HatchEditor, useEditorStatus } from '@hatch/editor/react'
 const ed = createEditor({ mount: document.body, content: '# x', extensions: hatchKit() })
 ed.commands.toggleBold()
 const el: HatchEditorElement = document.createElement('hatch-editor')
 el.value = 'y'
 export const C = () => <HatchEditor value="x" onChange={(m) => m.trim()} styles={false} placeholder="p" />
+export const W = () => <span>{useEditorStatus(ed)?.words ?? 0}</span>
+const stop: () => void = ed.subscribe(() => ed.hasUnsavedChanges())
+stop()
 void defineExtension
 """)
 (tmp / 'tsconfig.json').write_text(json.dumps({'compilerOptions': {'target': 'es2022', 'module': 'esnext', 'moduleResolution': 'bundler', 'jsx': 'react-jsx', 'strict': True, 'skipLibCheck': False, 'noEmit': True, 'lib': ['es2023', 'dom', 'dom.iterable'], 'types': []}, 'files': ['consumer.tsx']}))
@@ -65,7 +68,7 @@ pages = {
     'full.js': f"import '@hatch/editor/style.css'\nimport {{ createEditor, hatchKit }} from '@hatch/editor'\nwindow.ed = createEditor({{ mount: document.getElementById('ed'), content: {json.dumps(MD)}, extensions: hatchKit() }})\n",
     'element.js': "import '@hatch/editor/element'\n",
     'late.js': "const el = document.querySelector('hatch-editor')\nel.value = '# Set early\\n'\nawait import('@hatch/editor/element')\n",
-    'react.jsx': f"import '@hatch/editor/style.css'\nimport {{ useState, createElement as h }} from 'react'\nimport {{ createRoot }} from 'react-dom/client'\nimport {{ hatchKit }} from '@hatch/editor'\nimport {{ HatchEditor }} from '@hatch/editor/react'\nfunction App() {{ const [md, setMd] = useState({json.dumps(MD)}); const [on, setOn] = useState(true); window.setMd = setMd; window.setOn = setOn; return h('div', null, h(HatchEditor, {{ value: md, onChange: setMd, editable: on, extensions: [...hatchKit()] }}), h('pre', {{ id: 'out' }}, md)) }}\ncreateRoot(document.getElementById('ed')).render(h(App))\n",
+    'react.jsx': f"import '@hatch/editor/style.css'\nimport {{ useState, createElement as h }} from 'react'\nimport {{ createRoot }} from 'react-dom/client'\nimport {{ hatchKit }} from '@hatch/editor'\nimport {{ HatchEditor, useEditorStatus, useEditorState }} from '@hatch/editor/react'\nfunction Bar({{ editor }}) {{ const s = useEditorStatus(editor); const bold = useEditorState(editor, (e) => e.isActive('strong')); window.barRenders = (window.barRenders ?? 0) + 1; return h('pre', {{ id: 'status' }}, JSON.stringify({{ ...s, bold }})) }}\nfunction App() {{ const [md, setMd] = useState({json.dumps(MD)}); const [on, setOn] = useState(true); const [ed, setEd] = useState(null); window.setMd = setMd; window.setOn = setOn; window.ed = ed; return h('div', null, h(HatchEditor, {{ value: md, onChange: setMd, editable: on, extensions: [...hatchKit()], editorRef: setEd }}), h(Bar, {{ editor: ed }}), h('pre', {{ id: 'out' }}, md)) }}\ncreateRoot(document.getElementById('ed')).render(h(App))\n",
 }
 for name, src in pages.items():
     (tmp / name).write_text(src)
@@ -210,10 +213,30 @@ with sync_playwright() as pw:
 
     # React: value + onChange
     p, errors = page('react')
+    status = lambda: json.loads(p.inner_text('#status'))
+    p.wait_for_function("document.querySelector('#status')?.textContent.includes('words')")
+    s0 = status()
+    check('react: useEditorStatus reads the note', s0['words'] > 10 and not s0['unsaved'] and not s0['canUndo'] and not s0['empty'], s0)
     p.click('.h-editor p')
     p.keyboard.press('End')
     p.keyboard.type(' typed')
     check('react: onChange sends the Markdown up, and new props each render (an inline extensions list) don\'t restart it', 'text. typed' in p.inner_text('#out'), p.inner_text('#out')[:120])
+    s1 = status()
+    check('react: the status follows typing (words, unsaved, undo, focus, block)', s1['words'] == s0['words'] + 1 and s1['unsaved'] and s1['canUndo'] and s1['focused'] and s1['block'] == 'paragraph', s1)
+    renders = p.evaluate('window.barRenders')
+    p.keyboard.press('ArrowLeft')
+    p.wait_for_timeout(100)
+    check('react: moving the caret inside plain text doesn\'t re-render the status', p.evaluate('window.barRenders') == renders, (renders, p.evaluate('window.barRenders')))
+    p.keyboard.press('ControlOrMeta+b')
+    p.wait_for_function("JSON.parse(document.querySelector('#status').textContent).bold === true")
+    check('react: useEditorState sees a mark turned on at the caret', 'strong' in status()['marks'])
+    # Past the undo history's 500 ms grouping, so the undo below takes back only the x
+    p.wait_for_timeout(600)
+    p.evaluate('window.ed.markSaved()')
+    p.keyboard.type('x')
+    p.keyboard.press('ControlOrMeta+z')
+    p.wait_for_timeout(100)
+    check('react: markSaved, then an edit undone, counts as saved', not status()['unsaved'], status())
     p.evaluate("window.setOn(false)")
     p.wait_for_timeout(200)
     check('react: editable={false} keeps what was typed', 'text. typed' in p.inner_text('.h-editor') and p.evaluate("document.querySelector('.h-editor').getAttribute('contenteditable')") == 'false')
