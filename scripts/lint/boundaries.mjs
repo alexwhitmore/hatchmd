@@ -8,6 +8,9 @@
 // - Packages that run on the server or with no DOM (the content store,
 //   publishing, sync, the AI and MCP tools, the server itself) never import
 //   the editor or other UI packages.
+// - Packages that promise no DOM at all (their guides used to say so) never
+//   touch browser globals like `document` or `window`, so they run in Node,
+//   workers and the server unchanged (hatch/no-dom).
 //
 // Tests may reach into another package's source by path, to build fixtures.
 // So may build configs, which run in Node before anything is bundled.
@@ -24,6 +27,10 @@ const EXEMPT = /\.test\.(ts|tsx|mts|js|mjs)$|(^|\/)testing\.ts$|(^|\/)vite\.conf
 const HEADLESS = new Set(['account', 'ai', 'bases', 'errors', 'git-backup', 'import', 'markdown', 'mcp', 'net', 'publish', 'routines', 'runner', 'sync', 'vault', 'yaml', 'server'])
 /** Packages that promise no third-party dependencies (their guides and READMEs say so). They run everywhere */
 const NO_DEPS = new Set(['api', 'errors', 'import', 'markdown'])
+/** Packages with no DOM at all: no browser globals, even behind a check */
+const NO_DOM = new Set(['bases', 'canvas', 'highlight', 'markdown', 'openapi', 'team-model', 'text', 'yaml'])
+// Not after a dot (a property) and not a method or key of the same name
+const DOM_GLOBAL = /(?<![.\w$#])(document|window|navigator|localStorage|sessionStorage|HTMLElement|DOMParser|customElements|requestAnimationFrame)\b(?!\s*:)(?!\s*\([^)]*\)\s*[:{])/g
 /** UI packages a headless one may never import */
 const UI = new Set(['app', 'editor', 'ui-dom', 'icons', 'plugins', 'plugin-api', 'live'])
 
@@ -72,6 +79,17 @@ export function boundaryDiagnostics(file, text) {
   }
   // Comments can name packages ("never import @hatch/app here"). Blank them, keeping offsets for line numbers
   const code = text.replace(/\/\*[\s\S]*?\*\/|(^|[^:'"`\\])\/\/[^\n]*/g, (m) => m.replace(/[^\n]/g, ' '))
+  if (!exempt && own.kind === 'packages' && NO_DOM.has(own.name)) {
+    // Strings and template text can name these words ("window" in a sentence), so blank them too
+    const bare = code.replace(/(['"`])(?:\\.|(?!\1)[^\\\n])*\1/g, (m) => m.replace(/[^\n]/g, ' '))
+    for (const m of bare.matchAll(DOM_GLOBAL)) {
+      report(
+        m.index ?? 0,
+        'hatch/no-dom',
+        `${self} has no DOM, so it runs in Node, workers and on the server. \`${m[1]}\` isn't there: take what you need as an argument, or move this code to the app or the editor.`,
+      )
+    }
+  }
   for (const m of code.matchAll(IMPORT)) {
     const spec = m[2]
     const at = (m.index ?? 0) + m[0].indexOf(spec)

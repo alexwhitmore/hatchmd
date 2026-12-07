@@ -5,4 +5,4 @@ JSON Canvas (the open .canvas format Obsidian uses): parse, edit and save withou
 ## Rules
 
 - JSON Canvas: keep every field another app wrote, even ones Hatch doesn't use.
-- No DOM. The canvas UI is `packages/app/src/components/CanvasView.tsx`.
+- The canvas UI is `packages/app/src/components/CanvasView.tsx`.

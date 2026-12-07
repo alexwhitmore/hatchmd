@@ -3,6 +3,10 @@
 then applies the prune rule from PREREG.md.
 
   python3 score.py --runs <results folder> [...] --judge <judge folder> --out scorecard.json
+  python3 score.py ... --pairs before:after after:minimal     round 2 (PREREG-2.md): conditions by label
+
+Run score = 0.6 probe + 0.4 judge, or the probe alone for a task with no rubric (a question, no diff).
+Also the median tokens (all input, cached and output), minutes, turns and cost per condition and task.
 """
 
 from __future__ import annotations
@@ -22,7 +26,10 @@ def main() -> None:
     ap.add_argument('--runs', nargs='+', type=Path, required=True)
     ap.add_argument('--judge', type=Path, required=True)
     ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--pairs', nargs='+', help='larger:smaller condition pairs to apply the prune rule to (default: round 1, A:B B:C)')
     args = ap.parse_args()
+    pairs = [(*p.split(':'), 'the text the smaller set leaves out') for p in args.pairs] if args.pairs else PAIRS
+    rubrics = json.loads((Path(__file__).resolve().parent / 'rubrics.json').read_text())
     key = {v: k for k, v in json.loads((args.judge / 'key.json').read_text()).items()}
     judged = {s['id']: s for s in json.loads((args.judge / 'scores.json').read_text())}
     audits = {}
@@ -44,14 +51,18 @@ def main() -> None:
                 'guides_opened': audits.get(run.name, {}).get('guides_opened', []), 'skills_invoked': audits.get(run.name, {}).get('skills_invoked', []),
                 'skills_listed': len(audits.get(run.name, {}).get('skills_listed', [])),
             }
-            row['score'] = round(0.6 * row['probe'] + 0.4 * (row['judge'] or 0), 1)
+            row['tokens'] = row['tokens_in'] + (row['tokens_out'] or 0)
+            row['score'] = round(0.6 * row['probe'] + 0.4 * (row['judge'] or 0), 1) if r['task'] in rubrics else float(row['probe'])
             rows.append(row)
     tasks = sorted({r['task'] for r in rows})
     variants = sorted({r['variant'] for r in rows})
     med = {(v, t): statistics.median([r['score'] for r in rows if r['variant'] == v and r['task'] == t]) for v in variants for t in tasks}
     overall = {v: round(statistics.mean(med[(v, t)] for t in tasks), 1) for v in variants}
     decisions = []
-    for big, small, what in PAIRS:
+    def median_of(key: str) -> dict:
+        return {f'{v}/{t}': statistics.median([r[key] or 0 for r in rows if r['variant'] == v and r['task'] == t]) for v in variants for t in tasks if any(r['variant'] == v and r['task'] == t for r in rows)}
+
+    for big, small, what in pairs:
         if big not in overall or small not in overall:
             continue
         gain = round(overall[big] - overall[small], 1)
@@ -65,11 +76,17 @@ def main() -> None:
         'cost': {v: round(sum(r['cost'] or 0 for r in rows if r['variant'] == v), 2) for v in variants},
         'tokens_in': {v: sum(r['tokens_in'] for r in rows if r['variant'] == v) for v in variants},
         'decisions': decisions,
+        'median_tokens': median_of('tokens'),
+        'median_minutes': median_of('minutes'),
+        'median_turns': median_of('turns'),
+        'median_cost': median_of('cost'),
     }
     args.out.write_text(json.dumps(card, indent=2))
     for t in tasks:
         print(t, {v: med[(v, t)] for v in variants})
     print('overall', overall, 'cost', card['cost'])
+    for k in ('median_tokens', 'median_minutes', 'median_turns', 'median_cost'):
+        print(k, card[k])
     for d in decisions:
         print(f"{d['larger']} vs {d['smaller']}: gain {d['gain']}, loses on {d['loses_on'] or 'none'} -> {'keep' if d['keep'] else 'drop'} {d['text']}")
 

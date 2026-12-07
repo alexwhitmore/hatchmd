@@ -171,6 +171,7 @@ def run_agent(agent: str, cfg: dict, task: str, wt: Path, out: Path, timeout: in
     if agent == 'reference' and (TASKS / task / 'reference.txt').exists():
         # A question, not a change: the reference answer is what the agent would say
         (out / 'agent.log').write_text((TASKS / task / 'reference.txt').read_text())
+        (out / 'answer.txt').write_text((TASKS / task / 'reference.txt').read_text())
         return {'exit': 0, 'seconds': 0, 'usage': {}}
     if agent == 'reference':
         code, out = sh(['git', 'apply', str(TASKS / task / 'reference.patch')], wt)
@@ -178,6 +179,7 @@ def run_agent(agent: str, cfg: dict, task: str, wt: Path, out: Path, timeout: in
             raise RuntimeError(f'reference.patch did not apply: {out.strip()}')
         return {'exit': 0, 'seconds': 0, 'usage': {}}
     if agent == 'none':
+        (out / 'answer.txt').write_text('')
         return {'exit': 0, 'seconds': 0, 'usage': {}}
     name, _, model = agent.partition(':')
     spec = cfg['agents'][name]
@@ -187,7 +189,11 @@ def run_agent(agent: str, cfg: dict, task: str, wt: Path, out: Path, timeout: in
         code, stdout = sh(cmd, wt, out / 'agent.log', timeout=timeout, env=isolated_env(out.parent / '.homes' / out.name), clean=True)
     else:
         code, stdout = sh(cmd, wt, out / 'agent.log', timeout=timeout, env={'CI': '1'})
-    return {'exit': code, 'seconds': round(time.time() - start), 'usage': usage(spec.get('parse', 'generic'), stdout, model, cfg.get('prices', {}))}
+    seconds = round(time.time() - start)
+    # The agent's last message alone, so a grader can check the answer and not the files it happened to read
+    final = next((o for o in reversed(json_objects(stdout)) if isinstance(o, dict) and o.get('type') == 'result'), {})
+    (out / 'answer.txt').write_text(str(final.get('result', '')) if final else stdout[-20_000:])
+    return {'exit': code, 'seconds': seconds, 'usage': usage(spec.get('parse', 'generic'), stdout, model, cfg.get('prices', {}))}
 
 
 def grade(task: str, wt: Path, base: str, out: Path) -> list[dict]:
@@ -217,7 +223,7 @@ def one(task: str, agent: str, rep: int, args: argparse.Namespace, cfg: dict, ru
     out.mkdir(parents=True, exist_ok=True)
     # Outside the repo, so an agent can't wander up into the graders
     wt = ROOT.parent / f'.{ROOT.name}-eval' / f'{run_dir.name}-{slug}'
-    row = {'task': task, 'agent': agent, 'rep': rep, 'variant': args.variant}
+    row = {'task': task, 'agent': agent, 'rep': rep, 'variant': args.variant or args.label}
     try:
         base = prepare(task, wt, args.base, out / 'install.log', args.variant)
         row['tree'] = sh(['git', 'rev-parse', 'HEAD^{tree}'], wt)[1].strip()
@@ -280,6 +286,7 @@ def main() -> None:
     ap.add_argument('--base', default='HEAD', help='Commit to start each task from')
     ap.add_argument('--keep', action='store_true', help='Keep the worktrees to look at')
     ap.add_argument('--variant', choices=['A', 'B', 'C'], help='Run with only this set of guides and skills (ablation/variants.py)')
+    ap.add_argument('--label', help='Name this condition in the results when it is a commit (--base) rather than a --variant, like before or after')
     ap.add_argument('--out', type=Path, help='Results folder (default .eval/<time>)')
     ap.add_argument('--self-test', action='store_true', help='Check the graders: reference answers must score 100, no change must not be done')
     ap.add_argument('--report', type=Path, help='Only rewrite the report for a saved run')
@@ -291,7 +298,8 @@ def main() -> None:
     agents = ['reference', 'none'] if args.self_test else args.agents
     if not agents:
         sys.exit('Say which agents to run, like --agents claude:haiku, or --self-test')
-    run_dir = args.out or ROOT / '.eval' / time.strftime('%Y%m%d-%H%M%S')
+    # Absolute: checks run inside each worktree, and they read $EVAL_OUT from there
+    run_dir = (args.out or ROOT / '.eval' / time.strftime('%Y%m%d-%H%M%S')).resolve()
     run_dir.mkdir(parents=True, exist_ok=True)
     jobs = [(t, a, r) for t in tasks(args.tasks) for a in agents for r in range(args.repeat)]
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:

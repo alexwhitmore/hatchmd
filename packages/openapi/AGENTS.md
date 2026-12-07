@@ -11,7 +11,7 @@ Reads an OpenAPI spec and writes API reference pages as Markdown that Hatch rend
 
 ## Rules
 
-- Pure: no DOM, no network, no file system. It runs in the app, in Node and on the server.
+- Pure: no network, no file system. It runs in the app, in Node and on the server.
 - The Markdown is Hatch's: the endpoint is a ```` ```http ```` block, tabs are ```` ````tabs ```` blocks, fields are lists. Docs sites split the page at the "Example request" heading, so keep that name.
 - A spec is someone else's input: nothing in it is run, a `$ref` only points inside the spec, cycles stop, and specs over 20 MB are refused.
 - Operations marked `x-internal`, `x-hidden` or `x-excluded` never get a page.

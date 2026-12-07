@@ -2,8 +2,6 @@
 
 Hatch's shadcn registry: the components people get with `npx shadcn@4.23.1 add @hatchmd/<item>`. The guide is `docs/shadcn.md`.
 
-Read the root `AGENTS.md` first. This adds what's specific to this package.
-
 ## Rules
 
 - These files are copied into other people's projects. Write them the way a shadcn component is written: Tailwind classes with shadcn's tokens (`bg-card`, `text-muted-foreground`, `border-input`, `ring-ring`), no Hatch CSS classes of their own, no imports from this repo except `@hatch/*` packages.
