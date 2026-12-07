@@ -670,9 +670,9 @@ tr:hover .h-base-edit,
   flex: 0 0 272px;
   padding: 8px;
   border-radius: var(--h-radius-lg);
-  background: var(--h-bg-subtle);
-  /* Invisible on its own background, so the ring a drag adds can fade in */
-  box-shadow: inset 0 0 0 1px var(--h-bg-subtle);
+  /* A step off the page in both themes (the dark theme's subtle background is darker than the page, so lanes vanished), with a hairline */
+  background: color-mix(in srgb, var(--h-text) 3%, var(--h-bg));
+  box-shadow: inset 0 0 0 1px var(--h-border);
   transition: box-shadow var(--h-dur-1) var(--h-ease);
 }
 .h-base-col > .h-base-more {
@@ -682,11 +682,19 @@ tr:hover .h-base-edit,
 .h-base-col.over {
   box-shadow: inset 0 0 0 1.5px var(--h-accent);
 }
+.h-base-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 0 0 6px 6px;
+  min-height: 32px;
+}
 .h-base-col h2 {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 4px 6px 10px;
+  margin: 0;
   font-size: var(--h-text-base);
   font-weight: var(--h-weight-medium);
 }
@@ -718,6 +726,12 @@ tr:hover .h-base-edit,
 }
 .h-base-bcard .h-base-card-title {
   padding: 2px 0;
+}
+/* The ⋯ of a card or column stays small on a phone too (the phone layer makes icon buttons 40px), so a one-line title has no gap under it. Touch still presses a 44px area around it */
+:is(.h-base-bcard-top, .h-base-col-head) > .h-icon-btn.sm {
+  width: var(--h-control-sm);
+  height: var(--h-control-sm);
+  margin-block: -1px;
 }
 .h-base-bcard dl {
   margin: 4px 0 0;

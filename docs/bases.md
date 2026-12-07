@@ -37,6 +37,23 @@ Hatch opens them as tables, cards, lists, boards, calendars and charts. Boards, 
 - On a board, each column has its own **New**, which also sets that column's value.
 - On a calendar, each day has a **+** that makes a note with that date.
 
+## Boards
+
+- A board's columns come from `groupBy`. They're sorted by value unless the view has its own order: pick **Move left** or **Move right** from a column's **⋯** menu, which saves `order` under `groupBy`.
+- Values in `order` come first, in that order, and show as columns even with no notes, so a card can be moved into them. Values not listed follow, sorted.
+
+```yaml
+groupBy:
+  property: status
+  order: [Backlog, Doing, Done]
+```
+
+## Charts
+
+- `chart: bar`, `hbar` or `line`, with `x` (one bar or point for each value), `y` (what to measure) and `aggregate` (sum, average, min, max, count).
+- `min` sets where the scale starts, such as `min: 1` for a 1 to 5 score. It's 0 unless set, and 0 whenever a value is below it.
+- `title` replaces the caption made from what the chart measures. Both are in **Edit view**.
+
 ## Calendars
 
 - A calendar view places each note on the day in a date property. It's saved as a `date` key on the view (`date: note.due`). Without one it uses the property that holds dates most often.

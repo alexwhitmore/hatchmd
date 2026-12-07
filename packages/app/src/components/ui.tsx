@@ -487,6 +487,8 @@ interface DialogProps {
   children: ReactNode
   role?: 'dialog' | 'alertdialog'
   describedBy?: string
+  /** A × in the top corner, for dialogs without a Cancel or Done of their own */
+  closeButton?: boolean
 }
 
 /**
@@ -499,7 +501,7 @@ function opener(): HTMLElement | null {
 }
 
 /** Native <dialog>: top layer, inert background and Esc for free. */
-export function Dialog({ open, onClose, title, hideTitle, className = '', children, role = 'dialog', describedBy }: DialogProps) {
+export function Dialog({ open, onClose, title, hideTitle, className = '', children, role = 'dialog', describedBy, closeButton }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const returnTo = useRef<HTMLElement | null>(null)
@@ -549,6 +551,11 @@ export function Dialog({ open, onClose, title, hideTitle, className = '', childr
       <h2 id={titleId} className={hideTitle ? 'sr-only' : 'h-dialog-title'}>
         {title}
       </h2>
+      {closeButton && (
+        <button type="button" className="h-icon-btn h-dialog-close" aria-label="Close" onClick={onClose}>
+          <Icon name="x" size={14} />
+        </button>
+      )}
       {children}
     </dialog>
   )

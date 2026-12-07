@@ -100,7 +100,7 @@ export function Welcome() {
     )
 
   return (
-    <Dialog open={open && publish} onClose={close} title="What are you making?" className="h-welcome">
+    <Dialog open={open && publish} onClose={close} title="What are you making?" className="h-welcome" closeButton>
       <p className="h-gallery-lede">Pick one to start. You can make a site from any folder later, in Publish.</p>
       <ul ref={grid} className="h-welcome-grid" aria-label="Ways to start">
         <li>

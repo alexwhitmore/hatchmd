@@ -46,7 +46,7 @@ class BaseParseError
   message: string
   stack?: string | undefined
   cause?: unknown
-function chartData: (rows: bases/base:Row[], chart: bases/base:ViewInfo["chart"], max?: number) => bases/base:ChartPoint[]
+function chartData: (rows: bases/base:Row[], chart: Pick<bases/base:ViewInfo["chart"], "kind" | "x" | "y" | "aggregate">, max?: number) => bases/base:ChartPoint[]
 interface ChartPoint
   label: string
   value: number
@@ -95,6 +95,11 @@ interface Group
   key: bases/values:Value
   label: string
   rows: bases/base:Row[]
+function groupByYaml: (rule: { property: string; direction: "ASC" | "DESC"; order?: string[]; }) => Record<string, yaml/index:YamlValue>
+interface GroupRule
+  order: string[]
+  property: string
+  direction: "ASC" | "DESC"
 const isObj: (v: bases/values:Value) => v is { [k: string]: bases/values:Value; }
 function mapBaseBlocks: (note: string, fn: (block: string) => string) => string
 function moveFolderInExpr: (expr: string, moves: readonly (readonly [from: string, to: string])[]) => string
@@ -168,10 +173,10 @@ interface ViewInfo
   limit: number | null
   order: string[]
   sort: bases/base:SortRule[]
-  groupBy: bases/base:SortRule | null
+  groupBy: bases/base:GroupRule | null
   image: string | null
   summaries: Record<string, string>
-  chart: { kind: "bar" | "hbar" | "line"; x: string | null; y: string | null; aggregate: bases/base:Aggregate; }
+  chart: { kind: "bar" | "hbar" | "line"; x: string | null; y: string | null; aggregate: bases/base:Aggregate; min: number | null; title: string | null; }
   date: string | null
   pinned: number
 function views: (doc: bases/base:BaseDoc) => bases/base:ViewInfo[]

@@ -12,6 +12,7 @@ import {
   setFormula,
   simpleFilters,
   updateView,
+  groupByYaml,
   validFormulaName,
   viewFiltersRaw,
   type ViewInfo,
@@ -386,11 +387,11 @@ function SortEditor({ doc, view, files, onPatchView }: { doc: BaseDoc; view: Vie
           label="Group by"
           allowNone="Don't group"
           value={view.groupBy?.property ?? null}
-          onChange={(v) => onPatchView({ groupBy: v ? { property: v, direction: view.groupBy?.direction ?? 'ASC' } : null })}
+          onChange={(v) =>
+            onPatchView({ groupBy: v ? groupByYaml({ property: v, direction: view.groupBy?.direction ?? 'ASC', order: v === view.groupBy?.property ? view.groupBy.order : [] }) : null })
+          }
         />
-        {view.groupBy && (
-          <Select label="Group order" value={view.groupBy.direction} options={DIRECTIONS} onChange={(v) => onPatchView({ groupBy: { property: view.groupBy!.property, direction: v } })} />
-        )}
+        {view.groupBy && <Select label="Group order" value={view.groupBy.direction} options={DIRECTIONS} onChange={(v) => onPatchView({ groupBy: groupByYaml({ ...view.groupBy!, direction: v }) })} />}
       </div>
     </div>
   )
@@ -546,6 +547,8 @@ function ViewOptions({
   const [type, setType] = useState(view.type)
   const [image, setImage] = useState(view.image)
   const [chart, setChart] = useState(view.chart)
+  // The chart's start and caption as typed, so a half-typed "-" or "1." isn't lost
+  const [chartMin, setChartMin] = useState(view.chart.min === null ? '' : String(view.chart.min))
   const [columns, setColumns] = useState(view.groupBy?.property ?? null)
   const [date, setDate] = useState(view.date)
   const vault = useAppState((s) => s.vault)
@@ -562,6 +565,7 @@ function ViewOptions({
     setType(view.type)
     setImage(view.image)
     setChart(view.chart)
+    setChartMin(view.chart.min === null ? '' : String(view.chart.min))
     setColumns(view.groupBy?.property ?? null)
     setDate(view.date)
   })
@@ -578,9 +582,20 @@ function ViewOptions({
             type,
             image,
             template: template || null,
-            ...(type === 'chart' ? { chart: chart.kind, x: chart.x, y: chart.y, aggregate: chart.aggregate } : {}),
+            ...(type === 'chart'
+              ? {
+                  chart: chart.kind,
+                  x: chart.x,
+                  y: chart.y,
+                  aggregate: chart.aggregate,
+                  title: chart.title?.trim() || null,
+                  min: chartMin.trim() && Number.isFinite(Number(chartMin)) ? Number(chartMin) : null,
+                }
+              : {}),
             ...(type === 'calendar' ? { date } : {}),
-            ...(type === 'board' ? { groupBy: columns ? { property: columns, direction: view.groupBy?.direction ?? 'ASC' } : null } : {}),
+            ...(type === 'board'
+              ? { groupBy: columns ? groupByYaml({ property: columns, direction: view.groupBy?.direction ?? 'ASC', order: columns === view.groupBy?.property ? view.groupBy.order : [] }) : null }
+              : {}),
           })
           onClose()
         }}
@@ -669,6 +684,16 @@ function ViewOptions({
                 />
               </label>
             )}
+            {chart.kind !== 'hbar' && (
+              <label className="h-base-field">
+                <span>Scale starts at</span>
+                <input className="h-input" inputMode="decimal" placeholder="0" value={chartMin} onChange={(e) => setChartMin(e.target.value.replace(/[^\d.-]/g, ''))} />
+              </label>
+            )}
+            <label className="h-base-field">
+              <span>Title</span>
+              <input className="h-input" placeholder="Made from what it measures" value={chart.title ?? ''} onChange={(e) => setChart({ ...chart, title: e.target.value })} />
+            </label>
           </>
         )}
         {type === 'cards' && (
@@ -687,90 +712,6 @@ function ViewOptions({
         </div>
       </form>
     </Dialog>
-  )
-}
-
-export function SourceEditor({
-  title,
-  text,
-  problem,
-  onSave,
-  onCancel,
-  read,
-}: {
-  title: string
-  text: string
-  problem: string | null
-  onSave(text: string): Promise<void>
-  onCancel: (() => void) | null
-  read(): Promise<string>
-}) {
-  const [value, setValue] = useState(text)
-  const [error, setError] = useState<string | null>(null)
-  /** The file as it was when editing started, to notice changes made elsewhere meanwhile */
-  const [from, setFrom] = useState(text)
-  const [changed, setChanged] = useState<string | null>(null)
-  const save = async (force: boolean) => {
-    try {
-      const disk = await read().catch(() => from)
-      if (!force && disk !== from) {
-        setChanged(disk)
-        return
-      }
-      await onSave(value)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-    }
-  }
-  const id = useId()
-  return (
-    <div className="h-base h-base-source">
-      <h1 className="h-base-source-title">{title}</h1>
-      {problem && (
-        <div className="h-base-broken" role="alert">
-          <Icon name="alert" size={15} /> This collection can't be read: {problem}. Fix it below, or open it in another editor. Hatch won't change it until it reads.
-        </div>
-      )}
-      <label htmlFor={id} className="h-visually-hidden">
-        Collection settings as YAML
-      </label>
-      <textarea id={id} className="h-input" value={value} spellCheck={false} onChange={(e) => setValue(e.target.value)} aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} />
-      {error && (
-        <p id={`${id}-err`} className="h-base-expr-err" role="alert">
-          {error}
-        </p>
-      )}
-      {changed !== null && (
-        <div className="h-base-broken" role="alert">
-          <Icon name="alert" size={15} />
-          <span>This collection changed somewhere else while you were editing.</span>
-          <button
-            type="button"
-            className="h-btn"
-            onClick={() => {
-              setValue(changed)
-              setFrom(changed)
-              setChanged(null)
-            }}
-          >
-            Load the new version
-          </button>
-          <button type="button" className="h-btn" onClick={() => void (setChanged(null), save(true))}>
-            Save mine anyway
-          </button>
-        </div>
-      )}
-      <div className="h-base-actions">
-        {onCancel && (
-          <button type="button" className="h-btn" onClick={onCancel}>
-            Cancel
-          </button>
-        )}
-        <button type="button" className="h-btn primary" onClick={() => void save(false)}>
-          Save
-        </button>
-      </div>
-    </div>
   )
 }
 

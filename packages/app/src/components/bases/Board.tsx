@@ -1,4 +1,4 @@
-import { displayName, type Row, toText, type Value } from '@hatch/bases'
+import { displayName, groupByYaml, type Row, toText, type Value } from '@hatch/bases'
 import type { FrontmatterValue } from '@hatch/markdown'
 import { useState } from 'react'
 import { useStore } from '../../store.ts'
@@ -14,11 +14,12 @@ const PAGE = 50
 /** Value to write back when a card moves to a column */
 const columnValue = (v: Value): FrontmatterValue => (v === null ? null : typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean' ? v : toText(v))
 
-export function Board({ doc, result, onAnnounce, onNew }: ResultsProps) {
+export function Board({ doc, result, onAnnounce, onNew, onPatchView }: ResultsProps) {
   const store = useStore()
   const open = useOpen()
   const [over, setOver] = useState<string | null>(null)
   const [menu, setMenu] = useState<{ row: Row; el: HTMLElement } | null>(null)
+  const [colMenu, setColMenu] = useState<{ index: number; el: HTMLElement } | null>(null)
   // Pages shown per column, by its label
   const [pages, setPages] = useState<Record<string, number>>({})
   const prop = result.view.groupBy?.property ?? null
@@ -33,6 +34,14 @@ export function Board({ doc, result, onAnnounce, onNew }: ResultsProps) {
   const editable = prop.startsWith('note.')
   const groups = result.groups
   const rest = result.columns.filter((c) => c !== 'file.name' && c !== 'file.basename' && c !== prop)
+  // Moving a column saves every column's place in the view (groupBy order), so new values go after them
+  const moveColumn = (from: number, to: number) => {
+    const labels = groups.map((g) => g.label)
+    const [label] = labels.splice(from, 1)
+    labels.splice(to, 0, label!)
+    onPatchView({ groupBy: groupByYaml({ ...result.view.groupBy!, order: labels }) })
+    onAnnounce(`Moved the ${label || 'Empty'} column ${to < from ? 'left' : 'right'}`)
+  }
   const move = async (row: Row, to: (typeof groups)[number]) => {
     if (!editable || !row.file.props) return
     if (await store.setNoteProperty(row.file.path, prop.slice(5), columnValue(to.key))) onAnnounce(`Moved ${row.file.basename} to ${to.label || 'Empty'}`)
@@ -57,9 +66,23 @@ export function Board({ doc, result, onAnnounce, onNew }: ResultsProps) {
             if (row) void move(row, g)
           }}
         >
-          <h2>
-            {g.label || <span className="h-base-none">Empty</span>} <span className="h-badge">{g.rows.length}</span>
-          </h2>
+          <div className="h-base-col-head">
+            <h2>
+              {g.label || <span className="h-base-none">Empty</span>} <span className="h-badge">{g.rows.length}</span>
+            </h2>
+            {groups.length > 1 && (
+              <button
+                type="button"
+                className="h-icon-btn sm"
+                aria-label={`${g.label || 'Empty'} column`}
+                data-tip="Column"
+                aria-haspopup="menu"
+                onClick={(e) => setColMenu({ index: groups.indexOf(g), el: e.currentTarget })}
+              >
+                <Icon name="more" size={14} />
+              </button>
+            )}
+          </div>
           <ul>
             {g.rows.slice(0, (pages[g.label] ?? 1) * PAGE).map((r) => (
               <li key={r.file.path} className="h-base-bcard" draggable={editable} onDragStart={(e) => e.dataTransfer.setData('text/x-hatch-path', r.file.path)}>
@@ -70,7 +93,7 @@ export function Board({ doc, result, onAnnounce, onNew }: ResultsProps) {
                   {editable && groups.length > 1 && (
                     <button
                       type="button"
-                      className="h-icon-btn"
+                      className="h-icon-btn sm"
                       aria-label={`Move ${r.file.basename}`}
                       data-tip="Move to"
                       aria-haspopup="menu"
@@ -113,6 +136,17 @@ export function Board({ doc, result, onAnnounce, onNew }: ResultsProps) {
           label={`Move ${menu.row.file.basename} to`}
           onClose={() => setMenu(null)}
           items={groups.filter((g) => !g.rows.includes(menu.row)).map((g) => ({ label: `Move to ${g.label || 'Empty'}`, onSelect: () => void move(menu.row, g) }))}
+        />
+      )}
+      {colMenu && (
+        <Menu
+          anchor={colMenu.el}
+          label={`${groups[colMenu.index]?.label || 'Empty'} column`}
+          onClose={() => setColMenu(null)}
+          items={[
+            ...(colMenu.index > 0 ? [{ label: 'Move left', onSelect: () => moveColumn(colMenu.index, colMenu.index - 1) }] : []),
+            ...(colMenu.index < groups.length - 1 ? [{ label: 'Move right', onSelect: () => moveColumn(colMenu.index, colMenu.index + 1) }] : []),
+          ]}
         />
       )}
       {!editable && <p className="h-base-hint">Cards move between columns when the columns come from a note property.</p>}

@@ -8,7 +8,8 @@ import { useResetOn } from '../hooks.ts'
 import { Icon } from './Icon.tsx'
 import { Spinner } from './ui.tsx'
 import { iconFor } from './bases/viewTypes.ts'
-import { SourceEditor, Toolbar } from './bases/Toolbar.tsx'
+import { SourceEditor } from './bases/SourceEditor.tsx'
+import { Toolbar } from './bases/Toolbar.tsx'
 import { Results } from './bases/Results.tsx'
 
 /**

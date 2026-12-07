@@ -39,7 +39,7 @@ export function TemplateGallery() {
   }
 
   return (
-    <Dialog open={!!open} onClose={close} title="Template gallery" className="h-gallery">
+    <Dialog open={!!open} onClose={close} title="Template gallery" className="h-gallery" closeButton>
       <p className="h-gallery-lede">Pick one to copy it into your vault. It's yours to change: nothing stays linked to the gallery.</p>
       <div className="h-gallery-cats">
         <Segmented<(typeof CATEGORIES)[number]> label="Category" value={cat} options={CATEGORIES.map((c) => ({ value: c, label: c }))} onChange={setCat} />

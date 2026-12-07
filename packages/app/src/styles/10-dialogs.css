@@ -358,3 +358,11 @@
     display: none;
   }
 }
+
+/* The × of a dialog that asks for it (Dialog closeButton) */
+.h-dialog > .h-dialog-close.h-icon-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  margin: 0;
+}

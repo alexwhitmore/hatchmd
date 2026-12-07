@@ -40,6 +40,8 @@ views:
     x: date
     y: mood
     aggregate: average
+    min: 1
+    title: Mood each day, 1 to 5
 `,
   'Entries/2026-11-29.md': `---
 date: 2026-11-29
