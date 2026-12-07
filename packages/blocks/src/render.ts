@@ -166,7 +166,7 @@ function chart(d: YamlMap, id: string): string {
       ? `<ul class="hb-legend" aria-hidden="true">${(type === 'pie' ? labels : series.map((s) => s.title)).map((t, i) => `<li><span style="background:${color(i)}"></span>${esc(t)}</li>`).join('')}</ul>`
       : ''
   const head = title ? `<figcaption class="hb-chart-title">${esc(title)}</figcaption>` : ''
-  const svg = type === 'pie' ? pie(series[0]?.data ?? []) : axes(type === 'line' ? 'line' : 'bar', labels, series, d.beginAtZero !== false)
+  const svg = type === 'pie' ? pie(series[0]?.data ?? []) : axes(type === 'line' ? 'line' : 'bar', labels, series, d.beginAtZero !== false, d.values === true)
   const tipData = esc(JSON.stringify({ type: type === 'pie' ? 'pie' : type === 'line' ? 'line' : 'bar', labels, series }))
   return `<figure class="hb-chart" id="${esc(id)}" data-hb-chart="${tipData}">${head}<div aria-hidden="true">${svg}</div>${legend}${table}</figure>`
 }
@@ -179,7 +179,7 @@ function niceMax(n: number): number {
   return [1, 2, 2.5, 5, 10].map((m) => m * p).find((x) => x >= n)!
 }
 
-function axes(kind: 'bar' | 'line', labels: string[], series: { data: number[] }[], zero: boolean): string {
+function axes(kind: 'bar' | 'line', labels: string[], series: { data: number[] }[], zero: boolean, values = false): string {
   const W = 600
   const H = 260
   const L = 44
@@ -209,6 +209,8 @@ function axes(kind: 'bar' | 'line', labels: string[], series: { data: number[] }
         const x = L + band * i + (band - inner) / 2 + w * si
         const top = Math.min(y(v), y(Math.max(lo, 0)))
         marks += `<rect x="${x + 1}" y="${top}" width="${Math.max(1, w - 2)}" height="${Math.abs(y(v) - y(Math.max(lo, 0)))}" rx="3" fill="${color(si)}"/>`
+        // values: the number over its bar, so a bar of 0 still says so
+        if (values) marks += `<text x="${x + w / 2}" y="${top - 6}" text-anchor="middle" class="hb-val">${fmt(v)}</text>`
       }),
     )
   } else {

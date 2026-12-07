@@ -38,7 +38,7 @@ describe('blocks', () => {
 
   it('suggests keys, values, item keys and form field types', () => {
     expect(labels('chart', 'ty|')).toEqual(['type'])
-    expect(labels('chart', 'type: bar\n|', true)).toEqual(['labels', 'series', 'title', 'beginAtZero', 'collection', 'view', 'x', 'y', 'aggregate', 'url', 'every', 'last'])
+    expect(labels('chart', 'type: bar\n|', true)).toEqual(['labels', 'series', 'title', 'beginAtZero', 'values', 'collection', 'view', 'x', 'y', 'aggregate', 'url', 'every', 'last'])
     expect(labels('chart', 'type: |', true)).toEqual(['bar', 'line', 'pie'])
     expect(labels('chart', 'type: l|')).toEqual(['line'])
     expect(labels('chart', 'series:\n  - title: x\n    d|')).toEqual(['data'])
