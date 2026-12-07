@@ -36,6 +36,8 @@ export default definePlugin({
 | `site` | `ctx.site`: components and looks for blogs and portfolios (see below) |
 | `live` | `ctx.live`: live channels to other devices and people on the vault (see below) |
 | `agent` | `ctx.agent`: tools and instructions for Hatch's AI chat (see below) |
+| `data` | `ctx.data`: sources components and charts read, and actions their buttons run (see below) |
+| `local` | `ctx.local`: the commands and keys your manifest lists, on this computer, in the desktop app (see below) |
 
 People see the permissions before they turn a community plugin on. The manifest decides what a plugin gets, not its code.
 
@@ -130,6 +132,70 @@ ctx.agent.addInstructions('Tasks are notes in Tasks/. Use tasks__create_task to 
 
 - The chat sees the tool as `<plugin>__<name>`, beside the vault tools, and shows each call in the conversation.
 - Agents outside Hatch can't run plugin code. Put an `AGENTS.md` with your note formats beside `manifest.json`: the MCP `vault_guide` includes it, and agents follow it with the plain note tools.
+
+## Data sources
+
+Any data can go in a note: what's on your tailnet, CI runners, a database's numbers, an API that needs your key. A plugin answers JSON, and components and charts pick values out of it the way they do from a web address ([components](components.md#data-from-plugins)). `examples/fleet` is a complete one: a dashboard of machines and GitHub runners.
+
+```js
+export default {
+  activate(ctx) {
+    ctx.subscriptions.push(
+      ctx.data.addSource({
+        name: 'hosts',
+        title: 'Machines on the tailnet',
+        async read(params) {
+          const r = await ctx.local.run('tailnet')
+          return { hosts: Object.values(JSON.parse(r.stdout).Peer ?? {}) }
+        },
+      }),
+      ctx.data.addAction({
+        name: 'snooze',
+        title: 'Snooze alerts for this machine for an hour',
+        run: ({ host }) => ctx.settings.set(`snooze:${host}`, Date.now() + 3_600_000),
+      }),
+    )
+  },
+}
+```
+
+- A component reads it with `data: { source: <plugin id>/hosts }`. `read` gets the address's query (`fleet/hosts?tag=ci` gives `{ tag: 'ci' }`) as plain strings.
+- An answer is any JSON up to 128 KB, within 20 seconds. Throw to say what's wrong: the message shows under the block.
+- Sources are read in the app while a block shows them and the window is in view, at most every `every` (30 seconds at the least).
+- **Only your components read a source**, unless you pass `public: true`. Values in a note's block come from whoever wrote the note, so a source that runs commands with them stays private, and still checks each value (Fleet checks a host is on your tailnet before it connects).
+- After one of your actions, your sources are read again; their values stay on screen until the new ones arrive. `ctx.data.refresh()` does the same (once a second at most), for when something outside Hatch changed.
+- Actions run only from a click. Give anything that changes a machine or an account a `confirm`, like `'Re-run the failed jobs of run {run}?'`. Hatch also asks whenever the button isn't in one of your own components.
+
+### This computer: `local`
+
+A source that needs a program on the computer (`tailscale`, `ssh`, `gh`) or a key lists exactly that in its manifest:
+
+```json
+{
+  "permissions": ["data", "local", "site"],
+  "local": {
+    "commands": {
+      "tailnet": { "run": ["tailscale", "status", "--json"], "description": "List the machines on your tailnet" },
+      "stats": {
+        "run": ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "--", "{host}", "uptime"],
+        "args": { "host": "host" }
+      }
+    },
+    "secrets": {
+      "github": { "label": "GitHub token with Actions read and write", "hosts": ["api.github.com"], "methods": ["GET", "POST"], "paths": ["/repos/"] }
+    }
+  }
+}
+```
+
+- `ctx.local.run('stats', { host: 'ci-1' })` resolves to `{ code, stdout, stderr }`. `ctx.local.fetch(url, { secret: 'github' })` to `{ status, type, text }`, with the key added as `Authorization: Bearer`. `ctx.local.hasSecret('github')` says whether the person added it.
+- When the person turns the plugin on, the desktop app shows every command line, with the program it found, and where each key goes, in its own dialog. Any change to them asks again, and a key is forgotten when its hosts, methods or paths change.
+- Commands run without a shell, in an empty folder, with a short list of environment variables (`HOME`, `PATH`, `SSH_AUTH_SOCK` and the like), for 20 seconds and 1 MB of output at most, four at once and 120 a minute.
+- `{name}` fills one whole argument. Types: `host` (`ci-1` or `me@ci-1`), `number` (digits) and `word` (letters, digits, `.`, `_`, `-`). None may start with a dash or hold a space, so a value can't become an option or a second command, even when ssh hands the rest to the other machine's shell.
+- The program is a name found on PATH (and `/opt/homebrew/bin`, `/usr/local/bin`, Tailscale's app) or a full path, never one in the vault, never a shell or an interpreter (`sh`, `node`, `python`, `osascript`...).
+- Keys go only to the hosts, methods and paths listed, over https, with no redirects. The plugin never sees them. People add them under the plugin in Settings, Plugins.
+- Hatch reads no credential files. `ssh` uses your own agent and config, as it does in a terminal.
+- `ctx.local.available` is false on the web and phones, where every call refuses. Built-in and example plugins (Settings, Plugins lists them in every vault) can't use `local`: the desktop checks a manifest in the vault's `.hatch/plugins/`.
 
 ## Reading the API
 

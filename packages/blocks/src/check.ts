@@ -157,12 +157,13 @@ function extra(def: BlockDef, d: YamlMap, lines: string[], top: Map<string, numb
   const at = (k: string) => top.get(k) ?? 0
   if (def.name === 'chart') {
     const from = d.collection !== undefined && d.collection !== null
-    const live = d.url !== undefined && d.url !== null
+    const source = d.source !== undefined && d.source !== null
+    const live = (d.url !== undefined && d.url !== null) || source
     if (live) {
       const bad = chartData(d)
-      if (typeof bad === 'string') err(at('url'), bad)
-      if (d.labels !== undefined) err(at('labels'), 'A chart from a url takes its labels from there (x): leave out "labels"', 'warning')
-    } else if (!from && d.labels === undefined) err(lines.length - 1, 'A chart needs "labels" and "series", a "collection", or a "url"')
+      if (typeof bad === 'string') err(at(source ? 'source' : 'url'), bad)
+      if (d.labels !== undefined) err(at('labels'), `A chart from a ${source ? 'source' : 'url'} takes its labels from there (x): leave out "labels"`, 'warning')
+    } else if (!from && d.labels === undefined) err(lines.length - 1, 'A chart needs "labels" and "series", a "collection", a "url" or a "source"')
     else if (!from && d.series === undefined) err(lines.length - 1, 'A chart needs "series"')
     if (!live && !from && Array.isArray(d.series))
       d.series.forEach((s, i) => isMap(s) && s.data === undefined && err(itemLines(lines, at('series'))[i] ?? at('series'), 'A "series" item needs "data"'))

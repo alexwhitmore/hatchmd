@@ -1,6 +1,6 @@
 import type { Vault } from '@hatch/vault'
 import { createSandboxedPlugin } from './sandbox.ts'
-import type { HatchPlugin, PluginManifest } from './types.ts'
+import type { HatchPlugin, PluginLocal, PluginManifest } from './types.ts'
 
 /** One plugin found in the vault. */
 export interface LoadedPlugin {
@@ -12,7 +12,7 @@ export interface LoadedPlugin {
   error: string | null
 }
 
-const VALID_PERMS = new Set(['vault:read', 'vault:write', 'editor', 'ui', 'network', 'site', 'live', 'agent'])
+const VALID_PERMS = new Set(['vault:read', 'vault:write', 'editor', 'ui', 'network', 'site', 'live', 'agent', 'data', 'local'])
 
 /**
  * The plugin API this app speaks. A manifest's `api` says which one a plugin was written for:
@@ -57,6 +57,8 @@ export async function loadVaultPlugins(vault: Vault, listing?: { path: string }[
         api,
         builtin: false,
       }
+      // What it may run on this computer: kept as written, for the person to see and for the desktop to check against the file
+      if (manifest.permissions.includes('local') && raw.local && typeof raw.local === 'object' && !Array.isArray(raw.local)) manifest.local = JSON.parse(JSON.stringify(raw.local)) as PluginLocal
       if (!Number.isInteger(api) || api < 1) throw new Error('"api" must be a whole number, such as 1')
       // Written for a newer Hatch: what it needs may be missing here, so it doesn't load at all
       if (api > PLUGIN_API) {
@@ -90,7 +92,8 @@ export async function loadVaultPlugins(vault: Vault, listing?: { path: string }[
 }
 
 async function fingerprint(code: string, m: PluginManifest): Promise<string> {
-  const data = new TextEncoder().encode(JSON.stringify([m.id, m.name, m.version, [...m.permissions].sort()]) + '\n' + code)
+  // The commands and keys it lists are part of what the person agreed to: a change asks again
+  const data = new TextEncoder().encode(JSON.stringify([m.id, m.name, m.version, [...m.permissions].sort(), ...(m.local ? [m.local] : [])]) + '\n' + code)
   const buf = await crypto.subtle.digest('SHA-256', data)
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }

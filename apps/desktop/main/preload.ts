@@ -51,6 +51,16 @@ contextBridge.exposeInMainWorld('hatch', {
       where: call('ai:key:where'),
     },
   },
+  // Plugins' commands and keys on this computer (ctx.local). Main reads the plugin's manifest and checks every call
+  local: {
+    approve: call('local:approve'),
+    status: call('local:status'),
+    run: call('local:run'),
+    fetch: call('local:fetch'),
+    hasSecret: call('local:secret:has'),
+    setSecret: call('local:secret:set'),
+    removeSecret: call('local:secret:remove'),
+  },
   // What the app sends on its own: crash reports and update checks
   privacy: {
     get: call('privacy:get'),

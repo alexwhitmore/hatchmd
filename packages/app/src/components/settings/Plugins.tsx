@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useExternal, useStore } from '../../store.ts'
 import { Icon } from '../Icon.tsx'
 import { Confirm, Switch } from '../ui.tsx'
+import { LocalKeys } from './PluginKeys.tsx'
 
 // -- Plugins ------------------------------------------------------------------------------
 
@@ -14,6 +15,8 @@ const PERMISSION_TEXT: Record<string, string> = {
   site: 'Add components and looks for your notes and sites',
   live: 'Send small live updates to others using this vault',
   agent: 'Give the AI chat new tools and instructions. What you ask the chat can reach the plugin, and its tools can change notes without asking',
+  data: 'Bring data for components and charts, and act on it from their buttons',
+  local: 'Run the commands its manifest lists on this computer, and use keys you give it (desktop app only, you approve each command first)',
 }
 
 export function Plugins() {
@@ -40,6 +43,7 @@ export function Plugins() {
             {p.error}
           </p>
         )}
+        {p.enabled && !p.manifest.builtin && p.manifest.permissions.includes('local') && <LocalKeys pluginId={p.manifest.id} name={p.manifest.name} />}
         {p.needsReview && (
           <p className="h-plugin-review">
             <Icon name="alert" size={13} /> Its code or permissions changed since you turned it on. Turn it on again to review.
@@ -77,7 +81,10 @@ export function Plugins() {
         action="Turn on"
         tone="primary"
         onResult={(ok) => {
-          if (ok && pending) void store.plugins.setEnabled(pending, true)
+          const id = pending
+          // What it runs on this computer is allowed in the desktop's own dialog, before it starts
+          const local = pendingPlugin?.manifest.permissions.includes('local') ? store.platform.local : undefined
+          if (ok && id) void (local ? local.approve(id).catch(() => false) : Promise.resolve()).then(() => store.plugins.setEnabled(id, true))
           setPending(null)
         }}
       />

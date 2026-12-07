@@ -392,6 +392,28 @@
 .h-plugin-settings {
   padding-top: 4px;
 }
+/* A plugin's keys for this computer (settings/PluginKeys.tsx): a label with where it goes, then the field */
+.h-plugin-local {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+.h-plugin-key-label {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--h-text-ui);
+}
+.h-plugin-key-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.h-plugin-key-field .h-input {
+  flex: 1;
+  min-width: 0;
+}
 
 /* Settings, Hotkeys: search and Reset all, then one row per command */
 .h-hotkeys-tools {

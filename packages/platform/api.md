@@ -13,6 +13,18 @@ interface CaptureChoice
 const CRASH_REPORTS: "privacy:crashReports"
 const crashReportsOn: () => boolean
 function detectOS: () => OS
+interface LocalBridge
+  approve: (pluginId: string) => Promise<boolean>
+  status: (pluginId: string) => Promise<{ approved: boolean; lines: string[]; keys: { name: string; label: string; hosts: string[]; methods: string[]; paths: string[]; set: boolean; }[]; where: "keychain" | "session"; }>
+  run: (pluginId: string, command: string, args: Record<string, string>) => Promise<LocalRun>
+  fetch: (pluginId: string, url: string, o: { secret?: string; method?: string; body?: string; headers?: Record<string, string>; }) => Promise<{ status: number; text: string; type: string; }>
+  hasSecret: (pluginId: string, name: string) => Promise<boolean>
+  setSecret: (pluginId: string, name: string, value: string) => Promise<void>
+  removeSecret: (pluginId: string, name: string) => Promise<void>
+interface LocalRun
+  code: number | null
+  stdout: string
+  stderr: string
 function localSettings: (prefix?: string) => Platform["settings"]
 interface OpenedVault
   fs: FileSystem
@@ -42,6 +54,7 @@ interface Platform
   capture?: { get(): Promise<CaptureChoice>; set(patch: { on?: boolean; hotkey?: string | null; }): Promise<CaptureChoice>; open?(): void; } | undefined
   onFilesChanged?: ((fn: (path: string) => void) => () => void) | undefined
   onBeforeFileChange?: ((fn: (path: string) => Promise<void>) => void) | undefined
+  local?: LocalBridge | undefined
   privacy?: { get(): Promise<PrivacyChoices>; set(patch: Partial<PrivacyChoices>): Promise<void>; crashReports?(): boolean; } | undefined
 type PlatformKind = (itself)
 interface PrivacyChoices
@@ -69,6 +82,7 @@ interface DesktopBridge
   capture?: { get(): Promise<platform/index:CaptureChoice>; set(patch: { on?: boolean; hotkey?: string | null; }): Promise<platform/index:CaptureChoice>; open?(): void; } | undefined
   onFilesChanged?: ((fn: (path: string) => void) => () => void) | undefined
   onBeforeFileChange?: ((fn: (path: string) => Promise<void>) => void) | undefined
+  local?: platform/index:LocalBridge | undefined
   ai?: (AgentBridge & { keys: { get(name: string): Promise<string | null>; set(name: string, value: string): Promise<void>; remove(name: string): Promise<void>; where?(): Promise<"keychain" | "session">; }; }) | undefined
 ```
 

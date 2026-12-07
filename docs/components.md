@@ -75,6 +75,7 @@ y: downloads.*.downloads
 - `x`: where the labels are in the answer. `y`: where the numbers are. A `*` takes every item of a list, so `downloads.*.day` is each day.
 - For several lines, list them under `series`, each with a `title` and its own `y`.
 - `every`: how often to read again, `5m` to `1d` (default `1h`). `last`: only the last this many points, like `30`.
+- `source`: chart a plugin's data instead of a web address, like `source: fleet/runs` (see [Data from plugins](#data-from-plugins)). The plugin's source must be public. It reads only in the app, as often as every `30s`.
 - Before the numbers arrive, the chart keeps its size and says so, so nothing moves.
 
 ### Progress
@@ -403,6 +404,42 @@ template: |
 >
 > GitHub's API answers 60 reads an hour without a key, and on Cloudflare that allowance is shared with other sites, so give a site that matters a `HATCH_DATA_GITHUB` token (a fine-grained one with no permissions is enough). Without one, a refused read keeps the last values.
 
+### Data from plugins
+
+A plugin can bring data for components: what's on your tailnet, your CI runners, anything a program on your computer prints or an API with your key answers. A component reads it with `source` in place of `url`:
+
+```yaml
+data:
+  source: fleet/hosts?tag={{tag}}
+  every: 30s
+  keys:
+    hosts:
+      type: items
+      from: hosts
+      keys:
+        name: { type: text, from: name }
+        online: { type: boolean, from: online }
+```
+
+- `source`: the plugin and one of its sources, like `fleet/hosts`. `{{key}}` holes go only after the `?`.
+- `every`: also `30s` and `1m` for sources (the default is `1m`).
+- Values are picked out of the answer the same way, so the template doesn't change.
+- Sources are read only in the Hatch app, while the block is on screen. A published site shows what the template shows before values arrive.
+- A source answers only its own plugin's components unless the plugin makes it public, so a note can't make a plugin run things with values of its choosing.
+- When the plugin is off, a line under the block says so.
+
+A button can run one of the plugin's actions:
+
+```html
+<button data-hb-action="fleet/snooze?host={{name}}">Snooze</button>
+```
+
+- Its tooltip is the plugin's own words for the action, whatever the button says, so leave `title` out.
+- Hatch asks first when the action says to, and always when the button isn't in one of that plugin's own components.
+- On a published site, or with the plugin off, the button is turned off.
+
+Writing such a plugin: [plugins](plugins.md#data-sources).
+
 ### What a component can't do
 
 Nothing in a component runs, so one from someone else's vault is as safe as a note.
@@ -412,7 +449,8 @@ Nothing in a component runs, so one from someone else's vault is as safe as a no
 - CSS is scoped to the component, can't load anything (`url()`, `@import`) and can't use colors outside the theme.
 - A component is clipped to its own box, so it can never cover the app or the page around it.
 - The one behavior is scrolling: a button with `data-hb-scroll="prev"` or `"next"` scrolls the element with `data-hb-track`, like a carousel's arrows.
-- Live data comes only from public `https://` hosts named in the file, never from addresses on your network. Values are checked against their type before they show.
+- Live data comes only from public `https://` hosts named in the file, never from addresses on your network, or from a plugin you turned on. Values are checked against their type before they show.
+- A button with `data-hb-action` runs a plugin's action only when you click it.
 
 The chat and the MCP server get the full rules, built from the checker's own lists so they can't drift.
 

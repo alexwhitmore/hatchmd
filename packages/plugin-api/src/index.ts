@@ -1,5 +1,7 @@
 export * from './types.ts'
-export { definePlugin, localVault, PluginHost, Registry, viewPath, parseViewPath, VIEW_PREFIX, type HostBindings, type PluginState, type PluginDefinition } from './host.ts'
+export { Registry } from './registry.ts'
+export { DataHub, SOURCE_LIMITS, fillConfirm, type DataBindings, type SourceAnswer } from './data.ts'
+export { definePlugin, localVault, PluginHost, viewPath, parseViewPath, VIEW_PREFIX, type HostBindings, type PluginState, type PluginDefinition } from './host.ts'
 export { localTransport, ChannelHub, CHANNEL_NAME, MAX_MESSAGE, type ChannelTransport } from './live.ts'
 export { loadVaultPlugins, PLUGIN_API, type LoadedPlugin } from './loader.ts'
 export { createSandboxedPlugin } from './sandbox.ts'

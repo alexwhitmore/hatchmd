@@ -43,13 +43,13 @@ function liveOf(markText: string, components: LiveComponents): Live | null {
   if (!mark) return null
   if (mark.c === '@chart') {
     const c = chartData(mark.v)
-    if (typeof c === 'string') return null
+    if (typeof c === 'string' || c.spec.source) return null
     return { url: c.url, spec: c.spec, key: dataKey(c.url, c.spec), t: mark.t, draw: (v) => liveChart(mark.v, mark.id, v) }
   }
   const def = defOf(components, mark.c)
   const spec = def?.custom?.data
   const url = def && spec ? dataUrl(spec, mark.v, def.keys) : null
-  if (!def || !spec || !url) return null
+  if (!def || !spec || !url || spec.source) return null
   const draw = (v: DataValues) =>
     drawCustom(def, mark.v, {
       id: mark.id,

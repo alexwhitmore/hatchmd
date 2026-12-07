@@ -34,6 +34,7 @@ interface HostMsg {
   from?: unknown
   peers?: unknown
   input?: unknown
+  local?: boolean
 }
 type Context = Record<string, object | undefined>
 
@@ -61,6 +62,8 @@ const listeners = { note: new Set<(p: string | null) => void>(), editor: new Set
 
 let mode = 'main'
 let permissions = new Set<string>()
+/** The desktop app runs this computer's commands: false on the web */
+let localAvailable = false
 const commands = new Map<string, () => unknown>()
 const statusItems = new Map<string, { text(): string; onClick?(): void }>()
 const statusSent = new Map<string, string>()
@@ -251,6 +254,34 @@ function makeContext(manifest: Msg) {
       },
     }
   }
+  if (permissions.has('data')) {
+    // Sources and actions run here, in the main frame: the app asks, this frame answers (like tools)
+    ctx.data = {
+      addSource: (src: { name: string; title?: string; description?: string; public?: boolean; read(params: unknown): unknown }) => {
+        if (!main) return disposable(() => {})
+        const key = `source:${String(src.name)}`
+        tools.set(key, (params) => src.read(params))
+        send({ event: 'register', kind: 'source', item: { id: String(src.name), title: String(src.title ?? ''), description: String(src.description ?? ''), public: src.public === true } })
+        return track(disposable(() => (tools.delete(key), send({ event: 'unregister', kind: 'source', id: String(src.name) }))))
+      },
+      addAction: (a: { name: string; title: string; confirm?: string; run(params: unknown): unknown }) => {
+        if (!main) return disposable(() => {})
+        const key = `action:${String(a.name)}`
+        tools.set(key, async (params) => (await a.run(params)) ?? 'Done')
+        send({ event: 'register', kind: 'action', item: { id: String(a.name), title: String(a.title ?? ''), confirm: String(a.confirm ?? '') } })
+        return track(disposable(() => (tools.delete(key), send({ event: 'unregister', kind: 'action', id: String(a.name) }))))
+      },
+      refresh: () => void call('data.refresh'),
+    }
+  }
+  if (permissions.has('local')) {
+    ctx.local = {
+      available: localAvailable,
+      run: (command: string, args?: Record<string, unknown>) => call('local.run', String(command), JSON.parse(JSON.stringify(args ?? {})) as unknown),
+      fetch: (url: string, o?: Record<string, unknown>) => call('local.fetch', String(url), JSON.parse(JSON.stringify(o ?? {})) as unknown),
+      hasSecret: (name: string) => call<boolean>('local.hasSecret', String(name)),
+    }
+  }
   if (permissions.has('site')) {
     // Data only: the app checks each one the way it checks a vault's own file
     ctx.site = {
@@ -304,6 +335,7 @@ async function handle(m: HostMsg) {
     case 'boot': {
       mode = m.mode ?? 'main'
       permissions = new Set(m.manifest?.permissions ?? [])
+      localAvailable = m.local === true
       Object.assign(mirror, m.mirror)
       applyTheme(m.theme)
       try {

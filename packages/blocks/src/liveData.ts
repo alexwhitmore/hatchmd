@@ -26,10 +26,14 @@ export interface DataKey extends KeySpec {
 
 /** A component's `data` field, read and checked */
 export interface DataSpec {
-  /** The address as written, with {{key}} holes after the host */
+  /** The address as written, with {{key}} holes after the host. For a plugin's source: `<plugin>/<name>?query` */
   url: string
-  /** Its host, written in the file, never from a block */
+  /** Its host, written in the file, never from a block. For a source: the plugin's id */
   host: string
+  /** Values come from a plugin's source (`data.source`), read in the app only, never fetched */
+  source?: boolean
+  /** The plugin whose component this is, when a plugin brought it: a source that isn't public answers only its own plugin's components */
+  owner?: string
   /** How long values stay fresh, in milliseconds */
   every: number
   keys: DataKey[]
@@ -43,13 +47,35 @@ export interface DataValues {
   at: number
 }
 
+/** Why a source has no values, said under the block in the app (a plugin that's off, a command that failed) */
+export interface DataProblem {
+  problem: string
+}
+
 /** How often values are read again: `every` in a component's data */
 export const DATA_EVERY: Readonly<Record<string, number>> = { '5m': 300_000, '15m': 900_000, '30m': 1_800_000, '1h': 3_600_000, '6h': 21_600_000, '12h': 43_200_000, '1d': 86_400_000 }
+/** A plugin's source can be read more often: it runs on this computer, not someone's server */
+export const SOURCE_EVERY: Readonly<Record<string, number>> = { '30s': 30_000, '1m': 60_000, ...DATA_EVERY }
+/** A plugin's source as written: `<plugin>/<name>`, then a query whose values may be {{key}} holes */
+const SOURCE = /^([a-z0-9][a-z0-9-]{0,63})\/([a-z0-9][a-z0-9-]{0,63})(\?[^\s#{}]*(?:\{\{[^}]*\}\}[^\s#{}]*)*)?$/
+/**
+ * What's wrong with a component button's `data-hb-action`, as written in its template, or
+ * null: a plugin and one of its actions, like fleet/snooze, then ?name={{key}}. `title` is
+ * left to Hatch, which shows the action's own, so a note can't pass one action off as another
+ */
+export function actionProblem(tag: string, raw: string, attrs: readonly string[]): string | null {
+  if (tag !== 'button') return 'data-hb-action goes on a <button>'
+  if (!SOURCE.test(raw) || raw.length > DATA_LIMITS.url) return 'data-hb-action is a plugin and one of its actions, like data-hb-action="fleet/snooze?host={{name}}", with {{ }} only after the ?'
+  if (attrs.includes('title')) return 'a data-hb-action button gets its tooltip from the plugin, so leave title out'
+  return null
+}
+/** The prefix of a filled source address, so it can never be taken for a web address */
+export const SOURCE_PREFIX = 'source:'
 /** The types a data key can have. Pictures from other sites don't show on published sites (their CSP), so there's no image */
 export const DATA_TYPES: readonly KeyType[] = ['text', 'number', 'boolean', 'date', 'link', 'list', 'items']
 /** Answers past this size, or slower than this, are dropped */
 export const DATA_LIMITS = { bytes: 512 * 1024, timeout: 5000, url: 500, text: 500 }
-const FIELDS = ['url', 'every', 'keys', 'token']
+const FIELDS = ['url', 'source', 'every', 'keys', 'token']
 const KEY_FIELDS = ['type', 'from', 'doc', 'description', 'keys', 'first', 'last']
 /** Query parameters that carry keys: those go in an environment variable, never in the vault */
 const SECRET_PARAM = /[?&](?:api[_-]?key|apikey|key|token|access[_-]?token|secret|client[_-]?secret|password|auth|sig|signature)=[^&{]/i
@@ -106,7 +132,10 @@ export function readData(raw: YamlValue | undefined, keys: KeySpec[], plugin = f
   const odd = Object.keys(raw).find((f) => !FIELDS.includes(f))
   if (odd) throw new TemplateError(`"data" has "${odd}", which Hatch doesn't read. Use only: ${FIELDS.join(', ')}`)
   const url = str(raw.url)
-  if (!url) throw new TemplateError('"data" needs a url, like "url: https://api.github.com/repos/{{repo}}"')
+  const source = str(raw.source)
+  if (url && source) throw new TemplateError('"data" takes a url or a source, not both')
+  if (source) return readSourceData(raw, source, keys)
+  if (!url) throw new TemplateError('"data" needs a url, like "url: https://api.github.com/repos/{{repo}}", or a plugin\'s source, like "source: fleet/hosts"')
   if (url.length > DATA_LIMITS.url) throw new TemplateError(`"data.url" is longer than ${DATA_LIMITS.url} characters`)
   const m = /^https:\/\/([^/?#{}@:\s]+)([/?][^\s#]*)?$/i.exec(url)
   if (!m)
@@ -116,12 +145,7 @@ export function readData(raw: YamlValue | undefined, keys: KeySpec[], plugin = f
   const host = m[1]!.toLowerCase()
   if (!publicHost(host)) throw new TemplateError(`"data.url": ${host} isn't a public web host. Components read from public sites only`)
   if (SECRET_PARAM.test(url)) throw new TemplateError('"data.url" has a key in it. Keys never go in the vault: put it in an environment variable and name that variable in "token"')
-  for (const [, name] of url.matchAll(/\{\{\s*([^}]*?)\s*\}\}/g)) {
-    const k = keys.find((x) => x.name === name)
-    if (!k) throw new TemplateError(`"data.url" has {{${name}}}, which isn't one of this component's keys`)
-    if (k.type !== 'text' && k.type !== 'number' && k.type !== 'enum') throw new TemplateError(`"data.url" has {{${name}}}: only text, number and enum keys can go in an address`)
-  }
-  if (/\{\{|\}\}/.test(url.replace(/\{\{\s*[^}]*?\s*\}\}/g, ''))) throw new TemplateError('"data.url" has a "{{" or "}}" that isn\'t a {{key}}')
+  checkHoles(url, keys, 'data.url')
   const everyRaw = str(raw.every) || '1h'
   const every = DATA_EVERY[everyRaw]
   if (!every) throw new TemplateError(`"data.every" is "${everyRaw}". Use one of: ${Object.keys(DATA_EVERY).join(', ')}`)
@@ -138,6 +162,45 @@ export function readData(raw: YamlValue | undefined, keys: KeySpec[], plugin = f
   return spec
 }
 
+/** Every {{hole}} in an address names one of the component's keys that can go in one */
+function checkHoles(url: string, keys: KeySpec[], where: string) {
+  for (const [, name] of url.matchAll(/\{\{\s*([^}]*?)\s*\}\}/g)) {
+    const k = keys.find((x) => x.name === name)
+    if (!k) throw new TemplateError(`"${where}" has {{${name}}}, which isn't one of this component's keys`)
+    if (k.type !== 'text' && k.type !== 'number' && k.type !== 'enum') throw new TemplateError(`"${where}" has {{${name}}}: only text, number and enum keys can go in an address`)
+  }
+  if (/\{\{|\}\}/.test(url.replace(/\{\{\s*[^}]*?\s*\}\}/g, ''))) throw new TemplateError(`"${where}" has a "{{" or "}}" that isn't a {{key}}`)
+}
+
+/** `data.source`: a plugin's source, read in the app. The plugin and source are written out, holes go in the query only */
+function readSourceData(raw: YamlMap, source: string, keys: KeySpec[]): DataSpec {
+  if (source.length > DATA_LIMITS.url) throw new TemplateError(`"data.source" is longer than ${DATA_LIMITS.url} characters`)
+  const m = SOURCE.exec(source)
+  if (!m) throw new TemplateError('"data.source" is a plugin and one of its sources, like fleet/hosts, then ?name={{key}} for anything it asks for')
+  if (raw.token !== undefined) throw new TemplateError('A plugin\'s source keeps its own keys, so leave "data.token" out')
+  checkHoles(source, keys, 'data.source')
+  const everyRaw = str(raw.every) || '1m'
+  const every = SOURCE_EVERY[everyRaw]
+  if (!every) throw new TemplateError(`"data.every" is "${everyRaw}". For a source, use one of: ${Object.keys(SOURCE_EVERY).join(', ')}`)
+  const spec: DataSpec = { url: source, host: m[1]!, source: true, every, keys: readDataKeys(raw.keys, 'data.keys', false) }
+  const clash = spec.keys.find((d) => keys.some((k) => k.name === d.name))
+  if (clash) throw new TemplateError(`"${clash.name}" is both one of the component's keys and a data key. Give one another name`)
+  return spec
+}
+
+/**
+ * A filled source address read back: the plugin, the source and the values asked for.
+ * Null when it isn't one
+ */
+export function parseSource(address: string): { plugin: string; name: string; params: Record<string, string> } | null {
+  if (!address.startsWith(SOURCE_PREFIX)) return null
+  const m = /^([a-z0-9][a-z0-9-]{0,63})\/([a-z0-9][a-z0-9-]{0,63})(?:\?([^#]*))?$/.exec(address.slice(SOURCE_PREFIX.length))
+  if (!m) return null
+  const params: Record<string, string> = {}
+  for (const [k, v] of new URLSearchParams(m[3] ?? '')) if (Object.keys(params).length < 20 && /^[\w.-]{1,40}$/.test(k)) params[k] = v.slice(0, DATA_LIMITS.text)
+  return { plugin: m[1]!, name: m[2]!, params }
+}
+
 /**
  * A chart's live numbers: `url` (written out, no holes), `every`, `x` (where the
  * labels are, like `days.*.date`) and `y` (where the numbers are), or `series`
@@ -145,14 +208,24 @@ export function readData(raw: YamlValue | undefined, keys: KeySpec[], plugin = f
  * list per series (`s0`, `s1`...). A string says what's wrong
  */
 export function chartData(d: YamlMap): { spec: DataSpec; url: string; titles: string[] } | string {
+  const source = str(d.source)
   const url = str(d.url)
-  const m = /^https:\/\/([^/?#{}@:\s]+)([/?][^\s#{}]*)?$/i.exec(url)
-  if (!m || url.length > DATA_LIMITS.url) return '"url" is a web address starting with https://, written out in full'
-  const host = m[1]!.toLowerCase()
-  if (!publicHost(host)) return `${host} isn't a public web host. Charts read from public sites only`
-  if (SECRET_PARAM.test(url)) return '"url" has a key in it. Keys never go in your notes'
-  const every = DATA_EVERY[str(d.every) || '1h']
-  if (!every) return `"every" is one of: ${Object.keys(DATA_EVERY).join(', ')}`
+  let host: string
+  if (source) {
+    // A plugin's source, written out in full: a chart has no keys to fill holes from
+    const m = /^([a-z0-9][a-z0-9-]{0,63})\/([a-z0-9][a-z0-9-]{0,63})(\?[^\s#{}]*)?$/.exec(source)
+    if (!m || source.length > DATA_LIMITS.url || url) return '"source" is a plugin and one of its sources, like fleet/runs, written out in full (and no url beside it)'
+    host = m[1]!
+  } else {
+    const m = /^https:\/\/([^/?#{}@:\s]+)([/?][^\s#{}]*)?$/i.exec(url)
+    if (!m || url.length > DATA_LIMITS.url) return '"url" is a web address starting with https://, written out in full'
+    host = m[1]!.toLowerCase()
+    if (!publicHost(host)) return `${host} isn't a public web host. Charts read from public sites only`
+    if (SECRET_PARAM.test(url)) return '"url" has a key in it. Keys never go in your notes'
+  }
+  const table = source ? SOURCE_EVERY : DATA_EVERY
+  const every = table[str(d.every) || (source ? '1m' : '1h')]
+  if (!every) return `"every" is one of: ${Object.keys(table).join(', ')}`
   const x = str(d.x)
   if (!x || !dataPath(x)) return '"x" says where the labels are in the answer, like days.*.date'
   const series = Array.isArray(d.series) ? d.series.filter(isMap).map((s, i) => ({ title: str(s.title) || `Series ${i + 1}`, y: str(s.y) })) : [{ title: str(d.title) || 'Values', y: str(d.y) }]
@@ -160,6 +233,7 @@ export function chartData(d: YamlMap): { spec: DataSpec; url: string; titles: st
   const last = d.last === undefined ? undefined : Number(d.last)
   if (last !== undefined && !(Number.isInteger(last) && last >= 1 && last <= LIMITS.items)) return `"last" is a whole number from 1 to ${LIMITS.items}`
   const keys = [{ name: 'labels', from: x }, ...series.map((s, i) => ({ name: `s${i}`, from: s.y }))].map((k): DataKey => ({ ...k, type: 'list', doc: '', ...(last ? { last } : {}) }))
+  if (source) return { spec: { url: source, host, source: true, every, keys }, url: SOURCE_PREFIX + source, titles: series.map((s) => s.title) }
   return { spec: { url, host, every, keys }, url: new URL(url).href, titles: series.map((s) => s.title) }
 }
 
@@ -170,6 +244,19 @@ export function chartData(d: YamlMap): { spec: DataSpec; url: string; titles: st
  */
 export function dataUrl(spec: DataSpec, values: YamlMap, keys: KeySpec[]): string | null {
   const q = spec.url.indexOf('?')
+  if (spec.source) {
+    // Holes are only in the query: every value is percent-encoded, so it can't add a parameter or change the source
+    let empty = false
+    const filled = spec.url.replace(/\{\{\s*([^}]*?)\s*\}\}/g, (_, name: string) => {
+      const k = keys.find((x) => x.name === name)
+      const v = values[name]
+      const raw = v === undefined || v === null || v === '' ? k?.default : typeof v === 'object' ? undefined : String(v)
+      const s = (raw ?? '').trim()
+      if (!s) empty = true
+      return encodeURIComponent(s)
+    })
+    return empty || filled.length > 2000 ? null : SOURCE_PREFIX + filled
+  }
   let empty = false
   const filled = spec.url.replace(/\{\{\s*([^}]*?)\s*\}\}/g, (_, name: string, at: number) => {
     const k = keys.find((x) => x.name === name)
@@ -272,6 +359,8 @@ export interface LoadOptions {
  * anywhere else (or a key to another host). In a browser, no cookies and no referrer
  */
 export async function loadData(url: string, spec: DataSpec, o: LoadOptions = {}): Promise<YamlMap | null> {
+  // A plugin's source is read by the app's plugin host, never fetched
+  if (spec.source || !url.startsWith('https:')) return null
   const headers: Record<string, string> = { accept: 'application/json', ...o.headers }
   if (o.token) headers.authorization = `Bearer ${o.token}`
   // Cloudflare's runtime refuses `credentials`, and only browsers send cookies or a referrer anyway
@@ -316,7 +405,7 @@ export async function loadData(url: string, spec: DataSpec, o: LoadOptions = {})
 }
 
 /** One entry per address and what's picked from it: two components reading one address for different values don't share */
-export const dataKey = (url: string, spec: DataSpec) => `${url}\n${JSON.stringify([spec.keys, spec.token ?? ''])}`
+export const dataKey = (url: string, spec: DataSpec) => `${url}\n${JSON.stringify([spec.keys, spec.token ?? '', ...(spec.owner ? [spec.owner] : [])])}`
 
 // -- marks for the worker ---------------------------------------------------------------
 

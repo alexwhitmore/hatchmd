@@ -1,0 +1,40 @@
+{
+  "id": "fleet",
+  "name": "Fleet",
+  "version": "1.0.0",
+  "description": "Your machines on a tailnet and your GitHub runners, live in a note: load, memory, disk, who's busy and what failed.",
+  "author": "Hatch",
+  "icon": "🖥",
+  "permissions": ["data", "local", "site"],
+  "local": {
+    "commands": {
+      "tailnet": {
+        "run": ["tailscale", "status", "--json"],
+        "description": "List the machines on your tailnet"
+      },
+      "stats": {
+        "run": [
+          "ssh",
+          "-o", "BatchMode=yes",
+          "-o", "ConnectTimeout=5",
+          "-o", "StrictHostKeyChecking=yes",
+          "-o", "ForwardAgent=no",
+          "-o", "ClearAllForwardings=yes",
+          "--",
+          "{host}",
+          "cat /proc/loadavg; nproc; free -b | sed -n 2p; df -kP / | tail -1"
+        ],
+        "args": { "host": "host" },
+        "description": "Read a Linux machine's load, memory and disk over SSH, with your own SSH keys"
+      }
+    },
+    "secrets": {
+      "github": {
+        "label": "GitHub token with Actions and Administration read, Actions write to re-run",
+        "hosts": ["api.github.com"],
+        "methods": ["GET", "POST"],
+        "paths": ["/repos/"]
+      }
+    }
+  }
+}

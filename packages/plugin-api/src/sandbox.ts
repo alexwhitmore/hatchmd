@@ -172,6 +172,21 @@ export function createSandboxedPlugin(manifest: PluginManifest, code: string, ba
             lastOpen = Date.now()
             ctx.ui?.openView(String(id), arg === undefined ? undefined : text(arg).slice(0, 400))
           },
+          'data.refresh': () => need(ctx.data).refresh(),
+          // This computer: the desktop's main process checks each call against the manifest on disk
+          'local.run': (c: unknown, a: unknown) =>
+            need(ctx.local).run(text(c), a && typeof a === 'object' && !Array.isArray(a) ? Object.fromEntries(Object.entries(a).map(([k, v]) => [k, text(v)])) : {}),
+          'local.fetch': (u: unknown, o: unknown) => {
+            const r = (o && typeof o === 'object' ? o : {}) as Record<string, unknown>
+            const headers = r.headers && typeof r.headers === 'object' && !Array.isArray(r.headers) ? Object.fromEntries(Object.entries(r.headers).map(([k, v]) => [k, text(v)])) : undefined
+            return need(ctx.local).fetch(text(u), {
+              ...(r.secret === undefined ? {} : { secret: text(r.secret) }),
+              ...(r.method === undefined ? {} : { method: text(r.method) }),
+              ...(r.body === undefined ? {} : { body: text(r.body) }),
+              ...(headers ? { headers } : {}),
+            })
+          },
+          'local.hasSecret': (n: unknown) => need(ctx.local).hasSecret(text(n)),
           'vault.append': (p: unknown, t: unknown) => need(ctx.vaultWrite).append(String(p), String(t)),
           // update() takes a function, which can't cross into the app: the frame reads, changes and
           // writes only if the note still says what it read, and tries again if not
@@ -260,6 +275,24 @@ export function createSandboxedPlugin(manifest: PluginManifest, code: string, ba
               parameters: { ...parameters, type: 'object', properties: parameters.properties ?? {} },
               run: (input) => runTool(item.id, input),
             })
+          } else if (kind === 'source' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(item.id)) {
+            // Read in the main frame, like a tool: the app asks, the frame answers
+            d = ctx.data?.addSource({
+              name: item.id,
+              title: item.title || undefined,
+              description: short(raw.description, 500) || undefined,
+              public: raw.public === true,
+              read: (params) => runTool(`source:${item.id}`, params),
+            })
+          } else if (kind === 'action' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(item.id)) {
+            d = ctx.data?.addAction({
+              name: item.id,
+              title: item.title || item.id,
+              ...(short(raw.confirm, 300) ? { confirm: short(raw.confirm, 300) } : {}),
+              run: async (params) => {
+                await runTool(`action:${item.id}`, params)
+              },
+            })
           } else if (kind === 'instructions' && typeof raw.text === 'string') {
             d = ctx.agent?.addInstructions(raw.text.slice(0, 2000))
           } else if (kind === 'theme' && smallJson(raw, 32_000)) {
@@ -310,9 +343,11 @@ export function createSandboxedPlugin(manifest: PluginManifest, code: string, ba
           const channel = new MessageChannel()
           info.port = channel.port1
           info.port.onmessage = (ev) => void onMessage(info, ev.data as Msg)
-          ;(e.source as Window).postMessage({ hatch: 1, event: 'boot', mode: info.mode, arg: info.arg, manifest, code, mirror: mirror(), theme: themeVars(), vaultName: ctx.vault?.name ?? '' }, '*', [
-            channel.port2,
-          ])
+          ;(e.source as Window).postMessage(
+            { hatch: 1, event: 'boot', mode: info.mode, arg: info.arg, manifest, code, mirror: mirror(), theme: themeVars(), vaultName: ctx.vault?.name ?? '', local: !!ctx.local?.available },
+            '*',
+            [channel.port2],
+          )
         }
 
         // Live channels belong to the frame that opened them, and close with it
@@ -338,7 +373,7 @@ export function createSandboxedPlugin(manifest: PluginManifest, code: string, ba
 
         // Agent tools run in the main frame: the app asks, the frame answers
         let toolSeq = 0
-        const toolWaits = new Map<number, { resolve(v: Json): void; reject(e: Error): void }>()
+        const toolWaits = new Map<number, { resolve(v: Json): void; reject(e: Error): void; source: boolean }>()
         const runTool = (name: string, input: unknown) =>
           new Promise<Json>((resolve, reject) => {
             const id = ++toolSeq
@@ -347,6 +382,7 @@ export function createSandboxedPlugin(manifest: PluginManifest, code: string, ba
               reject(new Error(`${manifest.name} took too long to answer`))
             }, 60_000)
             toolWaits.set(id, {
+              source: name.startsWith('source:'),
               resolve: (v) => {
                 clearTimeout(timer)
                 resolve(v)
@@ -398,7 +434,10 @@ export function createSandboxedPlugin(manifest: PluginManifest, code: string, ba
               if (!wait) break
               toolWaits.delete(Number(m.id))
               if (typeof m.error === 'string') wait.reject(new Error(m.error.slice(0, 2000)))
-              else wait.resolve(smallJson(m.result, 64_000) ? (m.result as Json) : 'The tool answered with something too big to pass on')
+              // A source may answer up to 128 KB (SOURCE_LIMITS), a tool 64 KB
+              else if (smallJson(m.result, wait.source ? 128 * 1024 : 64_000)) wait.resolve(m.result as Json)
+              else if (wait.source) wait.reject(new Error('the answer is bigger than 128 KB'))
+              else wait.resolve('The tool answered with something too big to pass on')
               break
             }
             case 'height':

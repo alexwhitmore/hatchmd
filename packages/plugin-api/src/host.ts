@@ -1,6 +1,8 @@
 import type { Editor, Extension } from '@hatch/editor'
 import type { Theme } from '@hatch/theme'
 import { normalizePath, type Vault } from '@hatch/vault'
+import { Registry } from './registry.ts'
+import { DataHub, type DataBindings } from './data.ts'
 import { CHANNEL_NAME, encodeMessage, decodeMessage, type ChannelTransport } from './live.ts'
 import type {
   AgentTool,
@@ -27,14 +29,16 @@ import type {
 
 // -- definePlugin: the context type narrows to the permissions you ask for ----------
 
-type Granted<P extends Permission> = Omit<PluginContext, 'vault' | 'vaultWrite' | 'editor' | 'ui' | 'site' | 'live' | 'agent'> &
+type Granted<P extends Permission> = Omit<PluginContext, 'vault' | 'vaultWrite' | 'editor' | 'ui' | 'site' | 'live' | 'agent' | 'data' | 'local'> &
   ('vault:read' extends P ? { vault: VaultReader } : {}) &
   ('vault:write' extends P ? { vault: VaultReader; vaultWrite: VaultWriter } : {}) &
   ('editor' extends P ? { editor: NonNullable<PluginContext['editor']> } : {}) &
   ('ui' extends P ? { ui: NonNullable<PluginContext['ui']> } : {}) &
   ('site' extends P ? { site: NonNullable<PluginContext['site']> } : {}) &
   ('live' extends P ? { live: NonNullable<PluginContext['live']> } : {}) &
-  ('agent' extends P ? { agent: NonNullable<PluginContext['agent']> } : {})
+  ('agent' extends P ? { agent: NonNullable<PluginContext['agent']> } : {}) &
+  ('data' extends P ? { data: NonNullable<PluginContext['data']> } : {}) &
+  ('local' extends P ? { local: NonNullable<PluginContext['local']> } : {})
 
 /** The options `definePlugin` takes. The same fields as a manifest, plus `activate`. */
 export interface PluginDefinition<P extends Permission> {
@@ -113,38 +117,6 @@ function pluginWritable(path: string): boolean {
   return path !== '' && !path.split('/').some((s) => s === '' || s.startsWith('.'))
 }
 
-/**
- * A live list of items that plugins add, such as commands or panels. The app reads it
- * with `all()` and redraws when `subscribe` fires. Each item is tagged with the plugin that added it.
- */
-export class Registry<T extends { id: string }> {
-  private items = new Map<string, T & { pluginId: string }>()
-  private listeners = new Set<() => void>()
-  private snapshot: (T & { pluginId: string })[] = []
-  /** Goes up by one on every change, handy as a cache key */
-  version = 0
-
-  /** Add an item for a plugin. Dispose the result to remove it. */
-  add(pluginId: string, item: T): Disposable {
-    const key = `${pluginId}:${item.id}`
-    this.items.set(key, { ...item, pluginId })
-    this.changed()
-    return { dispose: () => this.items.delete(key) && this.changed() }
-  }
-  /** The current items. The same array is returned until something changes. */
-  all = (): (T & { pluginId: string })[] => this.snapshot
-  /** Call `fn` on every change. Returns a function that stops listening. */
-  subscribe = (fn: () => void) => {
-    this.listeners.add(fn)
-    return () => this.listeners.delete(fn)
-  }
-  private changed() {
-    this.snapshot = [...this.items.values()]
-    this.version++
-    for (const fn of this.listeners) fn()
-  }
-}
-
 /** The app implements this; the host hands slices of it to plugins. */
 export interface HostBindings {
   vault: () => Vault | null
@@ -162,6 +134,8 @@ export interface HostBindings {
   edit?: (path: string, change: (text: string | null) => string | null) => Promise<string | null>
   /** Join a live channel by its full key ("<plugin>/<name>"). Without it, channels reach nobody */
   channel?: (key: string) => ChannelTransport
+  /** Alerts, this computer's commands and keys (desktop), and reading a plugin's sources again */
+  data?: DataBindings
 }
 
 /** Where a plugin view lives in `activePath`: "/view:<plugin>:<id>", plus "/<arg>" when there is one */
@@ -233,6 +207,8 @@ export class PluginHost {
   readonly agentTools = new Registry<AgentTool & { id: string }>()
   /** Lines plugins add to what the chat is told */
   readonly instructions = new Registry<{ id: string; text: string }>()
+  /** Sources and actions from plugins with the `data` permission. The app reads sources with `data.read` */
+  readonly data: DataHub
   /** Live sends left for each plugin and for all of them, so no plugin can flood the connection notes share */
   private liveBudget = new Map<string, { tokens: number; at: number }>()
   /** Channels each plugin has open */
@@ -251,7 +227,12 @@ export class PluginHost {
   /** Community plugin choices are remembered per vault */
   private scope = 'default'
 
-  constructor(private b: HostBindings) {}
+  constructor(private b: HostBindings) {
+    this.data = new DataHub(b.data ?? {}, (id) => {
+      const p = this.plugins.get(id)
+      return { name: p?.manifest.name ?? id, installed: !!p && !this.held.has(id) }
+    })
+  }
 
   setScope(scope: string) {
     this.scope = scope
@@ -646,6 +627,9 @@ export class PluginHost {
         addInstructions: (text) => track(this.instructions.add(m.id, { id: String(this.instructions.version), text: String(text).slice(0, 2000) })),
       }
     }
+    if (perms.has('data')) ctx.data = this.data.contextFor(m, track)
+    // Built-in plugins have no manifest on disk for the desktop to check, so this computer is for vault plugins only
+    if (perms.has('local') && !m.builtin) ctx.local = this.data.localFor(m)
     if (perms.has('site')) {
       ctx.site = {
         addComponent: (c) => track(this.components.add(m.id, { ...c, id: c.name })),

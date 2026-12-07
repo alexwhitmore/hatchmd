@@ -6,6 +6,7 @@
   "sideEffects": false,
   "exports": { ".": "./src/index.ts" },
   "dependencies": {
+    "@hatch/blocks": "workspace:*",
     "@hatch/editor": "workspace:*",
     "@hatch/theme": "workspace:*",
     "@hatch/vault": "workspace:*"

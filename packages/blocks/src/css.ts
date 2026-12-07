@@ -224,6 +224,8 @@ a.hb-card:focus-visible { outline: 2px solid var(--h-focus, var(--h-accent)); ou
 .hb-custom { margin: calc(1.2em - 4px) -4px; padding: 4px; position: relative; isolation: isolate; contain: paint; }
 .hb-custom img { max-width: 100%; }
 .hb-custom button[data-hb-scroll]:disabled { opacity: .4; cursor: default; }
+.hb-custom button[aria-disabled='true'] { opacity: .5; cursor: default; }
+.hb-live-problem { margin: -0.6em 0 1.2em; color: var(--h-text-faint); font-size: 0.85em; }
 .hb-web { display: block; position: relative; margin: 1.2em 0; width: 100%; max-width: 100%; border-radius: 10px; overflow: hidden; background: var(--h-surface, var(--h-bg-subtle)); border: 1px solid var(--h-border); }
 .hb-web iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 @media (pointer: coarse) { .hb-codegroup { --cg-bar: 44px; } .hb-toc li, .hb-pages li { margin: 0; } .hb-pages a { display: inline-flex; align-items: center; min-height: 44px; } .hb-toc a { display: flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; } .hb-tablist [role=tab], .hb-button { min-height: 44px; } .hb-tablist [role=tab] { min-width: 44px; } .hb-form label.hb-check { min-height: 44px; } }

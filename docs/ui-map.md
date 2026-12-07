@@ -170,7 +170,8 @@ The settings screen is `components/Settings.tsx` (sections list, `styles/11-sett
 | Quick capture | capture box, shortcut in any app, Inbox, save for later, prompt backlog | `apps/desktop/main/capture.ts`, `apps/desktop/main/captureText.ts`, `apps/desktop/capture.html`, `apps/desktop/src/capture.ts`, the setting in `components/settings/QuickCapture.tsx` (see `docs/capture.md`) | unit only |
 | Features settings | feature switches, turn off AI publishing slides canvas collections, notes only, bare bones, presets | `components/settings/Features.tsx`, `features.ts` (the list of features), `components/FeatureOff.tsx` (the page a screen of a feature that is off shows) (see `docs/features.md`) | e2e-features |
 | AI settings | chat providers, API keys, agents | `ai/AiSettings.tsx` | e2e-ai |
-| Plugins settings | community plugins | `components/settings/Plugins.tsx` | e2e-plugins |
+| Plugins settings | community plugins | `components/settings/Plugins.tsx`, a plugin's keys for this computer in `components/settings/PluginKeys.tsx` | e2e-plugins |
+| Plugin action button | a component button that runs a plugin's action, its ask-first dialog | `components/PluginAction.tsx`, `packages/editor/src/blockActions.ts` (see `docs/plugins.md`, Data sources) | e2e-plugins |
 | Account settings | Account and sync, your data, delete account | `components/settings/Account.tsx` | e2e-sync |
 | Plan settings | billing, plans | `PlanSettings` in `components/settings/Account.tsx` | e2e-billing |
 | Sync settings | remote vault, end-to-end encryption | `components/settings/Sync.tsx`, `styles/17-sync.css` | e2e-sync |

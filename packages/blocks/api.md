@@ -5,6 +5,7 @@ Written by `npx tsx scripts/api-report.ts`. Don't edit by hand: a change here is
 ## @hatchmd/blocks
 
 ```ts
+function actionProblem: (tag: string, raw: string, attrs: readonly string[]) => string | null
 function addPictures: (def: blocks/defs:BlockDef | undefined, source: string, pictures: string[]) => string | null
 const allBlocks: () => readonly blocks/defs:BlockDef[]
 const blockDef: (name: string) => blocks/defs:BlockDef | undefined
@@ -55,6 +56,7 @@ interface CustomPart
   part?: "toc" | "posts" | "pager" | "landing" | undefined
   data?: blocks/liveData:DataSpec | undefined
   source?: { text: string; plugin: boolean; } | undefined
+  owner?: string | undefined
 const customVersion: number
 const DATA_EVERY: Readonly<Record<string, number>>
 const DATA_LIMITS: { bytes: number; timeout: number; url: number; text: number; }
@@ -72,9 +74,13 @@ interface DataKey
   values?: string[] | undefined
   listValues?: { label: string; doc: string; }[] | undefined
   default?: string | undefined
+interface DataProblem
+  problem: string
 interface DataSpec
   url: string
   host: string
+  source?: boolean | undefined
+  owner?: string | undefined
   every: number
   keys: blocks/liveData:DataKey[]
   token?: string | undefined
@@ -94,8 +100,9 @@ interface DrawContext
   id: string
   now?: Date | undefined
   pageAnchors?: boolean | undefined
-  data?: ((url: string, spec: blocks/liveData:DataSpec) => blocks/liveData:DataValues | null | undefined) | undefined
+  data?: ((url: string, spec: blocks/liveData:DataSpec) => blocks/liveData:DataValues | blocks/liveData:DataProblem | null | undefined) | undefined
   live?: boolean | undefined
+  actions?: boolean | undefined
 function drawCustom: (def: blocks/defs:BlockDef, data: yaml/index:YamlMap, ctx: blocks/custom:DrawContext) => string
 const EMBED_ORIGINS: string[]
 function errorLine: (source: string, message: string) => number | null
@@ -162,6 +169,7 @@ interface Parsed
   data: yaml/index:YamlMap
   tabs: blocks/check:Tab[]
   diagnostics: blocks/check:Diagnostic[]
+function parseSource: (address: string) => { plugin: string; name: string; params: Record<string, string>; } | null
 function parseTime: (t: string) => number | null
 function parseWith: (def: blocks/defs:BlockDef, src: string) => blocks/check:Parsed
 function partProblem: (raw: unknown, keys: readonly blocks/defs:KeySpec[]) => string | null
@@ -195,8 +203,9 @@ interface RenderContext
   frame?: ((src: string) => string | null) | undefined
   now?: Date | undefined
   pages?: ((folder: string, depth: number) => blocks/pageTree:PageNode[] | string) | undefined
-  data?: ((url: string, spec: blocks/liveData:DataSpec) => blocks/liveData:DataValues | null | undefined) | undefined
+  data?: ((url: string, spec: blocks/liveData:DataSpec) => blocks/liveData:DataValues | blocks/liveData:DataProblem | null | undefined) | undefined
   live?: boolean | undefined
+  actions?: boolean | undefined
   collection?: ((target: string, o: { view: string | null; x: string | null; y: string | null; aggregate: string | null; }) => { labels: string[]; series: { title: string; data: number[]; }[]; } | string) | undefined
 function safeComponentUrl: (u: string, kind: "href" | "src") => boolean
 const sameTab: (title: string, name: string) => boolean
@@ -208,6 +217,8 @@ function showTab: (root: HTMLElement, index: number) => void
 const SITE_PARTS: { readonly toc: { readonly label: "On this page"; readonly help: "The list of a page’s headings"; readonly keys: { readonly title: "The words \"On this page\""; readonly items: "One per heading"; }; readonly items: { readonly title: "The heading’s words"; readonly link: "Its address, like #setup"; readonly level: "2 or 3"; }; }; readonly posts: { readonly label: "Post lists"; readonly help: string; readonly keys: { readonly items: "One per post, newest first"; }; readonly items: { readonly title: "The post’s title"; readonly link: "Its address"; readonly date: "Its date, like 2026-06-14 (may be empty)"; readonly description: "Its description (may be empty)"; readonly tags: "Its tags, a list"; }; }; readonly pager: { readonly label: "Older and Newer"; readonly help: "The links under a post to the posts before and after it"; readonly keys: { readonly prevTitle: "The older post’s title (empty on the oldest)"; readonly prevLink: "Its address"; readonly nextTitle: "The newer post’s title (empty on the newest)"; readonly nextLink: "Its address"; readonly title: "This page’s title"; readonly markdown: "This page as Markdown (docs sites only)stringHome page part"; readonly help: "A part of a docs home page, named in landing.parts"; readonly keys: { readonly title: "The site’s or home note’s title"; readonly description: "The home note’s description"; readonly actions: "The home note’s buttons"; readonly sections: "One per section of the docs"; readonly llms: "The address of llms.txt"; }; readonly items: { readonly label: "A button’s or section’s name"; readonly url: "Its address"; readonly text: "A section’s description"; readonly count: "How many pages a section holds"; }; }; }
 type SitePart = "toc" | "posts" | "pager" | "landing"
 const SLIDES_GUIDE: string
+const SOURCE_EVERY: Readonly<Record<string, number>>
+const SOURCE_PREFIX: "source:"
 interface Suggestion
   label: string
   insert: string
@@ -254,7 +265,7 @@ function wireCharts: (root: HTMLElement | Document) => () => void
 function wireCopy: (root: Document) => void
 function wireScrollers: (root: HTMLElement | Document) => () => void
 function wireTabs: (root: HTMLElement | Document) => () => void
-function withPluginComponents: (own: readonly blocks/custom:ReadComponent[], fromPlugins?: readonly { name: string; source: string; }[], o?: blocks/custom:ReadOptions) => blocks/defs:BlockDef[]
+function withPluginComponents: (own: readonly blocks/custom:ReadComponent[], fromPlugins?: readonly { name: string; source: string; pluginId?: string; }[], o?: blocks/custom:ReadOptions) => blocks/defs:BlockDef[]
 ```
 
 ## ./video
