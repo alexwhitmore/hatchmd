@@ -15,6 +15,8 @@ describe('staticHeaders', () => {
     const out = staticHeaders(['frames/demo-1.html'])
     expect(out).toContain('/frames/*\n  ! Content-Security-Policy\n  ! X-Frame-Options\n')
     expect(out).toContain("frame-ancestors 'self'; base-uri 'self'; form-action 'self'; sandbox allow-scripts allow-forms")
+    // Module scripts in the sandbox (no origin) load only with CORS
+    expect(out).toContain('X-Frame-Options: SAMEORIGIN\n  Access-Control-Allow-Origin: *')
   })
 
   it('stays within the 100 rules Cloudflare Pages reads, style sheet and scripts first', () => {

@@ -190,7 +190,7 @@ height: 240
 > [!details]- How demos run
 > - The page and the files beside it (scripts, styles, pictures) are published with the site. Keep only the built example in that folder: a folder with notes in it, or the vault's top, isn't published.
 > - Its scripts run in a sandbox. They can't reach the site, its cookies or the reader's storage.
-> - Build examples as classic scripts. Module scripts need CORS in the sandbox, which only public sites on Hatch hosting send.
+> - Module scripts and the chunks they import work on public sites on Hatch hosting and on static builds (`hatch-site build`), which send CORS for demo files. On a private site, build examples as classic scripts.
 > - The page gets `?theme=dark` when the reader's site is dark.
 > - A menu that opens past the frame's bottom grows the frame while it's open.
 > - In the app, the block shows where the demo goes.

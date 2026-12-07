@@ -23,7 +23,9 @@ const rank = (p: string) => (/\.(css|js)$/.test(p) ? 0 : 1)
 /**
  * The `_headers` file for a built site. Every path gets the site policy and
  * no framing; a file named by its content never changes, so browsers keep it
- * for a year. A demo page (frames/) may be framed by its own site.
+ * for a year. A demo page (frames/) may be framed by its own site, and its
+ * files are sent with CORS: the sandboxed frame has no origin of its own, so
+ * module scripts and the chunks they import would be refused without it.
  */
 export interface StaticOptions {
   /** Let Cloudflare Web Analytics' script through */
@@ -63,7 +65,7 @@ export function staticHeaders(paths: Iterable<string>, opts: StaticOptions = {})
   ]
   if (all.some((p) => p.startsWith('frames/'))) {
     rules.push(
-      `/frames/*\n  ! Content-Security-Policy\n  ! X-Frame-Options\n  Content-Security-Policy: ${csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'")}; sandbox allow-scripts allow-forms\n  X-Frame-Options: SAMEORIGIN`,
+      `/frames/*\n  ! Content-Security-Policy\n  ! X-Frame-Options\n  Content-Security-Policy: ${csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'")}; sandbox allow-scripts allow-forms\n  X-Frame-Options: SAMEORIGIN\n  Access-Control-Allow-Origin: *`,
     )
   }
   const hashed = all.filter((p) => HASHED.test(p) && !p.startsWith('frames/')).toSorted((a, b) => rank(a) - rank(b) || a.localeCompare(b))
