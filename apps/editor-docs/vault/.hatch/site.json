@@ -2,7 +2,7 @@
   "title": "Hatch Editor",
   "kind": "docs",
   "description": "A rich text editor whose content is Markdown. You give it Markdown, people write like in a notes app, and you get the same Markdown back.",
-  "url": "https://hatch-editor-docs.pages.dev/",
+  "url": "https://hatch-docs.pages.dev/editor/",
   "folders": ["Editor docs"],
   "home": "Editor docs/index.md",
   "links": [

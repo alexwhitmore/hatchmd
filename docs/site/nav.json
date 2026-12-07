@@ -8,6 +8,10 @@
     "url": "https://hatch-docs.pages.dev/",
     "links": [
       {
+        "label": "Editor",
+        "url": "/editor/"
+      },
+      {
         "label": "Examples",
         "url": "https://hatch-example-quiet.pages.dev/"
       }

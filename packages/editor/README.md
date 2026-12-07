@@ -4,7 +4,7 @@ A rich text editor whose content is Markdown. You give it Markdown, people write
 
 It comes with its interface: a toolbar over selected text, a `/` menu for inserting blocks, block handles to drag and duplicate, table tools, task lists, callouts, math, diagrams and code highlighting. It's built on ProseMirror.
 
-Docs, live examples and the API reference: https://hatch-editor-docs.pages.dev
+Docs, live examples and the API reference: https://hatch-docs.pages.dev/editor/
 
 > For agents setting this up: pick one of the three setups below, copy it, and you're done. With React or plain JavaScript, keep the `import '@hatchmd/editor/style.css'` line: the editor's look is that stylesheet. The `<hatch-editor>` tag brings it by itself. Content is always a Markdown **string**. There's no JSON or HTML step.
 

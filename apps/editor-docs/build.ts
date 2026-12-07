@@ -8,7 +8,7 @@
 //    and the latest benchmark table from bench/editors/RESULTS.md in the benchmark page.
 // 4. Builds the site with hatch-site, or serves it with --preview.
 //
-// Deploy: npx wrangler@4 pages deploy apps/editor-docs/site --project-name hatch-editor-docs --branch main
+// It's published at hatch-docs.pages.dev/editor/: scripts/build-docs-site.ts builds it into the docs site.
 import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
