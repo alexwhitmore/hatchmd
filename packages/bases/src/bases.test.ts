@@ -248,6 +248,7 @@ describe('bases', () => {
 
   it('summaries', () => {
     expect(summarize('Average', [1, 2, null, 3])).toBe(2)
+    expect(summarize('Average', [6, 7.5, 8])).toBe(7.17)
     expect(summarize('Median', [5, 1, 3, 2])).toBe(2.5)
     expect(summarize('Empty', [1, null, ''])).toBe(2)
     expect(summarize('Unique', ['a', 'a', 'b'])).toBe(2)

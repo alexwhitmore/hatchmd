@@ -863,6 +863,12 @@ tr:hover .h-base-edit,
 .h-base-embed-bar .h-base-count {
   margin-right: 0;
 }
+/* A phone has room for the view tabs or the count, not both: the tabs win, so none sits cut off under the count */
+@media (max-width: 640px) {
+  .h-base-embed-bar:has(.h-base-tabs) .h-base-count {
+    display: none;
+  }
+}
 .h-base-embed .h-base-results {
   max-height: 480px;
   padding: 4px 12px 8px;
