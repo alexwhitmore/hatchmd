@@ -1,0 +1,9 @@
+{
+  "id": "finance",
+  "name": "Finance",
+  "version": "1.0.0",
+  "description": "Accounts, net worth, spending, a budget and transactions, from your bank's CSV, OFX or Plaid exports in this vault. Nothing leaves your computer.",
+  "author": "Hatch",
+  "icon": "💳",
+  "permissions": ["vault:read", "data", "site"]
+}

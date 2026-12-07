@@ -135,7 +135,7 @@ ctx.agent.addInstructions('Tasks are notes in Tasks/. Use tasks__create_task to 
 
 ## Data sources
 
-Any data can go in a note: what's on your tailnet, CI runners, a database's numbers, an API that needs your key. A plugin answers JSON, and components and charts pick values out of it the way they do from a web address ([components](components.md#data-from-plugins)). `examples/fleet` is a complete one: a dashboard of machines and GitHub runners.
+Any data can go in a note: what's on your tailnet, CI runners, a database's numbers, an API that needs your key. A plugin answers JSON, and components and charts pick values out of it the way they do from a web address ([components](components.md#data-from-plugins)). `examples/fleet` is a complete one: a dashboard of machines and GitHub runners. `examples/finance` is another, which reads files in the vault (bank CSV, OFX and Plaid exports) instead of running anything.
 
 ```js
 export default {
