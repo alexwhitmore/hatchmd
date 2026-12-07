@@ -2,7 +2,7 @@ import { type BaseDoc, BaseParseError, parseBase, runView, findCollection, newIt
 import type { FrontmatterValue } from '@hatch/markdown'
 import { vaultFiles } from '../vaultFiles.ts'
 import { basename, type Vault } from '@hatch/vault'
-import { Component, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Component, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useAppState, useStore } from '../store.ts'
 import { useResetOn } from '../hooks.ts'
 import { Icon } from './Icon.tsx'
@@ -105,6 +105,17 @@ export function CollectionEmbed({ src, notePath, onEditSource, view: startView, 
       backlinks: (p) => vault.backlinks(p).map((b) => b.note.path),
     })
   }, [doc, vi, files, vault, notePath])
+  // A note can open on a later view (![[Books.base#Chart]]): on a phone its tab may start out of sight, so bring it in
+  const tabs = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const t = tabs.current
+    const sel = t?.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (!t || !sel) return
+    const box = t.getBoundingClientRect()
+    const r = sel.getBoundingClientRect()
+    if (r.right > box.right) t.scrollLeft += r.right - box.right
+    else if (r.left < box.left) t.scrollLeft -= box.left - r.left
+  }, [vi, allViews.length])
   if (!vault) return null
   if (parsed.error || !doc || !result)
     return (
@@ -123,7 +134,7 @@ export function CollectionEmbed({ src, notePath, onEditSource, view: startView, 
       <div className="h-base-embed-bar">
         {title}
         {allViews.length > 1 ? (
-          <div className="h-base-tabs" role="tablist" aria-label="Views">
+          <div ref={tabs} className="h-base-tabs" role="tablist" aria-label="Views">
             {allViews.map((v, i) => (
               <button type="button" key={i} role="tab" aria-selected={i === vi} tabIndex={i === vi ? 0 : -1} className="h-base-tab" onClick={() => setViewIndex(i)}>
                 <Icon name={iconFor(v.type)} size={14} />

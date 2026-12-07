@@ -484,6 +484,9 @@ function parseIdCached(id: string): Node {
 
 export const SUMMARIES = ['Count', 'Filled', 'Empty', 'Unique', 'Sum', 'Average', 'Median', 'Stddev', 'Min', 'Max', 'Range', 'Earliest', 'Latest', 'Checked', 'Unchecked'] as const
 
+/** Averages and spreads are read, not computed with: two decimals, so 7.166667 shows as 7.17 */
+const round2 = (n: number) => Math.round(n * 100) / 100
+
 export function summarize(kind: string, values: Value[]): Value {
   const filled = values.filter((v) => v !== null && v !== '' && !(Array.isArray(v) && !v.length))
   const nums = filled.flatMap((v) => (typeof v === 'number' ? [v] : typeof v === 'string' && v.trim() && !Number.isNaN(Number(v)) ? [Number(v)] : []))
@@ -500,17 +503,17 @@ export function summarize(kind: string, values: Value[]): Value {
     case 'Sum':
       return nums.reduce((a, b) => a + b, 0)
     case 'Average':
-      return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null
+      return nums.length ? round2(nums.reduce((a, b) => a + b, 0) / nums.length) : null
     case 'Median': {
       if (!nums.length) return null
       const s = [...nums].sort((a, b) => a - b)
       const m = s.length >> 1
-      return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2
+      return s.length % 2 ? s[m]! : round2((s[m - 1]! + s[m]!) / 2)
     }
     case 'Stddev': {
       if (!nums.length) return null
       const mean = nums.reduce((a, b) => a + b, 0) / nums.length
-      return Math.sqrt(nums.reduce((a, b) => a + (b - mean) ** 2, 0) / nums.length)
+      return round2(Math.sqrt(nums.reduce((a, b) => a + (b - mean) ** 2, 0) / nums.length))
     }
     case 'Min':
       return nums.length ? nums.reduce((a, b) => (b < a ? b : a)) : null
