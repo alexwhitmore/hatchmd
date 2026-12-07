@@ -5,10 +5,7 @@ Tables of contents, in one place: the ids headings get, and which heading you're
 ## What's here
 
 - `headingIds()` and `uniqueHeadingId(text, seen)`: hand out the id each heading gets (`headingId` from `@hatch/markdown`, then `-1`, `-2` for repeats). The editor, published sites and links all number repeats this way.
-- `activeHeading(tops, line, view)`: which heading is current. Pure, so every rule is a unit test. The rules:
-  - the last heading at or above `line` (a little below the top of the view);
-  - the first heading while you're above all of them;
-  - near the bottom, headings too close to the end to ever reach the line take turns over the last stretch of scrolling (at most half a screen, after the heading before them has had its turn), and the last heading is current once the page can't scroll further.
+- `activeHeading(tops, line, view)`: which heading is current. Pure: its rules are the unit tests in `toc.test.ts`.
 - `trackHeadings({ scroller, headings, line, onChange })`: wires `activeHeading` to a scroller (an element or `window`), at most once a frame. `pin(i)` keeps a heading you jumped to marked until the page scrolls again after the jump or the heading leaves the screen, since a heading near the end can't scroll to the top. Missing headings and ones hidden in a folded section never take the mark.
 
 ## Rules

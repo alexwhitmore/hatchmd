@@ -94,6 +94,8 @@ def main() -> None:
     packets, key = [], {}
     for run in runs:
         row = json.loads((run / 'result.json').read_text())
+        if row['task'] not in rubrics:
+            continue  # a question with no diff: its probe checks are the whole score
         pid = secrets.token_hex(4)
         key[pid] = str(run)
         diff = (run / 'diff.patch').read_text(errors='replace') if (run / 'diff.patch').exists() else ''

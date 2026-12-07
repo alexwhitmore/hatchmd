@@ -4,7 +4,6 @@ Projects, tasks, docs and chat kept as plain notes, and `Team`, which reads them
 
 ## Rules
 
-- No React and no DOM.
 - The formats are written down in `Team.md` (`seed.ts`), which is what agents read. Change both together.
 - Writes to one note run one at a time and read the note fresh just before writing (`serial`). Properties change in place with `setProps`, so fields Team doesn't know survive.
 - Reads that screens call on every draw are cached until a note they depend on changes (`index()`, `parsedDays`). Keep it that way: the hooks rely on getting the same array back while nothing changed.

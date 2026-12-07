@@ -5,4 +5,3 @@ A small syntax highlighter for code blocks: tokens for common languages, colored
 ## Rules
 
 - Colors come from theme tokens, never raw colors.
-- Used by the editor and by published sites, so it must work without a DOM.
