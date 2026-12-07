@@ -1,5 +1,7 @@
 # Fleet: a dashboard of machines and runners
 
+Inspired by Aaron Francis's [Runner Dashboard](https://github.com/aarondfrancis/fleet), a Mac app for watching self-hosted GitHub runners across a tailnet. This is a smaller, read-mostly take on the same idea, built as a Hatch plugin. No code is shared.
+
 A Hatch vault that shows the machines on your tailnet (load, memory, disk) and a repository's self-hosted GitHub runners, live in a note. It's made of one plugin, `.hatch/plugins/fleet`, and one note, `Fleet.md`. No server, no build step.
 
 ## Try it
@@ -16,4 +18,4 @@ A Hatch vault that shows the machines on your tailnet (load, memory, disk) and a
 
 ## How it's built
 
-`main.js` is about 250 lines of plain JavaScript, plus the two components it draws, and `manifest.json` lists exactly what it may run. Read [plugins](../../docs/plugins.md#data-sources) to write your own: anything a program on your computer prints, or an API with your key answers, can go in a note the same way.
+`main.js` is about 400 lines of plain JavaScript, plus the two components it draws (about 300 lines of template and CSS), and `manifest.json` lists exactly what it may run. Read [plugins](../../docs/plugins.md#data-sources) to write your own: anything a program on your computer prints, or an API with your key answers, can go in a note the same way.
