@@ -19,7 +19,7 @@ import { FORMS_CSS, formEmbed, formEmbedPath, formHtml, formsJson, type FormSpec
 import { CAREERS_CSS, CAREERS_JS, jobBoard, jobFrom, jobPage, jobsJson } from './careers.ts'
 import { DECK_SITE_CSS, deckHtml, isDeck, SLIDES_CSS, SLIDES_JS, slideTitle, splitSlides } from './slides.ts'
 import { docsNav, sitePageTree } from './docs.ts'
-import { docsHomeUrl, homeNote, movedPages, pageBaseFor, redirectPath } from './addresses.ts'
+import { apostropheMoves, docsHomeUrl, homeNote, movedPages, pageBaseFor, redirectPath } from './addresses.ts'
 import { docsMarkdown, mdPath, pageMarkdown } from './llm.ts'
 import { searchText as plain } from './searchText.ts'
 import { makeLandings } from './docsLanding.ts'
@@ -631,7 +631,7 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
   // The home's old address, kept by its slug, leads home
   const homeSlug = notes.find((n) => n.path === homeName)?.frontmatter.slug
   const moved = config.kind === 'docs' && typeof homeSlug === 'string' && homeSlug.trim().startsWith('/') ? [{ from: homeSlug, to: '/' }] : []
-  for (const r of [...(config.redirects ?? []), ...moved, ...(opts.only ? [] : await movedPages(vault, notes, config, urls, pageBase))]) {
+  for (const r of [...(config.redirects ?? []), ...moved, ...(opts.only ? [] : await movedPages(vault, notes, config, urls, pageBase)), ...apostropheMoves(notes, urls, pageBase)]) {
     const from = typeof r?.from === 'string' ? redirectPath(r.from) : null
     const to = typeof r?.to === 'string' ? r.to.trim() : ''
     const local = /^[a-z][\w+.-]*:/i.test(to) ? null : redirectPath(to)

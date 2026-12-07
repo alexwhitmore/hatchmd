@@ -14,9 +14,11 @@ export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
  */
 const escText = (s: string) => esc(s).replace(/&amp;(#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});/g, '&$1;')
 
-/** A name as an address: café → cafe, and letters in any script stay (はじめに, привет), not just a to z */
+/** A name as an address: café → cafe, an apostrophe goes (hatchs), and letters in any script stay (はじめに, привет), not just a to z */
 export const slugify = (s: string) =>
   s
+    // Apostrophes join a word (as in hatchs, dont): they go, rather than splitting it into hatch-s
+    .replace(/[\u0027\u2019\u02bc]/g, '')
     .toLowerCase()
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
