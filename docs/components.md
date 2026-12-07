@@ -34,7 +34,7 @@ series:
 - `type`: `bar`, `line` or `pie`.
 - `labels`: the names along the bottom.
 - `series`: one `title` and `data` each. A pie chart uses the first series.
-- `title` and `beginAtZero` are optional.
+- `title` and `beginAtZero` are optional. `values: true` writes each number over its bar.
 - Hover a chart to see each value, in the app and on published sites.
 
 #### Charting a collection
