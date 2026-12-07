@@ -41,15 +41,30 @@ function ago(iso) {
   return `${Math.round(s / 86_400)}d ago`
 }
 
-/** What `stats` prints: /proc/loadavg, nproc, free's Mem line, df's line for / */
+/**
+ * What `stats` prints. Linux: /proc/loadavg, nproc, free's Mem line, df's line.
+ * A Mac: sysctl's "{ 1.2 1.1 1.0 }", cores and memory bytes, then vm_stat, then df's line.
+ */
 function parseStats(out) {
-  const [loadavg = '', cores = '', mem = '', disk = ''] = out.trim().split('\n')
-  const load = Number(loadavg.split(' ')[0])
-  const n = Number(cores) || 1
-  const [, total, used] = mem.trim().split(/\s+/).map(Number)
-  const pct = Number((disk.trim().split(/\s+/)[4] ?? '').replace('%', ''))
+  const lines = out.trim().split('\n')
   const round = (x) => (Number.isFinite(x) ? Math.round(x) : undefined)
-  return { cpu: round(Math.min(100, (load / n) * 100)), mem: total ? round((used / total) * 100) : undefined, disk: round(pct) }
+  const pct = Number((lines.at(-1)?.trim().split(/\s+/)[4] ?? '').replace('%', ''))
+  let load, n, total, used
+  if (lines[0]?.trim().startsWith('{')) {
+    load = Number(lines[0].trim().split(/\s+/)[1])
+    n = Number(lines[1]) || 1
+    total = Number(lines[2])
+    const vm = lines.slice(3).join('\n')
+    const pages = (label) => Number(new RegExp(`${label}:\\s+(\\d+)`).exec(vm)?.[1] ?? NaN)
+    const page = Number(/page size of (\d+)/.exec(vm)?.[1] ?? 4096)
+    // What Activity Monitor calls Memory Used: app memory, wired and compressed
+    used = (pages('Pages active') + pages('Pages wired down') + pages('Pages occupied by compressor')) * page
+  } else {
+    load = Number((lines[0] ?? '').split(' ')[0])
+    n = Number(lines[1]) || 1
+    ;[, total, used] = (lines[2] ?? '').trim().split(/\s+/).map(Number)
+  }
+  return { cpu: round(Math.min(100, (load / n) * 100)), mem: total ? round(Math.min(100, (used / total) * 100)) : undefined, disk: round(pct) }
 }
 
 /** Made-up machines that drift a little every read, so the sample looks alive */
@@ -65,7 +80,7 @@ function sampleHosts() {
       online,
       ip: `100.101.${10 + i}.${20 + i * 7}`,
       seen: online ? 'now' : '3h ago',
-      ...(online && name !== 'laptop' ? { cpu: wave(i, i === 1 ? 82 : 35, 12), mem: wave(i + 2, 48, 10), disk: i === 4 ? 93 : wave(i + 4, 41, 4) } : {}),
+      ...(online ? { cpu: wave(i, i === 1 ? 82 : 35, 12), mem: wave(i + 2, 48, 10), disk: i === 4 ? 93 : wave(i + 4, 41, 4) } : {}),
     }
   })
 }
@@ -137,12 +152,24 @@ export default {
       return params.repo
     }
 
+    /** This Mac, read without SSH: sysctl, vm_stat and df, in the shape `stats` prints */
+    async function hereStats() {
+      const outs = []
+      for (const name of ['macload', 'macmemory', 'macdisk']) {
+        const r = await run(name, {})
+        if (r.code !== 0) throw new Error(r.stderr.split('\n')[0] || `${name} didn't answer`)
+        outs.push(r.stdout.trim())
+      }
+      return parseStats(outs.join('\n'))
+    }
+
     /** Read machines over SSH, a few at a time, until the deadline. One that doesn't answer keeps its place, without numbers */
     async function withStats(hosts) {
-      const todo = hosts.filter((h) => h.online && h.os === 'Linux' && h.ssh).slice(0, SSH_MAX)
+      const todo = hosts.filter((h) => h.online && (h.os === 'Linux' || h.os === 'macOS') && h.ssh).slice(0, SSH_MAX)
       const end = Date.now() + SSH_DEADLINE
-      await Promise.all(
-        todo.map(async (h) => {
+      const self = hosts.find((h) => h.self && h.os === 'macOS')
+      await Promise.all([
+        ...todo.map(async (h) => {
           // Waiting its turn past the deadline: not started at all
           const r = await queued(() => (Date.now() > end ? Promise.resolve(null) : ctx.local.run('stats', { host: h.ssh }))).then(
             (x) => x,
@@ -152,7 +179,14 @@ export default {
           else if (r.code === 0) Object.assign(h, parseStats(r.stdout))
           else h.problem = sshProblem(r)
         }),
-      )
+        // Self is the machine Hatch runs on, so a Mac reads its own numbers without SSH
+        self
+          ? hereStats().then(
+              (x) => Object.assign(self, x),
+              () => {},
+            )
+          : null,
+      ])
       return hosts
     }
 
@@ -168,6 +202,7 @@ export default {
         h.hasStats = typeof h.cpu === 'number'
         for (const k of ['cpu', 'mem', 'disk']) h[`${k}Level`] = h[k] >= 90 && !h.snoozed ? 'hot' : 'ok'
         delete h.ssh
+        delete h.self
       }
       const online = hosts.filter((h) => h.online).length
       // Columns the list needs: meters only when some machine has figures, buttons only when one has a warning
@@ -197,6 +232,7 @@ export default {
             ip: (p.TailscaleIPs ?? [])[0] ?? '',
             seen: p === status.Self || p.Online ? 'now' : ago(p.LastSeen),
             // Only names tailscale itself gave go to ssh: never a value from a note
+            self: p === status.Self,
             ssh: p === status.Self ? '' : String(p.DNSName ?? '').replace(/\.$/, ''),
           }))
           hosts.sort((a, b) => Number(b.online) - Number(a.online) || a.name.localeCompare(b.name))
