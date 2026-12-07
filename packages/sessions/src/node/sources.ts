@@ -1,9 +1,12 @@
+import { existsSync } from 'node:fs'
 import { open, readdir, readFile, stat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { readClaude } from '../claude.ts'
 import { readCodex } from '../codex.ts'
 import { readGrok } from '../grok.ts'
 import { readOpencode } from '../opencode.ts'
+import { readAgy } from '../agy.ts'
+import { agyMeta, agyPlace } from './agy.ts'
 import { opencodeRows, opencodeSessions } from './opencode.ts'
 import type { Session, Tool } from '../types.ts'
 
@@ -31,6 +34,8 @@ export interface Roots {
   grok: string
   /** OpenCode's database */
   opencode: string
+  /** Antigravity CLI's folder: conversations in `brain/<id>/`, their folders in `conversation_summaries.db` */
+  agy?: string
 }
 
 export function roots(home: string, env: Record<string, string | undefined> = {}): Roots {
@@ -39,8 +44,15 @@ export function roots(home: string, env: Record<string, string | undefined> = {}
     codex: join(env.CODEX_HOME || join(home, '.codex'), 'sessions'),
     grok: join(env.GROK_HOME || join(home, '.grok'), 'sessions'),
     opencode: join(env.XDG_DATA_HOME || join(home, '.local', 'share'), 'opencode', 'opencode.db'),
+    // ~/.gemini is Gemini CLI's too: Antigravity only once its own folder is there
+    ...(existsSync(join(home, '.gemini', 'antigravity-cli')) ? { agy: join(home, '.gemini', 'antigravity-cli') } : {}),
   }
 }
+
+/** Where Antigravity keeps one conversation's steps: the full file, else the one with long fields cut */
+const AGY_LOG = join('.system_generated', 'logs')
+const agyDb = (root: string) => join(root, 'conversation_summaries.db')
+const agyId = (path: string) => basename(dirname(dirname(dirname(path))))
 
 async function dirs(path: string): Promise<string[]> {
   try {
@@ -99,6 +111,13 @@ export async function listSources(r: Roots): Promise<SourceFile[]> {
     for (const m of await dirs(y)) for (const d of await dirs(m)) for (const f of await files(d, (n) => n.startsWith('rollout-') && n.endsWith('.jsonl'))) paths.push(['codex', f])
   // Grok: sessions/<folder>/<id>/updates.jsonl
   for (const folder of await dirs(r.grok)) for (const session of await dirs(folder)) paths.push(['grok', join(session, 'updates.jsonl')])
+  // Antigravity: brain/<id>/.system_generated/logs/transcript_full.jsonl
+  if (r.agy)
+    for (const c of await dirs(join(r.agy, 'brain'))) {
+      const logs = await files(join(c, AGY_LOG), (n) => n === 'transcript_full.jsonl' || n === 'transcript.jsonl')
+      const pick = logs.find((f) => f.endsWith('transcript_full.jsonl')) ?? logs[0]
+      if (pick) paths.push(['agy', pick])
+    }
   const out = (await Promise.all(paths.map(([tool, p, account]) => described(tool, p, account)))).filter((x): x is SourceFile => !!x)
   // OpenCode: one database, a row per session
   if (r.opencode) for (const s of await opencodeSessions(r.opencode)) out.push({ tool: 'opencode', path: `${r.opencode}#${s.id}`, size: s.size, mtime: s.updated })
@@ -124,6 +143,12 @@ export async function readSource(src: SourceFile): Promise<Session | null> {
   }
   const text = await readFile(src.path, 'utf8')
   switch (src.tool) {
+    case 'agy': {
+      const id = agyId(src.path)
+      const row = (await agyMeta(agyDb(dirname(dirname(dirname(dirname(dirname(src.path)))))))).get(id)
+      const { cwd } = agyPlace(row)
+      return readAgy(text, { nativeId: id, ...(cwd ? { cwd } : {}), ...(row?.title ? { title: row.title } : {}), ...(row?.parent ? { parent: row.parent } : {}) })
+    }
     case 'claude': {
       // A subagent's file sits under its parent session's folder
       const sub = basename(dirname(src.path)) === 'subagents'
@@ -160,6 +185,10 @@ export async function peekCwd(src: SourceFile): Promise<{ cwd?: string; sub: boo
     const at = src.path.lastIndexOf('#')
     const s = (await opencodeSessions(src.path.slice(0, at))).find((x) => x.id === src.path.slice(at + 1))
     return { cwd: s?.directory, sub: !!s?.parent }
+  }
+  if (src.tool === 'agy') {
+    const row = (await agyMeta(agyDb(dirname(dirname(dirname(dirname(dirname(src.path)))))))).get(agyId(src.path))
+    return { cwd: agyPlace(row).start, sub: !!row?.parent }
   }
   if (src.tool === 'grok') {
     try {
@@ -218,5 +247,7 @@ export function resumeCommand(s: { tool: Tool; nativeId: string; cwd?: string; a
       return `${cd}grok --resume ${id}`
     case 'opencode':
       return `${cd}opencode --session ${id}`
+    case 'agy':
+      return `${cd}agy --resume ${id}`
   }
 }

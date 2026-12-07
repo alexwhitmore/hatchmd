@@ -2,7 +2,8 @@ import { hookKind, type HookEvent } from './board.ts'
 import type { Tool } from './types.ts'
 
 /** The tools that run hooks. OpenCode takes JavaScript plugins instead, so it has none */
-export type HookTool = Exclude<Tool, 'opencode'>
+/** Tools whose hooks Hatch adds. Antigravity has hooks too, in its own format: not yet */
+export type HookTool = Exclude<Tool, 'opencode' | 'agy'>
 
 /**
  * Hooks tell the board what a transcript can't: that a turn started or

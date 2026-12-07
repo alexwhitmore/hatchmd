@@ -4,9 +4,9 @@
  * know which tool a session came from.
  */
 
-export type Tool = 'claude' | 'codex' | 'grok' | 'opencode'
+export type Tool = 'claude' | 'codex' | 'grok' | 'opencode' | 'agy'
 
-export const TOOL_NAMES: Record<Tool, string> = { claude: 'Claude Code', codex: 'Codex', grok: 'Grok', opencode: 'OpenCode' }
+export const TOOL_NAMES: Record<Tool, string> = { claude: 'Claude Code', codex: 'Codex', grok: 'Grok', opencode: 'OpenCode', agy: 'Antigravity' }
 
 export type Turn =
   /** Something the person typed */

@@ -22,6 +22,7 @@ import {
   patchFiles,
   readChecks,
   readClaude,
+  readAgy,
   readCodex,
   readGrok,
   readHookEvents,
@@ -313,6 +314,75 @@ describe('hand-off', () => {
     expect(brief).toContain('## Next steps\n\n1. Fix the build\n2. Add the budget\n3. Open the PR\n\n## Waiting on\n\n- Should the porch face south?')
     expect(brief).toContain('- The person had to say: “no, use pnpm not npm”')
     expect(brief).toContain('- `pnpm build` failed')
+  })
+})
+
+describe('Antigravity', () => {
+  it('reads a conversation: the prompt without what agy adds, steps paired with results, files, tokens', () => {
+    const s = readAgy(fixture('agy-transcript.jsonl'), { nativeId: 'c1', cwd: '/Users/dev/cabin' })
+    expect(s).toMatchObject({ id: 'agy:c1', tool: 'agy', cwd: '/Users/dev/cabin', model: 'gemini-4-neon-high', unparsed: 0, title: 'Add a porch section to the cabin plan' })
+    expect(s.turns[0]).toMatchObject({ kind: 'user', text: 'Add a porch section to the cabin plan' })
+    const steps = s.turns.filter((t) => t.kind === 'step')
+    expect(steps.map((t) => [t.title, t.status])).toEqual([
+      ['Read cabin/plan.md', 'ok'],
+      ['Ran pnpm test', 'error'],
+      ['Edited cabin/plan.md', 'ok'],
+    ])
+    expect(s.files).toEqual([{ path: '/Users/dev/cabin/plan.md', added: 6, removed: 0 }])
+    expect(s.usage).toMatchObject({ input: 50337, output: 993, cached: 32200, calls: 3 })
+    expect(handoff(s, '/Users/dev/cabin')).toContain('From an Antigravity session in `/Users/dev/cabin`.')
+  })
+
+  it('counts edits by their lines, only once they worked, and a canceled step as not done', () => {
+    const at = (n: number) => `2026-12-06T21:0${n}:00Z`
+    const plan = (n: number, calls: object[]) => JSON.stringify({ type: 'PLANNER_RESPONSE', status: 'DONE', created_at: at(n), tool_calls: calls })
+    const result = (n: number, status: string, extra: object = {}) => JSON.stringify({ type: 'GENERIC', status, created_at: at(n), content: '', ...extra })
+    const text = [
+      JSON.stringify({ type: 'USER_INPUT', status: 'DONE', created_at: at(0), content: '<USER_REQUEST>Fix the plan</USER_REQUEST>' }),
+      plan(1, [
+        { name: 'replace_file_content', args: { TargetFile: '/r/a.md', TargetContent: 'one\ntwo', ReplacementContent: 'one\n2\nthree' } },
+        { name: 'multi_replace_file_content', args: { TargetFile: '/r/b.md', ReplacementChunks: [{ TargetContent: 'x', ReplacementContent: 'y' }] } },
+        { name: 'write_file', args: { Path: '/r/c.md', Content: 'denied' } },
+        { name: 'run_command', args: { CommandLine: 'pnpm test' } },
+        { name: 'search_web', args: { query: 'porch' } },
+        { name: 'edit_file', args: { Path: '/r/d.md', Edits: [{ Target: 'a\nb', Replacement: 'a\nc' }] } },
+        { name: 'run_command', args: { CommandLine: 'gh api user' } },
+      ]),
+      result(2, 'DONE'),
+      result(2, 'DONE'),
+      result(3, 'ERROR', { error: 'user denied' }),
+      result(4, 'RUNNING'),
+      result(5, 'CANCELED'),
+      result(6, 'DONE'),
+      result(7, 'DONE'),
+      result(8, 'ERROR', { error: 'API rate limit exceeded' }),
+    ].join('\n')
+    const s = readAgy(text, { nativeId: 'e1', cwd: '/r' })
+    expect(s.files.toSorted((a, b) => a.path.localeCompare(b.path))).toEqual([
+      { path: '/r/a.md', added: 2, removed: 1 },
+      { path: '/r/b.md', added: 1, removed: 1 },
+      { path: '/r/d.md', added: 1, removed: 1 },
+    ])
+    const steps = s.turns.filter((t) => t.kind === 'step')
+    expect(steps.map((t) => t.status)).toEqual(['ok', 'ok', 'error', 'error', 'ok', 'ok', 'error'])
+    // A tool's own rate limit isn't Antigravity's usage limit
+    expect(s.limit).toBeUndefined()
+    expect(steps[4]?.title).toContain('porch')
+  })
+
+  it('reads a usage limit as where it stopped', () => {
+    const limit = JSON.stringify({
+      step_index: 8,
+      source: 'MODEL',
+      type: 'PLANNER_RESPONSE',
+      status: 'ERROR',
+      created_at: '2026-12-06T21:00:00Z',
+      error: '5-hour usage limit reached. Resets at 2:00 AM.',
+    })
+    const s = readAgy(fixture('agy-transcript.jsonl') + limit, { nativeId: 'c1' })
+    expect(s.limit).toBe(Date.parse('2026-12-06T21:00:00Z'))
+    expect(s.updated).toBe(s.limit)
+    expect(handoff(s)).toContain("It stopped at Antigravity's usage limit")
   })
 })
 

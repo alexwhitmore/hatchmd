@@ -415,7 +415,7 @@ export class SessionLibrary {
           const peek = await peekCwd(src)
           const rule = this.ruleFor(peek.cwd)
           if (rule !== 'include') {
-            this.skipped.set(src.path, { size: src.size, mtime: src.mtime, cwd: peek.cwd, sub: peek.sub })
+            if (peek.cwd || src.tool !== 'agy') this.skipped.set(src.path, { size: src.size, mtime: src.mtime, cwd: peek.cwd, sub: peek.sub })
             if (rule === 'ask' && peek.cwd && !peek.sub) this.unknown.set(peek.cwd, (this.unknown.get(peek.cwd) ?? 0) + 1)
             this.dirty = true
             continue
@@ -640,7 +640,7 @@ export class SessionLibrary {
     const repoOf = (s: Session) => repos.get(s.id)
     // What the agents' own instruction files already say, so a correction they ignore says so
     const roots = typeof this.o.roots === 'function' ? await this.o.roots() : this.o.roots
-    const global = [...roots.claude.map((d) => join(d, 'CLAUDE.md')), join(dirname(roots.codex), 'AGENTS.md'), join(dirname(roots.grok), 'AGENTS.md')]
+    const global = [...roots.claude.map((d) => join(d, 'CLAUDE.md')), join(dirname(roots.codex), 'AGENTS.md'), join(dirname(roots.grok), 'AGENTS.md'), ...(roots.agy ? [join(dirname(roots.agy), 'AGENTS.md')] : [])]
     const worktrees = new Set([...repos.values()].filter((r): r is string => !!r))
     const instructions = await readInstructions(global, worktrees)
     // A suggestion Claude Code already checked keeps its answer, so it isn't sent again
@@ -655,7 +655,7 @@ export class SessionLibrary {
     const readers = new Map<string, InstructionFile>([
       ...roots.claude.map((d) => [join(d, 'CLAUDE.md'), { tool: 'claude', account: d, tokens: 0 }] as const),
       [join(dirname(roots.codex), 'AGENTS.md'), { tool: 'codex', tokens: 0 }],
-      [join(dirname(roots.grok), 'AGENTS.md'), { tool: 'grok', tokens: 0 }],
+      [join(dirname(roots.grok), 'AGENTS.md'), { tool: 'grok', tokens: 0 }], ...(roots.agy ? [[join(dirname(roots.agy), 'AGENTS.md'), { tool: 'agy', tokens: 0 }] as const] : []),
     ] as [string, InstructionFile][])
     const personal = instructions.flatMap((f) => (!f.repo && readers.has(f.file) ? [{ ...readers.get(f.file)!, tokens: Math.round(f.chars / 4) }] : []))
     const usage = usageReport([...this.entries.values()].map((e) => e.summary), sessions, this.now, personal)

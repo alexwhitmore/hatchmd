@@ -183,7 +183,7 @@ function commonOf(dir) {
   }
   return ''
 }
-const NAMES = { claude: 'Claude Code', codex: 'Codex', grok: 'Grok' }
+const NAMES = { claude: 'Claude Code', codex: 'Codex', grok: 'Grok', opencode: 'OpenCode', agy: 'Antigravity' }
 /** Other sessions working in this repo in the last half hour, from Hatch's last scan */
 function others(input, cwd) {
   if (!C.live) return ''

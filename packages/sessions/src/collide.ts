@@ -1,6 +1,7 @@
 import type { Card } from './board.ts'
 import { correctionIn } from './corrections.ts'
 import { TOOL_NAMES, type Session } from './types.ts'
+import { EDIT_TOOLS } from './usage.ts'
 
 /**
  * Two agents about to step on each other. Ten worktrees of one repo are one
@@ -82,7 +83,6 @@ export function collisionText(id: string, list: Collision[], titles: Map<string,
  */
 /** A command that shows something works, or that the work was saved */
 const PROOF = /\b(?:test|tests|vitest|jest|pytest|mocha|playwright|lint|typecheck|tsc|build|check(?:\.sh)?|cargo (?:test|check|build)|go (?:test|build|vet)|git commit|git push|gh pr create)\b/
-const EDITS = /^(?:Edit|Write|MultiEdit|NotebookEdit|apply_patch|edit_file|write_file|create_file|str_replace\w*)$/i
 
 /** The steps a reply says come next: list items after a line about next steps, else none */
 function nextSteps(text: string): string[] {
@@ -119,7 +119,7 @@ export function handoff(s: Session, root?: string, o: { max?: number } = {}): st
   const steps = s.turns.flatMap((t) => (t.kind === 'step' ? [t] : []))
   const proofs = steps.filter((t) => t.command && t.status === 'ok' && PROOF.test(t.command))
   const lastProof = proofs.at(-1)
-  const since = new Set(steps.filter((t) => EDITS.test(t.tool) && t.file && (!lastProof || t.at > lastProof.at)).map((t) => relative(t.file!, root)))
+  const since = new Set(steps.filter((t) => EDIT_TOOLS.test(t.tool) && t.file && (!lastProof || t.at > lastProof.at)).map((t) => relative(t.file!, root)))
   const failed = [...new Map(steps.filter((t) => t.command && t.status === 'error').map((t) => [t.command!, t])).values()].slice(-3)
   const traps = [...new Set(prompts.map(correctionIn).filter((c): c is string => !!c))].slice(-5)
   const questions = last
@@ -145,7 +145,7 @@ export function handoff(s: Session, root?: string, o: { max?: number } = {}): st
     const out = [
       `# Picking up: ${s.title}`,
       '',
-      `From a ${TOOL_NAMES[s.tool]} session${s.branch ? ` on branch \`${s.branch}\`` : ''}${s.cwd ? ` in \`${s.cwd}\`` : ''}.`,
+      `From ${article(TOOL_NAMES[s.tool])} session${s.branch ? ` on branch \`${s.branch}\`` : ''}${s.cwd ? ` in \`${s.cwd}\`` : ''}.`,
       '',
       '## Goal',
       '',
@@ -218,7 +218,7 @@ export function handoff(s: Session, root?: string, o: { max?: number } = {}): st
  * until `fits` holds; the opening lines always go.
  */
 export function continuePrompt(s: Session, root: string | undefined, fits: (prompt: string) => boolean): string {
-  const opening = `Pick up where a ${TOOL_NAMES[s.tool]} session left off${s.limit ? ' when it ran out of usage' : ''}.`
+  const opening = `Pick up where ${article(TOOL_NAMES[s.tool])} session left off${s.limit ? ' when it ran out of usage' : ''}.`
   const head = [
     `${opening} Below is Hatch's hand-off note, built from that session's transcript.`,
     "Check it against the code before you build on it, then tell me what you'll do next. If you have Hatch's sessions tools, pick_up and read_session have more.",
@@ -230,6 +230,9 @@ export function continuePrompt(s: Session, root: string | undefined, fits: (prom
   }
   return `${opening} Its hand-off note didn't fit here: call pick_up from Hatch's sessions tools, or ask me to paste it. Run git status and git diff first.`
 }
+
+/** "a Codex", "an Antigravity" */
+const article = (name: string) => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`
 
 function cut(text: string, max: number): string {
   return text.length > max ? text.slice(0, max).replace(/[\uD800-\uDBFF]$/, '') + '…' : text

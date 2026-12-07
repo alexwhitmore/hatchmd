@@ -37,7 +37,7 @@ type Step = Extract<Turn, { kind: 'step' }>
 /** Commands that only look around: never the fix */
 const LOOK = /^(?:cat|ls|head|tail|less|grep|rg|find|fd|wc|pwd|echo|which|sed -n|git (?:status|diff|log|show|branch))\b/
 /** The person said no, or a hook stopped it: not an error in the command */
-const REFUSED = /doesn['’]t want to proceed|tool use was rejected|blocked by (?:a )?hook|hook (?:error|blocked)|permission (?:denied|to use)|was interrupted/i
+const REFUSED = /doesn['’]t want to proceed|tool use was rejected|blocked by (?:a )?hook|hook (?:error|blocked)|permission (?:denied|to use)|denied permission|was interrupted/i
 /** Programs whose first argument says what runs */
 const INTERPRETERS = new Set(['python', 'python3', 'node', 'tsx', 'bash', 'sh', 'zsh', 'ruby', 'deno', 'bun'])
 /** Wrappers before the real command */

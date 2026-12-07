@@ -5,7 +5,7 @@ import { accountName, type Tool, TOOL_NAMES } from '@hatch/sessions'
 /** The tools with hooks to set up */
 export const TOOLS: Tool[] = ['claude', 'codex', 'grok']
 /** Every tool whose sessions Hatch reads */
-export const LIST_TOOLS: Tool[] = [...TOOLS, 'opencode']
+export const LIST_TOOLS: Tool[] = [...TOOLS, 'opencode', 'agy']
 
 /** `Claude Code (work)` for a session from another account, `Claude Code` for the usual one */
 export const toolName = (s: { tool: Tool; account?: string }) => {
