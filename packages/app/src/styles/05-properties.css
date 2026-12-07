@@ -74,7 +74,8 @@
 }
 .h-backlink-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  /* Two to a row at a note's width, so titles have room. One on a phone */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 8px;
 }
 .h-backlink {

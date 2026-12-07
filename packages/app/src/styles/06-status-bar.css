@@ -38,6 +38,13 @@
   background: var(--h-success);
 }
 
+/* On a phone the note scrolls right down to it, so a hairline keeps the two apart */
+@media (max-width: 759px) {
+  .h-statusbar {
+    border-top: 1px solid var(--h-border);
+  }
+}
+
 /* On a phone the keyboard already takes half the screen. While writing, or with
    any keyboard up, the status bar steps aside, and it's back once editing ends */
 @media (max-width: 759px) and (pointer: coarse) {

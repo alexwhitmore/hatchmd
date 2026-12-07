@@ -26,17 +26,31 @@ export interface SortRule {
   direction: 'ASC' | 'DESC'
 }
 
+/** Grouping (a board's columns). `order` (a Hatch addition) puts these values first, in this order, and shows them even with no notes */
+export interface GroupRule extends SortRule {
+  order: string[]
+}
+
 export interface ViewInfo {
   type: ViewType
   name: string
   limit: number | null
   order: string[]
   sort: SortRule[]
-  groupBy: SortRule | null
+  groupBy: GroupRule | null
   image: string | null
   summaries: Record<string, string>
   /** Chart views (a Hatch addition): what goes along the bottom, what is measured, and how */
-  chart: { kind: 'bar' | 'hbar' | 'line'; x: string | null; y: string | null; aggregate: Aggregate }
+  chart: {
+    kind: 'bar' | 'hbar' | 'line'
+    x: string | null
+    y: string | null
+    aggregate: Aggregate
+    /** Where the scale starts: 1 for a 1 to 5 score. 0 unless set */
+    min: number | null
+    /** The caption over the chart. Made from what it measures unless set */
+    title: string | null
+  }
   /** Calendar views (a Hatch addition): the property that places each note on a day */
   date: string | null
   /** Table views (a Hatch addition): how many columns from the left stay in view while the table scrolls sideways. The first, unless set */
@@ -104,6 +118,18 @@ function sortRule(v: YamlValue | undefined): SortRule | null {
   return { property: normalizeId(p), direction: asStr(m.direction)?.toUpperCase() === 'DESC' ? 'DESC' : 'ASC' }
 }
 
+/** groupBy as it's written to the file, leaving out an empty column order */
+export function groupByYaml(rule: { property: string; direction: 'ASC' | 'DESC'; order?: string[] }): Record<string, YamlValue> {
+  return rule.order?.length ? { property: rule.property, direction: rule.direction, order: rule.order } : { property: rule.property, direction: rule.direction }
+}
+
+function groupRule(v: YamlValue | undefined): GroupRule | null {
+  const rule = sortRule(v)
+  if (!rule) return null
+  const order = asMap(v).order
+  return { ...rule, order: [...new Set((Array.isArray(order) ? order : []).flatMap((o) => (o === null || typeof o === 'object' ? [] : [String(o)])))] }
+}
+
 export function views(doc: BaseDoc): ViewInfo[] {
   const list = Array.isArray(doc.data.views) ? doc.data.views : []
   const out = list.map((raw, i): ViewInfo => {
@@ -115,13 +141,15 @@ export function views(doc: BaseDoc): ViewInfo[] {
       limit,
       order: [...new Set((Array.isArray(v.order) ? v.order : []).flatMap((o) => (asStr(o) ? [normalizeId(asStr(o)!)] : [])))],
       sort: (Array.isArray(v.sort) ? v.sort : []).flatMap((s) => sortRule(s) ?? []),
-      groupBy: sortRule(v.groupBy),
+      groupBy: groupRule(v.groupBy),
       image: asStr(v.image) ? normalizeId(asStr(v.image)!) : null,
       chart: {
         kind: v.chart === 'hbar' || v.chart === 'line' ? v.chart : 'bar',
         x: asStr(v.x) ? normalizeId(asStr(v.x)!) : null,
         y: asStr(v.y) ? normalizeId(asStr(v.y)!) : null,
         aggregate: AGGREGATES.includes(v.aggregate as Aggregate) ? (v.aggregate as Aggregate) : v.y ? 'sum' : 'count',
+        min: typeof v.min === 'number' && Number.isFinite(v.min) ? v.min : null,
+        title: asStr(v.title) ?? null,
       },
       date: asStr(v.date) ? normalizeId(asStr(v.date)!) : null,
       pinned: typeof v.pinned === 'number' && Number.isInteger(v.pinned) && v.pinned >= 0 ? v.pinned : 1,
@@ -140,7 +168,7 @@ export function views(doc: BaseDoc): ViewInfo[] {
           groupBy: null,
           image: null,
           summaries: {},
-          chart: { kind: 'bar', x: null, y: null, aggregate: 'count' },
+          chart: { kind: 'bar', x: null, y: null, aggregate: 'count', min: null, title: null },
           date: null,
           pinned: 1,
         },
@@ -451,7 +479,15 @@ export function runView(doc: BaseDoc, index: number, ctx: BaseContext): Result {
       if (!grp) map.set(label, (grp = { key, label, rows: [] }))
       grp.rows.push(r)
     }
+    // Columns in the view's own order come first, even empty ones, so a card can be moved into them
+    for (const label of g.order) if (!map.has(label)) map.set(label, { key: label, label, rows: [] })
+    const at = (label: string) => {
+      const i = g.order.indexOf(label)
+      return i < 0 ? Infinity : i
+    }
     groups = [...map.values()].sort((a, b) => {
+      const o = at(a.label) - at(b.label)
+      if (o || at(a.label) !== Infinity) return o
       const c = compare(a.key, b.key)
       return g.direction === 'DESC' && !isEmpty(a.key) && !isEmpty(b.key) ? -c : c
     })
@@ -545,7 +581,7 @@ export interface ChartPoint {
  * tags chart well), measured by `y`. Dates group by day. Points come in `x`
  * order, at most `max` of them.
  */
-export function chartData(rows: Row[], chart: ViewInfo['chart'], max = 60): ChartPoint[] {
+export function chartData(rows: Row[], chart: Pick<ViewInfo['chart'], 'kind' | 'x' | 'y' | 'aggregate'>, max = 60): ChartPoint[] {
   if (!chart.x) return []
   const groups = new Map<string, { key: Value; values: number[]; n: number }>()
   for (const r of rows) {

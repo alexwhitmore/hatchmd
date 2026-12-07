@@ -10,6 +10,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 - `@hatchmd/editor`: `editor.subscribe()`, `hasUnsavedChanges()` and `markSaved()`, `editorStatus(editor)` (active marks, block, list, counts, undo and redo, unsaved, focus), and the React hooks `useEditorState(editor, select)` and `useEditorStatus(editor)`, which re-render only when what they read changes.
 - `@hatchmd/theme`: every `--h-*` token described in `TOKENS` (what it does, kind of value, default, the words that mean it), with `checkTokens()`, `findTokens()`, `tokenGuide()`, `themeSchema()`, and `toDesignTokens()` / `fromDesignTokens()` for the W3C Design Tokens format. Theme files may be design tokens files. MCP tool `design_tokens` (find and check).
+- `@hatchmd/bases`: a view's `groupBy.order` puts board columns in that order and shows them even when empty (`GroupRule`, `groupByYaml()`). Chart views take `min` (where the scale starts) and `title`.
 - `@hatchmd/publish`: `footer.copyright` in site.json. `false` leaves "© author" out of the footer.
 - `@hatchmd/editor`: `onNewPage` and `onInsertTemplate` options. The `/` menu lists Page and Template only when they're passed, Collection only when `embedBlock` draws ```` ```base ````, and Page tree, Post list and Demo only with `pageTree`, so an editor outside Hatch no longer offers items that do nothing. `SlashItem` takes `when(options)`, and `apply` gets the options as a third argument.
 

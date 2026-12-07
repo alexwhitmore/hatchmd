@@ -189,6 +189,20 @@ views:
 `
 
 describe('bases', () => {
+  it('puts board columns in the order the view gives, empty ones too', () => {
+    const doc = parseBase('filters: file.inFolder("Books")\nviews:\n  - type: board\n    groupBy:\n      property: status\n      order: [to read, wishlist, reading]\n')
+    expect(views(doc)[0]!.groupBy!.order).toEqual(['to read', 'wishlist', 'reading'])
+    const r = runView(doc, 0, ctx)
+    // Listed values first in their order (wishlist has no notes but still shows), then the rest sorted, the picture with no status last
+    expect(r.groups!.map((g) => [g.label, g.rows.length])).toEqual([
+      ['to read', 1],
+      ['wishlist', 0],
+      ['reading', 1],
+      ['done', 1],
+      ['', 1],
+    ])
+  })
+
   it('runs a view: filters, formulas, sorting', () => {
     const doc = parseBase(BASE)
     const r = runView(doc, 0, ctx)

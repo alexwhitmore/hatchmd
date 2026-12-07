@@ -22,14 +22,19 @@ export function Chart({ doc, result }: ResultsProps) {
     )
   }
   const what = c.y ? `${{ sum: 'Total', average: 'Average', min: 'Smallest', max: 'Largest', count: 'Count of' }[c.aggregate]} ${displayName(doc, c.y)}` : 'Number of notes'
-  const title = `${what} by ${displayName(doc, c.x)}`
+  const title = c.title ?? `${what} by ${displayName(doc, c.x)}`
+  // Where the scale starts: 0, or the view's own start (1 for a 1 to 5 score) when that's below every value
+  const lo = c.min !== null && data.every((d) => d.value >= c.min!) ? c.min : 0
   // Round the top of the scale up to a tidy number, so the lines fall on whole steps
-  const top = Math.max(1, ...data.map((d) => d.value))
-  const mag = 10 ** Math.floor(Math.log10(top))
+  const top = Math.max(lo + 1, ...data.map((d) => d.value))
+  const mag = 10 ** Math.floor(Math.log10(top - lo))
   const whole = data.every((d) => Number.isInteger(d.value))
-  // Small whole numbers (a 1 to 5 score, a few notes) step by 1 or 2, never 1.25
-  const small = whole && top <= 10
-  const max = small ? (top <= 6 ? top : Math.ceil(top / 2) * 2) : ([1, 2, 2.5, 4, 5, 10].map((m) => m * mag).find((m) => m >= top && (Number.isInteger(m / 4) || m < 4 || !whole)) ?? top)
+  // Small whole numbers (a 1 to 5 score, a few notes), and averages of them, step by 1 or 2, never 1.25
+  const small = Number.isInteger(lo) && top - lo <= 10 && (whole || top - lo >= 3)
+  const span = Math.ceil(top - lo)
+  const max =
+    lo + (small ? (span <= 6 ? span : Math.ceil(span / 2) * 2) : ([1, 2, 2.5, 4, 5, 10].map((m) => m * mag).find((m) => m >= top - lo && (Number.isInteger(m / 4) || m < 4 || !whole)) ?? top - lo))
+  const at = (v: number) => (Math.min(max, Math.max(lo, v)) - lo) / (max - lo)
   const table = (
     <table className="h-visually-hidden">
       <caption>{title}</caption>
@@ -58,7 +63,7 @@ export function Chart({ doc, result }: ResultsProps) {
             <div key={d.label} className="h-base-hbar">
               <span className="h-base-hbar-label">{d.label}</span>
               <span className="h-base-hbar-track">
-                <span className="h-base-hbar-fill" style={{ width: `${(Math.max(0, d.value) / max) * 100}%` }} />
+                <span className="h-base-hbar-fill" style={{ width: `${at(d.value) * 100}%` }} />
               </span>
               <span className="h-base-hbar-value">{fmt(d.value)}</span>
             </div>
@@ -76,8 +81,9 @@ export function Chart({ doc, result }: ResultsProps) {
   const ih = H - pad.t - pad.b
   const step = iw / Math.max(1, data.length)
   const barW = Math.min(step * 0.7, 56)
-  const y = (v: number) => pad.t + ih - (Math.max(0, v) / max) * ih
-  const ticks = small ? Array.from({ length: max / (max > 6 ? 2 : 1) + 1 }, (_, i) => i * (max > 6 ? 2 : 1)) : [0, 0.25, 0.5, 0.75, 1].map((f) => max * f)
+  const y = (v: number) => pad.t + ih - at(v) * ih
+  const by = max - lo > 6 ? 2 : 1
+  const ticks = small ? Array.from({ length: (max - lo) / by + 1 }, (_, i) => lo + i * by) : [0, 0.25, 0.5, 0.75, 1].map((f) => lo + (max - lo) * f)
   const every = Math.ceil(data.length / 12)
   return (
     <figure className="h-base-chart">
