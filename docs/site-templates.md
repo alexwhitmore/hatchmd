@@ -167,6 +167,8 @@ Your own components from `.hatch/components` work in all three, so an author car
 
 In the Look panel they're "Words in the header" (Header tab), "Under each post" (Posts tab) and "Words above the footer" (Details tab).
 
+The footer shows © and the site's `author` on the left. `"footer": { "copyright": false }` leaves that out (Publish settings, Footer links).
+
 ## Tab icon
 
 Every site gets a tab icon.

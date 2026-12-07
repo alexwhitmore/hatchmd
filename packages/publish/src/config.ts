@@ -91,8 +91,8 @@ export interface SiteConfig {
   css?: string
   /** Blogs and portfolios: notes whose words go in the header beside the name, and above the footer, on every page */
   slots?: { header?: string; footer?: string; post?: string }
-  /** The footer: links (`label`, `url`), and `credit: false` leaves out "Made with Hatch" */
-  footer?: { links?: { label: string; url: string }[]; credit?: boolean }
+  /** The footer: links (`label`, `url`), `credit: false` leaves out "Made with Hatch", `copyright: false` leaves out "© author" */
+  footer?: { links?: { label: string; url: string }[]; credit?: boolean; copyright?: boolean }
   /** Old addresses that should send readers to new ones, like { from: "start/", to: "guides/start/" } */
   redirects?: { from: string; to: string }[]
   /** Every published page as JSON under api/, with its properties, Markdown and HTML (see api.ts) */

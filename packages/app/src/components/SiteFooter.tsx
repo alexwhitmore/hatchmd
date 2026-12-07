@@ -5,15 +5,16 @@ import { Button, IconButton, SwitchRow } from './ui.tsx'
 type Link = { label: string; url: string }
 
 /**
- * The footer's links (label and address, in order) and the "Made with Hatch" line.
+ * The footer's links (label and address, in order), the "© author" line and the "Made with Hatch" line.
  * Saved to site.json's footer as they change; a link shows once it has both parts
  */
 export function SiteFooter({ config, update }: { config: SiteConfig; update(patch: Partial<SiteConfig>): void }) {
   const ids = useId()
   const links: Link[] = config.footer?.links ?? []
   const credit = config.footer?.credit !== false
-  const save = (next: Link[], c = credit) => {
-    const footer = { ...(next.length ? { links: next } : {}), ...(c ? {} : { credit: false }) }
+  const copyright = config.footer?.copyright !== false
+  const save = (next: Link[], c = credit, mine = copyright) => {
+    const footer = { ...(next.length ? { links: next } : {}), ...(c ? {} : { credit: false }), ...(mine ? {} : { copyright: false }) }
     update({ footer: Object.keys(footer).length ? footer : undefined })
   }
   const set = (i: number, patch: Partial<Link>) => save(links.map((l, j) => (j === i ? { ...l, ...patch } : l)))
@@ -44,6 +45,7 @@ export function SiteFooter({ config, update }: { config: SiteConfig; update(patc
           Add a link
         </Button>
       </div>
+      {config.author ? <SwitchRow checked={copyright} onChange={(on) => save(links, credit, on)} label={`© ${config.author}`} description="Your name at the bottom of each page." /> : null}
       <SwitchRow checked={credit} onChange={(on) => save(links, on)} label="Made with Hatch" description="A small line at the bottom of each page." />
     </fieldset>
   )
