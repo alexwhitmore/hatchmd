@@ -16,6 +16,7 @@ Published sites on phones also fail on (SITE_LAYOUT):
 - body text over 18px or a page title over 34px
 - a page that zooms on a double tap (html needs touch-action: manipulation)
 - a gap over 96px between two blocks of a page
+- the site title cut short while the header has room for it
 At every width, post and project lists whose text doesn't line up with the page's fail too, and so do tables
 whose grid lines differ in thickness or whose cells are aligned differently.
 
@@ -708,7 +709,7 @@ def build_sites():
         {'name': 'blog', 'config': {'title': 'Field notes', 'kind': 'blog', 'folders': ['Blog'], 'hosted': 'fieldnotes', 'newsletter': True, 'url': 'https://fieldnotes.example.com/', 'author': 'Maya Chen'},
          'files': {**env['BLOG'], 'Blog/Posts/Wide things.md': '---\ndate: 2026-11-25\ntags: [tools, a-really-long-tag-name-that-goes-on, writing, engineering, habits]\n---\n' + wide.split('---\n', 2)[2]}, 'images': b64(env['BLOG_IMG'])},
         {'name': 'portfolio', 'config': {'title': 'Jun Park', 'kind': 'portfolio', 'folders': ['Portfolio']}, 'files': env['PORTFOLIO'], 'images': b64(env['PORT_IMG'])},
-        {'name': 'personal', 'config': {'title': 'Jun Park', 'kind': 'portfolio', 'folders': ['Portfolio'], 'style': {'font': {'body': 'sans', 'headings': 'sans'}, 'size': 16, 'width': 640, 'header': 'plain', 'themeToggle': 'show', 'posts': 'columns', 'labels': 'heading', 'toc': 'rail', 'readingTime': 'show'}},
+        {'name': 'personal', 'config': {'title': 'Jun Park', 'kind': 'portfolio', 'folders': ['Portfolio'], 'style': {'font': {'body': 'sans', 'headings': 'sans'}, 'size': 16, 'width': 640, 'header': 'plain', 'tagline': 'Designer', 'themeToggle': 'show', 'posts': 'columns', 'labels': 'heading', 'toc': 'rail', 'readingTime': 'show'}},
          'files': {**env['PORTFOLIO'], 'Portfolio/Posts/Wide things.md': '---\ndate: 2026-11-25\n---\n' + wide.split('---\n', 2)[2]}, 'images': b64(env['PORT_IMG'])},
         {'name': 'sections', 'config': {'title': 'Ana Reyes', 'kind': 'blog', 'folders': ['Posts', 'Projects'], 'home': 'index.md', 'style': {'font': {'body': 'sans', 'headings': 'sans'}, 'size': 16, 'width': 640, 'header': 'plain', 'hero': 'hide', 'posts': 'list', 'labels': 'heading', 'space': 0.8}},
          'files': {'index.md': '---\npublish: true\n---\n\n# Ana Reyes\n\nI build infrastructure and write about it.\n\n## Work\n\n```cards\nlook: list\nitems:\n  - title: Ledger\n    text: A small tool for tracking things.\n    link: \"[[Ledger]]\"\n```\n\n```posts\ntitle: Writing\n```\n', 'Projects/Ledger.md': '# Ledger\n\nA small tool.\n', 'Posts/First.md': '---\ndate: 2026-11-20\ndescription: A post with a description long enough to wrap onto a second line on a phone.\n---\n# A first post with a fairly long title\n\nText.\n', 'Posts/Second.md': '---\ndate: 2026-10-02\n---\n# Second post\n\nText.\n'}},
@@ -774,6 +775,16 @@ SITE_LAYOUT = r"""(W) => {
   if (getComputedStyle(html).touchAction !== 'manipulation') out.push({ kind: 'double-tap-zoom', el: 'html', detail: `touch-action ${getComputedStyle(html).touchAction}` })
   const brand = document.querySelector('.top .brand')
   const nav = document.querySelector('.top nav')
+  // The site title cut short while the header still has room for the rest of it
+  if (brand && brand.scrollWidth > brand.clientWidth + 1) {
+    const top = brand.closest('.top'), cs = getComputedStyle(top)
+    // a nav stretches to fill the row, so count only what its links take
+    const span = (c) => { const k = c.tagName === 'NAV' ? [...c.children].filter((l) => l.getClientRects().length) : []; return k.length ? k.at(-1).getBoundingClientRect().right - k[0].getBoundingClientRect().left : c.getBoundingClientRect().width }
+    const used = [...top.children].filter((c) => c.getClientRects().length).reduce((n, c) => n + span(c), 0)
+    const gaps = Math.max(0, [...top.children].filter((c) => c.getClientRects().length).length - 1) * (parseFloat(cs.columnGap) || 0)
+    const room = top.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - used - gaps
+    if (room >= brand.scrollWidth - brand.clientWidth) out.push({ kind: 'title-cut-short', el: '.brand', detail: `shows ${brand.clientWidth}px of ${brand.scrollWidth}px with ${Math.round(room)}px free` })
+  }
   if (nav && brand && left !== null && nav.getBoundingClientRect().top >= brand.getBoundingClientRect().bottom - 1) {
     const a = nav.querySelector('a')
     if (a) {
