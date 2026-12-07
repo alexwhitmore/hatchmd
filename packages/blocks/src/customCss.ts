@@ -100,7 +100,7 @@ const ROOT_PROPS =
   /^(padding(-.*)?|background(-color)?|border(-.*)?|outline(-.*)?|color|font-size|font-weight|font-style|line-height|text-align|display|gap|row-gap|column-gap|grid-template-columns|grid-template-rows|flex-direction|flex-wrap|align-items|justify-content|place-items|max-width|min-height|cursor|opacity|transition|-{2}.*)$/
 
 function checkDeclarations(body: string, root = false): string {
-  if (/[{}]/.test(body)) throw new TemplateError("Rules can't nest, except inside @media")
+  if (/[{}]/.test(body)) throw new TemplateError("Rules can't nest, except inside @media or @container")
   return body
     .split(';')
     .map((d) => d.trim())
@@ -146,10 +146,11 @@ export function scopeCss(name: string, css: string): string {
     list
       .map(({ head, body }) => {
         if (head.startsWith('@')) {
-          const media = /^@media\s+([^{};]+)$/i.exec(head)
-          if (!media || nested) throw new TemplateError(`"${head.split(/\s/)[0]}" isn't allowed. Only @media, one level deep`)
-          if (/[\\<>@"']|url\(/i.test(media[1]!)) throw new TemplateError("That @media rule has something components can't use")
-          return `@media ${media[1]!.trim()} { ${rules(groups(body), true)} }`
+          // @container sizes rows to the component's own width (an element inside it with container-type), not the window's
+          const at = /^@(media|container)\s+([^{};]+)$/i.exec(head)
+          if (!at || nested) throw new TemplateError(`"${head.split(/\s/)[0]}" isn't allowed. Only @media or @container, one level deep`)
+          if (/[\\<>@"']|url\(/i.test(at[2]!)) throw new TemplateError(`That @${at[1]!.toLowerCase()} rule has something components can't use`)
+          return `@${at[1]!.toLowerCase()} ${at[2]!.trim()} { ${rules(groups(body), true)} }`
         }
         const parts = head.split(',').map((x) => x.trim())
         return `${scopeSelector(head, root)} { ${checkDeclarations(

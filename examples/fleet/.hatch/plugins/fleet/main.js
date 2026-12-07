@@ -80,7 +80,7 @@ function sampleHosts() {
       online,
       ip: `100.101.${10 + i}.${20 + i * 7}`,
       seen: online ? 'now' : '3h ago',
-      ...(online ? { cpu: wave(i, i === 1 ? 82 : 35, 12), mem: wave(i + 2, 48, 10), disk: i === 4 ? 93 : wave(i + 4, 41, 4) } : {}),
+      ...(online ? { cpu: wave(i, i === 1 ? 74 : 35, 8), mem: wave(i + 2, 48, 10), disk: i === 4 ? 93 : wave(i + 4, 41, 4) } : {}),
     }
   })
 }
@@ -90,7 +90,8 @@ function sampleRunners() {
   const runners = ['ci-runner-1', 'ci-runner-2', 'ci-runner-3', 'build-arm-1'].map((name, i) => ({
     name,
     status: name === 'build-arm-1' ? 'offline' : 'online',
-    busy: name !== 'build-arm-1' && (t + i) % 3 !== 0,
+    // The machine that's working hardest is the one running a job
+    busy: name === 'ci-runner-2' || (name === 'ci-runner-3' && t % 2 === 0),
     labels: name.startsWith('build-arm') ? 'self-hosted, linux, arm64' : 'self-hosted, linux, x64',
   }))
   const failed = [
@@ -194,7 +195,7 @@ export default {
     function summarize(hosts, isSample) {
       for (const h of hosts) {
         h.snoozed = isSnoozed(h.name)
-        h.warning = !h.online ? (h.seen ? `Offline, seen ${h.seen}` : 'Offline') : h.disk >= 90 ? 'Disk almost full' : h.mem >= 90 ? 'Memory almost full' : h.cpu >= 90 ? 'Busy' : h.problem ?? ''
+        h.warning = !h.online ? (h.seen ? `Offline, seen ${h.seen}` : 'Offline') : h.disk >= 90 ? 'Disk almost full' : h.mem >= 90 ? 'Memory almost full' : h.problem ?? ''
         h.alert = !!h.warning && !h.snoozed
         h.quiet = h.snoozed && !!h.warning
         h.dot = !h.online ? 'off' : h.alert ? 'warn' : 'on'
@@ -420,23 +421,29 @@ template: |
       {{#if isSample}}<span class="tag">Sample data</span>{{/if}}
     </header>
     {{#if hosts}}
+    <div class="box">
     <ul class="rows {{layout}}">
+      <li class="row head" aria-hidden="true"><span>Machine</span><span>Status</span><span class="m">CPU</span><span class="m">Memory</span><span class="m">Disk</span><span>Last seen</span><span></span></li>
       {{#each hosts}}
       <li class="row {{row}}">
         <div class="who">
           <span class="name"><span class="dot {{dot}}" aria-hidden="true"></span><strong>{{name}}</strong></span>
           <span class="sub">
             <small class="meta">{{os}} · {{ip}}</small>
-            {{#if warning}}{{#if snoozed}}<small class="quiet">{{warning}} · snoozed</small>{{else}}<small class="warn">{{warning}}</small>{{/if}}{{/if}}
+            {{#if warning}}{{#if snoozed}}<small class="quiet note">{{warning}} · snoozed</small>{{else}}<small class="warn note">{{warning}}</small>{{/if}}{{/if}}
           </span>
         </div>
+        <span class="status {{dot}}">{{#if warning}}{{#if snoozed}}<span class="quiet">{{warning}} · snoozed</span>{{else}}{{warning}}{{/if}}{{else}}Healthy{{/if}}</span>
         <div class="meters">
           {{#if hasStats}}
           <span class="meter {{cpuLevel}}"><small><span>CPU</span><b>{{cpu}}%</b></small><span class="track"><span class="fill" data-hb-percent="{{cpu}}" aria-label="CPU"></span></span></span>
           <span class="meter {{memLevel}}"><small><span>Memory</span><b>{{mem}}%</b></small><span class="track"><span class="fill" data-hb-percent="{{mem}}" aria-label="Memory"></span></span></span>
           <span class="meter {{diskLevel}}"><small><span>Disk</span><b>{{disk}}%</b></small><span class="track"><span class="fill" data-hb-percent="{{disk}}" aria-label="Disk"></span></span></span>
+          {{else}}
+          <span class="meter none"></span><span class="meter none"></span><span class="meter none"></span>
           {{/if}}
         </div>
+        <span class="seen">{{seen}}</span>
         <div class="act">
           {{#if warning}}
             {{#if snoozed}}
@@ -449,6 +456,7 @@ template: |
       </li>
       {{/each}}
     </ul>
+    </div>
     {{else}}
     <p class="wait">No machines on this tailnet yet.</p>
     {{/if}}
@@ -458,26 +466,53 @@ template: |
   </section>
 style: |
 ${BASE}
+  .box { container-type: inline-size; }
   .row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) auto; align-items: center; gap: var(--h-space-4); }
+  .row.head, .status, .seen { display: none; }
   .rows.no-actions .row { grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr); }
   .rows.no-stats .row { grid-template-columns: minmax(0, 1fr) auto; }
   .rows.no-stats.no-actions .row { grid-template-columns: minmax(0, 1fr); }
   .rows.no-stats .meters, .rows.no-actions .act { display: none; }
-  .row.alert { background: color-mix(in srgb, var(--h-warning-bg) 55%, var(--h-bg)); }
+  .row.alert { background: color-mix(in srgb, var(--h-warning-bg) 40%, var(--h-bg)); box-shadow: inset 2px 0 0 var(--h-warning); }
   .row.off .name strong { color: var(--h-text-muted); }
   .meters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--h-space-4); }
   .meter { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
   .meter small { display: flex; justify-content: space-between; align-items: baseline; gap: var(--h-space-1); color: var(--h-text-faint); font-size: var(--h-text-sm); }
   .meter b { font-weight: var(--h-weight-medium); color: var(--h-text-muted); font-variant-numeric: tabular-nums; }
   .meter.hot b { color: var(--h-warning); }
+  .meter.none { visibility: hidden; }
   .track { height: 4px; border-radius: 2px; background: var(--h-surface-active); overflow: hidden; }
   .fill { display: block; height: 100%; width: var(--hb-percent); border-radius: inherit; background: var(--h-border-control); }
   .meter.hot .fill { background: var(--h-warning); }
   .act { display: flex; justify-content: flex-end; }
+  @container (min-width: 860px) {
+    .row, .rows.no-actions .row, .rows.no-stats .row, .rows.no-stats.no-actions .row { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)) minmax(0, 0.7fr) 104px; gap: var(--h-space-6); }
+    .row.head { display: grid; min-height: 0; padding-top: var(--h-space-2); padding-bottom: var(--h-space-2); background: var(--h-bg); font-size: var(--h-text-xs); font-weight: var(--h-weight-medium); color: var(--h-text-faint); }
+    .status, .seen { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--h-text-sm); }
+    .status { color: var(--h-text-muted); }
+    .status.warn { color: var(--h-warning); font-weight: var(--h-weight-medium); }
+    .status.off { color: var(--h-text-faint); }
+    .row.alert .status { color: var(--h-warning); font-weight: var(--h-weight-medium); }
+    .status .quiet { color: var(--h-text-faint); font-weight: var(--h-weight-regular); }
+    .seen { color: var(--h-text-faint); font-variant-numeric: tabular-nums; }
+    .sub .note { display: none; }
+    .row { min-height: 44px; padding-top: var(--h-space-2); padding-bottom: var(--h-space-2); }
+    .who { flex-direction: row; align-items: baseline; gap: var(--h-space-2); }
+    .who .name { flex: none; max-width: 60%; }
+    .who .sub { flex: 1; flex-wrap: nowrap; }
+    .name strong { font-size: var(--h-text-base); }
+    .sub { padding-left: 0; }
+    .meters, .rows.no-stats .meters { display: contents; }
+    .meter { flex-direction: row-reverse; align-items: center; gap: var(--h-space-3); }
+    .meter small { flex: none; width: 36px; justify-content: flex-end; }
+    .meter small span { display: none; }
+    .meter .track { flex: 1; }
+    .rows.no-actions .act { display: flex; }
+  }
   @media (max-width: 640px) {
     .row, .rows.no-actions .row { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--h-space-3); }
     .meters { grid-column: 1 / -1; grid-row: 2; padding-left: calc(8px + var(--h-space-2)); }
-    .meters:empty { display: none; }
+    .meters:has(.none) { display: none; }
     .act { grid-column: 2; grid-row: 1; }
   }
 `
@@ -532,6 +567,8 @@ template: |
       <span><strong>{{offline}}</strong> offline</span>
       {{#if isSample}}<span class="tag">Sample data</span>{{/if}}
     </header>
+    <div class="box"><div class="panes">
+    <div class="pane">
     {{#if runners}}
     <ul class="rows">
       {{#each runners}}
@@ -547,6 +584,8 @@ template: |
     {{else}}
     <p class="wait">No self-hosted runners for {{repo}}.</p>
     {{/if}}
+    </div>
+    <div class="pane">
     {{#if failed}}
     <h3>Failed lately <span class="count">{{failed.count}}</span></h3>
     <ul class="rows">
@@ -560,7 +599,12 @@ template: |
       </li>
       {{/each}}
     </ul>
+    {{else}}
+    <h3>Failed lately <span class="count">0</span></h3>
+    <p class="wait">Nothing failed lately.</p>
     {{/if}}
+    </div>
+    </div></div>
     {{else}}
     <p class="wait">Reading the runners for {{repo}}.</p>
     {{/if}}
@@ -575,4 +619,10 @@ ${BASE}
   .state { font-size: var(--h-text-sm); color: var(--h-text-muted); white-space: nowrap; }
   .state.busy { padding: 2px 8px; border-radius: var(--h-radius-xs); background: var(--h-success-bg); color: var(--h-success); font-weight: var(--h-weight-medium); }
   .state.off { color: var(--h-text-faint); }
+  .box { container-type: inline-size; }
+  @container (min-width: 860px) {
+    .panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .pane + .pane { border-left: 1px solid var(--h-border); }
+    .pane + .pane h3 { border-top: 0; }
+  }
 `

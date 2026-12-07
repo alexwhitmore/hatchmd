@@ -18,12 +18,12 @@ Guides: [README.md](README.md)
 
 ## Writing and the editor
 A Markdown editor that keeps your files exactly as you wrote them.
-Words: editor, write, format, markdown, wikilinks, links, backlinks, embeds, callouts, tasks, checklists, todo, tables, math, latex, katex, mermaid, diagrams, code blocks, highlight, slash menu, icons, covers, columns, images, video, youtube, figma, daily notes, templates, outline, headings, word count
+Words: editor, write, format, markdown, wikilinks, links, backlinks, embeds, callouts, tasks, checklists, todo, tables, math, latex, katex, mermaid, diagrams, code blocks, highlight, slash menu, icons, covers, columns, images, video, youtube, figma, daily notes, templates, outline, headings, word count, page width, full width, wide note, dashboard
 Guides: [components.md](components.md), [tree.md](tree.md)
 
 - Wikilinks `[[Note]]`, embeds `![[Note]]` and `![[Note#Heading]]`, callouts, tasks, tags, tables (edited in place), frontmatter, footnotes.
 - Opening a note never changes it. Editing a block rewrites only that block. Inline HTML and odd Markdown are kept as typed.
-- A `/` menu, a toolbar over selected text, page icons and covers, columns, side-by-side pictures.
+- A `/` menu, a toolbar over selected text, page icons and covers, columns, side-by-side pictures. `width: full` (or `wide`, `narrow`) in a note's properties sets that note's width, so a dashboard can use the whole window.
 - Math with KaTeX (`$x^2$`) and Mermaid diagrams, loaded only when a note uses them.
 - Pictures go beside the note in `Note.assets/`. Resize by dragging a corner. YouTube, Vimeo, Loom, Figma, Google Maps, CodePen and Spotify embed from a link.
 - Templates with `{{title}}`, `{{date}}`, `{{time}}`, a template gallery, and daily notes. The gallery's setups start a whole system with example notes: a second brain (PARA), goals with focus sessions, a Zettelkasten, a daily journal with mood tracking, and a student planner.

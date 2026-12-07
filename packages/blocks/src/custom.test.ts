@@ -178,6 +178,10 @@ describe('custom components', () => {
     expect(scopeCss('card', '.a, & > .b:hover { color: var(--h-text); }\n@media (max-width: 600px) { .a { padding: 4px } }')).toBe(
       '.hb-custom.hb-x-card .a, .hb-custom.hb-x-card > .b:hover { color: var(--h-text) }\n@media (max-width: 600px) { .hb-custom.hb-x-card .a { padding: 4px } }',
     )
+    // @container sizes a layout to the component's width, with the same checks as @media
+    expect(scopeCss('card', '.box { container-type: inline-size }\n@container (min-width: 900px) { .a { display: grid } }')).toBe(
+      '.hb-custom.hb-x-card .box { container-type: inline-size }\n@container (min-width: 900px) { .hb-custom.hb-x-card .a { display: grid } }',
+    )
     const bad = (css: string) => {
       try {
         scopeCss('card', css)
@@ -197,6 +201,8 @@ describe('custom components', () => {
     expect(bad('&+p { display: none }')).toMatch(/reaches outside/)
     expect(bad('~ p { display: none }')).toMatch(/reaches outside/)
     expect(bad('.a ~ .b { display: none }')).toBe('')
+    expect(bad('@container (min-width: 1px) { @media print { .a { color: var(--h-text) } } }')).toMatch(/one level deep/)
+    expect(bad('@supports (display: grid) { .a { color: var(--h-text) } }')).toMatch(/Only @media or @container/)
     expect(bad('@import "x.css";')).toMatch(/isn't inside a rule|isn't allowed/)
     expect(bad('@font-face { font-family: x }')).toMatch(/isn't allowed/)
     expect(bad('.a { font-family: Comic Sans }')).toMatch(/fonts/)
