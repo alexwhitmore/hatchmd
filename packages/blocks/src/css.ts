@@ -187,10 +187,14 @@ a.hb-card:focus-visible { outline: 2px solid var(--h-focus, var(--h-accent)); ou
 .hb-tablist { display: flex; gap: 2px; box-shadow: inset 0 -1px 0 var(--h-border); overflow: auto hidden; scrollbar-width: none; }
 .hb-tablist [role=tab] { appearance: none; border: 0; background: none; font: inherit; font-size: 0.9em; font-weight: 500; color: var(--h-text-muted); padding: 8px 12px; cursor: pointer; white-space: nowrap; flex: none; }
 .hb-tablist [role=tab][aria-selected=true] { color: var(--h-text); box-shadow: inset 0 -2px 0 var(--h-text); }
-/* Keyboard focus: the site's own ring, drawn inside the tab so a scrolling or masked tab bar can't cut it off */
+/* Keyboard focus (WAI-ARIA tabs: arrow keys move it and pick the tab): a 2px ring in the focus color round the label, after GitHub's
+   underline tabs. It's drawn inside the tab so a scrolling or masked tab bar can't cut it off, and ends 4px above the 2px line
+   that marks the open tab, so the two never touch. No gap or halo: inside a code box they'd paint a stripe of the page color.
+   scripts/e2e-focus-ring.py measures it in notes and on sites */
 .hb-tablist [role=tab] { position: relative; }
 .hb-tablist [role=tab]:focus-visible { outline: none; }
-.hb-tablist [role=tab]:focus-visible::after { content: ''; position: absolute; inset: 6px 3px; border-radius: var(--h-radius-sm, 6px); box-shadow: var(--site-focus-ring, var(--h-focus-ring, 0 0 0 2px var(--h-focus))); pointer-events: none; }
+.hb-tablist [role=tab]:focus-visible::after { content: ''; position: absolute; inset: 6px 2px 8px; border-radius: var(--h-radius-sm, 6px); box-shadow: 0 0 0 2px var(--h-focus, var(--h-accent)); pointer-events: none; }
+@media (forced-colors: active) { .hb-tablist [role=tab]:focus-visible::after { outline: 2px solid Highlight; outline-offset: 0; box-shadow: none; } }
 .hb-tabs [role=tabpanel] { padding-top: 4px; }
 .hb-tabs [role=tabpanel] > :last-child { margin-bottom: 0; }
 .hb-tabs [role=tabpanel]:focus-visible { outline: 2px solid var(--h-focus, var(--h-accent)); outline-offset: 2px; border-radius: 4px; }
