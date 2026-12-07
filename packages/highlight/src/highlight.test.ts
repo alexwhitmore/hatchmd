@@ -113,5 +113,6 @@ describe('hostile code', () => {
         if (ms > 400) slow.push(`${lang} ${JSON.stringify(u)} ${Math.round(ms)} ms`)
       }
     expect(slow).toEqual([])
-  })
+    // 420 inputs: the bound is per input, so the whole run gets more than the default 5 s on a slow CI machine
+  }, 30_000)
 })
