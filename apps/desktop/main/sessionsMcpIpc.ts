@@ -75,17 +75,19 @@ export function registerSessionsMcp(ctx: {
   const record = join(dir, 'mcp.json')
   const wrapper = join(dir, 'hatch-sessions-mcp.sh')
   const bundle = join(__dirname, 'mcp.cjs').replace(/app\.asar([\\/])/, 'app.asar.unpacked$1')
-  /** Where Hatch added it: Claude Code accounts, and whether Codex */
-  const added = async (): Promise<{ accounts: string[]; codex: boolean }> => {
+  /** Where Hatch added it: Claude Code accounts, and whether Codex and Antigravity */
+  const added = async (): Promise<{ accounts: string[]; codex: boolean; agy: boolean }> => {
     try {
-      const v = JSON.parse((await readOr(record)) ?? '{}') as { accounts?: unknown; codex?: unknown }
-      return { accounts: Array.isArray(v.accounts) ? v.accounts.filter((a): a is string => typeof a === 'string') : [], codex: v.codex === true }
+      const v = JSON.parse((await readOr(record)) ?? '{}') as { accounts?: unknown; codex?: unknown; agy?: unknown }
+      return { accounts: Array.isArray(v.accounts) ? v.accounts.filter((a): a is string => typeof a === 'string') : [], codex: v.codex === true, agy: v.agy === true }
     } catch {
-      return { accounts: [], codex: false }
+      return { accounts: [], codex: false, agy: false }
     }
   }
   /** Codex's CLI, when Codex is set up on this computer */
   const codexBin = async () => ((await lstat(process.env.CODEX_HOME || join(home, '.codex')).catch(() => null))?.isDirectory() ? findBin(home, 'codex') : null)
+  /** The Antigravity CLI (`agy`), when it has run on this computer */
+  const agyBin = async () => ((await lstat(join(home, '.gemini', 'antigravity-cli')).catch(() => null))?.isDirectory() ? findBin(home, 'agy') : null)
   /**
    * The script Claude Code runs: Hatch's Node and the bundle, wherever Hatch
    * is now, rewritten each time Hatch starts. If Hatch is gone it ends at
@@ -107,17 +109,18 @@ exit 0
     )
     await rename(tmp, wrapper)
   }
-  void added().then((on) => (on.accounts.length || on.codex ? writeWrapper() : undefined)).catch(() => {})
+  void added().then((on) => (on.accounts.length || on.codex || on.agy ? writeWrapper() : undefined)).catch(() => {})
 
   handle('sessions:mcp', async () => {
     if (process.platform === 'win32') return { state: 'unsupported' as const, missing: false, searches: 0, found: 0, reads: 0 }
     // Without Claude Code's CLI its accounts can't be changed, so they aren't counted as missing
     const accounts = (await findClaude(home)) ? await claudeHere() : []
     const codex = !!(await codexBin())
+    const agy = !!(await agyBin())
     const on = await added()
-    const any = on.accounts.length > 0 || on.codex
-    const state = !accounts.length && !codex ? ('none' as const) : any ? ('on' as const) : ('off' as const)
-    return { state, missing: any && (accounts.some((a) => !on.accounts.includes(a)) || (codex && !on.codex)), ...mcpUse((await readOr(join(dir, 'mcp.jsonl'))) ?? '', Date.now()) }
+    const any = on.accounts.length > 0 || on.codex || on.agy
+    const state = !accounts.length && !codex && !agy ? ('none' as const) : any ? ('on' as const) : ('off' as const)
+    return { state, missing: any && (accounts.some((a) => !on.accounts.includes(a)) || (codex && !on.codex) || (agy && !on.agy)), ...mcpUse((await readOr(join(dir, 'mcp.jsonl'))) ?? '', Date.now()) }
   })
 
   handle(
@@ -128,14 +131,15 @@ exit 0
       if (!existsSync(bundle)) throw new Error('This build of Hatch doesn’t include the sessions search.')
       const bin = await findClaude(home)
       const codex = await codexBin()
-      if (!bin && !codex) throw new Error('Hatch can’t find Claude Code or Codex.')
+      const agy = await agyBin()
+      if (!bin && !codex && !agy) throw new Error('Hatch can’t find Claude Code, Codex or Antigravity.')
       const accounts = bin ? await claudeHere() : []
       const had = await added()
       if (on === true) {
-        const where = [...(accounts.length ? [accounts.length === 1 ? 'Claude Code' : `each of your ${accounts.length} Claude Code accounts`] : []), ...(codex ? ['Codex'] : [])].join(' and ')
+        const where = [...(accounts.length ? [accounts.length === 1 ? 'Claude Code' : `each of your ${accounts.length} Claude Code accounts`] : []), ...(codex ? ['Codex'] : []), ...(agy ? ['Antigravity'] : [])].join(', ').replace(/, ([^,]*)$/, ' and $1')
         const ok = await confirm(
           'Let your agents search your past sessions?',
-          `Hatch adds a read-only tool to ${where}, with their own “mcp add” commands. In a repo, an agent can then search the sessions that ran there (Claude Code, Codex and Grok) and read what each did. Only folders you included in Hatch, the last 180 days, secrets left out. It runs on this computer and sends nothing anywhere, but what it finds goes into that agent’s conversation.`,
+          `Hatch adds a read-only tool to ${where}, with their own “mcp add” commands. In a repo, an agent can then search the sessions that ran there (Claude Code, Codex, Antigravity and Grok) and read what each did. Only folders you included in Hatch, the last 180 days, secrets left out. It runs on this computer and sends nothing anywhere, but what it finds goes into that agent’s conversation.`,
           'Turn on',
         )
         if (!ok) return false
@@ -155,19 +159,27 @@ exit 0
           // Codex has one account: it sees the default Claude Code account's sessions, with its own and Grok's
           inCodex = (await cli(codex, home, null, ['mcp', 'add', NAME, '--env', `HATCH_ACCOUNT=${join(home, '.claude')}`, '--', 'sh', wrapper])) === 0
         }
-        await writeAtomic(record, JSON.stringify({ accounts: [...done], codex: inCodex }))
+        let inAgy = had.agy
+        if (agy && !inAgy) {
+          await cli(agy, home, null, ['mcp', 'remove', NAME])
+          // agy takes its flags before the server's name. Like Codex, it sees the default Claude Code account's sessions
+          inAgy = (await cli(agy, home, null, ['mcp', 'add', '--env', `HATCH_ACCOUNT=${join(home, '.claude')}`, NAME, 'sh', wrapper])) === 0
+        }
+        await writeAtomic(record, JSON.stringify({ accounts: [...done], codex: inCodex, agy: inAgy }))
         changed()
-        if (!done.size && !inCodex) throw new Error('Neither Claude Code nor Codex added it. Check that `claude mcp add` works in a terminal.')
+        if (!done.size && !inCodex && !inAgy) throw new Error(`None of your agents added it. Check that \`${bin ? 'claude' : codex ? 'codex' : 'agy'} mcp add\` works in a terminal.`)
         return true
       }
       const left: string[] = []
       for (const a of had.accounts) if (!bin || ((await cli(bin, home, a, ['mcp', 'remove', NAME, '--scope', 'user'])) !== 0 && accounts.includes(a))) left.push(a)
       // Codex gone from this computer took the server with it
       const codexLeft = had.codex && !!codex && (await cli(codex, home, null, ['mcp', 'remove', NAME])) !== 0
-      await writeAtomic(record, JSON.stringify({ accounts: left, codex: codexLeft }))
+      const agyLeft = had.agy && !!agy && (await cli(agy, home, null, ['mcp', 'remove', NAME])) !== 0
+      await writeAtomic(record, JSON.stringify({ accounts: left, codex: codexLeft, agy: agyLeft }))
       changed()
       if (left.length) throw new Error('Claude Code couldn’t take it out of every account. Run `claude mcp remove hatch-sessions -s user` there.')
       if (codexLeft) throw new Error('Codex couldn’t take it out. Run `codex mcp remove hatch-sessions` in a terminal.')
+      if (agyLeft) throw new Error('Antigravity couldn’t take it out. Run `agy mcp remove hatch-sessions` in a terminal.')
       return true
     },
     from,

@@ -201,6 +201,34 @@ describe('sessions MCP', () => {
     expect(r2.text).not.toContain('# Picking up: continue where')
   })
 
+  it('picks up from an Antigravity conversation in the repo', async () => {
+    const w = world()
+    const root = join(w.home, '.gemini', 'antigravity-cli')
+    const logs = join(root, 'brain', 'n1', '.system_generated', 'logs')
+    mkdirSync(logs, { recursive: true })
+    const at = (s: number) => new Date(Date.now() - s * 1000).toISOString()
+    writeFileSync(
+      join(logs, 'transcript_full.jsonl'),
+      [
+        { type: 'USER_INPUT', status: 'DONE', created_at: at(1200), content: '<USER_REQUEST>Review the checkout rate limits</USER_REQUEST>' },
+        { type: 'PLANNER_RESPONSE', status: 'DONE', created_at: at(1190), content: 'Found two gaps.' },
+        { type: 'PLANNER_RESPONSE', status: 'ERROR', created_at: at(1180), error: '5-hour usage limit reached' },
+      ]
+        .map((l) => JSON.stringify(l))
+        .join('\n'),
+    )
+    const { DatabaseSync } = await import('node:sqlite')
+    const db = new DatabaseSync(join(root, 'conversation_summaries.db'))
+    db.exec('CREATE TABLE conversation_summaries (conversation_id TEXT, title TEXT, workspace_uris TEXT, parent_conversation_id TEXT)')
+    db.prepare('INSERT INTO conversation_summaries VALUES (?, ?, ?, ?)').run('n1', '', JSON.stringify([`file://${w.shop}`]), '')
+    db.close()
+    const call = await connect(w.home, w.shop, w.data)
+    const r = await call('pick_up', { from: 'agy' })
+    expect(r.text).toContain('# Picking up: Review the checkout rate limits')
+    expect(r.text).toContain("It stopped at Antigravity's usage limit")
+    expect((await call('search_sessions', { query: 'checkout rate' })).text).toContain('agy:n1')
+  })
+
   it('marks transcript text as data, and a fake closing tag can’t end it', async () => {
     const w = world()
     const call = await connect(w.home, w.shop, w.data)
@@ -265,6 +293,9 @@ describe('sessions MCP', () => {
   it('knows the asking tool from its client name', () => {
     expect(callerTool('claude-code')).toBe('claude')
     expect(callerTool('codex-mcp-client')).toBe('codex')
+    expect(callerTool('antigravity-cli')).toBe('agy')
+    expect(callerTool('agy')).toBe('agy')
+    expect(callerTool('gemini-cli-mcp-client')).toBeUndefined()
     expect(callerTool('cursor-vscode')).toBeUndefined()
   })
 

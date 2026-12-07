@@ -35,9 +35,9 @@ export type Handle = <A extends unknown[], R>(name: string, fn: (...a: A) => Pro
 /** The tools with hooks */
 const TOOLS: HookTool[] = ['claude', 'codex', 'grok']
 /** The tools Hatch writes Agent rules to: each keeps them in AGENTS.md in its folder, Claude Code in CLAUDE.md */
-const RULE_TOOLS: Tool[] = ['claude', 'codex', 'grok', 'opencode']
+const RULE_TOOLS: Tool[] = ['claude', 'codex', 'grok', 'opencode', 'agy']
 const isTool = (t: unknown): t is HookTool => t === 'claude' || t === 'codex' || t === 'grok'
-const isAnyTool = (t: unknown): t is Tool => isTool(t) || t === 'opencode'
+const isAnyTool = (t: unknown): t is Tool => isTool(t) || t === 'opencode' || t === 'agy'
 
 async function readOr(path: string): Promise<string | null> {
   try {
@@ -149,9 +149,12 @@ export function registerSessions(handle: Handle): { stop(): void; shown(folder: 
     return out
   }
   /** Each tool's folders on this computer: Claude Code's accounts, or the one folder Codex and Grok keep */
-  // OpenCode keeps its settings and AGENTS.md in ~/.config/opencode
-  const toolHome = (tool: Exclude<Tool, 'claude'>) => (tool === 'opencode' ? join(process.env.XDG_CONFIG_HOME || join(home, '.config'), 'opencode') : (tool === 'codex' && process.env.CODEX_HOME) || join(home, `.${tool}`))
-  const toolDirs = async (tool: Tool) => (tool === 'claude' ? await claudeHere() : (await isDir(toolHome(tool))) ? [toolHome(tool)] : [])
+  // OpenCode keeps its settings and AGENTS.md in ~/.config/opencode, Antigravity reads ~/.gemini/AGENTS.md
+  const toolHome = (tool: Exclude<Tool, 'claude'>) =>
+    tool === 'opencode' ? join(process.env.XDG_CONFIG_HOME || join(home, '.config'), 'opencode') : tool === 'agy' ? join(home, '.gemini') : (tool === 'codex' && process.env.CODEX_HOME) || join(home, `.${tool}`)
+  // ~/.gemini is Gemini CLI's too: Antigravity counts only once its own folder is there
+  const toolDirs = async (tool: Tool) =>
+    tool === 'claude' ? await claudeHere() : (await isDir(tool === 'agy' ? join(toolHome(tool), 'antigravity-cli') : toolHome(tool))) ? [toolHome(tool)] : []
   // Codex reads its hooks from CODEX_HOME when that's set
   const hookPaths = async (tool: HookTool) => (tool === 'claude' ? (await claudeHere()).map((d) => join(d, 'settings.json')) : (await toolDirs(tool)).map((d) => (tool === 'codex' ? join(d, 'hooks.json') : join(home, HOOK_FILES[tool]))))
   /** Per tool: Hatch's hooks are in (in every account), out, or the tool isn't on this computer */

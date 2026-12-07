@@ -142,7 +142,7 @@ export const INTENT = /\b(?:once|if|whether|until|make sure|ensure|should|will|I
 const STILL =
   /\b(?:still (?:broken|failing|fails|wrong|not working|doesn'?t work|the same|there|happening|seeing)|(?:doesn'?t|didn'?t|does not|did not) work|not fixed|same (?:error|problem|issue|bug)|nothing changed)\b/i
 /** Tools that change files, in each agent's names */
-export const EDIT_TOOLS = /^(?:Edit|Write|MultiEdit|NotebookEdit|apply_patch|edit_file|write_file|str_replace\w*|create_file)$/i
+export const EDIT_TOOLS = /^(?:Edit|Write|MultiEdit|NotebookEdit|apply_patch|edit_file|write_file|str_replace\w*|create_file|(?:multi_)?replace_file_content|write_to_file)$/i
 
 /** The sentence in a reply that claims success, if any */
 function claimIn(text: string): string | undefined {

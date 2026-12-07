@@ -185,10 +185,10 @@ Guides: [routines.md](https://github.com/alexwhitmore/hatchmd/blob/main/docs/rou
 - **No**: routines don't run models or code from the vault, and don't run inside the app yet. The runner reads a vault folder on its own machine. Joining a synced Hatch vault is coming.
 ## Agent sessions (desktop)
 See what the coding agents on your computer are doing and teach them your rules.
-Words: sessions, claude code, codex, grok, opencode, board, transcripts, history, corrections, rules, hand-off, handoff, continue, pick up, usage limit, switch agents, guard, hooks, usage, collisions
+Words: sessions, claude code, codex, grok, opencode, antigravity, agy, neon, board, transcripts, history, corrections, rules, hand-off, handoff, continue, pick up, usage limit, switch agents, guard, hooks, usage, collisions
 Guides: [sessions.md](https://github.com/alexwhitmore/hatchmd/blob/main/docs/sessions.md)
 
-- A board of Claude Code, Codex, Grok and OpenCode sessions running on this computer, waiting ones first, with a warning when two change the same files.
+- A board of Claude Code, Codex, Grok, OpenCode and Antigravity sessions running on this computer, waiting ones first, with a warning when two change the same files.
 - Search every session, read one session's story, copy a hand-off for the next agent, or open Claude Code or Codex in the repo with the hand-off waiting. Any agent with the sessions tools can call `pick_up` to continue where the last one stopped, even at a usage limit.
 - Corrections you keep repeating become rules for every agent. Banned commands can be blocked for Claude Code and Codex.
 - Notes you keep in Hatch reach new agent sessions at the start and when a prompt matches.

@@ -10,6 +10,10 @@ function addNote: (note: string | null, line: string, repo: string, folder: stri
 function addRule: (note: string | null, rule: string, folder?: string) => string
 function addRuleFiles: (note: string | null, r: sessions/ruleFiles:RepoRules) => string
 function ago: (ms: number) => string
+interface AgyMeta
+  cwd?: string | undefined
+  title?: string | undefined
+  parent?: string | undefined
 function alreadySaid: (rule: string, files: { file: string; lines: string[]; }[]) => { file: string; line: string; } | undefined
 function asCheck: (finding: string) => string
 function asRule: (said: string) => string
@@ -297,6 +301,7 @@ interface QuietRule
   line: string
   tokens: number
 function quietRules: (files: { file: string; repo?: string; lines: string[]; tool?: sessions/types:Tool; }[], sessions: sessions/types:Session[], repoOf: (s: sessions/types:Session) => string | undefined, max?: number) => sessions/quiet:QuietRule[]
+function readAgy: (text: string, opts: { nativeId: string; } & sessions/agy:AgyMeta) => sessions/types:Session
 function readChecks: (output: string, list: sessions/corrections:Correction[]) => Map<string, sessions/corrections:CorrectionCheck>
 function readClaude: (text: string, opts?: { nativeId?: string; parent?: string; }) => sessions/types:Session
 function readCodex: (text: string, opts?: { nativeId?: string; }) => sessions/types:Session
@@ -635,6 +640,7 @@ interface Roots
   codex: string
   grok: string
   opencode: string
+  agy?: string | undefined
 interface Sealer
   seal: (data: Buffer) => Promise<Buffer>
   open: (data: Buffer) => Promise<Buffer>

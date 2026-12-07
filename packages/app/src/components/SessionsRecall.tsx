@@ -80,7 +80,7 @@ export function PastSessions({ bridge }: { bridge: SessionsBridge }) {
           checked={mcp.state === 'on'}
           onChange={(v) => void set(v)}
           label="Let agents search past sessions"
-          description="Adds a read-only tool, so an agent can look up what earlier sessions in the same repo asked, did and left open, from Claude Code, Codex and Grok. Only folders you included. Off until you turn it on."
+          description="Adds a read-only tool, so an agent can look up what earlier sessions in the same repo asked, did and left open, from Claude Code, Codex, Grok, OpenCode and Antigravity. Only folders you included. Off until you turn it on."
         />
       )}
       {mcp.missing && (
