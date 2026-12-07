@@ -126,6 +126,7 @@ You don't need the official name. Find the words you'd use in the left column: e
 |---|---|---|---|
 | Collection | base, `.base` file, database | `components/BasesView.tsx`, `packages/bases`, `styles/27-bases.css` | e2e-bases |
 | Collection toolbar | view tabs, filter, sort, view settings, chart settings | `components/bases/Toolbar.tsx` | e2e-bases |
+| Collection YAML editor | edit as YAML, fix a broken collection, base source | `components/bases/SourceEditor.tsx` | e2e-bases |
 | Collection results | table view, cards view, list view, summary row | `components/bases/Results.tsx`, `components/bases/cells.tsx` | e2e-bases |
 | Collection board view | kanban inside a collection | `components/bases/Board.tsx` | e2e-bases |
 | Collection calendar view | calendar | `components/bases/Calendar.tsx` | e2e-calendar |
