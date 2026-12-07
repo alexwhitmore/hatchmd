@@ -60,6 +60,15 @@ describe('blocks', () => {
     expect(complete('chart', 'ser', 3)!.items[0]!.insert).toBe('series:\n  - ')
   })
 
+  it('labels a chart axis in short round numbers', () => {
+    const ticks = (src: string) => [...renderBlock('chart', src, ctx).matchAll(/class="hb-tick">([^<]*)</g)].map((m) => m[1])
+    // Not from zero: grid lines on round numbers around the data, written short
+    expect(ticks('type: line\nbeginAtZero: false\nlabels: [a, b, c]\nseries:\n  - data: [191931, 203400, 212630]').slice(0, 4)).toEqual(['190k', '200k', '210k', '220k'])
+    expect(ticks('type: bar\nlabels: [a]\nseries:\n  - data: [1500000]')[4]).toBe('2M')
+    expect(ticks('type: bar\nlabels: [a]\nseries:\n  - data: [8]').slice(0, 5)).toEqual(['0', '2.5', '5', '7.5', '10'])
+    expect(ticks('type: bar\nlabels: [a]\nseries:\n  - data: [9000]').slice(0, 5)).toEqual(['0', '2.5k', '5k', '7.5k', '10k'])
+  })
+
   it('renders escaped HTML', () => {
     expect(renderBlock('progress', 'label: <b>\nvalue: 3\nmax: 4', ctx)).toContain('aria-valuenow="3"')
     expect(renderBlock('progress', 'label: <b>\nvalue: 3\nmax: 4', ctx)).toContain('&lt;b&gt;')
