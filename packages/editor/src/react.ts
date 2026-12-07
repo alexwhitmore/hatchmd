@@ -1,7 +1,8 @@
-import { createElement, useEffect, useLayoutEffect, useRef, type CSSProperties, type Ref } from 'react'
+import { createElement, useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties, type Ref } from 'react'
 import { createEditor, type CreateEditorConfig, type Editor } from './editor.ts'
 import type { EditorOptions, Extension } from './extension.ts'
 import { hatchKit } from './kit.ts'
+import { editorStatus, type EditorStatus } from './status.ts'
 
 /** Props for `<HatchEditor>`. Every `EditorOptions` host callback works too, and always uses the latest one passed */
 export interface HatchEditorProps extends EditorOptions {
@@ -109,4 +110,69 @@ function setRef<T>(ref: Ref<T> | undefined, value: T) {
   else if (ref) (ref as { current: T }).current = value
 }
 
+/** Equal when both are the same, or plain objects or arrays whose own entries are the same */
+export function shallowEqual(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false
+  const ka = Object.keys(a)
+  if (ka.length !== Object.keys(b).length) return false
+  return ka.every(
+    (k) =>
+      Object.hasOwn(b, k) &&
+      (Object.is((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]) ||
+        (Array.isArray((a as Record<string, unknown>)[k]) && shallowEqual((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]))),
+  )
+}
+
+const noSubscribe = () => () => {}
+
+/**
+ * Read something from the editor and re-render when, and only when, it changes.
+ * `select` runs after every change (text, caret, focus) and the component updates
+ * only if its answer differs (`isEqual`, shallow by default). Returns undefined
+ * until the editor exists.
+ *
+ * @example
+ * ```tsx
+ * const [editor, setEditor] = useState<Editor | null>(null)
+ * const bold = useEditorState(editor, (e) => e.isActive('strong'))
+ * <HatchEditor editorRef={setEditor} />
+ * <MyToolbarButton pressed={bold} onPress={() => editor?.commands.toggleBold()} />
+ * ```
+ */
+export function useEditorState<T>(editor: Editor | null | undefined, select: (editor: Editor) => T, isEqual: (a: T, b: T) => boolean = shallowEqual): T | undefined {
+  const pick = useRef(select)
+  pick.current = select
+  const same = useRef(isEqual)
+  same.current = isEqual
+  const last = useRef<{ editor: Editor; value: T } | null>(null)
+  const subscribe = useCallback((fn: () => void) => (editor ? editor.subscribe(fn) : noSubscribe()), [editor])
+  const snapshot = (): T | undefined => {
+    if (!editor) return undefined
+    const value = pick.current(editor)
+    const prev = last.current
+    if (prev && prev.editor === editor && same.current(prev.value, value)) return prev.value
+    last.current = { editor, value }
+    return value
+  }
+  return useSyncExternalStore(subscribe, snapshot, () => undefined)
+}
+
+/**
+ * The editor's state for a toolbar, status bar or save button: active marks, the
+ * current block and list, word and character counts, undo and redo, unsaved
+ * changes, focus. See `EditorStatus`. Undefined until the editor exists.
+ *
+ * @example
+ * ```tsx
+ * const status = useEditorStatus(editor)
+ * <span>{status?.words ?? 0} words</span>
+ * <MySaveButton disabled={!status?.unsaved} onPress={save} />
+ * ```
+ */
+export function useEditorStatus(editor: Editor | null | undefined): EditorStatus | undefined {
+  return useEditorState(editor, editorStatus)
+}
+
+export { editorStatus, type EditorStatus }
 export type { Editor }

@@ -97,6 +97,8 @@ onChange: (ed) => {
 }
 ```
 
+For a Save button, call `editor.markSaved()` after saving and read `editor.hasUnsavedChanges()` (or `unsaved` in `useEditorStatus`, below).
+
 Store the string as is, for example in a `.md` file or a `text` column. Reading it back and saving it again without edits gives the same bytes.
 
 ## Pictures and files
@@ -126,9 +128,30 @@ onFiles: async (files) =>
 | `getFrontmatter()` / `setFrontmatter(raw)` | The `---` block at the top, kept as written |
 | `commands.*` | `toggleBold`, `toggleItalic`, `toggleCode`, `toggleStrike`, `toggleHighlight`, `setLink(href)`, `setHeading(level)`, `setParagraph`, `toggleBulletList`, `toggleOrderedList`, `toggleTask`, `addRowAfter`, `addColumnAfter`, `deleteRow`, `deleteColumn`, `deleteTable`, `moveBlock(-1 | 1)`, `duplicateBlock`, `deleteBlock`, `foldAll`, `unfoldAll`. Each returns whether it applied |
 | `isActive(name, attrs?)` | Whether a mark or block is active at the caret, for your own toolbar |
+| `subscribe(fn)` | Call `fn` after any change: text, caret, focus, editable, frontmatter. Returns the function that stops it |
+| `hasUnsavedChanges()` / `markSaved()` | Whether the text differs from the last save. Undoing back to it counts as saved. `setMarkdown` counts as a save |
 | `focus('start' \| 'end')` | Move focus into the editor |
 | `destroy()` | Remove it and free its listeners |
 | `view`, `schema` | The ProseMirror view and schema, for anything else |
+
+`editorStatus(editor)` reads all a toolbar or status bar usually needs in one plain object: `marks` on at the caret, the text `block` and heading `level`, the `list` kind (`bullet`, `ordered`, `task`), `collapsed` and `selectedText`, `words` and `characters`, `empty`, `canUndo`, `canRedo`, `unsaved`, `focused`, `editable`. It's cheap to call on every change (counts are kept per document).
+
+In React, two hooks from `@hatchmd/editor/react` re-render only when what they read changes:
+
+```tsx
+import { HatchEditor, useEditorState, useEditorStatus, type Editor } from '@hatchmd/editor/react'
+
+const [editor, setEditor] = useState<Editor | null>(null)
+const status = useEditorStatus(editor) // undefined until it starts
+const bold = useEditorState(editor, (e) => e.isActive('strong'))
+
+<button aria-pressed={bold} onClick={() => editor?.commands.toggleBold()}>Bold</button>
+<span>{status?.words ?? 0} words</span>
+<button disabled={!status?.unsaved} onClick={save}>Save</button>
+<HatchEditor editorRef={setEditor} defaultValue={note} />
+```
+
+`useEditorState(editor, select, isEqual?)` compares shallowly by default. Pass your own `isEqual` for deeper answers.
 
 Options besides `mount` and `content`: `extensions`, `editable`, `placeholder`, `onChange`, `onSelectionChange`, `onFiles`, `resolveAsset`, and the link options below.
 

@@ -45,10 +45,29 @@ editor.isActive('strong')         // for your own toolbar
 | Member | What it does |
 | --- | --- |
 | `isActive(name, attrs?)` | Whether a mark (`strong`, `em`, `code`, `strike`, `highlight`, `link`) or block (`heading`, `blockquote`, `code_block`) is active at the caret |
+| `subscribe(fn)` | Call `fn` after any change: text, caret, focus, editable, frontmatter. Returns the function that stops it |
+| `hasUnsavedChanges()` | Whether the text differs from the last `markSaved`, `setMarkdown` or the start. Undoing back to it counts as saved |
+| `markSaved()` | Mark the current text as saved |
 | `focus('start' \| 'end')` | Move focus into the editor |
 | `destroy()` | Remove it and free its listeners |
 | `view` | The ProseMirror `EditorView`, for anything else |
 | `schema` | The ProseMirror schema built from the extensions |
+
+## Status
+
+`editorStatus(editor)` gives the state a toolbar or status bar needs, as plain data: `marks`, `block`, `level`, `list` (`bullet`, `ordered`, `task` or null), `collapsed`, `selectedText`, `words`, `characters`, `empty`, `canUndo`, `canRedo`, `unsaved`, `focused`, `editable`.
+
+```ts
+import { editorStatus } from '@hatchmd/editor'
+
+editor.subscribe(() => {
+  const s = editorStatus(editor)
+  save.disabled = !s.unsaved
+  count.textContent = `${s.words} words`
+})
+```
+
+In React, `useEditorStatus` and `useEditorState` do this for you. See [[React]].
 
 ## Editing together
 

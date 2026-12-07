@@ -6,7 +6,7 @@ import { history, redo, undo } from 'prosemirror-history'
 import { inputRules, undoInputRule } from 'prosemirror-inputrules'
 import { keymap } from 'prosemirror-keymap'
 import { DOMParser, Fragment, type MarkSpec, type Node as PMNode, type NodeSpec, Schema, Slice } from 'prosemirror-model'
-import { type Command, EditorState, type Plugin, Selection, TextSelection, type Transaction } from 'prosemirror-state'
+import { type Command, EditorState, Plugin, Selection, TextSelection, type Transaction } from 'prosemirror-state'
 import { EditorView, type NodeViewConstructor } from 'prosemirror-view'
 import { blockHooks } from './codeBlocks.ts'
 import { type DocMeta, fragmentToMarkdown, markdownToFragment, markdownToPM, pmToMarkdown } from './bridge.ts'
@@ -82,6 +82,16 @@ export interface Editor<C = unknown> {
   receive(steps: { step: unknown; client: string }[]): void
   /** Show other people's carets and selections */
   setRemoteCursors(cursors: RemoteCursor[]): void
+  /**
+   * Call `listener` after anything about the editor changes: the text, the caret,
+   * focus, whether it's editable, or the frontmatter. Returns the function that stops it.
+   * `useEditorState` from `@hatchmd/editor/react` is built on it.
+   */
+  subscribe(listener: () => void): () => void
+  /** Whether the text differs from the last `setMarkdown`, `markSaved` or the starting content. Undoing back to it counts as unchanged */
+  hasUnsavedChanges(): boolean
+  /** Mark the current text as saved, so `hasUnsavedChanges` is false until the next edit */
+  markSaved(): void
   /** Is this mark or node active at the caret? Optionally match attributes too. */
   isActive(markOrNode: string, attrs?: Record<string, unknown>): boolean
   /** Move focus into the editor, optionally to the start or end */
@@ -195,6 +205,15 @@ export function createEditor<const E extends readonly Extension[] = []>(config: 
 
   let meta: DocMeta = { frontmatter: null, trailing: '\n' }
   let collabOn = false
+  const listeners = new Set<() => void>()
+  const notify = () => {
+    for (const fn of [...listeners]) fn()
+  }
+  // Tells subscribers about every new state, whether it came from an edit or a new document, and about focus
+  const watch = new Plugin({
+    view: () => (queueMicrotask(notify), { update: notify }),
+    props: { handleDOMEvents: { focus: () => (notify(), false), blur: () => (notify(), false) } },
+  })
 
   // Extension plugins go first so their key handlers (slash menu, tables)
   // win over the default keymaps.
@@ -205,6 +224,7 @@ export function createEditor<const E extends readonly Extension[] = []>(config: 
     keymap(merged),
     keymap(baseKeymap),
     history(),
+    watch,
     dropCursor({ color: 'var(--h-accent)', width: 2 }),
     gapCursor(),
   ]
@@ -334,6 +354,11 @@ export function createEditor<const E extends readonly Extension[] = []>(config: 
     }
   }
 
+  let saved = { doc: view.state.doc, frontmatter: meta.frontmatter }
+  const markSaved = () => {
+    saved = { doc: view.state.doc, frontmatter: meta.frontmatter }
+  }
+
   self.editor = {
     view,
     schema,
@@ -344,6 +369,7 @@ export function createEditor<const E extends readonly Extension[] = []>(config: 
       if (raw === meta.frontmatter) return
       meta = { ...meta, frontmatter: raw }
       config.onChange?.(self.editor)
+      notify()
     },
     insertMarkdown(md) {
       const frag = markdownToFragment(schema, md)
@@ -379,6 +405,8 @@ export function createEditor<const E extends readonly Extension[] = []>(config: 
       } else {
         view.updateState(makeState(md))
       }
+      markSaved()
+      notify()
     },
     prepare(md) {
       if (prepared.has(md)) return
@@ -458,7 +486,16 @@ export function createEditor<const E extends readonly Extension[] = []>(config: 
       }
       view.focus()
     },
-    destroy: () => view.destroy(),
+    subscribe(listener) {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    hasUnsavedChanges: () => saved.frontmatter !== meta.frontmatter || !saved.doc.eq(view.state.doc),
+    markSaved,
+    destroy() {
+      listeners.clear()
+      view.destroy()
+    },
   }
   return self.editor
 }

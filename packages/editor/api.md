@@ -120,6 +120,9 @@ interface Editor
   sendable: () => { version: number; steps: unknown[]; clientID: string; } | null
   receive: (steps: { step: unknown; client: string; }[]) => void
   setRemoteCursors: (cursors: editor/collab:RemoteCursor[]) => void
+  subscribe: (listener: () => void) => () => void
+  hasUnsavedChanges: () => boolean
+  markSaved: () => void
   isActive: (markOrNode: string, attrs?: Record<string, unknown>) => boolean
   focus: (where?: "start" | "end") => void
   destroy: () => void
@@ -152,6 +155,22 @@ interface EditorOptions
   onCommentClick?: ((id: string) => void) | undefined
   ai?: editor/extension:AskAi | undefined
   sendTo?: { enabled?: () => boolean; open(at: { x: number; y: number; }): void; } | undefined
+function editorStatus: (editor: editor/editor:Editor) => editor/status:EditorStatus
+interface EditorStatus
+  marks: string[]
+  block: string
+  level: number | null
+  list: "ordered" | "task" | "bullet" | null
+  collapsed: boolean
+  selectedText: string
+  words: number
+  characters: number
+  empty: boolean
+  canUndo: boolean
+  canRedo: boolean
+  unsaved: boolean
+  focused: boolean
+  editable: boolean
 type EmbedRenderer = editor/extension:EmbedRenderer
 interface Extension
   name: string
@@ -643,9 +662,28 @@ interface Editor
   sendable: () => { version: number; steps: unknown[]; clientID: string; } | null
   receive: (steps: { step: unknown; client: string; }[]) => void
   setRemoteCursors: (cursors: editor/collab:RemoteCursor[]) => void
+  subscribe: (listener: () => void) => () => void
+  hasUnsavedChanges: () => boolean
+  markSaved: () => void
   isActive: (markOrNode: string, attrs?: Record<string, unknown>) => boolean
   focus: (where?: "start" | "end") => void
   destroy: () => void
+function editorStatus: (editor: Editor) => EditorStatus
+interface EditorStatus
+  marks: string[]
+  block: string
+  level: number | null
+  list: "ordered" | "task" | "bullet" | null
+  collapsed: boolean
+  selectedText: string
+  words: number
+  characters: number
+  empty: boolean
+  canUndo: boolean
+  canRedo: boolean
+  unsaved: boolean
+  focused: boolean
+  editable: boolean
 function HatchEditor: (props: HatchEditorProps) => react:DetailedReactHTMLElement<{ ref: react:RefObject<HTMLDivElement | null>; className: string | undefined; style: CSSProperties | undefined; }, HTMLDivElement>
 interface HatchEditorProps
   defaultValue?: string | undefined
@@ -686,4 +724,7 @@ interface HatchEditorProps
   onCommentClick?: ((id: string) => void) | undefined
   ai?: editor/extension:AskAi | undefined
   sendTo?: { enabled?: () => boolean; open(at: { x: number; y: number; }): void; } | undefined
+function shallowEqual: (a: unknown, b: unknown) => boolean
+function useEditorState: <T>(editor: Editor | null | undefined, select: (editor: Editor) => T, isEqual?: (a: T, b: T) => boolean) => T | undefined
+function useEditorStatus: (editor: Editor | null | undefined) => EditorStatus | undefined
 ```

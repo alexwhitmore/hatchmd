@@ -42,6 +42,7 @@ export { headingsOf, followHeadings, jumpToHeading, type DocHeading } from './he
 export type { HeadingTracker } from '@hatch/toc'
 export { TextSelection } from 'prosemirror-state'
 export { countWords, countTextWords } from './words.ts'
+export { editorStatus, type EditorStatus } from './status.ts'
 export { slashExtension, defaultSlashItems, filter as filterSlashItems, hideSlashItems, type SlashItem } from './slash.ts'
 export { hatchKit } from './kit.ts'
 export { codeHighlight, type Highlighter } from './highlight.ts'

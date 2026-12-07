@@ -48,6 +48,27 @@ const editor = useRef<Editor | null>(null)
 
 See [[Editor]] for every method and command.
 
+## Toolbars and status bars
+
+Two hooks read the editor and re-render only when what they read changes. Keep the editor in state (`editorRef={setEditor}`) so they see it start:
+
+```tsx
+import { HatchEditor, useEditorState, useEditorStatus, type Editor } from '@hatchmd/editor/react'
+
+const [editor, setEditor] = useState<Editor | null>(null)
+const status = useEditorStatus(editor)
+const bold = useEditorState(editor, (e) => e.isActive('strong'))
+
+<button aria-pressed={bold} onClick={() => editor?.commands.toggleBold()}>Bold</button>
+<span>{status?.words ?? 0} words</span>
+<button disabled={!status?.unsaved} onClick={save}>Save</button>
+<HatchEditor editorRef={setEditor} defaultValue={note} />
+```
+
+- `useEditorStatus(editor)` gives `marks`, `block`, `level`, `list`, `collapsed`, `selectedText`, `words`, `characters`, `empty`, `canUndo`, `canRedo`, `unsaved`, `focused` and `editable`. Both hooks give undefined until the editor starts.
+- `useEditorState(editor, select, isEqual?)` runs `select` after each change and re-renders when its answer differs (shallow compare by default).
+- After saving, call `editor.markSaved()`, and `unsaved` goes false until the next edit.
+
 ## What changes after it starts
 
 - `editable`, `placeholder` and every callback can change at any time. Callbacks always use the latest one you passed.
