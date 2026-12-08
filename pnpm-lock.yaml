@@ -222,8 +222,8 @@ importers:
         version: 19.3.1
     devDependencies:
       shadcn:
-        specifier: 4.24.0
-        version: 4.24.0
+        specifier: 4.24.1
+        version: 4.24.1
 
   apps/server:
     dependencies:
@@ -289,8 +289,8 @@ importers:
   apps/shadcn-demo:
     dependencies:
       '@ai-sdk/anthropic':
-        specifier: 4.0.114
-        version: 4.0.114(zod@4.6.7)
+        specifier: 4.0.115
+        version: 4.0.115(zod@4.6.7)
       '@hatch/ai-sdk':
         specifier: workspace:*
         version: link:../../packages/ai-sdk
@@ -307,8 +307,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vault
       ai:
-        specifier: 7.1.0
-        version: 7.1.0(zod@4.6.7)
+        specifier: 7.1.1
+        version: 7.1.1(zod@4.6.7)
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -531,8 +531,8 @@ importers:
         version: 1.32.2(zod@4.6.7)
     devDependencies:
       ai:
-        specifier: 7.1.0
-        version: 7.1.0(zod@4.6.7)
+        specifier: 7.1.1
+        version: 7.1.1(zod@4.6.7)
 
   packages/api: {}
 
@@ -1130,14 +1130,14 @@ packages:
       '@modelcontextprotocol/server':
         optional: true
 
-  '@ai-sdk/anthropic@4.0.114':
-    resolution: {integrity: sha512-wf71DEEAthS4dtg8uKZZtBeTHNEhy7F1OpsLvYqnKU8dSDiYZDenODDorGCek+Vz6SZNU7XnqNKhCbhzPERWAA==}
+  '@ai-sdk/anthropic@4.0.115':
+    resolution: {integrity: sha512-nd/XnhfAjEYKOPICV+hZC0eUepfevSaMp9d7n90+Fc1KZomO/7gqafrowbmyTx2i29+8S4OTJNW8nNIxUG3keg==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/gateway@4.0.162':
-    resolution: {integrity: sha512-sc3uGTL44wH06gV2MmfyAS0C6XCx1zQVSNsRXNkkbkztGf5exIdazxhAW0qmZLgEoDz0KP+n3PM+1O1jCCCCdA==}
+  '@ai-sdk/gateway@4.0.163':
+    resolution: {integrity: sha512-ueAF0MX1UqYHilDIXWjnNkwJBrMu8xHU7rCFGgm7zt1r1soxYETQ8HQybl+9oVQSXNSvWKZ3RgHKJFeLOPE6Qg==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -2473,8 +2473,8 @@ packages:
   '@sec-ant/readable-stream@0.4.1':
     resolution: {integrity: sha512-831qok9r2t8AlxLko40y2ebgSDhenenCatLVeW/uBtnHPyhHOvG0C7TvfgecV+wHzIm5KUICgzmVpWS+IMEAeg==}
 
-  '@shadcn/registry@0.3.0':
-    resolution: {integrity: sha512-FijhshH+UK7XyKzxNxooJfpBFKfug9XO59z5oiyqu7b7MnguP7XJ0nVSR3uIC8LMjyMowANTUGuEcqpa424eEA==}
+  '@shadcn/registry@0.3.1':
+    resolution: {integrity: sha512-qxnhhXyx96qmxOmfyTThT26Cpk9HbHZPwpwKDPKG5NFVXXyTKmr07xNT42UYl2oRQa6eLNIo0978zyjAAY36rw==}
     engines: {node: '>=20.18.1'}
 
   '@simplewebauthn/browser@13.3.0':
@@ -2945,8 +2945,8 @@ packages:
     resolution: {integrity: sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ==}
     engines: {node: '>= 14'}
 
-  ai@7.1.0:
-    resolution: {integrity: sha512-eOTxGkv0zsvqbuBLIcK7kLSuVGo/adt2mLvI+H/TJD6kp0yGpKEeoK3X+Nx5CJZ149VXJ9eUO8kxgbOQsJrhGQ==}
+  ai@7.1.1:
+    resolution: {integrity: sha512-P9LEBIcPs7X8ZQLoEP2wVdOP+l3tjEVn89B91W2R3XSdSpKOXhT/+Ofe+mDOIcA/D4m8aABbmDuIOqiBtBepOA==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -5093,8 +5093,8 @@ packages:
   setprototypeof@1.2.0:
     resolution: {integrity: sha512-E5LDX7Wrp85Kil5bhZv46j8jOeboKq5JMmYM3gVGdGH8xFpPWXUMsNrlODCrkoxMEeNi/XZIwuRvY4XNwYMJpw==}
 
-  shadcn@4.24.0:
-    resolution: {integrity: sha512-NzN1jNzE3pWtUm4OouCihBIldmzNWKLmueObGXg19MNS5c/UoN9jlTFb7mP2D2OgtBrWrP87XDViaydqSjXMRA==}
+  shadcn@4.24.1:
+    resolution: {integrity: sha512-5IRU24q2tnvgbdSq8ETiubSkOUci+HmcnRSWrOa1e1pXeiFdSbYbHNMF6/6/lgJeX6EK5matRuWUSv2LwqIFcA==}
     engines: {node: '>=20.18.1'}
     hasBin: true
 
@@ -5384,12 +5384,12 @@ packages:
   undici-types@6.21.0:
     resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
 
-  undici@6.29.1:
-    resolution: {integrity: sha512-EvRlUt/QqAEvXdQeRMYUfwOQsfzpDztykrG2owGEE/rBOBoYv9uF39ZzsNDh4lTFHhTr2XOZjKkYgueD12ZmGA==}
+  undici@6.29.2:
+    resolution: {integrity: sha512-C+UmjyhIX6k9Mtr3VtxoPU6FmxV44MSEX/y/TSJG67OkAAYdrCUyBf9V9WGGejinKm/x3vj9CYCTmF5NV0cq2w==}
     engines: {node: '>=18.17'}
 
-  undici@7.30.3:
-    resolution: {integrity: sha512-Zlb+QdzEW3+j3Yt5GyAycC7nFHhrGQaZhK0C65WWslTvEh11sN3G5EkBkboFt+dcNZEGSFuK3XoDSq6YqmXo5Q==}
+  undici@7.30.5:
+    resolution: {integrity: sha512-i3Q7zyqV+qOwVSWUtILr0mXTQt0oUevFobbyCKiQ2MZKgYufbel4+RtdTcfvFt89g0kIaLkTzuYsNZNrUNnwHA==}
     engines: {node: '>=20.18.1'}
 
   unicorn-magic@0.3.0:
@@ -5672,13 +5672,13 @@ snapshots:
     optionalDependencies:
       '@modelcontextprotocol/server': 2.4.0
 
-  '@ai-sdk/anthropic@4.0.114(zod@4.6.7)':
+  '@ai-sdk/anthropic@4.0.115(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.40
       '@ai-sdk/provider-utils': 5.0.88(zod@4.6.7)
       zod: 4.6.7
 
-  '@ai-sdk/gateway@4.0.162(zod@4.6.7)':
+  '@ai-sdk/gateway@4.0.163(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.40
       '@ai-sdk/provider-utils': 5.0.88(zod@4.6.7)
@@ -6061,7 +6061,7 @@ snapshots:
       open: 8.4.2
       picomatch: 4.0.7
       systeminformation: 5.33.31
-      undici: 7.30.3
+      undici: 7.30.5
       which: 4.0.0
       yocto-spinner: 1.2.2
 
@@ -6104,7 +6104,7 @@ snapshots:
       semver: 7.8.6
       sumchecker: 3.0.1
     optionalDependencies:
-      undici: 7.30.3
+      undici: 7.30.5
     transitivePeerDependencies:
       - supports-color
 
@@ -6869,7 +6869,7 @@ snapshots:
 
   '@sec-ant/readable-stream@0.4.1': {}
 
-  '@shadcn/registry@0.3.0':
+  '@shadcn/registry@0.3.1':
     dependencies:
       '@babel/core': 7.29.17
       '@babel/parser': 7.29.17
@@ -6892,7 +6892,7 @@ snapshots:
       stringify-object: 5.0.0
       tsconfig-paths: 4.2.0
       type-fest: 4.41.0
-      undici: 7.30.3
+      undici: 7.30.5
       zod: 4.6.7
     transitivePeerDependencies:
       - supports-color
@@ -7291,9 +7291,9 @@ snapshots:
 
   agent-base@7.1.4: {}
 
-  ai@7.1.0(zod@4.6.7):
+  ai@7.1.1(zod@4.6.7):
     dependencies:
-      '@ai-sdk/gateway': 4.0.162(zod@4.6.7)
+      '@ai-sdk/gateway': 4.0.163(zod@4.6.7)
       '@ai-sdk/provider': 4.0.40
       '@ai-sdk/provider-utils': 5.0.88(zod@4.6.7)
       zod: 4.6.7
@@ -8963,7 +8963,7 @@ snapshots:
       semver: 7.8.6
       tar: 8.0.4
       tinyglobby: 0.2.17
-      undici: 6.29.1
+      undici: 6.29.2
       which: 6.0.1
 
   node-int64@0.4.0: {}
@@ -9606,7 +9606,7 @@ snapshots:
 
   setprototypeof@1.2.0: {}
 
-  shadcn@4.24.0:
+  shadcn@4.24.1:
     dependencies:
       '@babel/core': 7.29.17
       '@babel/parser': 7.29.17
@@ -9614,7 +9614,7 @@ snapshots:
       '@babel/preset-typescript': 7.29.17(@babel/core@7.29.17)
       '@dotenvx/dotenvx': 1.75.1
       '@modelcontextprotocol/server': 2.4.0
-      '@shadcn/registry': 0.3.0
+      '@shadcn/registry': 0.3.1
       '@types/validate-npm-package-name': 4.0.2
       browserslist: 4.29.6
       cn: 0.2.6
@@ -9637,7 +9637,7 @@ snapshots:
       stringify-object: 5.0.0
       ts-morph: 28.0.0
       tsconfig-paths: 4.2.0
-      undici: 7.30.3
+      undici: 7.30.5
       validate-npm-package-name: 7.0.2
       zod: 4.6.7
     transitivePeerDependencies:
@@ -9923,9 +9923,9 @@ snapshots:
 
   undici-types@6.21.0: {}
 
-  undici@6.29.1: {}
+  undici@6.29.2: {}
 
-  undici@7.30.3: {}
+  undici@7.30.5: {}
 
   unicorn-magic@0.3.0: {}
 
