@@ -243,11 +243,11 @@ A `prompt` block hands readers a prompt for their own AI agent, for setting up y
 
 ````preview
 ```prompt
-title: Set up with your agent
-command: npm install ridge
+title: Add Hatch's editor with your agent
+command: npm install @hatchmd/editor
 prompt: |
-  Set up Ridge in this project. Read https://ridge.dev/llms.txt first.
-  Look at the project before you change anything. Then ask me about the settings, a few at a time, with your recommendation first.
+  Add Hatch's Markdown editor (@hatchmd/editor) to this app. Read node_modules/@hatchmd/editor/docs/llms.txt and the guides it links first.
+  Look at the project before you change anything. Then ask me where the editor goes and which features to turn on, a few questions at a time, with your recommendation first.
 ```
 ````
 
