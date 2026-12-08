@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { parseDocument, parseFrontmatter } from '@hatch/markdown'
 import { MemoryFileSystem, Vault } from '../../vault/src/index.ts'
 import { buildSite } from './site.ts'
-import { isDeck, slideTitle, splitSlides } from './slides.ts'
+import { isDeck } from './isDeck.ts'
+import { slideTitle, splitSlides } from './slides.ts'
 
 const dec = new TextDecoder()
 const blocks = (md: string) => parseDocument(md).blocks.map((s) => s.block)
