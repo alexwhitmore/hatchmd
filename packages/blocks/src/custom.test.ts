@@ -305,7 +305,7 @@ describe('show more under a long list', () => {
     expect(html).toContain('<li data-hb-n="0">N0</li><li data-hb-n="1">N1</li><li data-hb-n="2" data-hb-later>N2</li>')
     expect(html).toContain('<li data-hb-n="4" data-hb-later>N4</li>')
     expect(html).toContain(
-      '<div class="hb-more" data-hb-step="2" data-hb-total="5" data-hb-shown="2"><button type="button" class="hb-button secondary" data-hb-more>Show 2 more</button><span class="hb-more-count" aria-live="polite">2 of 5</span></div></div>',
+      '<div class="hb-more" data-hb-step="2" data-hb-total="5" data-hb-shown="2"><button type="button" class="hb-button secondary" data-hb-more>Show 2 more</button><span class="hb-more-count" aria-live="polite">Showing 2 of 5</span></div></div>',
     )
     // A short list has no row at all
     expect(renderBlock('card', list(2), ctx)).not.toContain('hb-more')
@@ -316,7 +316,7 @@ describe('show more under a long list', () => {
     const html = renderBlock('card', list(250), ctx)
     expect(html).toContain('<li data-hb-n="249" data-hb-later>N249</li>')
     expect(html).toContain('Show 50 more')
-    expect(html).toContain('50 of 250')
+    expect(html).toContain('Showing 50 of 250')
     // Without more, still 100
     setCustomBlocks([readComponent(FILE, card(rows)).def!])
     expect(renderBlock('card', list(250), ctx)).not.toContain('N100')

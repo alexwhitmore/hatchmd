@@ -57,4 +57,4 @@ export function readMore(raw: YamlValue, keys: KeySpec[], dataKeys: DataKey[], t
  * (wireMore, MORE_JS) reveals the next `step` items and keeps these words true
  */
 export const moreRow = (step: number, total: number): string =>
-  `<div class="hb-more" data-hb-step="${step}" data-hb-total="${total}" data-hb-shown="${step}"><button type="button" class="hb-button secondary" data-hb-more>Show ${Math.min(step, total - step)} more</button><span class="hb-more-count" aria-live="polite">${step} of ${total}</span></div>`
+  `<div class="hb-more" data-hb-step="${step}" data-hb-total="${total}" data-hb-shown="${step}"><button type="button" class="hb-button secondary" data-hb-more>Show ${Math.min(step, total - step)} more</button><span class="hb-more-count" aria-live="polite">Showing ${step} of ${total}</span></div>`

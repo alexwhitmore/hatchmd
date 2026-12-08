@@ -25,4 +25,4 @@ month: latest
 show: watch
 ```
 
-[[Spending]] has where the money went, [[Budget]] every category, [[Transactions]] every line and [[Accounts]] each balance.
+More detail: [[Spending]] by category, the full [[Budget]], every one of your [[Transactions]] and each of your [[Accounts]].

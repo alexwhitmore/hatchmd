@@ -205,7 +205,7 @@ export function showMore(box: Element, upto: number): HTMLElement | null {
   const button = row.querySelector<HTMLElement>('[data-hb-more]')
   if (button) button.textContent = `Show ${Math.min(step, total - shown)} more`
   const count = row.querySelector('.hb-more-count')
-  if (count) count.textContent = `${shown} of ${total}`
+  if (count) count.textContent = `Showing ${shown} of ${total}`
   row.hidden = shown >= total
   return first ?? [...box.querySelectorAll<HTMLElement>('[data-hb-n]:not([data-hb-later])')].at(-1) ?? null
 }
@@ -333,7 +333,7 @@ var step=Number(row.getAttribute('data-hb-step'))||1;var total=Number(row.getAtt
 var shown=Math.min(total,(Number(row.getAttribute('data-hb-shown'))||step)+step);var first=null;
 var later=box.querySelectorAll('[data-hb-later]');for(var i=0;i<later.length;i++){var el=later[i];if(Number(el.getAttribute('data-hb-n'))>=shown)continue;if(!first)first=el;el.removeAttribute('data-hb-later')}
 row.setAttribute('data-hb-shown',String(shown));b.textContent='Show '+Math.min(step,total-shown)+' more';
-var count=row.querySelector('.hb-more-count');if(count)count.textContent=shown+' of '+total;
+var count=row.querySelector('.hb-more-count');if(count)count.textContent='Showing '+shown+' of '+total;
 row.hidden=shown>=total;
 if(!first){var all=box.querySelectorAll('[data-hb-n]:not([data-hb-later])');first=all.length?all[all.length-1]:null}
 if(first){if(!first.matches('a[href], button, [tabindex]'))first.tabIndex=-1;first.focus({preventScroll:true})}});
