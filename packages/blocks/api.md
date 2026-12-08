@@ -8,6 +8,8 @@ Written by `npx tsx scripts/api-report.ts`. Don't edit by hand: a change here is
 function actionProblem: (tag: string, raw: string, attrs: readonly string[]) => string | null
 function addPictures: (def: blocks/defs:BlockDef | undefined, source: string, pictures: string[]) => string | null
 const allBlocks: () => readonly blocks/defs:BlockDef[]
+function axisTexts: (labels: readonly string[], buckets: readonly blocks/axisLabels:ChartBucket[], band: (box: number) => number, only?: (k: number) => boolean) => { text: string; cls: string; }[][]
+const BASES_CHART_BUCKETS: readonly blocks/axisLabels:ChartBucket[]
 const blockDef: (name: string) => blocks/defs:BlockDef | undefined
 interface BlockDef
   name: string
@@ -26,7 +28,9 @@ const BLOCKS_JS: string
 interface Chapter
   time: number
   title: string
+const CHART_BUCKETS: readonly blocks/axisLabels:ChartBucket[]
 const CHART_COLORS: readonly ["default", "blue", "green", "yellow", "purple", "pink", "teal", "gray"]
+type ChartBucket = blocks/axisLabels:ChartBucket
 function chartData: (d: yaml/index:YamlMap) => { spec: blocks/liveData:DataSpec; url: string; titles: string[]; } | string
 const CHARTS_JS: string
 function checkComponent: (path: string, source: string, o?: blocks/custom:ReadOptions) => { def: blocks/defs:BlockDef | null; errors: string[]; warnings: string[]; }
@@ -60,6 +64,7 @@ interface CustomPart
   owner?: string | undefined
   more?: { key: string; step: number; } | undefined
 const customVersion: number
+function cutToFit: (text: string, room: number, size: number) => string | null
 const DATA_EVERY: Readonly<Record<string, number>>
 const DATA_LIMITS: { bytes: number; timeout: number; url: number; text: number; }
 const DATA_TYPES: readonly blocks/defs:KeyType[]
@@ -92,6 +97,7 @@ interface DataValues
   values: yaml/index:YamlMap
   at: number
 const DATE_PARTS: readonly string[]
+function dateLabels: (labels: readonly string[]) => { axis: string[]; full: string[]; }
 function dayNumber: (v: string) => number | null
 const DEFAULT_PROMPT_APPS: string[]
 interface Diagnostic
@@ -134,6 +140,8 @@ interface KeySpec
   listValues?: { label: string; doc: string; }[] | undefined
   default?: string | undefined
 type KeyType = blocks/defs:KeyType
+function labelSteps: (labels: readonly string[], buckets: readonly blocks/axisLabels:ChartBucket[], band: (box: number) => number) => number[]
+function labelWidth: (text: string, size: number) => number
 function linkUrl: (raw: string, ctx: Pick<blocks/render:RenderContext, "link">) => string | null
 const LIVE_BLOCK: RegExp
 const LIVE_BLOCKS_PER_PAGE: 50

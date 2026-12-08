@@ -773,7 +773,7 @@ tr:hover .h-base-edit,
   width: 100%;
   height: auto;
   overflow: visible;
-  font-size: var(--h-text-ui);
+  font-size: var(--h-text-xs);
 }
 .h-base-grid {
   stroke: var(--h-border);
@@ -784,18 +784,106 @@ tr:hover .h-base-edit,
   font: var(--h-text-xs) var(--h-font-ui);
   font-variant-numeric: tabular-nums;
 }
-/* The chart is drawn 720 wide and scaled to fit, so on a phone its labels would shrink to a few pixels: draw them bigger there */
+/* The chart is drawn 720 wide and scaled to fit, so its words are drawn at a size for each range of widths (10 to 13 px on screen),
+   and labels that wouldn't fit side by side step aside. The ranges are BASES_CHART_BUCKETS in @hatch/blocks (axisLabels.ts): keep them the same.
+   Sizes are in em of the drawing's 11px, so 2.5em is 27.5 of its 720 units */
 .h-base-chart {
   container-type: inline-size;
 }
-@container (max-width: 560px) {
+@container (max-width: 299.98px) {
+  .h-base-axis {
+    font-size: 2.5em;
+  }
+  .h-base-chart .hb-xh0 {
+    display: none;
+  }
+}
+@container (min-width: 300px) and (max-width: 359.98px) {
+  .h-base-axis {
+    font-size: 2.2em;
+  }
+  .h-base-chart .hb-xh1 {
+    display: none;
+  }
+}
+@container (min-width: 360px) and (max-width: 419.98px) {
+  .h-base-axis {
+    font-size: 1.9em;
+  }
+  .h-base-chart .hb-xh2 {
+    display: none;
+  }
+}
+@container (min-width: 420px) and (max-width: 469.98px) {
+  .h-base-axis {
+    font-size: 1.7em;
+  }
+  .h-base-chart .hb-xh3 {
+    display: none;
+  }
+}
+@container (min-width: 470px) and (max-width: 519.98px) {
   .h-base-axis {
     font-size: 1.5em;
   }
+  .h-base-chart .hb-xh4 {
+    display: none;
+  }
 }
-@container (max-width: 400px) {
+@container (min-width: 520px) and (max-width: 579.98px) {
   .h-base-axis {
-    font-size: 1.8em;
+    font-size: 1.4em;
+  }
+  .h-base-chart .hb-xh5 {
+    display: none;
+  }
+}
+@container (min-width: 580px) and (max-width: 649.98px) {
+  .h-base-axis {
+    font-size: 1.3em;
+  }
+  .h-base-chart .hb-xh6 {
+    display: none;
+  }
+}
+@container (min-width: 650px) and (max-width: 719.98px) {
+  .h-base-axis {
+    font-size: 1.2em;
+  }
+  .h-base-chart .hb-xh7 {
+    display: none;
+  }
+}
+@container (min-width: 720px) and (max-width: 799.98px) {
+  .h-base-axis {
+    font-size: 1.1em;
+  }
+  .h-base-chart .hb-xh8 {
+    display: none;
+  }
+}
+@container (min-width: 800px) and (max-width: 899.98px) {
+  .h-base-axis {
+    font-size: 1em;
+  }
+  .h-base-chart .hb-xh9 {
+    display: none;
+  }
+}
+@container (min-width: 900px) and (max-width: 1099.98px) {
+  .h-base-axis {
+    font-size: 0.9em;
+  }
+  .h-base-chart .hb-xh10 {
+    display: none;
+  }
+}
+@container (min-width: 1100px) {
+  .h-base-axis {
+    font-size: 0.7em;
+  }
+  .h-base-chart .hb-xh11 {
+    display: none;
   }
 }
 .h-base-chart-bar {

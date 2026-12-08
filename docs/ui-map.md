@@ -27,7 +27,7 @@ You don't need the official name. Find the words you'd use in the left column: e
 | fade at the edge, blur when it scrolls, cut-off row, "there's more" | Scroll fades | The file tree, Favorites and Recents, the Right panel, the palette, Settings, the chat, agent sessions, every menu and the Slash menu | `styles/39-scroll-fade.css` (one list of what fades) |
 | popup, modal, dialog, sheet | Dialogs and popovers | Settings, pickers, confirmations | `Dialog`, `Confirm` and `Popover` in `components/ui.tsx`, `styles/10-dialogs.css` |
 | table, grid, spreadsheet | Two different things | A Markdown table in a note (Table tools), or the table view of a collection | `packages/editor/src/tableTools.ts` for tables in notes, `components/bases/Results.tsx` for collections |
-| chart, graph of numbers | Two different things | The `chart` component in notes, the chart view of a collection (both can chart a collection) | `packages/blocks` (`chart`), `components/bases/Chart.tsx`, `chartData` in `packages/bases` |
+| chart, graph of numbers | Two different things | The `chart` component in notes, the chart view of a collection (both can chart a collection) | `packages/blocks` (`chart`), `components/bases/Chart.tsx`, `chartData` in `packages/bases`. Both share the axis labels code (short dates, labels that step aside when they would collide) in `packages/blocks/src/axisLabels.ts` |
 | board, kanban, columns of cards | Two different things | A Board over a folder, the board view of a collection | `components/BoardView.tsx`, `components/bases/Board.tsx` |
 | graph, network, connections | The Graph view (links between notes) | Graph panel | `packages/plugins/src/graph.ts` |
 | properties, fields, frontmatter, metadata | Properties | Properties above a note, collection columns, Peek | `components/Properties.tsx`, `packages/content` (typed reads), `packages/yaml` |
@@ -130,7 +130,7 @@ You don't need the official name. Find the words you'd use in the left column: e
 | Collection results | table view, cards view, list view, summary row | `components/bases/Results.tsx`, `components/bases/cells.tsx` | e2e-bases |
 | Collection board view | kanban inside a collection | `components/bases/Board.tsx` | e2e-bases |
 | Collection calendar view | calendar | `components/bases/Calendar.tsx` | e2e-calendar |
-| Collection chart view | chart | `components/bases/Chart.tsx` | e2e-bases |
+| Collection chart view | chart | `components/bases/Chart.tsx` | e2e-bases, e2e-chart-labels |
 | Board | folder board, kanban | `components/BoardView.tsx`, `styles/26-board.css` | e2e-bases |
 | Canvas | whiteboard, `.canvas` file | `components/CanvasView.tsx`, `components/canvas/nodes.tsx`, `packages/canvas`, `styles/23-canvas.css` (loads with the canvas, through `styles/views/canvas.css`; the frame and colors in `styles/23-canvas-frame.css`) | e2e-canvas |
 
@@ -141,7 +141,7 @@ Each is a fenced block in Markdown, defined in `packages/blocks/src/defs.ts` (th
 | Name | Also called | Code | Suite |
 |---|---|---|---|
 | form | signup form, survey | `form` in `packages/blocks/src/defs.ts` | e2e-blocks |
-| chart | bar chart, line chart, collection chart | `chart` in `packages/blocks/src/defs.ts` | e2e-blocks |
+| chart | bar chart, line chart, collection chart | `chart` in `packages/blocks/src/defs.ts` | e2e-blocks, e2e-chart-labels |
 | progress | progress bar | `progress` in `packages/blocks/src/defs.ts` | e2e-blocks |
 | button | link button, call to action | `button` in `packages/blocks/src/defs.ts` | e2e-blocks |
 | toc | table of contents block | `toc` in `packages/blocks/src/defs.ts` | e2e-blocks |

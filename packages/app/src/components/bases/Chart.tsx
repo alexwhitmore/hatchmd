@@ -1,13 +1,11 @@
 import { chartData, displayName } from '@hatch/bases'
+import { axisTexts, BASES_CHART_BUCKETS, dateLabels, labelWidth } from '@hatch/blocks'
 import { useMemo } from 'react'
 import { Icon } from '../Icon.tsx'
 import type { ResultsProps } from './cells.tsx'
 
 /** The chart view. Part of BasesView.tsx. */
 
-const SHORT_DAY = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })
-/** Dates along the bottom read Nov 29, not 2026-11-29 */
-const axisLabel = (label: string) => (/^\d{4}-\d{2}-\d{2}$/.test(label) ? SHORT_DAY.format(new Date(`${label}T00:00`)) : label.length > 14 ? `${label.slice(0, 13)}…` : label)
 const fmt = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 2, useGrouping: false })
 
 export function Chart({ doc, result }: ResultsProps) {
@@ -22,6 +20,8 @@ export function Chart({ doc, result }: ResultsProps) {
     )
   }
   const what = c.y ? `${{ sum: 'Total', average: 'Average', min: 'Smallest', max: 'Largest', count: 'Count of' }[c.aggregate]} ${displayName(doc, c.y)}` : 'Number of notes'
+  // Dates read Dec 1 along the bottom, and Dec 1, 2026 in the table and tooltips
+  const { axis: axisLabels, full } = dateLabels(data.map((d) => d.label))
   const title = c.title ?? `${what} by ${displayName(doc, c.x)}`
   // Where the scale starts: 0, or the view's own start (1 for a 1 to 5 score) when that's below every value
   const lo = c.min !== null && data.every((d) => d.value >= c.min!) ? c.min : 0
@@ -45,9 +45,9 @@ export function Chart({ doc, result }: ResultsProps) {
         </tr>
       </thead>
       <tbody>
-        {data.map((d) => (
+        {data.map((d, i) => (
           <tr key={d.label}>
-            <th scope="row">{d.label}</th>
+            <th scope="row">{full[i]}</th>
             <td>{fmt(d.value)}</td>
           </tr>
         ))}
@@ -59,9 +59,9 @@ export function Chart({ doc, result }: ResultsProps) {
       <figure className="h-base-chart">
         <figcaption>{title}</figcaption>
         <div className="h-base-hbars" aria-hidden="true">
-          {data.map((d) => (
+          {data.map((d, i) => (
             <div key={d.label} className="h-base-hbar">
-              <span className="h-base-hbar-label">{d.label}</span>
+              <span className="h-base-hbar-label">{full[i]}</span>
               <span className="h-base-hbar-track">
                 <span className="h-base-hbar-fill" style={{ width: `${at(d.value) * 100}%` }} />
               </span>
@@ -74,17 +74,23 @@ export function Chart({ doc, result }: ResultsProps) {
     )
   }
   // Vertical bars or a line, drawn in a fixed box that scales to the width
+  const by = max - lo > 6 ? 2 : 1
+  const ticks = small ? Array.from({ length: (max - lo) / by + 1 }, (_, i) => lo + i * by) : [0, 0.25, 0.5, 0.75, 1].map((f) => lo + (max - lo) * f)
   const W = 720
   const H = 300
-  const pad = { l: 44, r: 12, t: 16, b: 56 }
+  // The biggest the words get (on a phone): the gutter fits the widest number, the right edge the last label's second half
+  const big = Math.max(...BASES_CHART_BUCKETS.map((b) => b.size))
+  const shown = axisLabels.map((l) => (l.length > 14 ? `${l.slice(0, 13)}…` : l))
+  const l = Math.ceil(Math.max(44, 10 + Math.max(...ticks.map((t) => labelWidth(fmt(t), big)))))
+  const r = Math.ceil(Math.max(12, Math.min(W / 6, labelWidth(shown.at(-1) ?? '', big) / 2 - (W - l) / Math.max(1, data.length) / 2 + 6)))
+  const pad = { l, r, t: 16, b: 56 }
   const iw = W - pad.l - pad.r
   const ih = H - pad.t - pad.b
   const step = iw / Math.max(1, data.length)
   const barW = Math.min(step * 0.7, 56)
   const y = (v: number) => pad.t + ih - at(v) * ih
-  const by = max - lo > 6 ? 2 : 1
-  const ticks = small ? Array.from({ length: (max - lo) / by + 1 }, (_, i) => lo + i * by) : [0, 0.25, 0.5, 0.75, 1].map((f) => lo + (max - lo) * f)
-  const every = Math.ceil(data.length / 12)
+  // Dates that wouldn't fit side by side step aside at that width, counted from the newest. Names are cut to fit (axisLabels.ts in @hatch/blocks)
+  const texts = axisTexts(shown, BASES_CHART_BUCKETS, () => step)
   return (
     <figure className="h-base-chart">
       <figcaption>{title}</figcaption>
@@ -102,23 +108,23 @@ export function Chart({ doc, result }: ResultsProps) {
             <polyline className="h-base-line" points={data.map((d, i) => `${pad.l + step * (i + 0.5)},${y(d.value)}`).join(' ')} />
             {data.map((d, i) => (
               <circle key={d.label} className="h-base-dot" cx={pad.l + step * (i + 0.5)} cy={y(d.value)} r={3.5}>
-                <title>{`${d.label}: ${fmt(d.value)}`}</title>
+                <title>{`${full[i]}: ${fmt(d.value)}`}</title>
               </circle>
             ))}
           </>
         ) : (
           data.map((d, i) => (
             <rect key={d.label} className="h-base-chart-bar" x={pad.l + step * (i + 0.5) - barW / 2} width={barW} y={y(d.value)} height={pad.t + ih - y(d.value)} rx={3}>
-              <title>{`${d.label}: ${fmt(d.value)}`}</title>
+              <title>{`${full[i]}: ${fmt(d.value)}`}</title>
             </rect>
           ))
         )}
         {data.map((d, i) =>
-          i % every ? null : (
-            <text key={d.label} x={pad.l + step * (i + 0.5)} y={H - pad.b + 18} textAnchor="middle" className="h-base-axis">
-              {axisLabel(d.label)}
+          texts[i]!.map((v) => (
+            <text key={`${d.label}\n${v.text}`} x={pad.l + step * (i + 0.5)} y={pad.t + ih + 8 + big * 0.8} textAnchor="middle" className={`h-base-axis h-base-xl${v.cls}`} data-hb-x={i}>
+              {v.text}
             </text>
-          ),
+          )),
         )}
       </svg>
       {table}

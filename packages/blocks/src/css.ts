@@ -1,3 +1,4 @@
+import { bucketCss, CHART_BUCKETS } from './axisLabels.ts'
 import { customPart } from './custom.ts'
 import { customBlocks } from './defs.ts'
 import { VIDEO_CSS } from './videoCss.ts'
@@ -118,21 +119,14 @@ a.hb-card:focus-visible { outline: 2px solid var(--h-focus, var(--h-accent)); ou
 .hb-tip-value { font-variant-numeric: tabular-nums; font-family: var(--h-font-mono, ui-monospace, monospace); }
 .hb-svg .hb-tick { fill: var(--h-text-faint); font: 11px var(--h-font-ui, system-ui, sans-serif); }
 .hb-svg .hb-val { fill: var(--h-text-muted); font: 500 12px var(--h-font-ui, system-ui, sans-serif); }
-/* The chart is drawn 600 wide and scaled to fit: on a narrow screen its words shrink with it, so they're drawn bigger there */
-@media (max-width: 680px) { .hb-svg .hb-tick { font-size: 15px; } .hb-svg .hb-val { font-size: 16px; } }
-@media (max-width: 520px) { .hb-svg .hb-tick { font-size: 18px; } .hb-svg .hb-val { font-size: 20px; } }
-/* In a wide note (width: full) the chart is wider than it is tall: the wider drawing takes over, so bars and words keep their size */
+/* The chart is drawn 600 wide (1100 from 900 px, so a wide note's chart doesn't grow tall) and scaled to fit. Its words are drawn at a size for each range of widths, so they stay 10 to 13 px on screen, and labels that wouldn't fit side by side step aside (axisLabels.ts) */
 .hb-chart { container-type: inline-size; }
 .hb-svg-wide { display: none; }
-@container (max-width: 560px) { .hb-svg .hb-tick-alt { display: none; } }
-@container (min-width: 800px) { .hb-svg .hb-tick { font-size: 8px; } .hb-svg .hb-val { font-size: 9px; } }
 @container (min-width: 900px) {
   .hb-svg:not(.hb-svg-wide, .hb-pie) { display: none; }
   .hb-svg-wide { display: block; }
-  .hb-svg-wide .hb-tick { font-size: 13px; } .hb-svg-wide .hb-val { font-size: 14px; }
 }
-@container (min-width: 1100px) { .hb-svg-wide .hb-tick { font-size: 11px; } .hb-svg-wide .hb-val { font-size: 12px; } }
-@container (min-width: 1500px) { .hb-svg-wide .hb-tick { font-size: 9px; } .hb-svg-wide .hb-val { font-size: 10px; } }
+${bucketCss('.hb-svg', CHART_BUCKETS, (b) => `.hb-svg .hb-tick { font-size: ${b.size}px; } .hb-svg .hb-val { font-size: ${Math.round(b.size * 1.1 * 10) / 10}px; }`)}
 .hb-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; list-style: none; padding: 0; margin: 8px 0 0; font-size: 0.85em; color: var(--h-text-muted); }
 .hb-legend li { display: flex; align-items: center; gap: 6px; margin: 0; }
 .hb-legend span { width: 10px; height: 10px; border-radius: 3px; }

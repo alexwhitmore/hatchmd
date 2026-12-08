@@ -8,6 +8,8 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- `@hatchmd/blocks`: chart axis labels read dates short (Dec 1, with the year where a new one starts) and never run together: dates show every few labels where all won't fit, names are cut with … to fit. Shared with the collection chart view: `dateLabels()`, `axisTexts()`, `cutToFit()`, `labelWidth()`, `labelSteps()`, `CHART_BUCKETS`, `BASES_CHART_BUCKETS`, `ChartBucket`.
+- `@hatchmd/blocks`: charts from zero put grid lines on round steps (0, 2, 4 or 0, 5k, 10k), not quarters like 2.5 or 12.5.
 - `prompt` blocks: a prompt readers hand to their own AI agent, with an optional install command, a copy button and Open in Claude Code, Codex or Cursor links (`apps` also takes `claude` and `chatgpt`). `@hatchmd/blocks`: `PROMPT_APPS`, `DEFAULT_PROMPT_APPS`, `promptApp()`.
 - `@hatchmd/publish`: docs pages and folders take an `icon` property (a Lucide name, an emoji or a picture in the vault), drawn before their name in the sidebar.
 - `@hatchmd/publish`: site builds warn about properties that won't read: a `date`, `created` or `updated` that isn't a date, and values that don't fit their type in `.obsidian/types.json`.
