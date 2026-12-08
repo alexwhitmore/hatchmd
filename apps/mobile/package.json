@@ -13,10 +13,10 @@
     "add:android": "cap add android"
   },
   "dependencies": {
-    "@capacitor/app": "^7.0.0",
-    "@capacitor/core": "^7.0.0",
-    "@capacitor/filesystem": "^7.0.0",
-    "@capacitor/status-bar": "^7.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/status-bar": "^8.0.0",
     "@hatch/account": "workspace:*",
     "@hatch/app": "workspace:*",
     "@hatch/errors": "workspace:*",
@@ -27,9 +27,9 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@capacitor/android": "^7.0.0",
-    "@capacitor/cli": "^7.0.0",
-    "@capacitor/ios": "^7.0.0",
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
     "@vitejs/plugin-react": "~6.3.1",
     "vite": "~8.4.1"
   }
