@@ -314,7 +314,9 @@ DETECT = r"""
         }
         // touch targets, counting a pseudo-element that widens the hit area and the label around a box
         const inText = tag === 'a' && s.display.startsWith('inline') && el.closest('p, li, td, th, blockquote, h1, h2, h3, h4, h5, h6, footer, .h-editor, .h-setting-desc, .h-hint, .h-kit-note')
-        if (!inText && !el.closest('.h-canvas-node')) {
+        // a "for screen readers only" control isn't there to tap
+        const srOnly = s.position === 'absolute' && s.clipPath === 'inset(50%)' && el.offsetWidth <= 2
+        if (!inText && !srOnly && !el.closest('.h-canvas-node')) {
           let box = { l: r.left, r: r.right, t: r.top, b: r.bottom }
           const grow = (b) => { box = { l: Math.min(box.l, b.left), r: Math.max(box.r, b.right), t: Math.min(box.t, b.top), b: Math.max(box.b, b.bottom) } }
           const lab = (tag === 'input' || tag === 'select' || el.matches('[role=switch], [role=checkbox], [role=radio]')) && el.closest('label')
