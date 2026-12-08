@@ -61,7 +61,7 @@ When a suggestion bans a command ("use pnpm, not npm"), "Block npm" stops Claude
 > - Each stop is noted in `guards.jsonl`, so the list shows how often each guard fired this week.
 > - Hatch then reads the session: when your next prompt after a stop waves the agent past it ("go ahead", "that's fine, just run it"), the stop counts as one you overrode, and the list says so, since a guard you keep overriding is blocking more than you meant.
 > - Only your words count, never the agent's.
-> - The big-file read guard and the outbound check (both described below) track overrides the same way.
+> - The big-file read guard ([Reading big files](#reading-big-files)) and the outbound check ([What agents send out](#what-agents-send-out)) track overrides the same way.
 > - An account added later is named until it gets the hook.
 > - Taking a guard out needs no dialog, and with the last one gone the hook comes out too.
 > - Codex gets the same hook in its `hooks.json` (in `$CODEX_HOME` or `~/.codex`, where Codex asks you to trust it in `/hooks`, and invalid JSON is left alone), and a command Codex sends as its words (`["bash", "-lc", "npm i"]`) is read as one line.
@@ -278,7 +278,10 @@ A week of numbers: sessions, prompts, how long agents waited on you and how work
 
 - **Folders.** Hatch reads nothing until you include a folder. Each folder agents worked in is listed once, with how many sessions it has. Including or excluding a folder covers its subfolders too, and the most specific folder setting wins. New folders are asked about, never read by default.
 - **Claude Code accounts.** People with several subscriptions run each with its own `CLAUDE_CONFIG_DIR`. Hatch reads `~/.claude`, `$CLAUDE_CONFIG_DIR`, and folders next to `~/.claude` that hold sessions (`~/.claude-work`, `~/.claude-max2`). "Add a folder" adds any other. A session from another account shows as "Claude Code (work)", and its resume command sets `CLAUDE_CONFIG_DIR`. Hooks and rules go to every account.
-- **Hooks.** One switch per tool. With hooks on, each agent runs a small script when a turn starts or ends, or when it waits on a permission, so a session lands in Needs you the moment it stops. Without them the board goes by the transcript, which can't tell a finished turn from a paused one, so quiet sessions show as "Idle" instead of Needs you. Hatch shows the change to the settings file first, and the system asks again before anything is written. Codex asks you to trust new hooks in `/hooks` before it runs them. Hooks need a Unix shell, so Windows has none yet.
+- **Hooks.** One switch per tool. With hooks on, each agent runs a small script when a turn starts or ends, or when it waits on a permission, so a session lands in Needs you the moment it stops.
+  - Without them the board goes by the transcript, which can't tell a finished turn from a paused one, so quiet sessions show as "Idle" instead of Needs you.
+  - Hatch shows the change to the settings file first, and the system asks again before anything is written. Codex asks you to trust new hooks in `/hooks` before it runs them.
+  - Hooks need a Unix shell, so Windows has none yet.
 - **Keep sessions for** 30 days, 90 days, a year (the default) or forever. Agents delete their own old sessions. Hatch's copy keeps them this long. Choosing a shorter time asks first, since it deletes the older sessions from Hatch's copy.
 - **Delete Hatch's copy.** Each tool's own files stay as they are.
 

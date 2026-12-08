@@ -43,7 +43,9 @@ Guides: [components.md](components.md)
 - Built-in components have settings for the common changes, so a near fit needs a setting, not a new component: tabs `sync` (which tabs switch together, or `off`) and `open` (the tab shown first), steps `start`, cards `look` and `cols`, pages `look`, chart `type`, button `style`, form `align`. The `components` tool lists every setting.
 - Live data: your own components can show current values from any public JSON address (a repo's stars, a status page), read in notes, at build, and again on Cloudflare Pages as pages go out (`data:` in the component file, `every: 1h`). Keys stay in environment variables, never the vault.
 - Charts read live data too: `url` plus `x` and `y` paths into the answer, like a package's daily downloads, with `last: 30` to keep the latest part of a long list.
-- Any data from a plugin: components and charts read a plugin's source (`data: { source: fleet/hosts }`) in the app, every 30 seconds or more, and buttons run its actions. In the desktop app a plugin can run the commands its manifest lists (tailscale, ssh, gh) and use keys you give it, after you approve each command line. Examples: a dashboard of machines and GitHub runners (`examples/fleet`), and personal finance from bank exports in the vault, with accounts, net worth, spending, a budget and transactions (`examples/finance`).
+- Any data from a plugin: components and charts read a plugin's source (`data: { source: fleet/hosts }`) in the app, every 30 seconds or more, and buttons run its actions.
+- In the desktop app a plugin can run the commands its manifest lists (tailscale, ssh, gh) and use keys you give it, after you approve each command line.
+- Plugin examples: a dashboard of machines and GitHub runners (`examples/fleet`), and personal finance from bank exports in the vault, with accounts, net worth, spending, a budget and transactions (`examples/finance`).
 - Sites hosted by Hatch keep live values current too, read by the server from public addresses only. Sources that need a key keep the values from publishing there.
 - **No**: components that run your own JavaScript, or settings that pass in behavior (code) for a built-in one.
 
@@ -185,6 +187,7 @@ Guides: [routines.md](routines.md)
 - Agents write routines through MCP (`save_routine`), but a routine runs only after the owner approves that exact file on their runner.
 - `hatch-runner` runs them on a machine that stays on. Keys stay in its own config, bound to the hosts they may go to.
 - **No**: routines don't run models or code from the vault, and don't run inside the app yet. The runner reads a vault folder on its own machine. Joining a synced Hatch vault is coming.
+
 ## Agent sessions (desktop)
 See what the coding agents on your computer are doing and teach them your rules.
 Words: sessions, claude code, codex, grok, opencode, antigravity, agy, neon, board, transcripts, history, corrections, rules, hand-off, handoff, continue, pick up, usage limit, switch agents, guard, hooks, usage, collisions

@@ -31,7 +31,9 @@ These rules cover the interface. A person's own notes (their headings, bold text
 - Skeletons and loading screens. Content holds its final size from the start: render it sooner, keep the previous content until the new arrives, or reserve the space empty (a spinner only through `.h-wait`).
 - Hand-written loading labels ("Saving…", "Loading…"). A busy button keeps its own label, turns disabled and shows a spinner after the label. Use the shared Button's `loading` flag, never swap the text.
 - One-off controls. Buttons, checkboxes, inputs, menus and focus rings come from the shared components and classes. Extend those (a variant or a flag) instead of styling a new one.
-- A toast that repeats what the screen already shows. A rename, a move, a switch turned on, a passkey added, a list that lost a row: the change itself is the feedback. A toast is for what the person can't see: an error, a save that failed, a background job's result, a copy to the clipboard, a file written outside the app, or a side effect elsewhere (links updated in other notes). Deleting is the one action that keeps an Undo toast, because it is the quick way back. Everything else that can be taken back goes on Cmd+Z outside text fields (`store.files.undoLast`), not a toast button.
+- A toast that repeats what the screen already shows. A rename, a move, a switch turned on, a passkey added, a list that lost a row: the change itself is the feedback.
+  - A toast is for what the person can't see: an error, a save that failed, a background job's result, a copy to the clipboard, a file written outside the app, or a side effect elsewhere (links updated in other notes).
+  - Deleting is the one action that keeps an Undo toast, because it is the quick way back. Everything else that can be taken back goes on Cmd+Z outside text fields (`store.files.undoLast`), not a toast button.
 
 ## Always
 

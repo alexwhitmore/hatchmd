@@ -33,18 +33,18 @@ export default definePlugin({
 | `vault:read` | `ctx.vault`: notes, search, backlinks, tags, link resolution |
 | `vault:write` | `ctx.vaultWrite`: create and change notes and attachments (includes read). Never dot folders such as `.git`, `.obsidian` or `.hatch`, which other programs run or trust |
 | `network` | Lets a community plugin reach `https:` addresses. Without it, its frame has no network at all |
-| `site` | `ctx.site`: components and looks for blogs and portfolios (see below) |
-| `live` | `ctx.live`: live channels to other devices and people on the vault (see below) |
-| `agent` | `ctx.agent`: tools and instructions for Hatch's AI chat (see below) |
-| `data` | `ctx.data`: sources components and charts read, and actions their buttons run (see below) |
-| `local` | `ctx.local`: the commands and keys your manifest lists, on this computer, in the desktop app (see below) |
+| `site` | `ctx.site`: components and looks for blogs and portfolios ([What you can add](#what-you-can-add)) |
+| `live` | `ctx.live`: live channels to other devices and people on the vault ([Live channels](#live-channels)) |
+| `agent` | `ctx.agent`: tools and instructions for Hatch's AI chat ([The AI chat](#the-ai-chat)) |
+| `data` | `ctx.data`: sources components and charts read, and actions their buttons run ([Data sources](#data-sources)) |
+| `local` | `ctx.local`: the commands and keys your manifest lists, on this computer, in the desktop app ([This computer](#this-computer-local)) |
 
 People see the permissions before they turn a community plugin on. The manifest decides what a plugin gets, not its code.
 
 ## What you can add
 
 - **Commands** with optional hotkeys. They show up in the palette (`⌘K`, then `>`).
-- **Views**: a screen of your own in the main area, with its own address (see below).
+- **Views**: a screen of your own in the main area, with its own address ([A screen of your own](#a-screen-of-your-own)).
 - **Panels** in the right sidebar. You get a DOM element and return a cleanup function. Use any framework or none.
 - **Status bar items** that re-read their text after edits, debounced.
 - **Settings tabs**, rendered into Settings under "Plugin options".

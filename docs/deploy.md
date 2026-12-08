@@ -28,7 +28,7 @@ You need a small Linux server with Docker and a domain.
 3. From the repo root: `docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build`
 4. Open `https://app.example.com` and create an account.
 
-The wildcard also covers `cname.sites.example.com`, the name people point their own domains at (see below).
+The wildcard also covers `cname.sites.example.com`, the name people point their own domains at ([Sites on their own domains](#sites-on-their-own-domains)).
 
 Data lives in Docker volumes: `hatch-data` (the SQLite database and every vault) and `caddy-data` (certificates).
 
@@ -62,7 +62,7 @@ To build on a faster computer instead, build the images there for `linux/amd64` 
 2. Give the two services a domain each: `web` (the app, like `app.example.com`) and `server` (like `api.example.com`). Coolify passes them to Hatch, and makes and keeps the sign-in secret (`SERVICE_PASSWORD_64_AUTH`).
 3. Deploy, open the app's address and create an account.
 
-Mail, backups and error reports take the same settings listed below (`HATCH_MAIL`, `HATCH_BACKUP_*`, `HATCH_ERROR_DSN`). Set them in the resource's environment. The web service uses the `web-plain` image, which serves files on plain HTTP and leaves HTTPS to Coolify.
+Mail, backups and error reports take the same settings as in [Server settings](#server-settings) (`HATCH_MAIL`, `HATCH_BACKUP_*`, `HATCH_ERROR_DSN`). Set them in the resource's environment. The web service uses the `web-plain` image, which serves files on plain HTTP and leaves HTTPS to Coolify.
 
 Published sites are off here (`SITES_DOMAIN` is unset). They need a wildcard domain and a certificate for each site on its first visit, which Coolify's proxy doesn't do. To publish, run the Caddy setup above instead, or point a wildcard domain at the server service and set `SITES_DOMAIN`.
 
@@ -187,7 +187,7 @@ Put the app, the API and the sites behind Cloudflare's proxy. It caches what's s
 - Each ruleset owns its whole phase on its zone, so custom rules, rate limits or managed rules added there by hand are replaced. On the app zone the custom rules apply only to the app and API hosts. Move any rules you need into `infra/alchemy.run.ts`.
 - The two private R2 buckets for files and backups. Existing ones are taken over and kept if the stack is ever destroyed.
 
-The zones must already be on Cloudflare, and the sites domain must be its own zone. The Worker doesn't use Workers Logs, so visitors' requests to the web app aren't kept. Custom site domains stay DNS only (see above). Proxying them requires Cloudflare for SaaS.
+The zones must already be on Cloudflare, and the sites domain must be its own zone. The Worker doesn't use Workers Logs, so visitors' requests to the web app aren't kept. Custom site domains stay DNS only ([Sites on their own domains](#sites-on-their-own-domains)). Proxying them requires Cloudflare for SaaS.
 
 1. Make a Cloudflare API token with Zone Read, Zone Settings Edit, DNS Edit, Zone WAF Edit, Workers Scripts Edit, Workers Routes Edit and R2 Edit, for your account and the two zones.
 2. In `infra/`, run `pnpm install --ignore-workspace` (it has its own lockfile, outside the app's workspace).
@@ -206,7 +206,9 @@ The zones must already be on Cloudflare, and the sites domain must be its own zo
 4. The web app moves from Caddy to the Worker. Delete the DNS record for the app's host first (Cloudflare won't put a Worker on a name that already has one), Caddy's block for `APP_DOMAIN` then goes unused: its certificate stops renewing, and Caddy logs a retry now and then, which does no harm. Records for the API and the sites wildcard are taken over as they are.
 5. `pnpm run plan` shows what would change. `pnpm run apply` builds the web app and applies it. Both turn off Alchemy's usage reporting (`DO_NOT_TRACK=1`). State is kept in `infra/.alchemy`, so keep that folder too.
 6. Before applying, make sure Caddy already has certificates for the API and the sites wildcard: strict TLS refuses an origin without a valid one. Caddy keeps renewing them through the proxy over plain HTTP.
-7. On the server, set `TRUSTED_PROXIES` for Caddy to Cloudflare's IP ranges (https://www.cloudflare.com/ips-v4 and https://www.cloudflare.com/ips-v6, space-separated). Caddy then takes the visitor's address from `CF-Connecting-IP`, only from those ranges, so rate limits and the sign-in log see real visitors and nobody can fake one. Unset, Caddy trusts no proxy, so behind Cloudflare every visitor would share Cloudflare's addresses. If no site uses its owner's own domain (those reach the server directly), restrict ports 80 and 443 in your server's firewall to Cloudflare IPs so traffic can't bypass the WAF.
+7. On the server, set `TRUSTED_PROXIES` for Caddy to Cloudflare's IP ranges (https://www.cloudflare.com/ips-v4 and https://www.cloudflare.com/ips-v6, space-separated). Caddy then takes the visitor's address from `CF-Connecting-IP`, only from those ranges, so rate limits and the sign-in log see real visitors and nobody can fake one.
+
+   Unset, Caddy trusts no proxy, so behind Cloudflare every visitor would share Cloudflare's addresses. If no site uses its owner's own domain (those reach the server directly), restrict ports 80 and 443 in your server's firewall to Cloudflare IPs so traffic can't bypass the WAF.
 
 Images are sized when publishing: the app makes WebP copies at 480, 960 and 1440 pixels wide, and every image gets `srcset`, `width` and `height`. Phones download phone-sized images, and pages don't jump while they load. There's no image service to pay for.
 
@@ -256,8 +258,8 @@ The server checks these when it starts and stops with a list of anything wrong. 
 | `HATCH_AUTH_SECRET` | Signs sessions and seals the secrets the server keeps (single sign-on, webhooks, SIEM streams). Keep it secret, never change it, and restore a backup with the same one. |
 | `HATCH_TRUST_PROXY` | `1` behind Caddy, so rate limits see the real visitor |
 | `HATCH_DB` | Where the database file lives |
-| `HATCH_R2_*` | File storage on R2 (see above) |
-| `HATCH_BACKUP_*` | Continuous database backups (see above) |
+| `HATCH_R2_*` | File storage on R2 ([Files on Cloudflare R2](#files-on-cloudflare-r2)) |
+| `HATCH_BACKUP_*` | Continuous database backups ([Backups](#backups)) |
 | `HATCH_BLOB_CACHE` | Bytes of recently read files kept in memory, 64 MB by default |
 | `HATCH_MAX_*` | Limits per account (see `apps/server/src`) |
 | `HATCH_ABUSE_EMAIL` | Where abuse reports about hosted sites go, each with a link to take the site down |

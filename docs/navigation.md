@@ -22,7 +22,10 @@ The path says what you're looking at. Copy it, bookmark it or reload, and you la
 - A first part that's one of Hatch's built-in routes (such as `settings`, `search`, `board`, `sessions` or `assets`) goes after `/-/`, so a folder called "settings" is `/-/settings/...`. Boards and Sessions are kept apart from notes inside the app too, so a note called `board:x` is always a note.
 - A heading uses the same id as on a published site: the heading's text in lowercase with dashes. A repeated heading gets `-1`, `-2`.
 - The vault is not in the address. A link opens in the vault you have open. If the note isn't there, Hatch says so and leaves the vault ready to browse or search. If it turns up (sync, the disk still being read), it opens.
-- Renamed and moved notes keep their links. Every rename or move made in Hatch (by you or an agent through MCP) is remembered in `.hatch/moves.jsonl`, and an address for a file that isn't there follows it to where the file is now. The address then shows the new place. A file that has the old name again wins. Notes are never changed for this, so the vault stays plain Markdown. Sync joins the log from every device, and it keeps the newest 2,000 moves. Hatch uses this move log instead of adding IDs to addresses so links stay readable.
+- Renamed and moved notes keep their links. Every rename or move made in Hatch (by you or an agent through MCP) is remembered in `.hatch/moves.jsonl`, and an address for a file that isn't there follows it to where the file is now.
+  - The address then shows the new place. A file that has the old name again wins.
+  - Notes are never changed for this, so the vault stays plain Markdown. Hatch uses this move log instead of adding IDs to addresses so links stay readable.
+  - Sync joins the log from every device, and it keeps the newest 2,000 moves.
 - Old links (`#/note/Projects/Cabin.md`, `?panel=ai:chat`) still work. Hatch opens what they name and swaps in the new address.
 - Feature state stored in the query string stays with its page as you move around.
 
