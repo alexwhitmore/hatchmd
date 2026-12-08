@@ -115,4 +115,13 @@ Proving a fix and keeping a test are different things. Every fix needs proof in 
 
 Leave out tests of wording, spacing, order and other looks, of what types already guarantee, and of rare edge cases with harmless outcomes. Proof for those is a screenshot. That includes tests that check class names, CSS text, colors or exact labels, snapshots, "was it called" checks, tests of a constant or a one-line helper, and a second test of a path another test already covers. If you can't name the bug a test would catch, delete it rather than rewrite it.
 
+For logic that guards the user's files (merging, sync, the move log, the Markdown round-trip), prefer laws to examples, the way Lean states a theorem. Write the promise in plain words at the top of the test, then:
+
+- Check it over random inputs with fast-check, and over every input of a small world when one fits (`packages/text/src/merge.laws.test.ts`).
+- Make inputs unique (lines `a0`, `t0`), so "was it kept" has a plain answer.
+- Count how often the interesting case happens, so a law can't pass by never meeting it.
+- Give a state machine like sync a model: random steps on several devices, then the laws at the end (`apps/server/src/sync.model.test.ts`).
+
+A failure prints a seed to replay it. `HATCH_FUZZ_RUNS` runs more cases.
+
 Browser suites are the slow part of `scripts/check.sh`. Add to an existing suite before starting a new `e2e-*.py`, and test logic with a unit test beside the code, not through the browser. When a shared helper fixes several places, test one of them.
