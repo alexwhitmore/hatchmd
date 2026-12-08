@@ -86,7 +86,35 @@ def _linux_keyboard(page):
     page.keyboard.press = linux_press
 
 
+# A function is sent to the page as it is. A bare expression, Playwright turns into a
+# function inside the page with eval, which the app's Content-Security-Policy (no
+# 'unsafe-eval') refuses, so a wait that isn't true on its first check fails with an
+# EvalError. Every suite's wait_for_function gets the expression wrapped in an arrow function
+_FUNCTION = re.compile(r'^\s*(async\s+)?(function\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)')
+
+
+def _as_function(expression):
+    if isinstance(expression, str) and not _FUNCTION.match(expression):
+        return f'() => ({expression})'
+    return expression
+
+
+def _csp_safe_waits():
+    from playwright.sync_api import Frame, Page
+    for cls in (Page, Frame):
+        if getattr(cls, '_hatch_csp_safe', False):
+            continue
+        wait = cls.wait_for_function
+
+        def wait_for_function(self, expression, *a, _wait=wait, **kw):
+            return _wait(self, _as_function(expression), *a, **kw)
+
+        cls.wait_for_function = wait_for_function
+        cls._hatch_csp_safe = True
+
+
 def launch(pw, **kw):
+    _csp_safe_waits()
     kw.setdefault('args', ['--no-sandbox'])
     b = pw.chromium.launch(executable_path=chrome(), **kw)
     # HATCH_MAC_KEYS=1 does the same elsewhere, to try this part off a Mac
