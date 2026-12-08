@@ -196,6 +196,7 @@ function hookKind: (name: string, message?: string) => sessions/board:HookEvent[
 function hookScript: (eventsFile: string) => string
 type HookState = sessions/bridge:HookState
 type HookTool = sessions/hooks:HookTool
+function keptOnTheirOwn: <P extends { text: string; at: number; from: "person" | "agent"; }>(proposals: P[]) => P[]
 interface KnownError
   id: string
   repo: string

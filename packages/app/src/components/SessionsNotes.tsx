@@ -1,10 +1,9 @@
 import {
-  addNote,
   addRule,
   addRuleFiles,
   LEARNED_RULE,
+  keptOnTheirOwn,
   NOTES_FOLDER,
-  noteLine,
   noteName,
   type NoteProposal,
   type NotesState,
@@ -16,18 +15,19 @@ import {
 } from '@hatch/sessions'
 import { useEffect, useState } from 'react'
 import { relativeTime } from '../history.ts'
+import { AUTO_KEEP, keepLine } from '../notesSync.ts'
 import { useLive } from '../sessionsLive.ts'
-import { lastPart, tilde, why } from '../sessionsText.ts'
+import { lastPart, why } from '../sessionsText.ts'
 import { useAppState, useStore } from '../store.ts'
 import { sessionsPath } from '../views.ts'
-import { Button, Dialog } from './ui.tsx'
+import { Button, Dialog, Disclosure, SwitchRow } from './ui.tsx'
 
 /**
  * Notes to keep: what the person decided and what agents learned, per repo.
  * Keeping one adds it to that repo's note in "Agent notes", and from then on
- * every agent working in the repo gets it when it matches the task. Nothing
- * reaches an agent until it's kept here, including lines someone added to a
- * note another way.
+ * every agent working in the repo gets it when it matches the task. Hatch
+ * keeps them on its own unless the person turns that off (useAutoKeep); lines
+ * with a risky command, a link or words aimed at agents always wait here.
  */
 export function NotesToKeep({ bridge, home }: { bridge: SessionsBridge; home: string }) {
   const store = useStore()
@@ -36,22 +36,20 @@ export function NotesToKeep({ bridge, home }: { bridge: SessionsBridge; home: st
   const [gone, setGone] = useState<string[]>([])
   const [asked, setAsked] = useState(false)
   const [files, setFiles] = useState<RepoRules[] | null>(null)
+  const [auto, setAuto] = useState(() => store.platform.settings.get(AUTO_KEEP, true))
+  const [heldOpen, setHeldOpen] = useState(false)
   if (!state || !bridge.keepNote) return null
-  const proposals = state.proposals.filter((p) => !gone.includes(p.id))
+  // Kept on their own: only the lines held back show, folded away, so there's nothing to clear
+  const automatic = new Set(auto ? keptOnTheirOwn(state.proposals).map((p) => p.id) : [])
+  const proposals = state.proposals.filter((p) => !gone.includes(p.id) && !automatic.has(p.id))
   const waiting = state.waiting.filter((w) => !gone.includes(w.id))
   const hide = (id: string) => setGone((g) => [...g, id])
 
   const keep = async (p: NoteProposal) => {
-    if (!vault) return
-    const notes = vault.allNotes().filter((n) => n.path.startsWith(`${NOTES_FOLDER}/`))
-    const path = notes.find((n) => n.frontmatter.repo === p.repo)?.path ?? noteName(p.repo, (name) => vault.has(name))
     try {
-      const before = await store.currentText(path)
-      const r = await store.applyProposal({ path, before, after: addNote(before, noteLine(p), p.repo, tilde(p.folder, home)) }, 'Note kept')
-      if (r === 'changed') return store.notify(`${path.slice(NOTES_FOLDER.length + 1, -3)} changed while this was saving. Try again.`, 'warning')
-      // In the note first, then kept: if this fails, the line waits in the list as one Hatch wasn't told to keep
+      if ((await keepLine(store, bridge, p, home)) === 'changed')
+        return store.notify(`${noteName(p.repo, () => false).slice(NOTES_FOLDER.length + 1, -3)} changed while this was saving. Try again.`, 'warning')
       hide(p.id)
-      await bridge.keepNote?.(p.id)
     } catch (e) {
       store.notify(why(e, 'Hatch couldn’t keep it.'), 'warning')
     }
@@ -114,6 +112,15 @@ export function NotesToKeep({ bridge, home }: { bridge: SessionsBridge; home: st
             {!state.reaching && ' Agents get kept notes once “Remind agents of what you decided” is on, in Usage.'}
           </p>
           {state.week && (state.week.sessions > 0 || state.week.repeats > 0) && <p>{weekLine(state.week)}</p>}
+          <SwitchRow
+            label="Keep notes on their own"
+            description="Your decisions and what agents learn go to the repo’s note on their own. Lines that could steer an agent are held back. Delete a line in its note to take it back."
+            checked={auto}
+            onChange={(v) => {
+              setAuto(v)
+              store.platform.settings.set(AUTO_KEEP, v)
+            }}
+          />
         </div>
         <div className="h-row-actions">
           {bridge.ruleFiles && (
@@ -125,7 +132,74 @@ export function NotesToKeep({ bridge, home }: { bridge: SessionsBridge; home: st
         </div>
       </div>
       {proposals.length === 0 && waiting.length === 0 ? (
-        <p className="h-sessions-empty">Nothing to keep right now. Decisions you make and lines agents mark “Learned:” show up here.</p>
+        <p className="h-sessions-empty">
+          {auto ? 'Hatch keeps what you decide and what agents learn on its own.' : 'Nothing to keep right now. Decisions you make and lines agents mark “Learned:” show up here.'}
+        </p>
+      ) : auto ? (
+        <Disclosure
+          open={heldOpen}
+          onToggle={() => setHeldOpen((o) => !o)}
+          summary={`${times(proposals.length + waiting.length, 'line', 'lines')} held back from agents: added outside Hatch, or with a command, a link or words that could steer an agent. New ones clear after a week.`}
+        >
+          <ul className="h-sessions-list h-corrections" aria-label="Notes to keep">
+            {together(waiting).map(([path, lines]) => (
+              <li key={`all${path}`}>
+                <section className="h-correction" aria-label={`Lines in ${noteTitle(path)}`}>
+                  <p className="h-correction-said">
+                    {times(lines.length, 'line', 'lines')} in {noteTitle(path)} can be kept together. Read them below first.
+                  </p>
+                  <div className="h-correction-actions">
+                    <span className="h-correction-buttons">
+                      <Button onClick={() => void keepAll(lines)}>Keep all {lines.length}</Button>
+                    </span>
+                  </div>
+                </section>
+              </li>
+            ))}
+            {waiting.map((w) => (
+              <li key={`w${w.id}`}>
+                <section className="h-correction" aria-label="A line Hatch wasn’t told to keep">
+                  <p className="h-correction-said">Added or changed outside Hatch. Agents don’t get it until it’s kept.</p>
+                  <button type="button" className="h-correction-quote" onClick={() => store.open(w.path)}>
+                    <span className="h-correction-text">{w.text}</span>
+                    <span className="h-correction-from">In {w.path.slice(NOTES_FOLDER.length + 1, -3)}</span>
+                  </button>
+                  {w.check && <p className="h-correction-check">It has a command, a link or words aimed at agents. Read it before you keep it.</p>}
+                  <div className="h-correction-actions">
+                    <span className="h-correction-buttons">
+                      <Button onClick={() => drop(w.id)}>Leave out</Button>
+                      <Button variant="primary" onClick={() => confirm(w.id)}>
+                        Keep
+                      </Button>
+                    </span>
+                  </div>
+                </section>
+              </li>
+            ))}
+            {proposals.map((p) => (
+              <li key={p.id}>
+                <section className="h-correction" aria-label={p.from === 'person' ? 'Something you decided' : `Something ${TOOL_NAMES[p.tool]} learned`}>
+                  <p className="h-correction-said">{p.from === 'person' ? `You decided, in ${lastPart(p.folder)}` : `${TOOL_NAMES[p.tool]} learned, in ${lastPart(p.folder)}`}</p>
+                  <button type="button" className="h-correction-quote" onClick={() => store.open(sessionsPath({ id: p.session }))}>
+                    <span className="h-correction-text">{p.text}</span>
+                    <span className="h-correction-from">
+                      {TOOL_NAMES[p.tool]}, {relativeTime(p.at)}
+                    </span>
+                  </button>
+                  {p.check && <p className="h-correction-check">It has a command, a link or words aimed at agents. Read it before you keep it.</p>}
+                  <div className="h-correction-actions">
+                    <span className="h-correction-buttons">
+                      <Button onClick={() => drop(p.id)}>Drop</Button>
+                      <Button variant="primary" tooltip={`Adds it to ${noteName(p.repo, () => false).slice(NOTES_FOLDER.length + 1, -3)} in ${NOTES_FOLDER}`} onClick={() => void keep(p)}>
+                        Keep
+                      </Button>
+                    </span>
+                  </div>
+                </section>
+              </li>
+            ))}
+          </ul>
+        </Disclosure>
       ) : (
         <ul className="h-sessions-list h-corrections" aria-label="Notes to keep">
           {together(waiting).map(([path, lines]) => (
@@ -145,7 +219,7 @@ export function NotesToKeep({ bridge, home }: { bridge: SessionsBridge; home: st
           {waiting.map((w) => (
             <li key={`w${w.id}`}>
               <section className="h-correction" aria-label="A line Hatch wasn’t told to keep">
-                <p className="h-correction-said">Added or changed outside Hatch. Agents don’t get it until you keep it.</p>
+                <p className="h-correction-said">Added or changed outside Hatch. Agents don’t get it until it’s kept.</p>
                 <button type="button" className="h-correction-quote" onClick={() => store.open(w.path)}>
                   <span className="h-correction-text">{w.text}</span>
                   <span className="h-correction-from">In {w.path.slice(NOTES_FOLDER.length + 1, -3)}</span>

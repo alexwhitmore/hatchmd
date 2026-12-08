@@ -2,7 +2,7 @@ import type { TreeNode, Vault } from '@hatch/vault'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useAppState, useStore } from '../store.ts'
 import { SearchButton, SettingsButton } from './SidebarButtons.tsx'
-import { useNotesSync } from '../notesSync.ts'
+import { useAutoKeep, useNotesSync } from '../notesSync.ts'
 import { Icon } from './Icon.tsx'
 import { IconPicker } from './IconPicker.tsx'
 import { Confirm, Menu, type MenuEntry } from './ui.tsx'
@@ -553,6 +553,7 @@ function SessionsLink() {
   const [needs, setNeeds] = useState(0)
   const used = current || store.platform.settings.get('sessions:used', false)
   useNotesSync(bridge, used)
+  useAutoKeep(bridge, used)
   useEffect(() => {
     if (!bridge || !used) return
     let live = true

@@ -60,6 +60,7 @@ export {
   cleanFact,
   needsCheck,
   needsCare,
+  keptOnTheirOwn,
   noteId,
   noteText,
   noteLine,
