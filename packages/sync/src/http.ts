@@ -1,4 +1,4 @@
-import { ApiFailure, createApi, type Out, routeUrl, routes, type Routes } from '@hatch/api'
+import { ApiFailure, createApi, type Out, routeUrl, type Routes, wire } from '@hatch/api'
 import type { EncryptionInfo } from './crypto.ts'
 
 // ---------------------------------------------------------------------------
@@ -150,17 +150,17 @@ export function httpSyncApi(request: Request, vaultId: string): SyncApi {
   }
   return {
     async changes(since) {
-      return (await (await ok(await request(routeUrl(routes.changes, { params, query: { since, client: SYNC_PROTOCOL } })))).json()) as Out<Routes['changes']>
+      return (await (await ok(await request(routeUrl(wire.changes, { params, query: { since, client: SYNC_PROTOCOL } })))).json()) as Out<Routes['changes']>
     },
     async download(path) {
-      const res = await request(routeUrl(routes.readFile, { params, query: { path } }))
+      const res = await request(routeUrl(wire.readFile, { params, query: { path } }))
       if (res.status === 404 && res.headers.get('x-hatch-missing')) return null
       await ok(res)
       return { hash: res.headers.get('x-hatch-hash') ?? '', data: new Uint8Array(await res.arrayBuffer()) }
     },
     async upload(path, base, data, hash) {
       return write(
-        await request(routeUrl(routes.writeFile, { params, query: { path, base, hash } }), {
+        await request(routeUrl(wire.writeFile, { params, query: { path, base, hash } }), {
           method: 'PUT',
           headers: { 'content-type': 'application/octet-stream' },
           body: data as Uint8Array<ArrayBuffer>,
@@ -168,13 +168,13 @@ export function httpSyncApi(request: Request, vaultId: string): SyncApi {
       )
     },
     async remove(path, base, proof) {
-      return write(await request(routeUrl(routes.deleteFile, { params, query: { path, base, proof } }), { method: 'DELETE' }))
+      return write(await request(routeUrl(wire.deleteFile, { params, query: { path, base, proof } }), { method: 'DELETE' }))
     },
     async versions(path) {
-      return ((await (await ok(await request(routeUrl(routes.versions, { params, query: { path } })))).json()) as Out<Routes['versions']>).versions
+      return ((await (await ok(await request(routeUrl(wire.versions, { params, query: { path } })))).json()) as Out<Routes['versions']>).versions
     },
     async version(path, { id }) {
-      const res = await request(routeUrl(routes.version, { params, query: { path, id } }))
+      const res = await request(routeUrl(wire.version, { params, query: { path, id } }))
       if (res.status === 404 && res.headers.get('x-hatch-missing')) return null
       return new Uint8Array(await (await ok(res)).arrayBuffer())
     },

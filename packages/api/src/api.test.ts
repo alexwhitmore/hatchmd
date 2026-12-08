@@ -6,6 +6,7 @@ import { toOpenApi } from './openapi.ts'
 import type { IdsOf, SiteId, UserId, VaultId } from './ids.ts'
 import { routes } from './routes.ts'
 import { InputError, NAMED, parseBody, s } from './schema.ts'
+import { wireSource } from './wireSource.ts'
 
 describe('schemas', () => {
   it('read a body the way the server always has', () => {
@@ -32,6 +33,9 @@ describe('schemas', () => {
 })
 
 describe('the client', () => {
+  it('calls through a route table that matches the server’s (npx tsx scripts/build-api-wire.ts)', () => {
+    expect(readFileSync(join(import.meta.dirname, 'wire.ts'), 'utf8')).toBe(wireSource(routes))
+  })
   it('fills in a route’s address', () => {
     expect(routeUrl(routes.changes, { params: { vault: 'a/b' }, query: { since: 4 } })).toBe('/api/sync/vaults/a%2Fb/changes?since=4')
     expect(routeUrl(routes.stats, { params: { id: 's1' }, query: { days: undefined } })).toBe('/api/sites/s1/stats')

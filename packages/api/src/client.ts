@@ -1,6 +1,7 @@
 import { codeFor, isRetryable } from './errors.ts'
 import { retry } from './retry.ts'
-import { type BodyOf, type Out, type ParamsOf, type QueryOf, type Route, type Routes, routes } from './routes.ts'
+import type { BodyOf, Out, ParamsOf, QueryOf, Routes } from './routes.ts'
+import { wire, type WireRoute } from './wire.ts'
 
 /** A call that the server answered with an error. `message` is written for people */
 export class ApiFailure extends Error {
@@ -39,7 +40,7 @@ type Call<R> = keyof Input<R> extends never ? (input?: Input<R>) => Promise<Answ
 export type Api = { [K in keyof Routes]: Call<Routes[K]> }
 
 /** The address a route answers at, with its parameters and query filled in */
-export function routeUrl(r: Route, input: { params?: Record<string, string>; query?: Record<string, string | number | boolean | undefined> } = {}): string {
+export function routeUrl(r: Pick<WireRoute, 'id' | 'path'>, input: { params?: Record<string, string>; query?: Record<string, string | number | boolean | undefined> } = {}): string {
   const path = r.path.replace(/:([A-Za-z]+)/g, (_, name: string) => {
     const v = input.params?.[name]
     if (v === undefined) throw new Error(`${r.id} needs ${name}`)
@@ -64,7 +65,10 @@ export function routeUrl(r: Route, input: { params?: Record<string, string>; que
  * briefly down. Writes are sent once.
  */
 export function createApi(request: (path: string, init?: RequestInit) => Promise<Response>): Api {
-  const call = async (r: Route, input: { params?: Record<string, string>; query?: Record<string, string | number | boolean | undefined>; body?: unknown; bytes?: BodyInit } = {}): Promise<unknown> => {
+  const call = async (
+    r: WireRoute,
+    input: { params?: Record<string, string>; query?: Record<string, string | number | boolean | undefined>; body?: unknown; bytes?: BodyInit } = {},
+  ): Promise<unknown> => {
     const init: RequestInit = { method: r.method.toUpperCase() }
     if (r.raw) init.body = input.bytes ?? null
     else if (r.body) {
@@ -83,5 +87,5 @@ export function createApi(request: (path: string, init?: RequestInit) => Promise
     const res = init.method === 'GET' ? await retry(send, { when: (e) => e instanceof TypeError || (e instanceof ApiFailure && e.retryable && e.status !== 429) }) : await send()
     return r.download ? res : ((await res.json()) as unknown)
   }
-  return Object.fromEntries(Object.entries(routes).map(([name, r]) => [name, (input?: object) => call(r, input)])) as Api
+  return Object.fromEntries(Object.entries(wire).map(([name, r]) => [name, (input?: object) => call(r, input)])) as Api
 }
