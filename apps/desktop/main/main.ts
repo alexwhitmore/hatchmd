@@ -251,7 +251,7 @@ function registerIpc() {
     mainWindow: () => mainWindow,
   })
   // Sessions: what coding agents on this computer did, for the Sessions view
-  const sessions = registerSessions(handle)
+  const sessions = registerSessions(handle, () => [...opened.keys()])
   app.on('before-quit', () => {
     ai.stop()
     sessions.stop()

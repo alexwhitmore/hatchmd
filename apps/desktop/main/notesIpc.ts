@@ -64,6 +64,8 @@ export function registerNotes(ctx: {
   writeAtomic: (path: string, text: string) => Promise<void>
   /** Tells the window to read again */
   changed?: () => void
+  /** Kept lines from elsewhere (the work vault, see workNotes.ts), handed to agents beside these */
+  extra?: () => Promise<DeliveredNote[]>
 }) {
   const { handle, dir, home, readOr } = ctx
   const notesFile = join(dir, 'notes.json')
@@ -72,6 +74,8 @@ export function registerNotes(ctx: {
   /** Written by the recall hook: which kept notes went to which session */
   const notesLog = join(dir, 'notes-used.log')
   let synced: SyncedNote[] = []
+  /** Whether the window has sent its notes yet: before that, the personal lines already delivered stay as they are */
+  let heard = false
 
   const readJson = async <T>(path: string, empty: T): Promise<T> => {
     try {
@@ -137,10 +141,21 @@ export function registerNotes(ctx: {
       for (const i of n.items)
         if (isKept(kept, i.id, i.text))
           for (const repo of [n.repo, ...(n.also ? [n.also] : [])]) all.push({ text: noteText(i.text), repo, at: kept[i.id]!.at, ...(i.session ? { session: i.session } : {}) })
+    if (!heard) {
+      // Work notes changed before the window synced (see workNotes.ts): only theirs are replaced
+      try {
+        const had: unknown = JSON.parse((await readOr(notesFile)) ?? '[]')
+        if (Array.isArray(had))
+          for (const d of had as DeliveredNote[]) if (d && typeof d.text === 'string' && typeof d.repo === 'string' && typeof d.at === 'number' && d.under === undefined) all.push(d)
+      } catch {
+        // None delivered yet
+      }
+    }
+    if (ctx.extra) all.push(...(await ctx.extra().catch(() => [])))
     const out: DeliveredNote[] = []
     const seen = new Set<string>()
     for (const d of all.toSorted((a, b) => b.at - a.at)) {
-      const key = `${d.repo}\n${d.text.toLowerCase()}`
+      const key = `${d.under ?? ''}\n${d.repo}\n${d.text.toLowerCase()}`
       if (seen.has(key)) continue
       seen.add(key)
       out.push(d)
@@ -160,6 +175,7 @@ export function registerNotes(ctx: {
   handle('sessions:notes:sync', async (v: unknown) => {
     const before = JSON.stringify(synced)
     synced = cleanSync(v)
+    heard = true
     await inLine(deliver)
     // The lines waiting to be kept changed with the note
     if (JSON.stringify(synced) !== before) ctx.changed?.()
@@ -243,5 +259,5 @@ export function registerNotes(ctx: {
       home,
     })
   })
-  return { notesFile, notesLog }
+  return { notesFile, notesLog, redeliver: () => inLine(deliver) }
 }

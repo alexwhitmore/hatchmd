@@ -49,7 +49,7 @@ export {
   type ModelClaims,
   type ClaimCount,
 } from './usage.ts'
-export type { SessionsBridge, SessionsStatus, SessionDetail, FileChangePreview, HookState, GateState, RecallState, NotesState, CorrectionsLook, ClaudeAccount } from './bridge.ts'
+export type { SessionsBridge, SessionsStatus, SessionDetail, FileChangePreview, HookState, GateState, RecallState, NotesState, WorkNotesState, CorrectionsLook, ClaudeAccount } from './bridge.ts'
 export { resultIn, sessionResults, RESULT_RULE, type SessionResult, type ResultStatus } from './results.ts'
 export {
   NOTES_FOLDER,

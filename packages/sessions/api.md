@@ -109,6 +109,7 @@ interface DeliveredNote
   repo: string
   session?: string | undefined
   at: number
+  under?: string | undefined
 interface DoctorFile
   kind: "settings" | "instructions"
   path: string
@@ -491,6 +492,10 @@ interface SessionsBridge
   syncNotes?: ((notes: { path: string; repo?: string; folder?: string; items: sessions/notes:NoteItem[]; }[]) => Promise<void>) | undefined
   keepNote?: ((id: string) => Promise<void>) | undefined
   dropNote?: ((id: string) => Promise<void>) | undefined
+  workNotes?: (() => Promise<sessions/bridge:WorkNotesState>) | undefined
+  pickWorkFolder?: (() => Promise<boolean>) | undefined
+  pickWorkVault?: (() => Promise<boolean>) | undefined
+  workNotesOff?: (() => Promise<boolean>) | undefined
   ruleFiles?: (() => Promise<sessions/ruleFiles:RepoRules[]>) | undefined
   setRecall?: ((on: boolean) => Promise<boolean>) | undefined
   addAccount: () => Promise<boolean>
@@ -610,6 +615,10 @@ function withGuardHook: (text: string, command: string | null) => string
 function withHooks: (text: string, tool: sessions/hooks:HookTool, command: string | null) => string
 function withRecallHook: (text: string, command: string | null) => string
 function words: (text: string) => string[]
+interface WorkNotesState
+  folder: string | null
+  vault: string | null
+  kept: number
 ```
 
 ## ./node
@@ -624,6 +633,7 @@ interface LibraryOptions
   now?: (() => number) | undefined
   checker?: ((list: sessions/corrections:Correction[]) => Promise<Map<string, sessions/corrections:CorrectionCheck>>) | undefined
   onChange?: (() => void) | undefined
+  never?: (() => string[]) | undefined
 interface LibrarySettings
   folders: Record<string, sessions/node/library:FolderRule>
   keepDays: number
@@ -674,6 +684,7 @@ class SessionLibrary
   track: (rule: sessions/corrections:TrackedRule) => Promise<void>
   untrack: (id: string) => Promise<void>
   forget: (id: string) => Promise<void>
+  dropWithin: (folder: string) => Promise<void>
   clear: () => Promise<void>
 function sessionPlace: (s: sessions/node/sessionPlace:Worked, o: { place: (folder?: string) => Promise<sessions/collide:Place>; ruleFor: (folder?: string) => sessions/node/library:FolderRule | "ask"; }) => Promise<sessions/collide:Place>
 interface SourceFile

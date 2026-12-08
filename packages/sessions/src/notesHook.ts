@@ -46,6 +46,16 @@ function notesHere(cwd, prompt) {
   let all
   try { all = JSON.parse(fs.readFileSync(C.notes, 'utf8')) } catch { return [] }
   if (!Array.isArray(all) || !all.length) return []
+  // Work notes go only to agents inside the work folder, and those get no others: the same repo cloned elsewhere is another place
+  // Case folded where the disk ignores it, since a tool may record c:\\dev where Hatch has C:\\dev
+  const fold = (p) => { const r = path.resolve(p); return process.platform === 'darwin' || process.platform === 'win32' ? r.toLowerCase() : r }
+  let real = cwd
+  try { real = fs.realpathSync.native(cwd) } catch {}
+  const at = [fold(real), fold(cwd)]
+  const inside = (u) => { const r = fold(u); return at.some((c) => c === r || c.startsWith(r.endsWith(path.sep) ? r : r + path.sep)) }
+  const unders = [...(Array.isArray(C.work) ? C.work : []), ...all.map((n) => n && n.under)].filter((u) => typeof u === 'string' && path.isAbsolute(u))
+  const mine = unders.find(inside)
+  all = all.filter((n) => n && (mine ? typeof n.under === 'string' && path.isAbsolute(n.under) && inside(n.under) : n.under === undefined))
   const common = commonOf(cwd)
   if (!common) {
     if (!prompt) return []

@@ -283,6 +283,14 @@ describe('sessions MCP', () => {
     expect(log.trim().split('\n')).toHaveLength(2)
   })
 
+  it('never reads the work folder, whatever rule inside it includes it', async () => {
+    const w = world()
+    writeFileSync(join(w.data, 'settings.json'), JSON.stringify({ folders: { [join(w.home, 'dev')]: 'include', [w.shop]: 'include' } }))
+    writeFileSync(join(w.data, 'work-notes.json'), JSON.stringify({ folder: w.shop, vault: join(w.home, 'Work vault') }))
+    const call = await connect(w.home, w.shop, w.data)
+    expect((await call('search_sessions', { query: 'rate limiting' })).text).not.toContain('claude:a1')
+  })
+
   it('shows nothing until Hatch has included a folder', async () => {
     const w = world()
     writeFileSync(join(w.data, 'settings.json'), '{}')

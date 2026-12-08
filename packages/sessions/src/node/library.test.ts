@@ -74,6 +74,23 @@ describe('session library', () => {
     expect(await readdir(join(h, 'data', 's'))).toEqual([])
   })
 
+  it('never reads a folder held apart, whatever a rule inside it says, and drops copies already made', async () => {
+    const h = await home()
+    let never: string[] = []
+    const lib = new SessionLibrary({ roots: roots(h), dir: join(h, 'data'), sealer, now, never: () => never })
+    await lib.start()
+    await lib.saveSettings({ folders: { '/Users/dev': 'include' } })
+    expect(lib.count).toBe(3)
+    never = ['/Users/dev']
+    await lib.dropWithin('/Users/dev')
+    expect(lib.count).toBe(0)
+    expect(await readdir(join(h, 'data', 's'))).toEqual([])
+    await lib.saveSettings({ folders: { '/Users/dev': 'exclude', '/Users/dev/cabin': 'include' } })
+    expect(lib.ruleFor('/Users/dev/cabin')).toBe('exclude')
+    expect(lib.count).toBe(0)
+    expect(lib.newFolders()).toEqual([])
+  })
+
   it('without a keychain keeps sessions in memory only', async () => {
     const h = await home()
     const dir = join(h, 'data')

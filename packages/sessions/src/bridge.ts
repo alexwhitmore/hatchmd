@@ -158,6 +158,12 @@ export interface SessionsBridge {
   syncNotes?(notes: { path: string; repo?: string; folder?: string; items: NoteItem[] }[]): Promise<void>
   keepNote?(id: string): Promise<void>
   dropNote?(id: string): Promise<void>
+  /** Work notes: the folder whose sessions are read apart, the vault their notes go to, and how many kept lines reach agents */
+  workNotes?(): Promise<WorkNotesState>
+  /** Each asks with the system's picker. False when cancelled */
+  pickWorkFolder?(): Promise<boolean>
+  pickWorkVault?(): Promise<boolean>
+  workNotesOff?(): Promise<boolean>
   /** CLAUDE.md, AGENTS.md and Cursor rules in the repos of the included folders, with the rules not in a note yet */
   ruleFiles?(): Promise<RepoRules[]>
   /** Turning it on asks first, in a system dialog. False when the person said no */
@@ -199,6 +205,12 @@ export interface RecallState extends RecallStats {
   folders: string[]
   /** On in some Claude Code accounts but not all */
   missing?: boolean
+}
+
+export interface WorkNotesState {
+  folder: string | null
+  vault: string | null
+  kept: number
 }
 
 export interface NotesState {
