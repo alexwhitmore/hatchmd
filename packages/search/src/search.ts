@@ -1,4 +1,4 @@
-import { fold, STOPWORDS, tokenize } from './tokens.ts'
+import { fold, stem, STOPWORDS, tokenize } from './tokens.ts'
 
 /** One thing to find: a note, a page of a site */
 export interface SearchDoc {
@@ -43,7 +43,8 @@ const STRICT_WORDS = 2
  * An inverted index over notes, kept in memory and updated one note at a
  * time. Ranking favours titles, then tags, then how often and how rarely a
  * word appears in the body. Words match as prefixes too, so results follow
- * typing, and a title matches letters in order ("cbn" finds "Cabin") when
+ * typing, other forms of a word match through its stem ("deploying" finds
+ * "deploy"), and a title matches letters in order ("cbn" finds "Cabin") when
  * little else does.
  *
  * Notes get a number when indexed. A replaced or deleted note leaves its old
@@ -220,6 +221,12 @@ export class SearchIndex {
 
     for (const [ti, t] of terms.entries()) {
       const longer = this.expand(t)
+      // Other forms of the word ("deploying" finds "deploy" and "deployed"), counted like a prefix match.
+      // Only the stem with a known ending: "evening" stems to "even", which must not find "event"
+      const base = stem(t)
+      if (base !== t && base.length >= 3) {
+        for (const w of [base, ...this.expand(base)]) if (w !== t && !longer.includes(w) && isForm(base, w) && (w !== base || this.bodyIndex.has(w) || this.metaIndex.has(w))) longer.push(w)
+      }
       const forms = this.bodyIndex.has(t) || this.metaIndex.has(t) ? [t, ...longer] : longer
       expanded.push(forms)
       // Each note once per word. In a short query, only notes every earlier word matched
@@ -283,6 +290,16 @@ export class SearchIndex {
       return { id: e.id, score: r.score, words }
     })
   }
+}
+
+/** Endings that make another form of a word from its stem */
+const ENDING = /^(?:|e|s|es|d|ed|ing|ings|er|ers|or|ors|ment|ments|ion|ions|ation|ations|y|ies|ied)$/
+
+/** `w` is `base` with an ending ("deploy" and "deployment"), its last letter doubled or not ("run", "running") */
+function isForm(base: string, w: string): boolean {
+  if (!w.startsWith(base)) return false
+  const rest = w.slice(base.length)
+  return ENDING.test(rest) || (rest[0] === base.at(-1) && ENDING.test(rest.slice(1)) && rest.length > 1)
 }
 
 /** Every letter of `needle` appears in `hay`, in order */

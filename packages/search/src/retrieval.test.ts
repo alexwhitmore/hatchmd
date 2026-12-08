@@ -29,7 +29,8 @@ describe('retrieval over a small vault', () => {
     const r = measure()
     console.info(`retrieval: top1 ${r.top1.toFixed(2)}, top3 ${r.top3.toFixed(2)}, answered in snippet ${r.answered.toFixed(2)}`, r.missed)
     // Floors, raised as search gets better: never lowered to make a change pass
-    expect(r.top3).toBeGreaterThanOrEqual(0.83)
-    expect(r.answered).toBeGreaterThanOrEqual(0.7)
+    expect(r.top1).toBeGreaterThanOrEqual(0.85)
+    expect(r.top3).toBeGreaterThanOrEqual(0.95)
+    expect(r.answered).toBeGreaterThanOrEqual(0.9)
   })
 })
