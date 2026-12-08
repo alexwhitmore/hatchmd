@@ -158,7 +158,9 @@
   padding: 9px 10px;
   min-width: 96px;
 }
+/* Headers follow their column (the editor's own table cells set a min-width) */
 .h-base-table thead th {
+  min-width: 0;
   position: sticky;
   top: 0;
   z-index: 1;
@@ -265,6 +267,10 @@
 /* The shared checkbox (.h-checkbox), centered on the row's text */
 .h-base-check {
   vertical-align: -3px;
+}
+/* A column of checkboxes can shrink to its header in a narrow table */
+.h-base-table :is(td, tbody th):has(> .h-base-check) {
+  min-width: 0;
 }
 .h-base-num {
   font-variant-numeric: tabular-nums;
