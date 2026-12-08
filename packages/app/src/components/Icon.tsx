@@ -6,9 +6,10 @@ export { type IconName }
 
 export function Icon({ name, size = 16, className }: { name: IconName | (string & {}); size?: number; className?: string }) {
   if (!isIconName(name)) {
-    // Plugins may pass an emoji instead of an icon name
+    // Plugins may pass an emoji instead of an icon name. Emoji fonts draw about 1.25em wide, so
+    // 0.8 of the box keeps it inside, about as big as a Lucide icon's drawing on its 24px grid
     return (
-      <span className={`h-emoji-icon ${className ?? ''}`} style={{ fontSize: size - 1, width: size, height: size }} aria-hidden>
+      <span className={`h-emoji-icon ${className ?? ''}`} style={{ fontSize: Math.round(size * 0.8), width: size, height: size }} aria-hidden>
         {name}
       </span>
     )
