@@ -43,7 +43,7 @@ Or let your agent do it:
 prompt: |
   Connect this agent to my Hatch vault through Hatch's MCP server, the npm package @hatchmd/mcp. Read https://hatch-docs.pages.dev/agents/connect-an-agent.md first.
   1. Find my vault without changing anything: a folder of Markdown notes, often with a .hatch or .obsidian folder in it. Ask me which one it is if there's more than one, with your best guess first.
-  2. Ask whether you should be able to write notes, or only read them (--read-only).
+  2. Ask whether you should be able to write notes, or only read them (the --read-only flag).
   3. Add the server the way this agent adds MCP servers, with the vault's full path.
   4. Check it works: call vault_guide, then tell me in two lines what the vault holds.
 ```
