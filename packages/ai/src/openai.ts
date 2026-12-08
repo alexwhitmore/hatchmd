@@ -1,5 +1,6 @@
 import { toolCall } from './anthropic.ts'
 import { ChatFailure, errorDetail, httpError, isAbort, networkError } from './errors.ts'
+import { OPENAI_BASE } from './models.ts'
 import { sseEvents } from './sse.ts'
 import type { ChatMessage, ChatProvider, ChatRequest, Fetch, StopReason, StreamEvent } from './types.ts'
 
@@ -10,8 +11,6 @@ export interface OpenAiOptions {
   baseUrl?: string
   fetch?: Fetch
 }
-
-export const OPENAI_BASE = 'https://api.openai.com/v1'
 
 /** The transcript in the shape Chat Completions takes */
 export function openAiMessages(system: string, messages: ChatMessage[]): unknown[] {
