@@ -46,18 +46,18 @@ describe('template gallery', () => {
   })
 
   it('never writes over a file, and gives collections their own folder', async () => {
-    const v = await Vault.open(new MemoryFileSystem({ 'Templates/Meeting.md': 'mine', 'Reading list/x.md': 'x' }))
+    const v = await Vault.open(new MemoryFileSystem({ 'Templates/Meeting.md': 'mine', 'Project board/x.md': 'x' }))
     const meeting = await plan(
       v,
       GALLERY.find((g) => g.id === 'meeting')!,
     )
     expect(meeting.files.map(([p]) => p)).toEqual(['Templates/Meeting 2.md'])
-    const reading = await plan(
+    const projects = await plan(
       v,
-      GALLERY.find((g) => g.id === 'reading')!,
+      GALLERY.find((g) => g.id === 'projects')!,
     )
-    expect(reading.open).toBe('Reading list 2/Reading list.base')
-    expect(reading.files.find(([p]) => p.endsWith('.base'))![1]).toContain('file.inFolder("Reading list 2")')
+    expect(projects.open).toBe('Project board 2/Projects.base')
+    expect(projects.files.find(([p]) => p.endsWith('.base'))![1]).toContain('file.inFolder("Project board 2")')
     const goals = await plan(
       v,
       GALLERY.find((g) => g.id === 'goals')!,
@@ -89,5 +89,32 @@ describe('template gallery', () => {
       }
       expect(addsList(item).length, item.id).toBeLessThan(14)
     }
+  })
+
+  it('dates examples around the day they are added, and adds up what links to a note', async () => {
+    const now = new Date(2026, 11, 8)
+    const v = await Vault.open(new MemoryFileSystem({}))
+    const habits = await plan(
+      v,
+      GALLERY.find((g) => g.id === 'habits')!,
+      now,
+    )
+    expect(habits.files.map(([p]) => p)).toContain('Habit tracker/Days/2026-12-08.md')
+    expect(habits.files.find(([p]) => p.endsWith('2026-11-25.md'))![1]).toContain('# Wednesday, November 25')
+    const budget = await plan(
+      v,
+      GALLERY.find((g) => g.id === 'budget')!,
+      now,
+    )
+    for (const [p, text] of budget.files) await v.write(p, text)
+    await v.syncFromDisk()
+    const all = vaultFiles(v)
+    const ctx = { files: all, self: null, resolve: (t: string, from: string) => v.resolveLink(t, from), backlinks: (p: string) => v.backlinks(p).map((b) => b.note.path), now: now.getTime() }
+    const doc = parseBase(budget.files.find(([p]) => p.endsWith('Monthly plan.base'))![1])
+    const groceries = runView(doc, 0, ctx).rows.find((r) => r.file.basename === 'Groceries')!
+    expect([groceries.get('formula.spent'), groceries.get('formula.left')]).toEqual([217.45, 282.55])
+    // Next month starts from nothing
+    const later = runView(doc, 0, { ...ctx, now: new Date(2027, 0, 3).getTime() }).rows.find((r) => r.file.basename === 'Groceries')!
+    expect(later.get('formula.spent')).toBe(0)
   })
 })

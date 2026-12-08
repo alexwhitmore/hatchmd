@@ -18,7 +18,7 @@ Guides: [README.md](https://github.com/alexwhitmore/hatchmd/blob/main/docs/READM
 
 ## Writing and the editor
 A Markdown editor that keeps your files exactly as you wrote them.
-Words: editor, write, format, markdown, wikilinks, links, backlinks, embeds, callouts, tasks, checklists, todo, tables, math, latex, katex, mermaid, diagrams, code blocks, highlight, slash menu, icons, covers, columns, images, video, youtube, figma, daily notes, templates, outline, headings, word count, page width, full width, wide note, dashboard
+Words: editor, write, format, markdown, wikilinks, links, template gallery, planner, habit tracker, travel, trip, reading list, meal plan, recipes, budget, backlinks, embeds, callouts, tasks, checklists, todo, tables, math, latex, katex, mermaid, diagrams, code blocks, highlight, slash menu, icons, covers, columns, images, video, youtube, figma, daily notes, templates, outline, headings, word count, page width, full width, wide note, dashboard
 Guides: [components.md](https://github.com/alexwhitmore/hatchmd/blob/main/docs/components.md), [tree.md](https://github.com/alexwhitmore/hatchmd/blob/main/docs/tree.md)
 
 - Wikilinks `[[Note]]`, embeds `![[Note]]` and `![[Note#Heading]]`, callouts, tasks, tags, tables (edited in place), frontmatter, footnotes.
@@ -26,7 +26,7 @@ Guides: [components.md](https://github.com/alexwhitmore/hatchmd/blob/main/docs/c
 - A `/` menu, a toolbar over selected text, page icons and covers, columns, side-by-side pictures. `width: full` (or `wide`, `narrow`) in a note's properties sets that note's width, so a dashboard can use the whole window.
 - Math with KaTeX (`$x^2$`) and Mermaid diagrams, loaded only when a note uses them.
 - Pictures go beside the note in `Note.assets/`. Resize by dragging a corner. YouTube, Vimeo, Loom, Figma, Google Maps, CodePen and Spotify embed from a link.
-- Templates with `{{title}}`, `{{date}}`, `{{time}}`, a template gallery, and daily notes. The gallery's setups start a whole system with example notes: a second brain (PARA), goals with focus sessions, a Zettelkasten, a daily journal with mood tracking, and a student planner.
+- Templates with `{{title}}`, `{{date}}`, `{{time}}`, a template gallery, and daily notes. The gallery's setups start a whole system with example notes: a second brain (PARA), goals with focus sessions, a Zettelkasten, a daily journal with mood tracking, a student planner, and everyday ones: a weekly planner, a habit tracker, a travel planner, a reading list, a meal planner and a budget. Their examples are dated around the day they're added.
 - Outline, backlinks and tags panels, and a graph of linked notes (also as a keyboard-friendly list).
 - **No**: Templater syntax, colored highlights beyond `==text==`, or a fixed Word-style toolbar.
 

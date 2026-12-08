@@ -119,13 +119,13 @@ with sync_playwright() as pw:
     # The gallery copies a collection into its own folder and opens it
     p.evaluate("__hatch.set({ galleryOpen: true })")
     p.wait_for_selector('.h-gallery-card')
-    p.click('.h-gallery-card:has-text("Reading list")')
+    p.click('.h-gallery-card:has-text("Project board")')
     if SHOTS: p.wait_for_timeout(300); p.screenshot(path=f'{SHOTS}/templates-gallery.png')
     p.click('.h-gallery-detail button:has-text("Add to vault")')
-    check('a gallery collection opens with its notes', wait_true(p, "__hatch.state.activePath === 'Reading list/Reading list.base'") and wait_true(p, "document.querySelectorAll('.h-base-bcard').length === 3"))
-    p.locator('.h-base-col', has_text='reading').locator('.h-base-newrow').click()
-    check('New starts from the view\'s template', wait_true(p, "__hatch.state.activePath?.startsWith('Reading list/Untitled')") and (lambda t: 'Why I picked it' in t and 'status: reading' in t)(read(p, p.evaluate('__hatch.state.activePath'))), read(p, p.evaluate('__hatch.state.activePath')))
-    check('its template joins the templates folder', 'Templates/Book.md' in p.evaluate("__hatch.state.vault.allNotes().map(n => n.path)"))
+    check('a gallery collection opens with its notes', wait_true(p, "__hatch.state.activePath === 'Project board/Projects.base'") and wait_true(p, "document.querySelectorAll('.h-base-bcard').length === 3"))
+    p.locator('.h-base-col', has_text='todo').locator('.h-base-newrow').click()
+    check('New starts from the view\'s template', wait_true(p, "__hatch.state.activePath?.startsWith('Project board/Untitled')") and (lambda t: '## Goal' in t and 'status: todo' in t)(read(p, p.evaluate('__hatch.state.activePath'))), read(p, p.evaluate('__hatch.state.activePath')))
+    check('its template joins the templates folder', 'Templates/Project.md' in p.evaluate("__hatch.state.vault.allNotes().map(n => n.path)"))
 
     # A setup: opened on its category, it adds a folder that works together. Its home page shows collections of its own notes
     p.evaluate("__hatch.set({ galleryOpen: 'Setups' })")

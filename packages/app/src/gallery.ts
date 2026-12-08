@@ -1,9 +1,15 @@
-import { joinPath, type Vault } from '@hatch/vault'
+import { formatDate, joinPath, type Vault } from '@hatch/vault'
 import { DECK_FILES } from './galleryDecks.ts'
+import { BUDGET } from './gallerySetups/budget.ts'
 import { FOCUS } from './gallerySetups/focus.ts'
+import { HABITS } from './gallerySetups/habits.ts'
 import { JOURNAL } from './gallerySetups/journal.ts'
+import { MEALS } from './gallerySetups/meals.ts'
+import { READING } from './gallerySetups/reading.ts'
 import { SECOND_BRAIN } from './gallerySetups/secondBrain.ts'
 import { STUDENT } from './gallerySetups/student.ts'
+import { TRAVEL } from './gallerySetups/travel.ts'
+import { WEEKLY_PLANNER } from './gallerySetups/weeklyPlanner.ts'
 import { ZETTELKASTEN } from './gallerySetups/zettelkasten.ts'
 import type { FeatureId } from './features.ts'
 import { readTemplateSettings } from './templates.ts'
@@ -81,9 +87,6 @@ export function addsSummary(item: GalleryItem): string {
   return `Adds ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0]}`
 }
 
-const book = (title: string, author: string, status: string, rating: number | null, extra = '') =>
-  `---\nauthor: ${author}\nstatus: ${status}\n${rating === null ? '' : `rating: ${rating}\n`}tags: [book]\n---\n${extra}`
-
 export const GALLERY: GalleryItem[] = [
   {
     id: 'second-brain',
@@ -129,6 +132,60 @@ export const GALLERY: GalleryItem[] = [
     kind: 'Setup',
     open: 'Start here.md',
     files: STUDENT,
+  },
+  {
+    id: 'weekly-planner',
+    title: 'Weekly planner',
+    description: 'To-dos laid out by day of the week, a page for each day with its one big thing, and a Sunday review.',
+    category: 'Planning',
+    kind: 'Setup',
+    open: 'Start here.md',
+    files: WEEKLY_PLANNER,
+  },
+  {
+    id: 'habits',
+    title: 'Habit tracker',
+    description: 'Tick a box per habit each day. A chart shows how the weeks went and which habits stick.',
+    category: 'Personal',
+    kind: 'Setup',
+    open: 'Start here.md',
+    files: HABITS,
+  },
+  {
+    id: 'trip',
+    title: 'Travel planner',
+    description: 'Trips from someday to done, each with a plan for every day, bookings that add up and a packing list.',
+    category: 'Personal',
+    kind: 'Setup',
+    open: 'Start here.md',
+    files: TRAVEL,
+  },
+  {
+    id: 'reading',
+    title: 'Reading list',
+    description: 'A shelf from to read to finished, with notes, ratings and the pages you read each month.',
+    category: 'Personal',
+    kind: 'Setup',
+    open: 'Start here.md',
+    files: READING,
+  },
+  {
+    id: 'meals',
+    title: 'Meal planner',
+    description: "A recipe box, the week's meals on a calendar, and a shopping list sorted by aisle.",
+    category: 'Personal',
+    kind: 'Setup',
+    open: 'Start here.md',
+    files: MEALS,
+  },
+  {
+    id: 'budget',
+    title: 'Budget',
+    description: 'A monthly plan by category and a log of what you spend, added up and charted against it.',
+    category: 'Personal',
+    kind: 'Setup',
+    open: 'Start here.md',
+    files: BUDGET,
   },
   {
     id: 'meeting',
@@ -195,22 +252,6 @@ export const GALLERY: GalleryItem[] = [
     },
   },
   {
-    id: 'reading',
-    title: 'Reading list',
-    description: 'Books you want to read, are reading and have finished, with ratings.',
-    category: 'Personal',
-    kind: 'Collection',
-    open: 'Reading list.base',
-    files: {
-      'Reading list.base':
-        'filters:\n  and:\n    - file.inFolder("{{folder}}")\n    - file.ext == "md"\nviews:\n  - type: board\n    name: Shelf\n    template: "{{template:Book.md}}"\n    groupBy:\n      property: status\n      direction: ASC\n    order:\n      - file.name\n      - author\n      - rating\n  - type: table\n    name: All books\n    template: "{{template:Book.md}}"\n    order:\n      - file.name\n      - author\n      - status\n      - rating\n    sort:\n      - property: rating\n        direction: DESC\n',
-      'Piranesi.md': book('Piranesi', 'Susanna Clarke', 'finished', 5, '# Piranesi\n\nA house of endless halls and tides. Read it slowly.\n'),
-      'Project Hail Mary.md': book('Project Hail Mary', 'Andy Weir', 'reading', null, '# Project Hail Mary\n\n## Notes\n\n'),
-      'The Left Hand of Darkness.md': book('The Left Hand of Darkness', 'Ursula K. Le Guin', 'to read', null, ''),
-      '@templates/Book.md': '---\nauthor: ""\nstatus: to read\nrating: \ntags: [book]\n---\n# {{title}}\n\n## Why I picked it\n\n## Notes\n\n## Favourite lines\n',
-    },
-  },
-  {
     id: 'crm',
     title: 'Contacts',
     description: 'A simple CRM: people, companies and when you last spoke.',
@@ -224,21 +265,6 @@ export const GALLERY: GalleryItem[] = [
         '---\ncompany: Northwind\nrole: Head of Ops\nstage: talking\nlast_contact: 2026-11-02\nemail: dana@example.com\n---\n# Dana Reyes\n\n- Met at the November meetup.\n- Interested in a pilot in Q1.\n',
       'Leo Park.md': '---\ncompany: Fabrikam\nrole: CTO\nstage: customer\nlast_contact: 2026-10-14\n---\n# Leo Park\n\n',
       '@templates/Contact.md': '---\ncompany: ""\nrole: ""\nstage: new\nlast_contact: {{date}}\nemail: ""\n---\n# {{title}}\n\n## How we met\n\n## Notes\n',
-    },
-  },
-  {
-    id: 'habits',
-    title: 'Habit tracker',
-    description: 'Tick off habits in each daily note. A table shows how the week went.',
-    category: 'Personal',
-    kind: 'Collection',
-    open: 'Habits.base',
-    files: {
-      'Habits.base':
-        'filters:\n  and:\n    - file.inFolder("{{folder}}")\n    - file.ext == "md"\nformulas:\n  done: (if(exercise, 1, 0) + if(read, 1, 0) + if(meditate, 1, 0))\nproperties:\n  formula.done:\n    displayName: Done (of 3)\nviews:\n  - type: table\n    name: This month\n    template: "{{template:Habit day.md}}"\n    order:\n      - file.name\n      - exercise\n      - read\n      - meditate\n      - formula.done\n    sort:\n      - property: file.name\n        direction: DESC\n    summaries:\n      formula.done: Average\n',
-      '2026-11-27.md': '---\nexercise: true\nread: true\nmeditate: false\n---\n',
-      '2026-11-28.md': '---\nexercise: false\nread: true\nmeditate: true\n---\n',
-      '@templates/Habit day.md': '---\nexercise: false\nread: false\nmeditate: false\n---\n# {{date:dddd, MMM D}}\n\n',
     },
   },
   {
@@ -292,18 +318,6 @@ export const GALLERY: GalleryItem[] = [
     },
   },
   {
-    id: 'trip',
-    title: 'Trip planner',
-    description: 'Packing list, plans by day and bookings, all on one page.',
-    category: 'Personal',
-    kind: 'Page',
-    open: 'Trip.md',
-    files: {
-      'Trip.md':
-        '---\nwhere: ""\nfrom: \nto: \n---\n# Trip\n\n```progress\nlabel: Packed\nvalue: 0\nmax: 10\n```\n\n## Plan\n\n```tabs\ntab: Day 1\n- Arrive, check in\n- Dinner nearby\ntab: Day 2\n- Morning hike\n- Afternoon free\ntab: Day 3\n- Pack and travel home\n```\n\n## Bookings\n\n| What | When | Confirmation |\n| --- | --- | --- |\n| Flight | | |\n| Stay | | |\n\n## Packing\n\n- [ ] Passport or ID\n- [ ] Chargers\n- [ ] Rain jacket\n- [ ] Walking shoes\n',
-    },
-  },
-  {
     id: 'decks',
     title: 'Slide decks',
     description: 'How slides work, then a pitch, a quarterly review and a talk. Each is a note you can present, publish and export.',
@@ -326,8 +340,20 @@ export const GALLERY: GalleryItem[] = [
   },
 ]
 
+/**
+ * Example notes are dated around the day they're added, so this week's plan is
+ * this week and the habit log runs up to today: {{day:-3}} is three days ago,
+ * {{day:2:dddd}} the weekday two days from now, {{month}} this month (2026-12).
+ * Templates keep their own {{...}}.
+ */
+function fillDays(text: string, now: Date): string {
+  return text
+    .replaceAll('{{month}}', formatDate(now, 'YYYY-MM'))
+    .replace(/\{\{day:([+-]?\d+)(?::([^}]+))?\}\}/g, (_, n: string, fmt: string | undefined) => formatDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + Number(n)), fmt ?? 'YYYY-MM-DD'))
+}
+
 /** Where each file of an item would go, given the vault's templates folder and a free folder name */
-export async function plan(vault: Vault, item: GalleryItem): Promise<{ files: [string, string][]; open: string }> {
+export async function plan(vault: Vault, item: GalleryItem, now = new Date()): Promise<{ files: [string, string][]; open: string }> {
   const { folder: templates } = await readTemplateSettings(vault)
   const needsFolder = Object.keys(item.files).some((p) => !p.startsWith('@templates/'))
   // Pages that are a single file go at the top of the vault; collections get their own folder
@@ -342,7 +368,7 @@ export async function plan(vault: Vault, item: GalleryItem): Promise<{ files: [s
   const files: [string, string][] = []
   const where = new Map<string, string>()
   for (const [p, text] of Object.entries(item.files)) {
-    let path = p.startsWith('@templates/') ? joinPath(templates, p.slice('@templates/'.length)) : joinPath(folder, p)
+    let path = p.startsWith('@templates/') ? joinPath(templates, p.slice('@templates/'.length)) : joinPath(folder, fillDays(p, now))
     // Never write over an existing file: add a number instead
     if (!(await free(path))) {
       const dot = path.lastIndexOf('.')
@@ -366,7 +392,7 @@ export async function plan(vault: Vault, item: GalleryItem): Promise<{ files: [s
       ? text.replaceAll('{{folder}}', folder).replace(/\{\{template:([^}]+)\}\}/g, (_, t: string) => where.get(`@templates/${t}`) ?? '')
       : isTemplate.has(path)
         ? text
-        : text.replaceAll('{{folder}}', folder),
+        : fillDays(text.replaceAll('{{folder}}', folder), now),
   ])
   return { files: out, open: where.get(item.open)! }
 }
