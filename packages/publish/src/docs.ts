@@ -1,5 +1,6 @@
 import { normalizePath, stripExt } from '@hatch/vault'
 import { esc } from '@hatch/text'
+import { navIconHtml } from './navIcon.ts'
 import type { Page } from './templates.ts'
 export { sitePageTree } from './pageTreeSite.ts'
 
@@ -106,8 +107,16 @@ const byOrder = (a: DocsNode, b: DocsNode) => {
   return (a.kind === 'page' ? (a.page.sortTitle ?? a.page.title) : a.label).localeCompare(b.kind === 'page' ? (b.page.sortTitle ?? b.page.title) : b.label)
 }
 
-const link = (p: Page, current: Page | null, root: string, label = p.navLabel ?? p.title) =>
-  `<a href="${root}${p.url || './'}"${p === current ? ' aria-current="page"' : ''}>${p.method ? `<span>${esc(label)}</span><span class="api-method m-${p.method.toLowerCase()}">${p.method === 'DELETE' ? 'DEL' : p.method}</span>` : esc(label)}</a>`
+// `icon: false` on a folder's own note, whose icon its folder's name shows instead
+const link = (p: Page, current: Page | null, root: string, label = p.navLabel ?? p.title, icon = true) => {
+  const i = icon ? navIconHtml(p.navIcon, root) : ''
+  return `<a href="${root}${p.url || './'}"${p === current ? ' aria-current="page"' : ''}>${p.method ? `<span>${esc(label)}</span><span class="api-method m-${p.method.toLowerCase()}">${p.method === 'DELETE' ? 'DEL' : p.method}</span>` : i ? `${i}<span>${esc(label)}</span>` : esc(label)}</a>`
+}
+/** A folder's name in the sidebar, with its own note's icon when it sets one */
+const folderName = (f: DocsFolder, root: string) => {
+  const i = navIconHtml(f.index?.navIcon, root)
+  return i ? `<span class="nav-t">${i}<span>${esc(f.label)}</span></span>` : esc(f.label)
+}
 
 /** `homeUrl`: the docs' own front page, the site's home unless `docsAt` moved the docs under an address like docs/ */
 export function docsNav(pages: Page[], published: string[], tabsOn: boolean, variantNames: string[] = [], homeUrl = ''): DocsNav {
@@ -243,18 +252,19 @@ export function docsNav(pages: Page[], published: string[], tabsOn: boolean, var
 
   const contains = (f: DocsFolder, p: Page | null): boolean => !!p && (f.index === p || f.children.some((c) => (c.kind === 'page' ? c.page === p : contains(c, p))))
   // A changelog is one link, lit on its page and on each entry
-  const feedLink = (f: DocsFolder, current: Page | null, root: string) => `<li><a href="${root}${f.index!.url || './'}"${contains(f, current) ? ' aria-current="page"' : ''}>${esc(f.label)}</a></li>`
+  const feedLink = (f: DocsFolder, current: Page | null, root: string) =>
+    `<li><a href="${root}${f.index!.url || './'}"${contains(f, current) ? ' aria-current="page"' : ''}>${folderName(f, root)}</a></li>`
   // Deeper folders fold: open when they hold the page being read
   const nested = (f: DocsFolder, current: Page | null, root: string): string =>
-    `<li><details${contains(f, current) ? ' open' : ''}><summary>${esc(f.label)}</summary><ul${variantData(f, current)}>${indexLink(f, current, root)}${list(shown(f, current), current, root)}</ul></details></li>`
+    `<li><details${contains(f, current) ? ' open' : ''}><summary>${folderName(f, root)}</summary><ul${variantData(f, current)}>${indexLink(f, current, root)}${list(shown(f, current), current, root)}</ul></details></li>`
   const list = (nodes: DocsNode[], current: Page | null, root: string): string =>
     nodes.map((c) => (c.kind === 'page' ? `<li>${link(c.page, current, root)}</li>` : c.feed && c.index ? feedLink(c, current, root) : nested(c, current, root))).join('')
   // A folder's own note under its label reads "Overview" when it has the folder's name
   const indexLink = (f: DocsFolder, current: Page | null, root: string) =>
-    f.index ? `<li>${link(f.index, current, root, f.index.title.trim().toLowerCase() === f.label.trim().toLowerCase() ? 'Overview' : (f.index.navLabel ?? f.index.title))}</li>` : ''
+    f.index ? `<li>${link(f.index, current, root, f.index.title.trim().toLowerCase() === f.label.trim().toLowerCase() ? 'Overview' : (f.index.navLabel ?? f.index.title), false)}</li>` : ''
   // A section: its label folds it. Open as drawn, and side.js shuts the ones the reader shut, unless the page is in it
   const group = (f: DocsFolder, current: Page | null, root: string) =>
-    `<details class="nav-group" open><summary class="nav-label">${esc(f.label)}</summary><ul${variantData(f, current)}>${indexLink(f, current, root)}${list(shown(f, current), current, root)}</ul></details>`
+    `<details class="nav-group" open><summary class="nav-label">${folderName(f, root)}</summary><ul${variantData(f, current)}>${indexLink(f, current, root)}${list(shown(f, current), current, root)}</ul></details>`
   /** On a list of variant pages: which variant it shows, and each one's pages, so a reader's pick can carry to the links */
   const variantData = (f: DocsFolder, current: Page | null) => {
     if (!f.variants) return ''

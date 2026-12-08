@@ -27,6 +27,7 @@ import { PICTURES_CSS, PICTURES_JS } from './pictures.ts'
 import { accentCss, docsNotFound, feedPage, docsArticle, DOCS_CSS, DOCS_JS, DOCS_SIDE_JS, type DocsShell, pageActions } from './docsTheme.ts'
 import { FRAME_JS, KEYS_JS, MODE_JS, modeJs, SIDE_HIDDEN_JS } from './mode.ts'
 import { propertyProblems } from './propertyCheck.ts'
+import { navIconOf } from './navIcon.ts'
 import { pageFoot, siteChrome, siteSlots, sitemapDate } from './siteChrome.ts'
 import type { BuildOptions, BuiltSite } from './buildTypes.ts'
 import { siteLook } from './siteLook.ts'
@@ -38,10 +39,8 @@ import { savedTemplatesFor } from './siteTemplates.ts'
 import { ANNOUNCE_JS, DISMISSED_JS } from './announce.ts'
 import { article, cards, layout, type Page, postList, SEARCH_JS, SEEN_JS, type Shell, type SiteKind, siteCss, PAGE_FADE, tagFolder, tagHref } from './templates.ts'
 
-export type { Page, SiteKind }
-export { type SiteConfig } from './config.ts'
+export type { BuildOptions, BuiltSite, Page, SiteConfig, SiteKind }
 
-export type { BuildOptions, BuiltSite } from './buildTypes.ts'
 
 const enc = new TextEncoder()
 const ASSET = /\.(png|jpe?g|gif|webp|svg|avif|pdf|mp3|mp4|m4v|mov|webm|ogv)$/i
@@ -392,7 +391,7 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
       ...(landing ? { landing: landingActions(fm.actions, hooks.link), ...(str(fm.layout) === 'blank' ? { blank: true } : {}) } : {}),
       ...(fm.unlisted === true || fm.unlisted === 'true' ? { unlisted: true } : {}),
       ...(typeof fm.method === 'string' && /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/i.test(fm.method) ? { method: fm.method.toUpperCase() } : {}),
-      ...(typeof fm.sidebar_title === 'string' && fm.sidebar_title.trim() ? { navLabel: fm.sidebar_title.trim() } : {}),
+      ...(typeof fm.sidebar_title === 'string' && fm.sidebar_title.trim() ? { navLabel: fm.sidebar_title.trim() } : {}), ...(config.kind === 'docs' && fm.icon !== undefined ? ((i) => (i ? { navIcon: i } : {}))(navIconOf(fm.icon, n.path, vault, assetUrl, warnOnce)) : {}),
       ...(Array.isArray(fm.hide) || typeof fm.hide === 'string' ? { hide: [fm.hide].flat().filter((x): x is string => typeof x === 'string').flatMap((x) => x.split(',').map((y) => y.trim())) } : {}),
     })
   }

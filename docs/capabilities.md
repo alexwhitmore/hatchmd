@@ -151,7 +151,7 @@ Guides: [site-templates.md](site-templates.md), [docs-sites.md](docs-sites.md), 
 - Custom domains, email subscribers and sending a post to them, site analytics, view counts on posts, link previews, sitemaps, RSS, SEO tags.
 - Templates and typed style settings for a blog's look, a live preview while you write, banners and popups.
 - Forms whose responses come back into the vault as notes, with an optional webhook (Zapier, Slack). Roadmaps take votes and ideas.
-- Docs sites get search, a table of contents, `llms.txt` and `llms-full.txt`, and a Markdown copy of each page.
+- Docs sites get search, a table of contents, `llms.txt` and `llms-full.txt`, a Markdown copy of each page, and sidebar icons from an `icon` property.
 - **No**: e-commerce, payments on a site, comments on published posts, or a drag-and-drop page builder.
 
 ## The AI chat in the app
