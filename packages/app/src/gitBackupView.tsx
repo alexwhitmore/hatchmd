@@ -1,10 +1,13 @@
-import { type CommitInfo, parseRepo, type RepoInfo } from '@hatch/git-backup'
+import { type CommitInfo, githubClient, parseRepo, type RepoInfo } from '@hatch/git-backup'
 import { useEffect, useId, useState, useSyncExternalStore } from 'react'
 import { DiffView, diffIsEmpty, type FoldedDiff, noteDiff } from './components/DiffView.tsx'
 import { Icon } from './components/Icon.tsx'
 import { Select } from './components/Select.tsx'
 import { Button, Confirm, Spinner, SwitchRow } from './components/ui.tsx'
 import type { BackupConfig, BackupController } from './gitBackup.tsx'
+
+/** A client for the backup's repo: this screen loads with the GitHub code, so it needs no wait */
+const clientFor = (c: BackupController, cfg = c.config()) => (cfg ? githubClient(cfg.token, { owner: cfg.owner, repo: cfg.repo, branch: cfg.branch }, c.fetcher()) : null)
 import { useResetOn } from './hooks.ts'
 
 /** Git backup's screens: its settings tab and the note's backups in the History panel. Loaded after the app is up (deferred.ts) */
@@ -47,7 +50,7 @@ export function BackupSettings({ c }: { c: BackupController }) {
     const cfg: BackupConfig = { ...r, branch: branch.trim() || 'main', token: tok, every, publicOk }
     setBusy('check')
     try {
-      const i = await c.client(cfg)!.info()
+      const i = await clientFor(c, cfg)!.info()
       setInfo(i)
       if (!i.canPush) throw new Error('The token can read this repo but not write to it.')
       if (!i.private && !publicOk) {
@@ -212,7 +215,7 @@ export function NoteHistory({ c }: { c: BackupController }) {
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState<{ sha: string; path: string; text: string | null; diff: FoldedDiff } | null>(null)
   const [confirm, setConfirm] = useState(false)
-  const gh = c.client()
+  const gh = clientFor(c)
   const labelId = useId()
 
   // Another note, or a new backup: the history loads again

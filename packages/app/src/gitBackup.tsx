@@ -1,4 +1,4 @@
-import { BackupHeld, backUp, githubClient, type GitHubClient } from '@hatch/git-backup'
+import type { BackupHeld, GitHubClient } from '@hatch/git-backup'
 import type { HatchPlugin, PluginSettings } from '@hatch/plugin-api'
 import type { Vault } from '@hatch/vault'
 import { gitBackupCode, Later, mountLater } from './deferred.ts'
@@ -81,7 +81,9 @@ export class BackupController {
     const fake = (globalThis as { __hatchGitFetch?: typeof fetch }).__hatchGitFetch
     return fake && location.search.includes('e2e') ? fake : (...a) => fetch(...a)
   }
-  client(c = this.config()): GitHubClient | null {
+  /** A client for the repo. The GitHub code loads with the first backup or the settings tab, not with the app */
+  async client(c = this.config()): Promise<GitHubClient | null> {
+    const { githubClient } = await import('@hatch/git-backup')
     return c ? githubClient(c.token, { owner: c.owner, repo: c.repo, branch: c.branch }, this.fetcher()) : null
   }
 
@@ -124,7 +126,8 @@ export class BackupController {
   async run(title = 'Backup', allow: { allowLargeDelete?: boolean; allowForeignRepo?: boolean } = {}): Promise<string> {
     while (this.running) await this.running.catch(() => {})
     const c = this.config()
-    const gh = this.client(c)
+    const git = await import('@hatch/git-backup')
+    const gh = await this.client(c)
     const v = this.store.state.vault
     if (!c || !gh || !v) throw new Error('Set up Git backup first.')
     this.lastAttempt = Date.now()
@@ -132,7 +135,7 @@ export class BackupController {
     const job = (async () => {
       await this.store.flushActive()
       this.dirty = false
-      return backUp(
+      return git.backUp(
         gh,
         { list: async () => (await v.fs.list()).filter((e) => e.kind === 'file').map((e) => ({ path: e.path, size: e.size })), read: (p) => v.fs.readBinary(p) },
         { title, ...allow, onProgress: (d, t) => d % 50 === 0 && this.set({ progress: `${d} of ${t}` }) },
@@ -151,7 +154,7 @@ export class BackupController {
         : `${summary}.`
     } catch (e) {
       this.dirty = true
-      this.set({ state: 'error', message: (e as Error).message, progress: '', held: e instanceof BackupHeld ? e.reason : undefined })
+      this.set({ state: 'error', message: (e as Error).message, progress: '', held: e instanceof git.BackupHeld ? e.reason : undefined })
       throw e
     } finally {
       this.running = null
