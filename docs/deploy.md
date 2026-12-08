@@ -1,6 +1,6 @@
 # Deploying Hatch
 
-This guide explains how to host Hatch on your own server. Everything here is ready, but the Docker images haven't been built on a real host yet, so expect small fixes the first time.
+Host the Hatch web app, account server and published sites on your own server with Docker, Tailscale, Coolify or Node. Note: the Docker images haven't been built on a real host yet, so expect small fixes on a first deploy.
 
 ## What runs where
 
@@ -48,7 +48,7 @@ To try Hatch on a machine that already runs something else, without opening it t
    `tailscale serve --bg --https=8443 http://127.0.0.1:8791` and `tailscale serve --bg --https=10000 http://127.0.0.1:8790`.
 4. Open `https://box.tailnet.ts.net:8443` from a device on the tailnet and create an account.
 
-The server is capped at 512 MB of memory (`HATCH_SERVER_MEMORY`) so it can share a small machine. Backups work the same as below.
+The server is capped at 512 MB of memory (`HATCH_SERVER_MEMORY`) so it can share a small machine. Backups work the same way as in [Backups](#backups).
 
 If the bucket also holds another server's backups, give this one its own `HATCH_BACKUP_PATH`, such as `staging/hatch.db`, so the two never mix.
 
@@ -80,7 +80,7 @@ Owners can move a site to a domain they own, like `blog.someone.com`, from Publi
 - Once the record is seen, Caddy gets a certificate for the domain on its first visit (on-demand TLS asks the server's `/tls/ask` first, which only says yes to proven domains). The site's `<slug>.sites.example.com` address then redirects there.
 - `HATCH_DOMAINS_TARGET` changes the CNAME target if `cname.<sites domain>` doesn't suit.
 
-With Cloudflare in front (below), keep the `cname` record **DNS only** (grey cloud) and pointed straight at the server.
+When using [Cloudflare in front](#cloudflare-in-front), keep the `cname` record **DNS only** (grey cloud) and pointed straight at the server.
 
 Cloudflare refuses a CNAME from someone else's Cloudflare zone to a proxied name in yours, and Caddy needs to answer the certificate challenge itself. Proxying custom domains through Cloudflare too needs Cloudflare for SaaS.
 
@@ -96,12 +96,12 @@ What you get:
 
 With R2 file storage on, file bytes live in the R2 files bucket, not in the database, so this backup covers rows and the files bucket covers itself. Without R2 file storage, files are in the database and this backup covers them too.
 
-### Turn them on
+### Turn on Litestream backups
 
-1. In Cloudflare, make a second R2 bucket just for backups, for example `hatch-backups`. Keep it private.
-2. Make an R2 API token with Object Read and Write on that bucket only.
-3. Optional: make a check on [healthchecks.io](https://healthchecks.io) (free) with a 10 minute period and copy its ping URL. Litestream pings it every 5 minutes, but only while backups are getting through, so you get an email when they stop.
-4. Set these in `deploy/.env` and run `docker compose ... up -d` again:
+1. In Cloudflare, create a second private R2 bucket just for backups, such as `hatch-backups`.
+2. Create an R2 API token with Object Read and Write on that bucket only.
+3. Optional: create a check on [healthchecks.io](https://healthchecks.io) (free) with a 10 minute period and copy its ping URL. Litestream pings it every 5 minutes while backups succeed, so you get an email if they stop.
+4. Add these variables to `deploy/.env` and restart the stack with `docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d`:
 
 | Variable | Value |
 |---|---|

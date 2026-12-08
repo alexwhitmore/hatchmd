@@ -1,6 +1,8 @@
 # How Hatch fits together
 
-## The layers
+Hatch is organized in layers where thin platform shells sit on shared packages and an optional server.
+
+## Hatch's package layers
 
 ```
 apps/web  apps/desktop  apps/mobile        shells: open a vault, give a FileSystem and settings
@@ -18,7 +20,7 @@ apps/web  apps/desktop  apps/mobile        shells: open a vault, give a FileSyst
 
 A package only imports from packages below it. Shells are thin. Anything that works the same on every platform belongs in a package.
 
-See `docs/tree.md` for the file tree (where new notes and folders go, empty folders) and tag colors.
+See [tree.md](tree.md) for the file tree (where new notes and folders go, empty folders) and tag colors.
 
 ## A note's life
 
@@ -29,28 +31,28 @@ See `docs/tree.md` for the file tree (where new notes and folders go, empty fold
 
 Canvas boards (`.canvas`) open in `CanvasView` instead, with their own save path.
 
-## Opening fast
+## How Hatch opens vaults fast
 
-The app should show the last note at once, with no loading screen on repeat visits.
+Hatch shows your last note at once on repeat visits with no loading screen:
 
-- **Web vault.** The browser keeps notes in the origin private file system (OPFS). The starter notes are copied in once.
+- **Web vault.** The browser keeps notes in the origin private file system (OPFS), and copies the starter notes in once.
 - **Saved index.** After changes, the vault index is saved to IndexedDB (`snapshots.ts`). Next time `Vault.fromSnapshot` opens from it, then `syncFromDisk` checks the disk in the background. Plugins and themes found on disk are reloaded if they changed.
 - **Service worker.** `apps/web/public/sw.js` serves the app shell from cache and refreshes it in the background, so the app also opens offline.
 - **Nothing waits on the network.** The account check runs alongside opening the vault.
-- **Loading state.** It only appears if opening takes longer than 400ms.
-- Reopening the vault that's already open skips the saved index and reads the disk.
+- **Loading state.** A loading state only appears if opening takes longer than 400ms.
+- **Reopening the current vault.** Reopening the vault that's already open skips the saved index and reads the disk directly.
 
 `scripts/e2e-instant.py` checks all of this. Repeat visits show the note in under 100ms locally.
 
-## Plugins
+## How Hatch plugins run
 
-`PluginHost` (in `plugin-api`) runs built-in and community plugins on one API: commands, panels, status items, settings tabs, editor extensions and vault access, each behind a permission.
+`PluginHost` (in `@hatchmd/plugin-api`) runs built-in and community plugins on one API: commands, panels, status items, settings tabs, editor extensions and vault access, each behind a permission.
 
 Community plugins run in a sandboxed iframe with an opaque origin and talk to the host over a private message channel. They see only what their permissions allow.
 
-## Server
+## The optional Hatch server
 
-One Hono app (`apps/server/src/app.ts`) with SQLite for rows and a blob store for file bytes:
+The server stores only what must stay online while your devices are off: accounts, sync copies, published files, inboxes, subscribers and votes. It runs as one Hono app (`apps/server/src/app.ts`) with SQLite for rows and a blob store for file bytes:
 
 | Area | File | Notes |
 |---|---|---|
@@ -89,7 +91,7 @@ Every module gets `ctx.plans` (an `Entitlements`). Before serving a paid feature
 - A site feature the owner's plan lacks answers 404 at its site path, like a feature the server doesn't run. Unsubscribe links always work. Owners keep reading and clearing their inboxes after a downgrade.
 - Deleting an account cancels its subscription first. If that fails, the account stays.
 
-What the server stores, and why: only what has to be online while the owner's devices are off. Accounts, sync copies, published files, inboxes, subscribers and votes. Content lives in the vault. A new feature adds a numbered migration, keys its rows to a site or vault, keeps bytes in the blob store, and uses the inbox if visitors send it something.
+The server stores only what has to be online while the owner's devices are off: accounts, sync copies, published files, inboxes, subscribers and votes. Content lives in the vault. A new server feature adds a numbered migration, keys its rows to a site or vault, keeps bytes in the blob store, and uses the inbox if visitors send it something.
 
 ## Publishing
 

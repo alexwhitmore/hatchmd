@@ -1,6 +1,6 @@
 # Making a theme
 
-Hatch has seven themes built in, picked in Settings, Appearance. Your own show up there too. A theme is a small JSON file in your vault at `.hatch/themes/<id>.json`, and only three colors are required.
+Make a custom Hatch theme by adding a JSON file at `.hatch/themes/<id>.json` in your vault with three required colors (`bg`, `text` and `accent`). Your custom themes appear alongside Hatch's seven built-in themes in **Settings**, **Appearance**.
 
 ![Settings, Appearance, with the built-in themes](images/app/themes-light.webp#gh-light-mode-only)
 ![Settings, Appearance, with the built-in themes](images/app/themes-dark.webp#gh-dark-mode-only)
@@ -42,9 +42,23 @@ Each token has a plain description, a kind of value and the words people use for
 
 A design tokens file works as a theme file too. Put it in `.hatch/themes/` with the theme's id and appearance in its root `$extensions["md.hatch"]` (`toDesignTokens` writes them). A token counts when its last name is a theme key (`accent`, `bg-subtle`), and aliases like `{brand.primary}` are followed. `fromDesignTokens()` returns what it found, the paths it couldn't place and any problems.
 
-## Overriding tokens
+## Overriding theme tokens
 
-You can override any theme token, such as `link`, `tag`, `codeText` or `surfaceElevated`. Values must be plain colors: hex, `rgb()`, `rgba()`, `hsl()` or `hsla()`. Shadows accept plain box-shadow lists. Anything else is ignored, so a theme can't load images or URLs.
+Override any token in the `tokens` object of `.hatch/themes/<id>.json`:
+
+```json
+{
+  "tokens": {
+    "bg": "#121a16",
+    "text": "#e3ece6",
+    "accent": "#7fc79a",
+    "link": "#9cd9b3",
+    "codeText": "#d8e6dd"
+  }
+}
+```
+
+Color tokens accept plain colors only: hex, `rgb()`, `rgba()`, `hsl()` or `hsla()`. Shadow tokens accept plain CSS `box-shadow` lists. Any other value is ignored so a theme can't load images or URLs. Use `.hatch/theme.schema.json` or the `design_tokens` MCP tool for the full token list.
 
 ## Code colors
 

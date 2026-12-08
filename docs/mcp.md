@@ -1,8 +1,8 @@
 # Connect an agent
 
-Hatch ships a Model Context Protocol (MCP) server, so any MCP-compatible agent can search, read and write your notes. It runs on your computer, reads the vault folder directly and needs no account. The app doesn't have to be open.
+Connect any Model Context Protocol (MCP) agent to search, read and write your local Hatch vault without opening the app or signing in. The server reads a vault folder on your computer directly. Don't use it for a browser-only vault with no local folder, and use `@hatchmd/ai-sdk` instead when giving vault tools to an agent in your own code.
 
-## Set it up
+## Set up the Hatch MCP server
 
 The server is the npm package `@hatchmd/mcp`. Give it the path to your vault.
 
@@ -39,7 +39,7 @@ In Settings, Developer, Edit Config:
 
 Add `--read-only` after the path to leave out every tool that writes. Without a path, the server uses `HATCH_VAULT`.
 
-To try it, ask your agent "what's in my vault?" or "file this as a note". It reads the vault's guide first, searches before it creates anything, and links notes with `[[Note]]`.
+To check that the MCP server works, ask your agent "what's in my vault?". You should see the agent call `vault_guide` and list your vault's folders, tags and filing rules. If the folder list is empty, check that the path points to your vault folder. When you ask the agent to "file this as a note", it searches first and links related notes with `[[Note]]`.
 
 ## Tell agents where things go
 
@@ -70,9 +70,9 @@ Writes touch only what the tool names: `append_to_note` adds to the end, `replac
 
 If the note is open in Hatch at the time, the app merges the change into what's on screen. Plugins in the vault can add tools of their own (see [Writing a Hatch plugin](plugins.md)).
 
-No write saves an API key, token or private key.
+### Write safety
 
-Every agent and every synced copy can read a note, so a write holding one (a GitHub token, an Anthropic or Stripe key, a private key block) is refused whole, and the agent is told to keep the key in a password manager and note where it's kept. Placeholders like `sk-ant-xxxx` and talk about keys go through.
+No write tool saves an API key, token or private key. Because every agent and synced copy can read a note, any write holding a secret (such as a GitHub token, an Anthropic or Stripe key, or a private key block) is refused whole, and the agent is told to keep the key in a password manager and note where it's kept. Placeholders like `sk-ant-xxxx` and plain discussion about keys go through.
 
 ## Turning repeat work into something that lasts
 
@@ -82,9 +82,7 @@ Because the agent has been doing that repeat work, it suggests what is worth kee
 
 ## Routines
 
-A routine is a chore that runs on a schedule with no model in the loop: fetch JSON or an RSS or Atom feed, keep the new items, query notes, write lines or notes. It's a YAML file in `.hatch/routines/`, and `routines` shows agents the format with an example.
-
-`save_routine` checks a file first and saves nothing while anything is wrong, including any key or password in it: a step names a key, and the runner that runs routines holds it. A new or changed routine runs only after you approve it on your runner, so an agent can propose one but can't make it run. [routines.md](routines.md) shows how to run them on a machine that stays on.
+Agents can read, validate and propose scheduled YAML routines in `.hatch/routines/` using `routines`, `check_routine` and `save_routine`. A new or changed routine never runs until you approve it on your runner. See [routines.md](routines.md) for the format and runner setup.
 
 ## Keeping a note from agents
 

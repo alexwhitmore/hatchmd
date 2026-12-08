@@ -1,14 +1,15 @@
 # Live editing
 
-Two devices on the same synced vault can edit a note at the same time. Edits, properties and cursors show up as you type.
+Two devices on the same synced vault can edit a note at the same time, with edits, properties and cursors showing up as you type. Live editing doesn't work on unsynced vaults or while offline.
 
-## How it works
+## How live editing works
 
-1. Opening a note in a synced vault joins its room on the Hatch server.
-2. Alone, nothing is shared and the note works as usual.
-3. When a second device opens it, the first one sends its copy of the note. Everyone starts from that copy.
-4. After that each device sends each small edit as you type. The server puts them in order and sends them to everyone.
-5. Properties (frontmatter) go as their own message. The last change wins.
+Each open note in a synced vault has a temporary session (a room) on the Hatch server:
+
+1. Open a note in a synced vault to join its room on the Hatch server. While only one device is in the room, nothing is shared and the note works as usual.
+2. When a second device opens the same note, the first device sends its copy of the note so everyone starts from the same text.
+3. After that, each device sends small edits as you type, and the server orders and relays them to every device in the room.
+4. Properties (frontmatter) go as separate messages, where the last change wins.
 
 ## Privacy
 
@@ -24,13 +25,13 @@ Two devices on the same synced vault can edit a note at the same time. Edits, pr
 - When the leader leaves, the next device takes over from the last upload it was told about.
 - If you edited a note offline and then open it while others are in the room, your version is kept as a copy named "(my changes)".
 
-## Not yet
+## What live editing doesn't do yet
 
-- Showing who changed what.
+Live editing doesn't show who changed what yet.
 
-## Shared vaults
+## Live editing in shared vaults
 
-People a vault is shared with join the same rooms. Peers show as the person's name with their device. A shared vault's rooms follow its owner's plan, and anyone who loses access is sent out of the rooms they're in.
+People a vault is shared with join the same live-editing rooms for its notes. Other editors show as their name and device. A shared vault's live-editing rooms follow its owner's plan, and anyone who loses access is removed from the rooms they're in.
 
 ## In the code
 

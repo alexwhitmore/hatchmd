@@ -1,32 +1,34 @@
 # Performance traces
 
-The server can send OpenTelemetry traces of requests, sync and background jobs to a collector the operator runs or chooses. It's off unless the operator sets one up, and a person's own requests are traced only if they turn it on.
+Send OpenTelemetry traces of requests, sync and background jobs from your Hatch server to any OTLP/HTTP collector. Tracing is off until you configure a collector, and a signed-in person's requests are traced only if they turn on **Send performance traces**. Live editing over WebSocket and signed-out requests are not traced.
 
-## Turning it on
+## Turn on performance traces
 
-The operator sets:
+Set these environment variables on your Hatch server and restart it:
 
-| Variable | What |
+| Variable | What it sets |
 |---|---|
-| `HATCH_OTEL_ENDPOINT` | The collector's OTLP over HTTP address, like `https://otlp.example.com` (a full `.../v1/traces` address works too). Spans go to `<endpoint>/v1/traces` as JSON. No user, password or query in it: put a key in the headers. |
-| `HATCH_OTEL_HEADERS` | Optional `key=value,key=value` headers, the way `OTEL_EXPORTER_OTLP_HEADERS` has them, for the collector's API key |
+| `HATCH_OTEL_ENDPOINT` | The collector's OTLP over HTTP address, such as `https://otlp.example.com` (a full `.../v1/traces` address works too). Spans go to `<endpoint>/v1/traces` as JSON. Do not put a user, password or query string in the address: put credentials in `HATCH_OTEL_HEADERS`. |
+| `HATCH_OTEL_HEADERS` | Optional `key=value,key=value` headers, in the same format as `OTEL_EXPORTER_OTLP_HEADERS`, for the collector's API key. |
 
-Then:
+Once `HATCH_OTEL_ENDPOINT` is set, every server response includes `X-Hatch-Tracing: 1` and **Send performance traces** appears in **Settings**, **Privacy**. From then on:
 
-- **Background jobs and scheduled tasks** are the server's own work, so they're traced.
-- **A person's requests** are traced only when they turn on "Send performance traces" in Settings, Privacy, and only while signed in. Their app then sends `X-Hatch-Trace: 1` with each request to the server. Without it, nothing about their requests is recorded, not even child spans like sync. At most 50 request traces a second are kept.
+- **Background jobs and scheduled tasks** are traced automatically as the server's own work.
+- **A signed-in person's requests** are traced only when they turn on **Send performance traces** in **Settings**, **Privacy**. Their app then sends `X-Hatch-Trace: 1` with each request. Without `X-Hatch-Trace: 1`, nothing about their requests is recorded, not even child spans like sync. At most 50 request traces a second are kept.
 
-The server advertises tracing in every response (`X-Hatch-Tracing: 1`). The Privacy switch appears only when that header is present, so an app never sends the header to a server that would refuse it. It's off until turned on, stays on that device, and turns off at sign-out.
+The server advertises tracing in every response with `X-Hatch-Tracing: 1`. The **Send performance traces** switch in **Settings**, **Privacy** appears only when `X-Hatch-Tracing: 1` is present, so the app never sends `X-Hatch-Trace: 1` to a server that does not support tracing. **Send performance traces** is off by default, stays on the current device and turns off at sign-out.
 
 Limits: background jobs triggered by your actions (like sending an email or streaming activity logs) are traced whenever a collector is set. Live editing runs over a WebSocket, which can't carry the header, so it isn't traced. A request's span ends when its handler returns, not when a long download finishes.
 
-## What a span holds
+## What a trace span holds
 
-- Its name: a route pattern (`PUT /api/sync/vaults/:vault/file`, never the real path), or a job or task name (`sync.write`, `activity.stream`).
-- Start and end time, and whether it failed. A failure records only the kind of error (`TypeError`), never its message.
-- The status code, and counts such as bytes written or changes returned.
+Each OpenTelemetry span records only operational metadata:
 
-Never a body, a note, a file or vault name, an email, an address, an account id, a request id or a header. Without a request id or account, a span can't be matched to the access log or a person.
+- **Span name**: a route pattern (`PUT /api/sync/vaults/:vault/file`, never the real path), or a job or task name (`sync.write`, `activity.stream`).
+- **Timing and error kind**: start time, end time and whether the operation failed. A failure records only the kind of error (`TypeError`), never its message.
+- **Status and counts**: the status code and counts such as bytes written or changes returned.
+
+Spans never include a body, a note, a file or vault name, an email, an address, an account id, a request id or a header. Without a request id or account id, a span can't be matched to the access log or a person.
 
 ## How it behaves
 

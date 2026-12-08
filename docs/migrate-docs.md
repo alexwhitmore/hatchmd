@@ -49,13 +49,13 @@ In code, `migrateDocs(vault, files, { folder })` from `@hatchmd/publish` does th
 
 The full alias list is in `packages/import/src/docs.ts` (`element`) and `docsMore.ts` (`moreElement`).
 
-## What needs a hand
+## Fix unmatched components in the migration report
 
-The report's Needs a look section names each component with no Hatch match, how often it appeared and on which pages. Its text came over, but not its look. For each one:
+Open `.hatch/migration-report.md` and check the **Needs a look** section, which lists each component with no Hatch match, its count and the affected pages. Its text was imported without its styling. For each item:
 
-1. If a built-in component does the same job (see the table above and [Components](components.md)), rewrite it as that component.
-2. If it's the site's own component and the look matters, make it a custom component in `.hatch/components` (Your own components in [components.md](components.md)). One component fixes every page that uses it.
-3. If it was decoration, leave the text.
+1. Rewrite it as a built-in component if one does the same job (see [What comes over](#what-comes-over) and [Components](components.md)).
+2. Create a custom component in `.hatch/components/` if it is a site-specific component whose look matters (see [Your own components](components.md#your-own-components)). One custom component fixes every page that uses it.
+3. Leave the plain text as is if the component was purely decorative.
 
 Other things the report can name:
 

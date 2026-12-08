@@ -1,21 +1,29 @@
 # Comments
 
-Comment on any text in a note, the way you would in a shared document. Comments are kept beside your notes and never inside them, so every note stays plain Markdown that Obsidian can open.
+Comment on any text in a note without changing the Markdown file. Hatch keeps comments beside your notes so Obsidian can still open every note cleanly. Comments do not update through live editing sessions (they arrive by sync) and do not appear on published sites.
 
-## Using them
+## Add and manage comments
 
-- Select text and choose Comment in the toolbar. Or press Cmd+Alt+M (Ctrl+Alt+M on Windows and Linux), or run "Add comment" from the command palette.
-- The Comments panel opens with a box to write in. Cmd or Ctrl + Enter saves it. Escape cancels.
+To add a comment:
+
+1. Select text in a note and pick **Comment** in the **Selection toolbar** (or press Cmd+Alt+M on Mac, Ctrl+Alt+M on Windows and Linux, or run **Add comment** from the **Command palette**).
+2. Type your comment in the **Comments** panel that opens.
+3. Press Cmd+Enter (Ctrl+Enter on Windows and Linux) to save, or Escape to cancel. The selected text is highlighted in the note and the thread appears in the **Comments** panel.
+
+Working with comments:
+
 - Text with a comment is highlighted. Click a highlight to see its thread. Click a thread to go to its text.
 - By keyboard, the panel is the way to every comment. Tab moves through the threads. Each one is a button named after the text it is about, and Enter on it shows that text in the note.
 - A comment or reply you started writing waits for you if you open another note. It is still there when you come back, until you close Hatch.
 - Each thread can be replied to, resolved, reopened and deleted.
-- Resolved threads are hidden until you turn on "Show resolved".
+- Resolved threads stay hidden until you turn on **Show resolved** in the **Comments** panel.
 - Comments are signed with your account name when you are signed in, and "You" when you are not.
 
-## Where they are kept
+## Where comments are stored
 
-- One file per note, in the vault's hidden folder: `.hatch/comments/<note path>.json`. Comments on `Projects/Cabin.md` are in `.hatch/comments/Projects/Cabin.md.json`.
+Hatch keeps comments outside your notes in JSON files:
+
+- One file per note lives in the vault's hidden folder at `.hatch/comments/<note path>.json`. Comments on `Projects/Cabin.md` live in `.hatch/comments/Projects/Cabin.md.json`.
 - Hidden folders are not notes. They are left out of search, the graph and published sites.
 - The file syncs and backs up with the rest of the vault.
 - Renaming a note in Hatch moves its comments.
@@ -41,7 +49,7 @@ Comment on any text in a note, the way you would in a shared document. Comments 
 
 ## Comments from another device
 
-The file can change while the note is open, for example when sync brings in a comment written on your phone. Hatch never saves its own older copy over that.
+A note's comments file (`.hatch/comments/<note path>.json`) can change while the note is open, for example when sync brings in a comment written on your phone. Hatch never saves its older copy over newer changes.
 
 - Before every save, Hatch reads the file again and puts only your change on top.
 - Threads and replies are matched by `id`. Both sides are kept.

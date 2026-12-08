@@ -1,6 +1,6 @@
 # What Hatch can do
 
-Short answers to "can Hatch do X?". Each section says what Hatch does, what it doesn't (lines that start with **No**), and which guide has the details. Anything this page doesn't mention, Hatch doesn't do today.
+Check whether Hatch supports a feature before you start, see what it does not do (lines that start with **No**), and open the guide with the details. Anything this page doesn't mention, Hatch doesn't do today.
 
 AI tools read this page through the `about_hatch` tool (in the MCP server and the app's chat), so agents answer questions about Hatch from the same list.
 
@@ -23,7 +23,7 @@ Guides: [components.md](components.md), [tree.md](tree.md)
 
 - Wikilinks `[[Note]]`, embeds `![[Note]]` and `![[Note#Heading]]`, callouts, tasks, tags, tables (edited in place), frontmatter, footnotes.
 - Opening a note never changes it. Editing a block rewrites only that block. Inline HTML and odd Markdown are kept as typed.
-- A `/` menu, a toolbar over selected text, page icons and covers, columns, side-by-side pictures. `width: full` (or `wide`, `narrow`) in a note's properties sets that note's width, so a dashboard can use the whole window.
+- The Slash menu (`/`), the Selection toolbar over selected text, page icons and covers, columns, and side-by-side pictures. `width: full` (or `wide`, `narrow`) in a note's properties sets that note's width, so a dashboard can use the whole window.
 - Math with KaTeX (`$x^2$`) and Mermaid diagrams, loaded only when a note uses them.
 - Pictures go beside the note in `Note.assets/`. Resize by dragging a corner. YouTube, Vimeo, Loom, Figma, Google Maps, CodePen and Spotify embed from a link.
 - Templates with `{{title}}`, `{{date}}`, `{{time}}`, a template gallery, and daily notes. The gallery's setups start a whole system with example notes: a second brain (PARA), goals with focus sessions, a Zettelkasten, a daily journal with mood tracking, a student planner, and everyday ones: a weekly planner, a habit tracker, a travel planner, a reading list, a meal planner and a budget. Their examples are dated around the day they're added.
@@ -159,11 +159,11 @@ A chat panel that answers questions about your notes and proposes changes.
 Words: ai, chat, assistant, ask ai, gpt, claude, openai, ollama, local model, llm, rewrite, summarize, api key, byok, agent, codex, gemini
 Guides: [ai.md](ai.md)
 
-- Reads, searches and lists notes, then proposes edits and new notes as diffs you accept or reject. Nothing is written before you accept.
+- The Chat panel reads, searches and lists notes, then proposes edits and new notes as diffs you accept or reject. Nothing is written before you accept.
 - Bring your own model: an Anthropic key, any OpenAI-compatible service (OpenAI, OpenRouter, Ollama, LM Studio), or on desktop a coding agent you already use (Claude Code, Codex, Gemini CLI).
-- Keys stay on your device and go straight to the provider, never through a Hatch server.
-- Ask AI on selected text rewrites just that passage.
-- It can make components, collections, slides and spreadsheet changes.
+- API keys stay on your device and go straight to the provider, never through a Hatch server.
+- Ask AI in the Selection toolbar rewrites just the selected passage.
+- The Chat panel can create components, collections, slides and spreadsheet changes.
 - **No**: a built-in model you don't bring yourself, or deleting, moving or renaming notes from an API key provider.
 
 ## Agents and MCP
@@ -197,8 +197,8 @@ Guides: [sessions.md](sessions.md)
 - Search every session, read one session's story, copy a hand-off for the next agent, or open Claude Code or Codex in the repo with the hand-off waiting. Any agent with the sessions tools can call `pick_up` to continue where the last one stopped, even at a usage limit.
 - Corrections you keep repeating become rules for every agent. Banned commands can be blocked for Claude Code and Codex.
 - Notes you keep in Hatch reach new agent sessions at the start and when a prompt matches.
-- Only folders you choose are read, secrets are left out, and it stays on your computer.
-- **No**: web or phone support. It also doesn't start or control agents.
+- Agent sessions reads only the folders you choose, leaves secrets out and keeps all session data on your computer.
+- **No**: web or phone support. Agent sessions also doesn't start or control agents.
 
 ## Plugins and building apps on Hatch
 Extend Hatch, or build your own app on its packages.

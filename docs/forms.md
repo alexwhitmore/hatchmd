@@ -39,7 +39,7 @@ Add `align` to place the form in the page. It works the same in the note's previ
 
 - Responses wait on the server until Hatch brings them in, every 10 minutes while the app is open, or with "Bring in form responses and applications".
 - Each one becomes a note in `folder`, with `publish: false`, so it never ends up on your site by accident.
-- The first text answer is the note's title. Choices, emails and tick boxes become properties, so you can open the folder as a board and group by them. Long answers become sections.
+- The first text answer becomes the note's title. Dropdown choices, emails and checkboxes become properties, so you can open the folder as a board and group by them. Long text answers become sections.
 - Everything a visitor typed comes in as plain text. It can't add links, tags or tasks to your vault.
 
 ## Limits

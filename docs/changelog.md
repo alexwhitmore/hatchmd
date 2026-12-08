@@ -1,6 +1,6 @@
 # Changelog
 
-Changes to Hatch's public API, release by release: the `@hatchmd/*` npm packages, the vault format, the server's HTTP API and the plugin API ([stability.md](stability.md) says what each covers). Each release lists, where it has any: Breaking, Deprecated, Added, Fixed.
+Track changes to Hatch's public API across releases: the `@hatchmd/*` npm packages, the vault format, the server's HTTP API and the plugin API ([stability.md](stability.md) says what each covers). Each release groups entries under Breaking, Deprecated, Added, Changed and Fixed.
 
 Add to "Unreleased" in the same pull request as the change. On release, it becomes the new version's heading (see [npm.md](npm.md)).
 
@@ -16,8 +16,8 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 - `@hatchmd/theme`: every `--h-*` token described in `TOKENS` (what it does, kind of value, default, the words that mean it), with `checkTokens()`, `findTokens()`, `tokenGuide()`, `themeSchema()`, and `toDesignTokens()` / `fromDesignTokens()` for the W3C Design Tokens format. Theme files may be design tokens files. MCP tool `design_tokens` (find and check).
 - `@hatchmd/bases`: a view's `groupBy.order` puts board columns in that order and shows them even when empty (`GroupRule`, `groupByYaml()`). Chart views take `min` (where the scale starts) and `title`.
 - `@hatchmd/publish`: `footer.copyright` in site.json. `false` leaves "© author" out of the footer.
-- Plugin API: data sources. The `data` permission gives `ctx.data.addSource`, `addAction` and `refresh`; the `local` permission gives `ctx.local.run`, `fetch` with a key and `hasSecret`, for the commands and keys a manifest's `local` block lists (desktop app only). Components read a source with `data: { source: plugin/name?q={{key}} }`, charts with `source:`, and buttons run actions with `data-hb-action`.
-- `@hatchmd/blocks`: `DataSpec.source` and `owner`, `DataProblem` (a render context's `data` may return one; it shows as a line under the block), `RenderContext.actions`, `parseSource()` and `SOURCE_EVERY`. `every` takes `30s` and `1m` for sources.
+- Plugin API: data sources. The `data` permission gives `ctx.data.addSource`, `addAction` and `refresh`. The `local` permission gives `ctx.local.run`, `fetch` with a key and `hasSecret`, for the commands and keys a manifest's `local` block lists (desktop app only). Components read a source with `data: { source: plugin/name?q={{key}} }`, charts with `source:`, and buttons run actions with `data-hb-action`.
+- `@hatchmd/blocks`: `DataSpec.source` and `owner`, `DataProblem` (a render context's `data` may return one, and it shows as a line under the block), `RenderContext.actions`, `parseSource()` and `SOURCE_EVERY`. `every` takes `30s` and `1m` for sources.
 - `@hatchmd/editor`: `onAction(address, { owner })` and `actionTitle(address)` options, for component buttons with `data-hb-action`.
 - `@hatchmd/platform`: `Platform.local` (`LocalBridge`), the desktop's commands and keys for plugins.
 - `@hatchmd/platform`: `Platform.vaults` and `SavedVault`, the desktop's list of named vaults to switch between (list, open, rename, forget).
@@ -69,7 +69,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 - API reference pages: child fields open in a light box under "Show 3 fields", and fields of an answer leave out length and range rules (they stay on what a caller sends).
 - API reference sidebars list each endpoint by a short name on one line, with its method in a fixed column on the left. Hatch's own API gives every route a short title (`TITLES` in `@hatchmd/api`). The route's summary opens its page.
 - API reference setting `tryAnyServer`: Try it sends to the Base URL a reader types, so people can call their own self-hosted server. Hatch's own docs turn it on.
-- `@hatchmd/webmcp`: when another script on the page already took a tool's name, `registerTools` says which name and how to fix it. `UI_SDK_TOOLS` lists the names UI SDK's components use. [webmcp.md](webmcp.md#with-ui-sdk) shows Hatch's tools and UI SDK's on one page.
+- `@hatchmd/webmcp`: when another script on the page already took a tool's name, `registerTools` says which name and how to fix it. `UI_SDK_TOOLS` lists the names UI SDK's components use. [webmcp.md](webmcp.md#use-hatch-webmcp-tools-with-ui-sdk) shows Hatch's tools and UI SDK's on one page.
 - `@hatchmd/platform`: `capture` (the desktop's quick capture switch and hotkey, `CaptureChoice` with its `defaultHotkey`), `onFilesChanged` and `onBeforeFileChange` on `Platform`.
 - Publish settings: Languages, with how many pages each language has translated. `languageName`, `siteLanguages`, `translationOf` and `WORD_LANGUAGES` in `@hatchmd/publish`.
 - API reference pages have a Base URL field above the code samples: a reader types their own server once (or picks one of the spec's servers) and every sample on the site uses it. Kept in that browser only.
@@ -104,7 +104,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Fixed
 
-- `@hatchmd/editor` no longer carries KaTeX's stylesheet with its fonts baked in (266 kB gzip). It imports `katex/dist/katex.min.css` from the app's own katex, so the app's bundler ships the fonts as files and shares a copy the app already has. Without that stylesheet, math is drawn as MathML.
+- `@hatchmd/editor` no longer carries KaTeX's stylesheet with its fonts baked in (266 KB gzip). It imports `katex/dist/katex.min.css` from the app's own katex, so the app's bundler ships the fonts as files and shares a copy the app already has. Without that stylesheet, math is drawn as MathML.
 - `@hatchmd/editor` and `@hatchmd/publish` accept Mermaid 11 or 12 and KaTeX 0.16 or 0.19, so an app that has one already doesn't get a second copy.
 - `@hatchmd/editor`: diagrams are drawn dark under `.dark`, `data-theme="dark"` or `data-theme="system"` in dark mode, not only inside the Hatch app.
 - `@hatchmd/markdown`: a link, bold or italic that wraps onto the next line is written back as one, not split in two at the line break.

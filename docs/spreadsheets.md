@@ -2,7 +2,9 @@
 
 Bring an Excel workbook, a CSV or a Google Sheet into the vault, so it lives next to your notes. Open Import notes (Ctrl+K, or Cmd+K on a Mac, then "Import"), then drop the file or paste the sheet's link.
 
-## Three ways in
+## Import layouts
+
+Pick how Hatch saves each imported sheet:
 
 - **Collection** (the default up to 1,000 rows): each row becomes a note, named by the first column, with the other columns as its properties. A `.base` file shows them as a table you can sort, filter and edit, like any collection. Every file is plain Markdown that Obsidian opens too. Offered up to 5,000 rows, since every note is read each time the vault opens.
 - **Table**: each sheet becomes one note holding a Markdown table. Offered up to 1,000 rows, where the editor stays quick.
@@ -46,7 +48,9 @@ Measured on a production build in Chromium (December 2026), with no frame over 3
 
 A million rows use about 4 MB of memory beside the file. A fast scroll through them takes about 142 ms of script time over 240 frames. With the CPU slowed 6 times, 25 of 180 frames go over 20 ms, and a 400-column file still drops about half its frames. 1,500,000 rows sort and reach the last row in Firefox and WebKit too.
 
-## What comes across
+## Supported spreadsheet data and limits
+
+When you import a spreadsheet, Hatch keeps these values and applies these limits:
 
 - Numbers, TRUE and FALSE (as checkboxes), dates (`2026-12-03`), date and time (`2026-12-03T09:30`) and times of day. Elapsed times (`[h]:mm`) stay numbers.
 - Formula results, as the spreadsheet last saved them.

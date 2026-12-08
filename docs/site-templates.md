@@ -1,8 +1,6 @@
 # Site templates and style
 
-Themes set a site's colors. Templates set everything else: fonts, the text size and type scale, spacing, the column, the header, how posts are listed and the footer. Blogs and portfolios can use them. Docs sites have their own look (see `docs/docs-sites.md`).
-
-Everything is in `.hatch/site.json`, typed and checked, so a person, the Publish panel and a coding agent all edit the same few settings instead of raw CSS.
+Give a blog or portfolio its own layout, typography and spacing without writing raw CSS. Themes set a site's colors, while templates and `style` settings control fonts, text size, type scale, spacing, column width, header, post lists and footer. Templates apply to blogs and portfolios only (docs sites have their own look in [docs-sites.md](docs-sites.md)). Everything lives in `.hatch/site.json`, typed and checked, so you, Publish settings and coding agents edit the same settings.
 
 ```json
 {
@@ -119,7 +117,7 @@ On this page is off until a site picks a version:
 | `float` | A small button at the bottom of the screen that names the heading being read. It opens the list |
 | `rail` | Short marks at the right edge, one per heading, that open into the list when pointed at. Narrow screens and touch get the box above the text |
 
-Every version marks the heading being read, with the same rules as the app's outline (`@hatch/toc`). It shows on posts and pages with two or more `##` or `###` headings, never on the home page. A note with `hide: [toc]` in its properties leaves it out.
+Every version of On this page marks the heading being read using the same rules as the app's Outline panel. On this page appears on posts and pages with two or more `##` or `###` headings, never on the home page. Add `hide: [toc]` to a note's properties to leave On this page out.
 
 ### Your own blocks
 
@@ -141,13 +139,11 @@ In a `toc`, the link of the heading being read gets `aria-current="location"`, s
 
 Plugins bring blocks the same way: a component added with `ctx.site.addComponent` that has `part:` shows in the Blocks tab, marked From a plugin. A name that isn't a component shows the built-in block, with a publish warning.
 
-## The Look panel's preview
+## The Look section preview
 
-The preview above the Look settings redraws as settings change. A click on a part of the page (the header, the post list, the footer, the text) opens the tab with that part's settings.
+The preview above the Look section redraws as you change settings. Clicking a part of the page (the header, the post list, the footer or the text) opens the tab with that part's settings.
 
-Links in it open that page of the site in the preview, so post settings (reading time, drop cap, the post slot) can be seen on a post; the back button returns home.
-
-Desktop and Phone switch the width: Phone draws the page at 390px, so you can check your site's phone layout.
+Links inside the preview open that page of the site so you can check post settings such as reading time, drop cap and the post slot. The back button returns to the home page. Pick **Desktop** or **Phone** to switch the width: **Phone** draws the page at 390px so you can check your site's phone layout.
 
 ## Header, footer and post slots
 
@@ -194,9 +190,9 @@ Two more properties show beside the date when a note has them, for digital garde
 
 ## Link previews
 
-Posts without a `cover` get a made picture for link previews (X, Slack, iMessage): the title, the site's name and the date, in the site's colors and heading font, saved beside the post as `card.<hash>.png` (a new name when the title changes, so previews update).
+Posts without a `cover` get a generated link preview card (for X, Slack and iMessage) showing the title, site name and date in the site's colors and heading font. Hatch saves each card beside the post as `card.<hash>.png` and updates the hash when the title changes so previews refresh.
 
-Publishing or downloading from the app makes them, once the site has its address (`url`, which preview tags need); `"cards": false` in site.json turns them off. A post with a cover uses its cover.
+Publishing or downloading from the app generates link preview cards once `url` is set in `.hatch/site.json` (without `url`, Hatch does not generate cards because preview tags need the site address). Set `"cards": false` in `.hatch/site.json` to turn generated cards off. A post with a `cover` uses its cover instead.
 
 ## Home pages
 
@@ -261,15 +257,17 @@ npx -y -p @hatchmd/publish hatch-site measure <url> [--json]
 
 `checkStyle(template, style)` from `@hatchmd/publish` returns every problem in plain words with where it is (`style.width is 2000; it takes 360 to 960.`). Publishing lists the same problems as warnings. A site still builds with problems: what can't be used is left out, and nothing in `style` can add raw CSS.
 
-## For agents
+## Styling a site with agents
 
-- Over MCP, call `site_look` first: every setting, its range, the plain words that mean it ("airier" is `space`, "bolder headings" is `headingWeight`), the templates, and the site's current style with its problems. `check_site_style` checks a style before you save it.
-- Without MCP, the same map is `styleGuide()` from `@hatch/publish` and the `Asks:` part of each description in `site.schema.json`.
+Follow these rules when an agent updates a site's look:
+
+- Over MCP, call `site_look` first for every setting, its range, the plain words that map to it ("airier" is `space`, "bolder headings" is `headingWeight`), the templates and the site's current style with its problems. Call `check_site_style` before saving.
+- Without MCP, read `styleGuide()` from `@hatchmd/publish` and the `Asks:` part of each description in `site.schema.json`.
 - Change the look by editing `template` and `style` in `.hatch/site.json`. Don't write CSS for anything a setting covers.
 - Start from the template closest to what you're matching, then change the fewest settings.
-- To make a look reusable, write it to `.hatch/site-templates/<id>.json` (see Your own templates). `site_look` lists saved templates and their problems.
-- To match a site, run `hatch-site measure <url>` for a starting style, then compare by eye with `hatch-site preview` and change the rest (spacing between sections, section titles, post list look).
-- The `css` setting (a stylesheet in the vault) is still there for the rare thing `style` can't say.
+- To make a look reusable, write it to `.hatch/site-templates/<id>.json` (see [Your own templates](#your-own-templates)). `site_look` lists saved templates and their problems.
+- To match an existing site, run `hatch-site measure <url>` for a starting style, then compare by eye with `hatch-site preview` and adjust spacing between sections, section titles and the post list look.
+- Use the `css` setting (a stylesheet in the vault) only for the rare detail `style` can't express.
 
 ## In the code
 

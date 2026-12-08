@@ -1,6 +1,6 @@
 # Docs sites
 
-A site with kind `docs` reads like product docs: a header with the logo, search and links, optional tabs, a sidebar built from folders, "On this page", and previous and next at the bottom.
+Publish a vault folder as a product docs site by setting `"kind": "docs"` in `.hatch/site.json` or choosing **Docs** in **Publish settings**. You get a header with search, a folder-based sidebar, an "On this page" outline and previous and next links. For dated articles or a showcase, use `blog` or `portfolio` instead.
 
 ## The sidebar comes from folders
 
@@ -39,9 +39,9 @@ A note with `unlisted: true` is published at its address, in search and as Markd
 
 ## The home page
 
-The home page is part of the docs site, not a second project. It shares the theme, search, addresses and build with every other page, and you can take as much control of it as you want, one step at a time. The code is `packages/publish/src/docsLanding.ts`.
+The home page is part of the docs site, not a second project. It shares the theme, search, addresses and build with every other page, and you can take as much control of it as you want, one step at a time.
 
-1. **Settings.** In Publish, under Docs, Home page (or `landing` in `.hatch/site.json`):
+1. **Settings.** Open **Publish settings**, go to **Docs**, **Home page** (or set `landing` in `.hatch/site.json`):
 
    ```json
    "landing": { "sections": "cards", "search": false, "header": false, "footer": false, "width": 1280 }
@@ -99,7 +99,7 @@ In `.hatch/site.json`, next to the usual fields. Publish shows them under Docs.
 | `accent` | `#rrggbb`. Links, the page you're on and the current section use it. Anything else is ignored. |
 | `links` | Up to six `{ label, url, primary }` on the right of the header. `primary` makes it a button. Only `http(s)`, `mailto` and relative links are kept. |
 | `tabs` | Top-level folders as tabs. |
-| `landing` | How the home page is drawn. See The home page. |
+| `landing` | How the home page is drawn. See [The home page](#the-home-page). |
 | `parts` | The parts around each page: `copyPage`, `pageSteps` (the arrows by the title), `pager`, `toc` and `breadcrumb` (the folders above the title). `false` leaves one out and the page closes up around it. A component name from `.hatch/components` draws it in its place, given `prevTitle`, `prevLink`, `nextTitle`, `nextLink`, `title` and `markdown`. A note's `hide: [pager, toc]` leaves parts out on that page. |
 | `transitions` | `true` cross-fades pages as readers move between them (Settings, Fade between pages). Off by default. Readers who ask their device for less motion never see the fade. |
 | `variants` | Folder names that are versions of the same pages, default first, like `["Radix UI", "Base UI"]`. |
@@ -109,8 +109,8 @@ In `.hatch/site.json`, next to the usual fields. Publish shows them under Docs.
 | `favicon` | A picture in the vault for the browser tab. Falls back to the logo, then to the site's first letter in its accent color. `false` for none. |
 | `css` | A CSS file in the vault, loaded after the theme. |
 | `footer` | `{ links: [{ label, url }], credit, copyright }`. `credit: false` leaves out Made with Hatch; `copyright: false` leaves out © and the author's name. |
-| `editUrl` | Adds Edit this page under each page. `{path}` becomes the note's vault path. |
-| `lastUpdated` | Shows when each page last changed, from its `updated` property or the file's time. |
+| `editUrl` | Adds **Edit this page** under each page, for example `"https://github.com/acme/docs/edit/main/{path}"`. `{path}` becomes the note's vault path. Off by default. |
+| `lastUpdated` | `true` shows when each page last changed, from its `updated` property or file modified time. Off by default. |
 | `redirects` | `{ from, to }` pairs. Each `from` becomes a small page that sends people on, keeping a `#section` in `to`. A real page is never replaced, and a redirect to itself, `..` or a script link is dropped. A Mintlify import brings its redirects, apart from wildcards. On a Hatch server, an old address with `.html` on the end (VitePress, Docusaurus) moves to the page’s clean one with a 301, so no redirects are needed for those. |
 
 When Hatch saves `.hatch/site.json` it starts it with `"$schema": "./site.schema.json"` and writes that schema next to it (`packages/publish/src/siteSchema.ts`).
@@ -174,7 +174,7 @@ Every build makes the reference from the spec as it is then, so the pages never 
 - The spec is copied to the site as `openapi.json` beside the overview and linked from `llms.txt`, so agents can read it. `publishSpec: false` keeps it off.
 - Operations marked `x-internal`, `x-hidden` or `x-excluded` get no page and are left out of the copied spec.
 - To write your own words around an endpoint, give any note `openapi: GET /users/{id}` in its properties (`openapi: other.yaml GET /users/{id}` with more than one spec). The operation follows the note's text and the reference makes no page of its own for it. A real note at a generated page's path wins too.
-- A Try it panel sits above each endpoint's samples when the spec (or `servers`) gives an absolute address. Readers fill in the parameters, the body and their own key, and the request goes from their browser straight to the API, so the API must allow the site's origin (CORS). Set `tryIt: false` to hide it. See [Try it](#try-it) below.
+- A **Try it** panel sits above each endpoint's samples when the spec (or `servers`) gives an absolute address. Readers fill in the parameters, the body and their own key, and the request goes from their browser straight to the API, so the API must allow the site's origin (CORS). Set `tryIt: false` to hide it. See [Try it](#try-it).
 - `openapi` can be a list, for several APIs, each with its own `folder`. A missing or broken spec is named in the publish warnings, and the rest of the site still builds.
 
 | Field | What it does |
@@ -190,7 +190,9 @@ Every build makes the reference from the spec as it is then, so the pages never 
 
 ### Try it
 
-- The key stays in the page's memory only, never in storage, cookies or the address.
+The **Try it** panel lets readers send live requests to your API from their browser using their own API key. When **Try it** is enabled:
+
+- The reader's API key stays in page memory only, never in storage, cookies or the URL.
 - Hatch sends nothing on the reader's behalf (no proxy), and requests carry no cookies or referrer.
 - The page may call only the listed servers: the site's `connect-src`, from `api-connect.json` on a Hatch server or `_headers` from `hatch-site build`.
 - With `tryAnyServer: true` (Hatch's own docs use it) the panel sends to the Base URL field instead, so a reader calls their own server. The policy widens to `https:` plus `http://localhost:*` and `http://127.0.0.1:*`, the key still stays in memory, and the reader's server must list the docs site's address (for Hatch, in `HATCH_ORIGINS`).
@@ -242,9 +244,9 @@ Import accepts a .zip of your docs folder. To move a whole site in one step with
 - From `docs.json`: the name, primary color, logos, navbar links and button, and tabs become the site's settings, if the vault has no site yet. VitePress, Starlight and Docusaurus give the title. Heading ids (`{#install}`) and Docusaurus's `highlight-next-line` comments are dropped.
 - Fumadocs `APIPage` and Mintlify `openapi:` pages are written out from the spec the site has (or fetches when it builds), with the same writer as the [API reference](#api-reference-from-an-openapi-spec). To keep them in step with the spec instead, put the spec in the vault and turn on `openapi`.
 
-## Seeing a page while you write
+## Preview a docs page while you write
 
-Any note the site publishes gets a Site tab in the side panel (`sitePagePanel.tsx`). It shows the note as its page on the site and updates a moment after each change, at the same scroll position, the way Vite's hot reload updates an app without a full refresh.
+Any note published by your site gets a **Site panel** tab in the **Right panel**. It shows the note as its site page and updates after each edit at the same scroll position without flashing.
 
 - Only that page is written on each change: `buildSite(vault, config, { only: new Set([path]) })`. The rest of the site is still read, so the sidebar, search and links are the same as in a full build. On a 1,000-page docs site that is about 0.5s instead of 2.5s.
 - Two frames take turns (`components/SitePage.tsx`). The new version draws in the hidden one at the reader's scroll position, then swaps to the front, so the page never flashes blank.

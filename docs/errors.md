@@ -1,14 +1,16 @@
 # Crash reports
 
-When something breaks for someone, Hatch can send a short report so we can fix it. Reports stay off until a Sentry DSN is configured ([Turning it on](#turning-it-on)) and you turn on **Send crash reports** in Settings, Privacy. Each report checks the switch first, so turning it off stops reports at once. 
+Hatch can send an opt-in crash report when an error happens so maintainers can fix it. Reports stay off until the build or server has a Sentry DSN (the report destination URL, see [Configure a crash-report DSN](#turning-it-on)) and you turn on **Send crash reports** in Settings, Privacy. Each report checks that switch first, so turning it off stops reports at once.
 
 The desktop app stores your choice in `hatch.json`. The web and mobile apps keep it in the device's local settings. Crash reports never include anything from your notes. Hatch collects no usage data or analytics.
 
 Crash reporting is lightweight and adds nothing to the app when turned off.
 
-## What a report holds
+## What a crash report holds
 
-- The error's type and message. Quoted text, paths, file names, email addresses and the path and query of URLs are taken out first. Our own errors quote file names (`"Plans.md" already exists`), so they come out too.
+Each crash report includes only these fields:
+
+- The error's type and message. Quoted text, paths, file names, email addresses and the path and query of URLs are stripped first. Hatch's own errors quote file names (`"Plans.md" already exists`), so they are stripped too.
 - The stack: file, function name, line and column. Home folders are taken out of file paths.
 - Where it happened: `web`, `desktop`, `desktop-main`, `mobile` or `server`. For the server, the route pattern (`/api/sites/:id`) and method, never the real path.
 - The release and environment, if set.
@@ -17,14 +19,14 @@ Never: note text, file names, the page URL, cookies, headers, breadcrumbs, user 
 
 Each run sends at most 20 reports, and the same error only once. Browser noise (extensions, `ResizeObserver loop`, cross-origin `Script error.`) is dropped.
 
-## Where reports go
+## Where crash reports go
 
-Reports use the Sentry protocol, so any of these work with no code change:
+Crash reports use the Sentry protocol, so any of these receivers work with no code change:
 
-- [Sentry](https://sentry.io) (hosted, has a free plan)
-- [GlitchTip](https://glitchtip.com) or [Bugsink](https://www.bugsink.com) (hosted or on your own server)
+- [Sentry](https://sentry.io) (hosted, with a free plan)
+- [GlitchTip](https://glitchtip.com) or [Bugsink](https://www.bugsink.com) (hosted or self-hosted)
 
-Create a project there (platform: JavaScript, or Node for the server) and copy its DSN. It looks like `https://<key>@<host>/<project id>`. A DSN is not a secret: it only lets someone send reports.
+Create a project in your receiver (platform: JavaScript for apps, or Node for the server) and copy its DSN (`https://<key>@<host>/<project id>`). A DSN isn't a secret: it only lets a client send reports.
 
 In Sentry, also turn on **Prevent Storing of IP Addresses** in the project's Security and Privacy settings.
 
@@ -41,14 +43,16 @@ Optional: `VITE_HATCH_RELEASE` (apps) and `HATCH_RELEASE` (server) name the vers
 
 One DSN for everything works. Two projects (one for the apps, one for the server) keep them apart.
 
-## How it catches errors
+## How Hatch catches errors
 
-- Apps: uncaught errors and unhandled promise rejections on the page. React 19 passes render errors nobody caught to the window, so those are included.
+Hatch captures errors in three places:
+
+- Apps: uncaught errors and unhandled promise rejections on the page, including uncaught React render errors.
 - Server: every request that ends in a 500, plus uncaught errors. After an uncaught error the server reports it and exits, as Node would have, so Docker restarts it.
-- Desktop main process: uncaught errors and unhandled rejections. Electron's own handling is kept.
+- Desktop main process: uncaught errors and unhandled rejections, keeping Electron's own handling.
 
 Community plugins run in sandboxed frames, so their errors are never reported.
 
-## Not done yet
+## What crash reports don't do yet
 
-Stacks from the built app are minified. Source maps aren't uploaded automatically yet, so stack traces from built apps stay minified.
+Hatch doesn't upload source maps automatically yet, so stack traces from built apps stay minified.

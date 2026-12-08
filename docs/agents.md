@@ -1,6 +1,6 @@
 # Set up Hatch with an agent
 
-This page is for AI agents setting Hatch up for someone: Claude Code, Codex, Cursor or any other. If you're a person, copy the prompt below into your agent.
+Set up Hatch with an AI agent to connect a vault, build a site or install `@hatchmd/*` packages. If you're a person, copy this prompt into your agent:
 
 > Set up Hatch for me. Follow https://hatch-docs.pages.dev/get-started/set-up-hatch-with-an-agent.md and read the pages it links before you run anything.
 
@@ -15,7 +15,7 @@ This page is for AI agents setting Hatch up for someone: Claude Code, Codex, Cur
 
 | They want to | Do this |
 |---|---|
-| Give you their notes | Connect the MCP server (below) |
+| Give you their notes | Follow [Connect the MCP server](#connect-the-mcp-server) |
 | Use the app | Run it from the repo, see [Quickstart](quickstart.md) |
 | Publish a folder as a site | Build it with `hatch-site`, see [Site templates and style](site-templates.md) or [Docs sites](docs-sites.md) |
 | Move a docs site to Hatch | Run `hatch-migrate`, then follow [Moving a docs site to Hatch](migrate-docs.md) |
@@ -23,13 +23,15 @@ This page is for AI agents setting Hatch up for someone: Claude Code, Codex, Cur
 
 ## Add Hatch to an app
 
-Every `@hatchmd` package carries its own docs for the version installed. After installing one, read `node_modules/@hatchmd/<name>/docs/llms.txt` before you write code with it: it lists the package's entries and guides, and the guides sit beside it. Prefer these over the website when the two differ, since the website follows the newest release.
+Every `@hatchmd/*` package ships its own docs for the version installed. After installing a `@hatchmd/*` package, check that `node_modules/@hatchmd/<name>/docs/llms.txt` is present and read it before writing code. That file lists the package's entry points and links to guides in the same folder. Prefer those local docs over the website when the two differ, since the website follows the newest release.
 
 Add a note to the project's `AGENTS.md` (make one if there isn't any) so later sessions do the same:
 
 ```md
 Before using a @hatchmd package, read node_modules/@hatchmd/<name>/docs/llms.txt and the guides it links.
 ```
+
+Then run the project's own type check and build.
 
 ## Connect the MCP server
 
@@ -42,6 +44,8 @@ claude mcp add hatch -- npx -y @hatchmd/mcp /path/to/vault
 [Connect an agent](mcp.md) has the setup for Codex, Cursor and Claude Desktop. Once it's connected, call `vault_guide` first. It returns the vault's folders, tags, properties, templates and filing rules. Search before you create a note, and link notes with `[[Note]]`.
 
 If the vault has no `AGENTS.md` yet, offer to write one with the person: where meetings, people and projects go, which tags to use, and what not to touch.
+
+Tell the person what `vault_guide` found before you change anything.
 
 ## Build a site
 
@@ -57,8 +61,4 @@ The vault needs a `.hatch/site.json` first. The app writes it from Settings, Pub
 
 `npx -y -p @hatchmd/publish hatch-site preview /path/to/vault` serves the site on localhost and rebuilds on every change. Check the site in light and dark, at desktop and phone width, before you tell the person it's done.
 
-## Check your work
-
-- After connecting the server, call `vault_guide` and tell the person what it found.
-- After building a site, open the home page and one inner page, and check that the build printed no problems.
-- After installing a package, check that its `docs/llms.txt` is there, then run the project's own type check and build.
+Then open the home page and one inner page, and check that the build printed no problems.

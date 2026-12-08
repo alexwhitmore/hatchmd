@@ -18,14 +18,14 @@ Two ways to tell readers something, set in `.hatch/site.json` and checked like e
 }
 ```
 
-## The bar
+## Announcement bar (`announcement`)
 
-A line across the top of every page, above the header. The link comes first, in bold, then the text.
+The `announcement` object in `.hatch/site.json` adds a bar across the top of every page, above the header, showing the link in bold followed by the text. Set these fields:
 
-- `text` (up to 240 characters) and `link` (`label`, `url`): either or both.
-- `dismissible`: readers can close it (default `true`).
-- `until`: the last day it shows, like `2026-12-31`, by the reader's own date. It hides itself after that day even if the site isn't published again, and the next publish leaves it out.
-- `id`: readers who closed it keep it closed while the id stays the same. Leave it out and the id comes from the words, so changing the message shows it again.
+- `text` (up to 240 characters) and `link` (`label`, `url`): include either or both.
+- `dismissible`: whether readers can close the bar (default `true`).
+- `until`: the last day the bar shows, such as `2026-12-31`, using the reader's local date. The bar hides itself after that day even without a republish, and the next publish leaves it out.
+- `id`: keeps the bar closed for readers who dismissed it while the id stays the same. Leave `id` out to base it on the text, so changing the message shows the bar again.
 
 ## The popup
 
@@ -33,10 +33,12 @@ A small dialog that opens once per reader, `delay` seconds after the page (0 to 
 
 - `title` (required), `text`, `button` (`label`, `url`), `delay`, `pages`, `until`, `id`.
 
-## How it behaves
+## How announcement bars and popups behave
+
+Dismissals, focus and links follow these rules:
 
 - What a reader closed is kept in their browser (`hatch-dismissed` in local storage, the last 20 ids). Nothing is sent anywhere.
-- `mode.js` reads that list in the head, so a closed bar is hidden from the first frame and never flashes back.
+- The page reads that list in the document head, so a closed announcement bar stays hidden from the first frame and never flashes back.
 - The popup moves its focus to itself when it opens, has a labelled heading, and only fades in for readers who haven't asked for less motion. On phones it sits at the bottom, within thumb reach.
 - Links can be web addresses, `mailto:` or paths on the site. Anything else (`javascript:`, `data:`) is dropped.
 - Invalid announcement or popup settings show plain-language warnings when you publish.

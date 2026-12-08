@@ -100,23 +100,26 @@ Pass `keys` to change that, for example `deviceKeyStore(settings)` when the sett
 
 Merges keep the last agreed version of each note in IndexedDB, or in memory without it (`bases` swaps that). The client's timers never keep a Node process alive. Call `stop()` when you're done. Hatch's own notes app uses this same client with the app's settings.
 
-## Live
+## Live updates across tabs and devices
 
-Typing, moves and "I changed something" travel between people as small hints. The notes stay the truth: a hint makes the others read the disk again sooner, and nothing breaks without it.
+Typing indicators, card moves and file-change notices travel between tabs and people as small hints. The notes on disk stay the source of truth: a hint tells other clients to read the disk again sooner, and nothing breaks if a hint is missed.
 
-By default hints reach this device's other tabs (`BroadcastChannel`). To reach other people, pass a transport. Anything with `send`, `onMessage` and `close` works, including the `ChannelTransport` the app builds from a server room (`serverChannel` in `@hatchmd/live`):
+By default, `HatchProvider` sends hints to other tabs on the same device over `BroadcastChannel`. To reach other people, pass a transport with `send`, `onMessage` and `close`, such as `serverChannel` from `@hatchmd/live`:
 
 ```tsx
-<HatchProvider vault={vault} me="Alex" live={{ connect: (key) => serverChannel({ client, vault: id, cipher, key }), refresh }} />
+<HatchProvider
+  vault={vault}
+  me="Alex"
+  live={{ connect: (key) => serverChannel({ client, vault: id, cipher, key }), refresh }}
+/>
 ```
 
-`refresh` is how the provider reads the disk again when someone says they changed it. Calls never overlap: one runs, and at most one more waits, however many hints arrive.
+Configure live updates on `HatchProvider` with these props:
 
-Pass your own when your app already reads the disk on a timer, so the two take turns (Team does, and skips reads while its tab is hidden). `live={false}` keeps everything local.
-
-Writing `live` inline is fine: the provider reads it through a ref, so rooms aren't reopened on each render.
-
-`scope` says which vault this is, so two tabs hear each other only when they have the same one. It's the vault's name unless you pass something more exact, such as the folder's location (Team does).
+- **`live={false}`**: turns off live hints and keeps updates local to this tab.
+- **`live` inline object**: safe to create on every render because `HatchProvider` reads it through a ref without reopening rooms.
+- **`refresh`**: re-reads the disk when a change hint arrives. Calls never overlap (one runs and at most one more waits), so pass your own function if your app already reads the disk on a timer.
+- **`scope`**: identifies the vault so two tabs share hints only for the same vault. Defaults to the vault's name unless you pass a more specific value such as the folder location.
 
 Every change made on this device sends a hint, whichever screen made it, new folders included. A catch-up with the disk that a hint asked for never does, so hints can't bounce.
 
