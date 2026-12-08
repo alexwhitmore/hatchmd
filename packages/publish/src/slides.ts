@@ -1,6 +1,8 @@
 import { isImage } from '@hatch/markdown'
-import type { Block, Frontmatter, Inline } from '@hatch/markdown'
+import type { Block, Inline } from '@hatch/markdown'
 import { esc } from '@hatch/text'
+
+export { isDeck } from './isDeck.ts'
 
 /**
  * Slides: a note becomes a deck. Each `---` line (a horizontal rule) starts a
@@ -24,12 +26,6 @@ export interface Slide {
    * - `content`: everything else, from the top.
    */
   layout: 'title' | 'split' | 'quote' | 'content'
-}
-
-/** A note is a deck when its properties say `slides: true` */
-export function isDeck(fm: Frontmatter): boolean {
-  const v = fm.slides
-  return v === true || (typeof v === 'string' && /^(true|yes)$/i.test(v.trim()))
 }
 
 const NOTE = /^notes?:[ \t]*/i
