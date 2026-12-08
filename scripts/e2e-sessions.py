@@ -141,7 +141,8 @@ def calls(p, name):
 
 with sync_playwright() as pw:
     b = launch(pw, args=['--no-sandbox'])
-    p = b.new_page(viewport={'width': 1280, 'height': 800})
+    # The app's CSP has no 'unsafe-eval', and Playwright polls wait_for_function strings with eval
+    p = b.new_page(viewport={'width': 1280, 'height': 800}, bypass_csp=True)
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.goto(URL); p.wait_for_selector('.h-editor h1')
@@ -456,12 +457,12 @@ with sync_playwright() as pw:
     sent = calls(p, 'applySkills')
     check('updating sends each note as a skill', sent == [['applySkills', [{'name': 'ship-it', 'description': 'When cutting a release', 'body': '# Ship\n\n1. Tag it'}], [], 'string']], sent)
 
-    w = b.new_page(viewport={'width': 1280, 'height': 800})
+    w = b.new_page(viewport={'width': 1280, 'height': 800}, bypass_csp=True)
     w.goto(URL.replace('/?e2e', '/sessions/corrections?e2e'))
     w.wait_for_selector('.h-sessions-elsewhere')
     check('in a browser, a sessions link says the page is in the desktop app', w.locator('.h-notfound').count() == 0)
 
-    ph = b.new_page(viewport={'width': 375, 'height': 740}, has_touch=True, is_mobile=True)
+    ph = b.new_page(viewport={'width': 375, 'height': 740}, has_touch=True, is_mobile=True, bypass_csp=True)
     ph.goto(URL); ph.wait_for_selector('.h-editor h1', state='attached')
     ph.evaluate(FAKE)
     ph.evaluate("__hatch.openSessions()")
