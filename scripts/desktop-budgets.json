@@ -3,7 +3,7 @@
   "budgets": {
     "main process JS (kB)": 700,
     "MCP server JS (kB)": 1185,
-    "window startup JS (kB, gzip)": 493
+    "window startup JS (kB, gzip)": 458
   },
   "linux": {
     "app on disk (MB)": 295,
