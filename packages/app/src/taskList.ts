@@ -58,7 +58,7 @@ export function copyTasks(store: Store): void {
   const tasks = openTasks(ed.view.state.doc, from, to)
   if (!tasks.length) return store.notify(from === to ? 'This note has no open tasks.' : 'No open tasks are selected.')
   void navigator.clipboard?.writeText(numberedList(tasks)).then(
-    () => store.notify(tasks.length === 1 ? 'Task copied.' : `${tasks.length} tasks copied as a list.`),
+    () => store.notify(tasks.length === 1 ? 'Copied 1 open task.' : `Copied ${tasks.length} open tasks. Paste them as one prompt.`),
     () => store.notify("Hatch couldn't copy the tasks.", 'error'),
   )
 }
