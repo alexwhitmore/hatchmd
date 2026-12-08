@@ -225,10 +225,9 @@ export default {
     function summarize(hosts, isSample) {
       for (const h of hosts) {
         h.snoozed = isSnoozed(h.name)
+        // Offline has its own count: a sleeping laptop or phone isn't something to fix, so it isn't a warning
         h.warning = !h.online
-          ? h.seen
-            ? `Offline, seen ${h.seen}`
-            : 'Offline'
+          ? ''
           : h.disk >= 90
             ? `Disk almost full${h.free ? `, ${h.free} free` : ''}`
             : h.mem >= 90
@@ -241,7 +240,10 @@ export default {
         h.alert = !!h.warning && !h.snoozed
         h.quiet = h.snoozed && !!h.warning
         h.dot = !h.online ? 'off' : h.alert ? 'warn' : 'on'
-        h.row = [!h.online && 'off', h.alert && 'alert', h.quiet && 'quiet'].filter(Boolean).join(' ') || 'ok'
+        h.row = !h.online ? 'off' : 'on'
+        h.status = !h.online ? (h.seen ? `Offline, seen ${h.seen}` : 'Offline') : h.warning ? (h.snoozed ? `${h.warning} · snoozed` : h.warning) : 'Healthy'
+        h.tone = !h.online ? 'off' : h.alert ? 'warn' : h.quiet ? 'quiet' : 'ok'
+        h.note = h.tone !== 'ok'
         h.hasStats = typeof h.cpu === 'number'
         for (const k of ['cpu', 'mem', 'disk']) h[`${k}Level`] = h[k] >= 90 && !h.snoozed ? 'hot' : 'ok'
         delete h.ssh
@@ -321,7 +323,7 @@ export default {
         description: "A repository's workflow runs started and failed in each of the last 12 hours (its latest 100 runs). repo=owner/name. sample=yes answers made-up ones",
         public: true,
         async read(params) {
-          if (sample(params)) return { hours: sampleRuns() }
+          if (sample(params)) return runsAnswer(sampleRuns(), true)
           if (notHere()) throw new Error(notHere())
           const repo = repoOf(params)
           const since = new Date(Date.now() - 12 * HOUR)
@@ -336,7 +338,7 @@ export default {
             h.started++
             if (run.conclusion === 'failure') h.failed++
           }
-          return { hours: hours.map(({ t, ...h }) => h) }
+          return runsAnswer(hours.map(({ t, ...h }) => h), false)
         },
       }),
 
@@ -370,14 +372,27 @@ export default {
 
       ctx.site.addComponent({ name: 'fleet-hosts', source: HOSTS }),
       ctx.site.addComponent({ name: 'fleet-runners', source: RUNNERS }),
+      ctx.site.addComponent({ name: 'fleet-runs', source: RUNS }),
     )
   },
+}
+
+/** Each hour as a stack: passed under failed, as percents of the busiest hour, plus the totals */
+function runsAnswer(hours, isSample) {
+  const max = Math.max(1, ...hours.map((h) => h.started))
+  const pct = (n) => Math.round((n / max) * 100)
+  return {
+    isSample,
+    started: hours.reduce((a, h) => a + h.started, 0),
+    failed: hours.reduce((a, h) => a + h.failed, 0),
+    hours: hours.map((h) => ({ ...h, passed: h.started - h.failed, passPct: pct(h.started - h.failed), failPct: pct(h.failed) })),
+  }
 }
 
 function counts(list) {
   const runners = list.map((r) => {
     const online = r.status === 'online'
-    return { ...r, online, state: online ? 'Idle' : 'Offline', dot: !online ? 'off' : r.busy ? 'on' : 'idle' }
+    return { ...r, online, row: online ? 'on' : 'off', state: online ? 'Idle' : 'Offline', dot: !online ? 'off' : r.busy ? 'on' : 'idle' }
   })
   const online = runners.filter((r) => r.status === 'online')
   const busy = online.filter((r) => r.busy).length
@@ -390,24 +405,28 @@ function counts(list) {
 
 /** What both components share, so they read as one dashboard (Hatch's own button, type and spacing) */
 const BASE = `  .fleet { overflow: hidden; border: 1px solid var(--h-border); border-radius: var(--h-radius); background: var(--h-bg); font-family: var(--h-font-ui); font-size: var(--h-text-ui); line-height: 1.35; }
-  .sum { display: flex; flex-wrap: wrap; align-items: center; gap: var(--h-space-3); min-height: 38px; padding: var(--h-space-2) var(--h-space-4); border-bottom: 1px solid var(--h-border); background: var(--h-surface); font-size: var(--h-text-sm); color: var(--h-text-muted); }
+  .sum { display: flex; flex-wrap: wrap; align-items: center; gap: var(--h-space-3); min-height: 44px; padding: var(--h-space-2) var(--h-space-4); border-bottom: 1px solid var(--h-border); background: var(--h-surface); font-size: var(--h-text-sm); color: var(--h-text-muted); }
   .sum strong { color: var(--h-text); font-weight: var(--h-weight-medium); font-variant-numeric: tabular-nums; }
-  .pill.warn { padding: 1px 7px; border: 1px solid var(--h-warning-border); border-radius: var(--h-radius-xs); background: var(--h-warning-bg); color: var(--h-warning); }
+  .title { margin: 0 var(--h-space-2) 0 0; font-size: var(--h-text-base); font-weight: var(--h-weight-medium); color: var(--h-text); }
+  .pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border: 1px solid var(--h-border); border-radius: var(--h-radius-xs); background: var(--h-bg); color: var(--h-text-muted); font-size: var(--h-text-xs); font-weight: var(--h-weight-medium); line-height: 1.4; }
+  .pill.warn { border-color: var(--h-warning-border); background: var(--h-warning-bg); color: var(--h-warning); }
   .pill.warn strong { color: var(--h-warning); }
   .zero, .zero strong { color: var(--h-text-faint); }
-  .tag { margin-left: auto; padding: 1px 7px; border: 1px solid var(--h-border); border-radius: var(--h-radius-xs); background: var(--h-bg); color: var(--h-text-muted); font-size: var(--h-text-xs); font-weight: var(--h-weight-medium); }
+  .tag { margin-left: auto; color: var(--h-text-faint); font-size: var(--h-text-xs); font-weight: var(--h-weight-medium); }
   .rows { list-style: none; margin: 0; padding: 0; }
   .row { min-height: 48px; padding: var(--h-space-3) var(--h-space-4); border-bottom: 1px solid var(--h-border); }
   .row:last-child { border-bottom: 0; }
+  .row:not(.head):hover { background: var(--h-surface-hover); }
+  .row { transition: background var(--h-dur-1) var(--h-ease); }
+  .row.off .name strong { color: var(--h-text-muted); }
   .who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .name { display: flex; align-items: center; gap: var(--h-space-2); min-width: 0; }
-  .name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--h-weight-medium); }
+  .name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--h-text-base); font-weight: var(--h-weight-medium); }
   .sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--h-space-2); padding-left: calc(8px + var(--h-space-2)); min-width: 0; }
   .sub small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--h-text-sm); color: var(--h-text-muted); }
   .meta { font-variant-numeric: tabular-nums; }
-  .sub .warn { color: var(--h-warning); font-weight: var(--h-weight-medium); }
-  .sub .quiet { color: var(--h-text-faint); }
-  .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--h-text-decorative); }
+  .mono { font-family: var(--h-font-mono); font-size: var(--h-text-xs); }
+  .dot { flex: none; box-sizing: border-box; width: 8px; height: 8px; border-radius: 50%; background: var(--h-text-decorative); }
   .dot.on { background: var(--h-success); }
   .dot.warn { background: var(--h-warning); }
   .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; height: var(--h-control-sm); padding: 0 10px; border: 0; border-radius: var(--h-radius-sm); background: var(--h-surface-elevated); box-shadow: var(--h-shadow-button); color: var(--h-text); font-size: var(--h-text-sm); font-weight: var(--h-weight-medium); white-space: nowrap; cursor: pointer; transition: background var(--h-dur-1) var(--h-ease), transform var(--h-dur-1) var(--h-ease); }
@@ -415,7 +434,7 @@ const BASE = `  .fleet { overflow: hidden; border: 1px solid var(--h-border); bo
   .btn:active { transform: scale(0.97); }
   .btn:focus-visible { outline: none; box-shadow: var(--h-focus-ring); }
   .btn.quiet { background: transparent; box-shadow: none; color: var(--h-text-muted); }
-  .btn.quiet:hover { background: var(--h-surface-hover); color: var(--h-text); }
+  .btn.quiet:hover { background: var(--h-surface-active); color: var(--h-text); }
   .wait { margin: 0; padding: var(--h-space-4); font-size: var(--h-text-sm); color: var(--h-text-muted); }
   @media (pointer: coarse) { .btn::after { content: ""; position: absolute; inset: -9px; } }`
 
@@ -460,6 +479,9 @@ data:
         alert: { type: boolean }
         dot: { type: text }
         row: { type: text }
+        status: { type: text }
+        tone: { type: text }
+        note: { type: boolean }
         hasStats: { type: boolean }
         cpuLevel: { type: text }
         memLevel: { type: text }
@@ -470,6 +492,7 @@ template: |
   <section class="fleet" aria-label="Machines">
     {{#if @data}}
     <header class="sum">
+      <h3 class="title">Machines</h3>
       <span><strong>{{online}}</strong> online</span>
       <span><strong>{{offline}}</strong> offline</span>
       {{#if warnings}}<span class="pill warn"><strong>{{warnings}}</strong> need a look</span>{{else}}<span class="zero"><strong>0</strong> need a look</span>{{/if}}
@@ -478,17 +501,17 @@ template: |
     {{#if hosts}}
     <div class="box">
     <ul class="rows {{layout}}">
-      <li class="row head" aria-hidden="true"><span>Machine</span><span>Status</span><span class="m">CPU</span><span class="m">Memory</span><span class="m">Disk</span><span>Last seen</span><span></span></li>
+      <li class="row head" aria-hidden="true"><span>Machine</span><span>Status</span><span class="m">CPU</span><span class="m">Memory</span><span class="m">Disk</span><span></span></li>
       {{#each hosts}}
       <li class="row {{row}}">
         <div class="who">
           <span class="name"><span class="dot {{dot}}" aria-hidden="true"></span><strong>{{name}}</strong></span>
           <span class="sub">
-            <small class="meta">{{os}} · {{ip}}</small>
-            {{#if warning}}{{#if snoozed}}<small class="quiet note">{{warning}} · snoozed</small>{{else}}<small class="warn note">{{warning}}</small>{{/if}}{{/if}}
+            <small class="meta">{{os}} · <span class="mono">{{ip}}</span></small>
+            {{#if note}}<small class="note {{tone}}">{{status}}</small>{{/if}}
           </span>
         </div>
-        <span class="status {{dot}}">{{#if warning}}{{#if snoozed}}<span class="quiet">{{warning}} · snoozed</span>{{else}}{{warning}}{{/if}}{{else}}Healthy{{/if}}</span>
+        <span class="status {{tone}}">{{status}}</span>
         <div class="meters">
           {{#if hasStats}}
           <span class="meter {{cpuLevel}}"><small><span>CPU</span><b>{{cpu}}%</b></small><span class="track"><span class="fill" data-hb-percent="{{cpu}}" aria-label="CPU"></span></span></span>
@@ -498,13 +521,12 @@ template: |
           <span class="meter none"></span><span class="meter none"></span><span class="meter none"></span>
           {{/if}}
         </div>
-        <span class="seen">{{seen}}</span>
         <div class="act">
           {{#if warning}}
             {{#if snoozed}}
             <button class="btn quiet" data-hb-action="fleet/unsnooze?host={{name}}" aria-label="Show the warning for {{name}} again">Unsnooze</button>
             {{else}}
-            <button class="btn" data-hb-action="fleet/snooze?host={{name}}" aria-label="Snooze the warning for {{name}}">Snooze 1h</button>
+            <button class="btn quiet" data-hb-action="fleet/snooze?host={{name}}" aria-label="Snooze the warning for {{name}}">Snooze 1h</button>
             {{/if}}
           {{/if}}
         </div>
@@ -523,13 +545,14 @@ style: |
 ${BASE}
   .box { container-type: inline-size; }
   .row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) auto; align-items: center; gap: var(--h-space-4); }
-  .row.head, .status, .seen { display: none; }
+  .row.head, .status { display: none; }
   .rows.no-actions .row { grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr); }
   .rows.no-stats .row { grid-template-columns: minmax(0, 1fr) auto; }
   .rows.no-stats.no-actions .row { grid-template-columns: minmax(0, 1fr); }
   .rows.no-stats .meters, .rows.no-actions .act { display: none; }
-  .row.alert { background: color-mix(in srgb, var(--h-warning-bg) 40%, var(--h-bg)); box-shadow: inset 2px 0 0 var(--h-warning); }
-  .row.off .name strong { color: var(--h-text-muted); }
+  .sub .note { white-space: normal; overflow: visible; }
+  .note.warn { color: var(--h-warning); font-weight: var(--h-weight-medium); }
+  .note.off, .note.quiet { color: var(--h-text-faint); }
   .meters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--h-space-4); }
   .meter { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
   .meter small { display: flex; justify-content: space-between; align-items: baseline; gap: var(--h-space-1); color: var(--h-text-faint); font-size: var(--h-text-sm); }
@@ -541,22 +564,13 @@ ${BASE}
   .meter.hot .fill { background: var(--h-warning); }
   .act { display: flex; justify-content: flex-end; }
   @container (min-width: 860px) {
-    .row, .rows.no-actions .row, .rows.no-stats .row, .rows.no-stats.no-actions .row { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)) minmax(0, 0.7fr) 104px; gap: var(--h-space-6); }
+    .row, .rows.no-actions .row, .rows.no-stats .row, .rows.no-stats.no-actions .row { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.9fr) repeat(3, minmax(0, 1fr)) 92px; gap: var(--h-space-6); }
     .row.head { display: grid; min-height: 0; padding-top: var(--h-space-2); padding-bottom: var(--h-space-2); background: var(--h-bg); font-size: var(--h-text-xs); font-weight: var(--h-weight-medium); color: var(--h-text-faint); }
-    .status, .seen { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--h-text-sm); }
-    .status { color: var(--h-text-muted); }
+    .row.head .m { text-align: right; }
+    .status { display: block; min-width: 0; font-size: var(--h-text-sm); color: var(--h-text-muted); }
     .status.warn { color: var(--h-warning); font-weight: var(--h-weight-medium); }
-    .status.off { color: var(--h-text-faint); }
-    .row.alert .status { color: var(--h-warning); font-weight: var(--h-weight-medium); }
-    .status .quiet { color: var(--h-text-faint); font-weight: var(--h-weight-regular); }
-    .seen { color: var(--h-text-faint); font-variant-numeric: tabular-nums; }
+    .status.off, .status.quiet { color: var(--h-text-faint); }
     .sub .note { display: none; }
-    .row { min-height: 44px; padding-top: var(--h-space-2); padding-bottom: var(--h-space-2); }
-    .who { flex-direction: row; align-items: baseline; gap: var(--h-space-2); }
-    .who .name { flex: none; max-width: 60%; }
-    .who .sub { flex: 1; flex-wrap: nowrap; }
-    .name strong { font-size: var(--h-text-base); }
-    .sub { padding-left: 0; }
     .meters, .rows.no-stats .meters { display: contents; }
     .meter { flex-direction: row-reverse; align-items: center; gap: var(--h-space-3); }
     .meter small { flex: none; width: 36px; justify-content: flex-end; }
@@ -605,6 +619,7 @@ data:
         busy: { type: boolean }
         labels: { type: text }
         job: { type: text }
+        row: { type: text }
     failed:
       type: items
       keys:
@@ -619,6 +634,7 @@ template: |
   <section class="fleet" aria-label="Runners for {{repo}}">
     {{#if @data}}
     <header class="sum">
+      <h3 class="title">Runners</h3>
       <span><strong>{{busy}}</strong> busy</span>
       <span><strong>{{idle}}</strong> idle</span>
       <span><strong>{{offline}}</strong> offline</span>
@@ -627,15 +643,16 @@ template: |
     </header>
     <div class="box"><div class="panes">
     <div class="pane">
+    <h4>Runners <span class="count">{{runners.count}}</span></h4>
     {{#if runners}}
     <ul class="rows">
       {{#each runners}}
-      <li class="row">
+      <li class="row {{row}}">
         <div class="who">
           <span class="name"><span class="dot {{dot}}" aria-hidden="true"></span><strong>{{name}}</strong></span>
           <span class="sub">{{#if job}}<small class="job">{{job}}</small>{{else}}<small class="meta">{{labels}}</small>{{/if}}</span>
         </div>
-        {{#if busy}}<span class="state busy">Running a job</span>{{else}}{{#if online}}<span class="state">{{state}}</span>{{else}}<span class="state off">{{state}}</span>{{/if}}{{/if}}
+        {{#if busy}}<span class="state busy">Busy</span>{{else}}{{#if online}}<span class="state">{{state}}</span>{{else}}<span class="state off">{{state}}</span>{{/if}}{{/if}}
       </li>
       {{/each}}
     </ul>
@@ -645,20 +662,20 @@ template: |
     </div>
     <div class="pane">
     {{#if failed}}
-    <h3>Failed lately <span class="count">{{failed.count}}</span></h3>
+    <h4>Failed lately <span class="count">{{failed.count}}</span></h4>
     <ul class="rows">
       {{#each failed}}
       <li class="row">
         <div class="who">
           <span class="name"><span class="dot bad" aria-hidden="true"></span><strong>{{name}}</strong></span>
-          <span class="sub"><small class="meta">Failed on {{branch}} · {{ago}}</small></span>
+          <span class="sub"><small class="meta"><span class="mono">{{branch}}</span> · {{ago}}</small></span>
         </div>
         <button class="btn" data-hb-action="fleet/rerun?repo={{repo}}&run={{id}}&sample={{sample}}" aria-label="Re-run {{name}} on {{branch}}">Re-run</button>
       </li>
       {{/each}}
     </ul>
     {{else}}
-    <h3>Failed lately <span class="count">0</span></h3>
+    <h4>Failed lately <span class="count">0</span></h4>
     <p class="wait">Nothing failed lately.</p>
     {{/if}}
     </div>
@@ -670,19 +687,92 @@ template: |
 style: |
 ${BASE}
   .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--h-space-4); }
-  h3 { display: flex; align-items: center; gap: var(--h-space-2); margin: 0; padding: var(--h-space-2) var(--h-space-4); border-top: 1px solid var(--h-border); border-bottom: 1px solid var(--h-border); background: var(--h-surface); font-size: var(--h-text-sm); font-weight: var(--h-weight-medium); color: var(--h-text-muted); }
-  .count { color: var(--h-text-faint); font-variant-numeric: tabular-nums; }
-  .dot.idle { background: transparent; box-shadow: inset 0 0 0 1.5px var(--h-success); }
+  h4 { display: flex; align-items: center; gap: var(--h-space-2); margin: 0; padding: var(--h-space-2) var(--h-space-4); border-top: 1px solid var(--h-border); border-bottom: 1px solid var(--h-border); background: var(--h-bg); font-size: var(--h-text-xs); font-weight: var(--h-weight-medium); color: var(--h-text-faint); }
+  .pane:first-child h4 { border-top: 0; }
+  .count { font-variant-numeric: tabular-nums; }
+  .dot.idle { background: transparent; border: 1.5px solid var(--h-success); }
   .dot.bad { background: var(--h-danger); }
   .state { font-size: var(--h-text-sm); color: var(--h-text-muted); white-space: nowrap; }
-  .state.busy { padding: 2px 8px; border-radius: var(--h-radius-xs); background: var(--h-success-bg); color: var(--h-success); font-weight: var(--h-weight-medium); }
+  .state.busy { display: inline-flex; align-items: center; padding: 1px 7px; border: 1px solid var(--h-success-border); border-radius: var(--h-radius-xs); background: var(--h-success-bg); color: var(--h-success); font-size: var(--h-text-xs); font-weight: var(--h-weight-medium); line-height: 1.4; }
   .state.off { color: var(--h-text-faint); }
   .sub .job { color: var(--h-text); }
-  .pill { padding: 1px 7px; border: 1px solid var(--h-border); border-radius: var(--h-radius-xs); background: var(--h-bg); }
   .box { container-type: inline-size; }
   @container (min-width: 860px) {
     .panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .pane + .pane { border-left: 1px solid var(--h-border); }
-    .pane + .pane h3 { border-top: 0; }
+    .pane h4 { border-top: 0; }
+    .pane + .pane .row:last-child { border-bottom: 1px solid var(--h-border); }
+  }
+`
+
+const RUNS = `title: Fleet runs
+description: A repository's workflow runs per hour for the last 12 hours, failed ones stacked on top.
+icon: ▥
+keywords: github actions runs ci chart failures fleet
+keys:
+  repo:
+    type: text
+    required: true
+    doc: The repository, like acme/app
+  sample:
+    type: enum
+    values: [no, yes]
+    default: no
+    doc: Show made-up runs
+data:
+  source: fleet/runs?repo={{repo}}&sample={{sample}}
+  every: 1m
+  keys:
+    started: { type: number }
+    failed: { type: number }
+    isSample: { type: boolean }
+    hours:
+      type: items
+      keys:
+        at: { type: text }
+        started: { type: number }
+        failed: { type: number }
+        passPct: { type: number }
+        failPct: { type: number }
+example: |
+  repo: acme/app
+  sample: yes
+template: |
+  <section class="fleet" aria-label="Workflow runs for {{repo}}">
+    {{#if @data}}
+    <header class="sum">
+      <h3 class="title">Runs in the last 12 hours</h3>
+      <span><strong>{{started}}</strong> started</span>
+      {{#if failed}}<span><span class="key fail" aria-hidden="true"></span><strong>{{failed}}</strong> failed</span>{{else}}<span class="zero"><strong>0</strong> failed</span>{{/if}}
+      {{#if isSample}}<span class="tag">Sample data</span>{{/if}}
+    </header>
+    <ol class="bars">
+      {{#each hours}}
+      <li class="col" aria-label="{{at}}: {{started}} started, {{failed}} failed">
+        <span class="stack" aria-hidden="true"><span class="seg fail" data-hb-percent="{{failPct}}"></span><span class="seg pass" data-hb-percent="{{passPct}}"></span></span>
+        <small aria-hidden="true">{{at}}</small>
+      </li>
+      {{/each}}
+    </ol>
+    {{else}}
+    <p class="wait">Reading the runs for {{repo}}.</p>
+    {{/if}}
+  </section>
+style: |
+${BASE}
+  .key { display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 2px; }
+  .key.fail { background: var(--h-danger); }
+  .bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; gap: var(--h-space-3); height: 168px; margin: 0; padding: var(--h-space-4) var(--h-space-4) var(--h-space-3); list-style: none; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: var(--h-space-2); height: 100%; min-width: 0; }
+  .stack { display: flex; flex-direction: column; justify-content: flex-end; flex: 1; width: 100%; max-width: 28px; }
+  .seg { display: block; width: 100%; height: var(--hb-percent); }
+  .seg.pass { background: var(--h-border-control); }
+  .seg.fail { background: var(--h-danger); }
+  .stack .seg:not([data-hb-percent="0"]) { border-radius: var(--h-radius-xs) var(--h-radius-xs) 0 0; }
+  .stack .seg.fail:not([data-hb-percent="0"]) ~ .seg.pass { border-radius: 0; }
+  .col small { font-size: var(--h-text-xs); color: var(--h-text-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (max-width: 640px) {
+    .bars { gap: var(--h-space-1); padding-left: var(--h-space-3); padding-right: var(--h-space-3); }
+    .col:nth-child(even) small { visibility: hidden; }
   }
 `
