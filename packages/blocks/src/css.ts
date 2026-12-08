@@ -166,16 +166,18 @@ a.hb-card:focus-visible { outline: 2px solid var(--h-focus, var(--h-accent)); ou
 @media (hover: hover) and (pointer: fine) { .hb-pages a:hover { text-decoration: underline; } }
 .hb-pages-folder { color: var(--h-text-muted); font-weight: var(--h-weight-medium, 500); }
 .hb-pages-desc { display: block; color: var(--h-text-muted); font-size: 0.9em; }
-.hb-prompt-title { margin: 0 0 0.5em !important; font-weight: var(--h-weight-medium, 500); }
+.hb-prompt-title { margin: 0 0 8px !important; font-weight: var(--h-weight-medium, 500); }
 .hb-prompt-command > :first-child, .hb-prompt-text > :first-child { margin-top: 0; }
 .hb-prompt-command > :last-child { margin-bottom: 8px; }
 .hb-prompt-text > :last-child { margin-bottom: 0; }
 .hb-prompt-text pre > code { display: block; max-height: 18em; overflow-y: auto; overscroll-behavior: contain; padding-right: 64px; box-sizing: border-box; }
 .hb-prompt-text .hb-copy { opacity: 1; }
-.hb-prompt-open { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 8px 0 0 !important; color: var(--h-text-muted); font-size: var(--h-text-sm, 12px); }
-.hb-prompt-link { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: var(--h-radius-sm, 6px); box-shadow: 0 0 0 1px var(--h-border); color: var(--h-text) !important; text-decoration: none !important; transition: background var(--h-dur-1, 100ms) ease; }
+.hb-prompt-open { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 0 !important; color: var(--h-text-muted); font-size: var(--h-text-ui, 13px); }
+.hb-prompt-link { display: inline-flex; align-items: center; min-height: 26px; padding: 0 8px; white-space: nowrap; border-radius: var(--h-radius-sm, 6px); box-shadow: 0 0 0 1px var(--h-border); color: var(--h-text) !important; text-decoration: none !important; transition: background var(--h-dur-1, 100ms) ease; }
 @media (hover: hover) and (pointer: fine) { .hb-prompt-link:hover { background: color-mix(in srgb, var(--h-text) 5%, transparent); } }
 .hb-prompt-link:focus-visible { outline: none; box-shadow: var(--site-focus-ring, var(--h-focus-ring, 0 0 0 2px var(--h-focus))); }
+@media (max-width: 640px) { .hb-prompt-text pre > code { padding-right: 0; padding-top: 28px; } }
+@media (pointer: coarse) { .hb-prompt-link { min-height: 44px; } }
 @media (hover: none) and (pointer: coarse) { .hb-prompt-app { display: none; } .hb-prompt-open:not(:has(.hb-prompt-link:not(.hb-prompt-app))) { display: none; } }
 .hb-files { padding: 10px 12px; border: 1px solid var(--h-border); border-radius: var(--h-radius-xl, 12px); font: var(--h-text-ui, 13px)/1.5 var(--h-font-mono, ui-monospace, monospace); }
 .hb-files ul { margin: 0; padding: 0; list-style: none; }
