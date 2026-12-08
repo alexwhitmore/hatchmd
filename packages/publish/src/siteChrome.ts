@@ -51,6 +51,13 @@ export function pageFoot(config: SiteConfig, path: string, updated: unknown, mti
   return parts.length ? `<div class="doc-foot">${parts.join('')}</div>` : ''
 }
 
+/** A page's sitemap date: its own date, its `updated` property, or its last commit. Never a bare file time, which on a build host is the clone's */
+export function sitemapDate(date: string | null | undefined, updated: unknown, committed: number | undefined): string {
+  if (date) return date
+  if (typeof updated === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(updated.slice(0, 10))) return updated.slice(0, 10)
+  return committed ? new Date(committed).toISOString().slice(0, 10) : ''
+}
+
 /** Stands for the page's way back to the site root in slot HTML; each page puts its own in (templates.ts layout) */
 export const ROOT_MARK = '\u0001root\u0001'
 

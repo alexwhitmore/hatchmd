@@ -26,7 +26,7 @@ import { makeLandings } from './docsLanding.ts'
 import { PICTURES_CSS, PICTURES_JS } from './pictures.ts'
 import { accentCss, docsNotFound, feedPage, docsArticle, DOCS_CSS, DOCS_JS, DOCS_SIDE_JS, type DocsShell, pageActions } from './docsTheme.ts'
 import { FRAME_JS, KEYS_JS, MODE_JS, modeJs, SIDE_HIDDEN_JS } from './mode.ts'
-import { pageFoot, siteChrome, siteSlots } from './siteChrome.ts'
+import { pageFoot, siteChrome, siteSlots, sitemapDate } from './siteChrome.ts'
 import type { BuildOptions, BuiltSite } from './buildTypes.ts'
 import { siteLook } from './siteLook.ts'
 import { pageBlocks } from './siteBlocks.ts'
@@ -245,7 +245,7 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
   const sections: { from: string; to: string; hash: string }[] = []
   /** Each note's properties, read after comments are taken out */
   const frontmatters = new Map<string, Frontmatter>()
-  const mtimes = new Map(notes.map((n) => [n.path, n.mtime]))
+  const mtimes = new Map(notes.map((n) => [n.path, opts.changedAt?.get(n.path) ?? n.mtime]))
   for (const n of notes) {
     const doc = parsed.get(n.path)!
     const fm = parseFrontmatter(doc.frontmatter)
@@ -643,7 +643,7 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
   put('robots.txt', robotsTxt(config.url))
   // A docs site's llms.txt is written with its Markdown copies, below
   if (!docNav) put('llms.txt', llmsTxt(site, pages))
-  if (config.url) put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.filter((p) => !p.noindex).map((p) => `<url><loc>${esc(new URL(p.url, config.url).href)}</loc>${p.date ? `<lastmod>${p.date}</lastmod>` : ''}</url>`).join('')}</urlset>\n`)
+  if (config.url) put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.filter((p) => !p.noindex).map((p) => `<url><loc>${esc(new URL(p.url, config.url).href)}</loc>${((d) => (d ? `<lastmod>${d}</lastmod>` : ''))(sitemapDate(p.date, frontmatters.get(p.path)?.updated, opts.changedAt?.get(p.path)))}</url>`).join('')}</urlset>\n`)
 
   for (const [vaultPath, sitePath] of assets) {
     try {

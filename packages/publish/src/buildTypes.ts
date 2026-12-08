@@ -27,6 +27,12 @@ export interface BuildOptions {
    * the notes that didn't change. Output is the same with or without it
    */
   cache?: import('./renderCache.ts').BuildCache
+  /**
+   * When each note last changed, in ms by vault path, from its Git history (gitTimes.ts).
+   * Wins over the file's own time for "Last updated" and the sitemap, since a fresh
+   * clone on a build host gives every file the clone's time
+   */
+  changedAt?: ReadonlyMap<string, number>
   /** Today, for announcements with a last day. Defaults to now */
   now?: Date
   /**

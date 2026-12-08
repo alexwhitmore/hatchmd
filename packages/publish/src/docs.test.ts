@@ -90,6 +90,17 @@ describe('docs sites', () => {
     expect(text((await build({ parts: { breadcrumb: false } })).files, 'guides/writing/index.html')).not.toContain('doc-crumbs')
   })
 
+  it('takes when a page last changed from its last commit over the file time, and puts it in the sitemap', async () => {
+    const vault = await Vault.open(new MemoryFileSystem(DOCS))
+    const changedAt = new Map([['Docs/2 Guides/Writing.md', Date.UTC(2026, 9, 14, 12)]])
+    const { files } = await buildSite(vault, { title: 'Acme', kind: 'docs', folders: ['Docs'], home: 'Docs/index.md', lastUpdated: true, url: 'https://docs.acme.dev/' }, { changedAt })
+    expect(text(files, 'guides/writing/index.html')).toContain('Last updated <time datetime="2026-10-14">October 14, 2026</time>')
+    const map = text(files, 'sitemap.xml')
+    expect(map).toContain('<loc>https://docs.acme.dev/guides/writing/</loc><lastmod>2026-10-14</lastmod>')
+    // No commit time and no updated property: no lastmod from a bare file time
+    expect(map).not.toMatch(/<loc>https:\/\/docs\.acme\.dev\/<\/loc><lastmod>/)
+  })
+
   it('shows no trail on a page left out of the sidebar, so a holding folder’s name never shows', async () => {
     const { files } = await build({}, { ...DOCS, 'Docs/Not in the navigation/Settings.md': '---\nunlisted: true\n---\n# Settings\n' })
     expect(text(files, 'not-in-the-navigation/settings/index.html')).not.toContain('doc-crumbs')

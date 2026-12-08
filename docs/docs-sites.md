@@ -110,7 +110,7 @@ In `.hatch/site.json`, next to the usual fields. Publish shows them under Docs.
 | `css` | A CSS file in the vault, loaded after the theme. |
 | `footer` | `{ links: [{ label, url }], credit, copyright }`. `credit: false` leaves out Made with Hatch; `copyright: false` leaves out © and the author's name. |
 | `editUrl` | Adds **Edit this page** under each page, for example `"https://github.com/acme/docs/edit/main/{path}"`. `{path}` becomes the note's vault path. Off by default. |
-| `lastUpdated` | `true` shows when each page last changed, from its `updated` property or file modified time. Off by default. |
+| `lastUpdated` | `true` shows when each page last changed: its `updated` property, else its last Git commit when `hatch-site` builds a vault kept in Git, else the file's modified time. A build host's fresh clone gives every file the clone's time, so the commit is what counts there. Files with changes not yet committed keep their own time. The sitemap's `lastmod` uses the same date. Off by default. |
 | `redirects` | `{ from, to }` pairs. Each `from` becomes a small page that sends people on, keeping a `#section` in `to`. A real page is never replaced, and a redirect to itself, `..` or a script link is dropped. A Mintlify import brings its redirects, apart from wildcards. On a Hatch server, an old address with `.html` on the end (VitePress, Docusaurus) moves to the page’s clean one with a 301, so no redirects are needed for those. |
 
 When Hatch saves `.hatch/site.json` it starts it with `"$schema": "./site.schema.json"` and writes that schema next to it (`packages/publish/src/siteSchema.ts`).
