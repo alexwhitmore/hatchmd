@@ -645,8 +645,9 @@ tr:hover .h-base-edit,
 .h-base-edit:focus-visible {
   opacity: 1;
 }
-/* A touch screen edits a cell with a tap on it, so the pencil would only take the column's width: screen readers still find it */
-@media (hover: none) {
+/* A touch screen edits a cell with a tap on it, so the pencil would only take the column's width: screen readers still find it.
+   pointer: coarse too, for the phones that report hover (the pencil would be there to tap, unseen) */
+@media (hover: none), (pointer: coarse) {
   .h-base-cell {
     position: relative;
   }
