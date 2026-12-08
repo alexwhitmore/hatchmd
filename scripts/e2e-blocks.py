@@ -277,20 +277,24 @@ with sync_playwright() as pw:
     p.keyboard.press('Shift+Home')
     wait_true(p, "!document.querySelector('.h-bubble').hidden")
     check('toolbar buttons name their shortcuts', p.get_attribute('.h-bubble [aria-label=Bold]', 'aria-keyshortcuts') in ('Control+B', 'Meta+B'), p.get_attribute('.h-bubble [aria-label=Bold]', 'aria-keyshortcuts'))
+    # The first stop depends on what's turned on (Ask AI, Send to AI come before Bold), so it's read, not assumed
+    stops = "[...document.querySelectorAll('.h-bubble button:not(:disabled)')].map((b) => b.getAttribute('aria-label'))"
+    labels = p.evaluate(stops)
     p.keyboard.press('Alt+F10')
-    check('Alt+F10 moves into the toolbar', wait_true(p, f"{active} === 'Bold'"), p.evaluate(active))
+    check('Alt+F10 moves into the toolbar', wait_true(p, f"{active} === {labels[0]!r}"), p.evaluate(active))
     p.keyboard.press('ArrowRight')
-    check('arrow keys move between its buttons', p.evaluate(active) == 'Italic')
+    check('arrow keys move between its buttons', p.evaluate(active) == labels[1], p.evaluate(active))
+    for _ in range(labels.index('Italic') - 1): p.keyboard.press('ArrowRight')
     p.keyboard.press('Enter')
     check('a button pressed from the keyboard keeps focus', wait_true(p, f"{active} === 'Italic' && document.activeElement.getAttribute('aria-pressed') === 'true'"), p.evaluate(active))
     p.keyboard.press('End'); p.keyboard.press('ArrowRight')
-    check('and they wrap around', p.evaluate(active) == 'Bold', p.evaluate(active))
+    check('and they wrap around', p.evaluate(active) == labels[0], p.evaluate(active))
     p.keyboard.press('Escape')
     check('Escape goes back to the text', wait_true(p, "__hatch.editor.view.hasFocus()") and p.evaluate(sel) == 14 and p.evaluate("!document.querySelector('.h-bubble').hidden"))
     p.keyboard.press('Escape')
     check('Escape again hides the toolbar and keeps the selection', wait_true(p, "document.querySelector('.h-bubble').hidden") and p.evaluate(sel) == 14)
     p.keyboard.press('Alt+F10')
-    check('Alt+F10 brings it back', wait_true(p, f"!document.querySelector('.h-bubble').hidden && {active} === 'Bold'"))
+    check('Alt+F10 brings it back', wait_true(p, f"!document.querySelector('.h-bubble').hidden && {active} === {labels[0]!r}"))
     p.keyboard.press('Escape')
 
     # The link field: refuses unsafe links, and survives the note changing under it
