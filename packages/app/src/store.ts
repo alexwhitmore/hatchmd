@@ -27,7 +27,8 @@ import { restoreWidths } from './panelWidths.ts'
 import { CHAT_PANEL, ChatHandle } from './ai/handle.ts'
 import { chatPlugin } from './ai/chatPlugin.ts'
 import { type FrontmatterValue, headingId } from '@hatch/markdown'
-import { applyTheme, builtinThemes, parseThemeJson, resolveTheme, type Theme } from '@hatch/theme'
+import { applyTheme, builtinThemes, resolveTheme, type Theme } from '@hatch/theme'
+import { readThemeFile } from './themeFile.ts'
 import { Vault } from '@hatch/vault'
 import type { RemoteVault } from '@hatch/sync'
 import { StoreContext, useAppState, useExternal, useStore } from './storeContext.ts'
@@ -646,7 +647,7 @@ export class Store {
     this.vaultThemes = await Promise.all(
       files.map(async (f) => {
         try {
-          return { theme: parseThemeJson(await vault.fs.readText(f.path)), file: f.path, error: null }
+          return { theme: await readThemeFile(await vault.fs.readText(f.path)), file: f.path, error: null }
         } catch (e) {
           return { theme: null, file: f.path, error: e instanceof Error ? e.message : String(e) }
         }

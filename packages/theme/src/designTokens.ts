@@ -2,6 +2,9 @@ import { TOKENS, tokenInfo, type TokenInfo } from './catalog.ts'
 import { checkTokens, type TokenProblem } from './checkTokens.ts'
 import { FOUNDATION } from './foundation.ts'
 import { hatchLight, type Theme, type ThemeTokens } from './core.ts'
+import { isDesignTokens } from './isDesignTokens.ts'
+
+export { isDesignTokens }
 
 /*
  * Themes in the W3C Design Tokens format (Design Tokens Format Module 2025.10),
@@ -112,13 +115,6 @@ export function fromDesignTokens(file: DesignTokens): ImportedTokens {
     delete vars[k]
   }
   return { tokens, vars, meta, unused, problems }
-}
-
-/** Does this JSON look like a design tokens file rather than a Hatch theme file? */
-export function isDesignTokens(raw: unknown): raw is DesignTokens {
-  if (!raw || typeof raw !== 'object' || 'tokens' in raw) return false
-  const r = raw as Record<string, unknown>
-  return Object.values(r).some((v) => v && typeof v === 'object' && ('$value' in v || Object.values(v).some((w) => w && typeof w === 'object' && '$value' in w)))
 }
 
 function walk(node: unknown, path: string[], type: string | undefined, out: { path: string; type?: string; value: unknown }[]) {

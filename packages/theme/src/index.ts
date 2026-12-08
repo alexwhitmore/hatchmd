@@ -1,6 +1,7 @@
 // Themes are plain data: the tokens, the built-in themes, theme files and the design tokens format
 export * from './core.ts'
 export { parseThemeJson } from './parse.ts'
+export { parseThemeObject } from './themeObject.ts'
 export { FOUNDATION, FOUNDATION_DARK, cssVars } from './foundation.ts'
 export { TOKENS, tokenInfo, tokenName, findTokens, nearestToken, tokenGuide, type TokenInfo, type TokenType, type TokenGroup } from './catalog.ts'
 export { checkTokens, type TokenProblem } from './checkTokens.ts'
