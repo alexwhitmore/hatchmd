@@ -2,11 +2,10 @@ import { pluginAgent } from './pluginTools.ts'
 import { type AgentStatus, type ChatError, type ChatMessage, type ChatProvider, type NoteSource, ProposalBook, type StreamEvent } from '@hatch/ai'
 import { COMPONENTS_DIR } from '@hatch/blocks'
 import { confirmedDate, hiddenFromAgents, isHiddenPath, isImagePath, staleNote } from '@hatch/vault'
-import { createApi } from '@hatch/api'
 import type { Store } from '../store.ts'
 import { askView } from '../sheets/asked.ts'
 import { sheetText } from '../sheets/sheetText.ts'
-import { type AccountSide, AiConfig, type KeyProvider, PROVIDER_NAMES, type ProviderId } from './config.ts'
+import { type AiConfig, type KeyProvider, PROVIDER_NAMES, type ProviderId } from './config.ts'
 import { type ChatItem, type ContextChip, type Conversation, ConversationStore, type ConversationSummary } from './conversations.ts'
 
 /**
@@ -16,8 +15,7 @@ import { type ChatItem, type ContextChip, type Conversation, ConversationStore, 
 let runtime: typeof import('./runtime.ts') | undefined
 const loadRuntime = async () => (runtime ??= await import('./runtime.ts'))
 
-/** Full id of the chat panel, for `store.togglePanel` */
-export const CHAT_PANEL = 'ai:chat'
+import { CHAT_PANEL } from './handle.ts'
 
 export interface ChatState {
   id: string
@@ -139,27 +137,6 @@ export function noteSource(store: Store, pinned = store.state.vault): NoteSource
  * turn, and when the agent reports a changed file it puts the new text in the
  * open editor and in History.
  */
-/** The signed-in account's key store, on the web only: the desktop keeps keys in the system keychain */
-function accountKeys(store: Store): AccountSide {
-  const client = store.accountClient
-  if (store.platform.secrets || !client?.request) return null
-  const { user, checked } = store.state.account
-  if (!user) return checked ? null : 'checking'
-  const api = createApi(client.request.bind(client))
-  return {
-    user: user.id,
-    list: () => api.aiKeys(),
-    keep: async (on) => {
-      await api.keepAiKeys({ body: { on } })
-    },
-    set: async (name, key) => {
-      await api.setAiKey({ params: { name }, body: { key } })
-    },
-    remove: async (name) => {
-      await api.removeAiKey({ params: { name } })
-    },
-  }
-}
 
 export class ChatController {
   state: ChatState = { id: newId(), title: '', items: [], busy: false, history: [], withNote: true, mentions: [], selectionOff: false, editing: null, draft: null, pictures: [] }
@@ -176,15 +153,14 @@ export class ChatController {
   /** Goes up whenever another conversation or vault takes the screen. A turn from before stops writing to it */
   private gen = 0
   private scopeSeen: string | null = null
-  private made: AiConfig | null = null
   /** Files an agent changed are taken in one after another */
   private disk: Promise<void> = Promise.resolve()
 
   constructor(private store: Store) {}
 
-  /** Settings and keys. Made on first use: the store isn't finished when the chat is created */
+  /** Settings and keys, shared with the rest of the app (handle.ts) */
   get config(): AiConfig {
-    return (this.made ??= new AiConfig(this.store.platform, undefined, () => accountKeys(this.store)))
+    return this.store.ai.config
   }
 
   subscribe = (fn: () => void) => {

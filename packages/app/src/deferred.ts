@@ -11,7 +11,7 @@ import type { Store } from './store.ts'
  * first paint waits on less. Once the app is up, each part is fetched while the
  * browser is idle, so it's ready by the time someone asks for it.
  */
-function deferred<T>(load: () => Promise<T>) {
+export function deferred<T>(load: () => Promise<T>) {
   let mod: T | undefined
   let loading: Promise<T> | undefined
   const listeners = new Set<() => void>()

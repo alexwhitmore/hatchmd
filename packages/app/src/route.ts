@@ -2,7 +2,7 @@ import { revealPos } from '@hatch/editor'
 import { headingIds } from '@hatch/toc'
 import { type AddressAdapter, defaultAddress, formatQuery, joinAddress, splitAddress } from '@hatch/url-state'
 import type { Vault } from '@hatch/vault'
-import { CHAT_PANEL } from './ai/chat.ts'
+import { CHAT_PANEL } from './ai/handle.ts'
 import { BOARD, formatRoute, type Names, parseRoute, type Route, routeQuery, STICKY } from './routeAddress.ts'
 import type { Store } from './store.ts'
 

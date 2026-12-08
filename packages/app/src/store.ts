@@ -24,7 +24,7 @@ import { setCustomBlocks } from '@hatch/blocks'
 import { type OwnComponent, readOwnComponents, touchesComponents, withPluginComponents } from './ownComponents.ts'
 import { tagsPanelPlugin } from './tagsPanel.tsx'
 import { restoreWidths } from './panelWidths.ts'
-import { CHAT_PANEL, ChatController } from './ai/chat.ts'
+import { CHAT_PANEL, ChatHandle } from './ai/handle.ts'
 import { chatPlugin } from './ai/chatPlugin.ts'
 import { type FrontmatterValue, headingId } from '@hatch/markdown'
 import { applyTheme, builtinThemes, parseThemeJson, resolveTheme, type Theme } from '@hatch/theme'
@@ -82,7 +82,7 @@ export class Store {
   /** Older versions of notes, kept on this device */
   readonly history = new VersionHistory(new DeviceVersionStore(), () => this.state.vaultLocation || this.state.vaultName)
   /** The chat: its conversation, the changes it proposed, and its settings. All kept on this device, never in the vault */
-  readonly ai: ChatController = new ChatController(this)
+  readonly ai: ChatHandle = new ChatHandle(this)
   /** How the open note saves (NoteView registers it). The slices in store/ use it too */
   sync: {
     flush(): Promise<void>
