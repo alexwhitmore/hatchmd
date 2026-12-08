@@ -186,6 +186,7 @@ height: 240
 | --- | --- |
 | `src` | An HTML page in your vault. Required |
 | `height` | The frame's height in pixels, 80 to 1200. Default 280 |
+| `fit` | `true`: once the page loads, the frame takes its height, so nothing inside scrolls and the reader's scroll goes on down the post. `height` is the frame's height until then, so set it close to the page's height. The page's body mustn't fill the window (no `height: 100vh`) |
 | `title` | What screen readers call it. Default Demo |
 
 > [!details]- How demos run

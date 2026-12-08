@@ -580,6 +580,8 @@ describe('docs sites', () => {
       /^<!doctype html><script src="index.js"><\/script><link rel="stylesheet" href="styles.css"><script src="..\/hb-frame.js" defer><\/script>$/,
     )
     expect(text(files, 'frames/hb-frame.js')).toContain('hbDemoGrow')
+    // fit: the frame takes its page's height
+    expect(text(files, 'frames/hb-frame.js')).toContain('hbDemoFit')
     expect(files.has('frames/button-demo/index.js')).toBe(true)
     expect(files.has('frames/button-demo/styles.css')).toBe(true)
     expect(files.has('frames/button-demo/assets/chunk.js')).toBe(true)

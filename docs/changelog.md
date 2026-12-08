@@ -8,6 +8,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- `demo` blocks take `fit: true`: the frame takes its page's height once it loads, so nothing inside scrolls and the reader's scroll never gets caught in it.
 - `@hatchmd/editor`: `editor.subscribe()`, `hasUnsavedChanges()` and `markSaved()`, `editorStatus(editor)` (active marks, block, list, counts, undo and redo, unsaved, focus), and the React hooks `useEditorState(editor, select)` and `useEditorStatus(editor)`, which re-render only when what they read changes.
 - `@hatchmd/theme`: every `--h-*` token described in `TOKENS` (what it does, kind of value, default, the words that mean it), with `checkTokens()`, `findTokens()`, `tokenGuide()`, `themeSchema()`, and `toDesignTokens()` / `fromDesignTokens()` for the W3C Design Tokens format. Theme files may be design tokens files. MCP tool `design_tokens` (find and check).
 - `@hatchmd/bases`: a view's `groupBy.order` puts board columns in that order and shows them even when empty (`GroupRule`, `groupByYaml()`). Chart views take `min` (where the scale starts) and `title`.

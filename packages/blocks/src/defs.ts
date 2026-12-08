@@ -262,6 +262,7 @@ export const BLOCKS: BlockDef[] = [
     keys: [
       { name: 'src', type: 'link', doc: 'An HTML page in your vault, like "[[previews/button/index.html]]". Files next to it come along', required: true },
       { name: 'height', type: 'number', doc: 'How tall the frame is, in pixels. Default: 280' },
+      { name: 'fit', type: 'boolean', doc: "The frame takes its page's height once it loads, so nothing inside scrolls. height is its height until then. Default: false" },
       { name: 'title', type: 'text', doc: 'What screen readers call the demo. Default: Demo' },
     ],
     example: 'src: "[[previews/button/index.html]]"\nheight: 240\n',
