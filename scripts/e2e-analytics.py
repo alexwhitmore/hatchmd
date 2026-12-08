@@ -45,7 +45,7 @@ with sync_playwright() as pw:
         v = b.new_context(user_agent=PERSON).new_page()
         v.goto(site, referer='https://news.example.org/') if i == 0 else v.goto(site)
         if i == 0:
-            v.locator('a[href*="cabin"]').first.click(); v.wait_for_load_state()
+            v.locator('a[href*="cabin"]:visible').first.click(); v.wait_for_load_state()
         v.context.close()
     bot = b.new_context().new_page(); bot.goto(site); bot.context.close()
     # Someone opens the contact page and sends its form
