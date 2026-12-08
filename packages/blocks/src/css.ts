@@ -181,7 +181,8 @@ a.hb-card:focus-visible { outline: 2px solid var(--h-focus, var(--h-accent)); ou
 @media (hover: none) and (pointer: coarse) { .hb-prompt-app { display: none; } .hb-prompt-open:not(:has(.hb-prompt-link:not(.hb-prompt-app))) { display: none; } }
 .hb-files { padding: 10px 12px; border: 1px solid var(--h-border); border-radius: var(--h-radius-xl, 12px); font: var(--h-text-ui, 13px)/1.5 var(--h-font-mono, ui-monospace, monospace); }
 .hb-files ul { margin: 0; padding: 0; list-style: none; }
-.hb-files ul ul { margin-left: 7px; padding-left: 12px; box-shadow: inset 1px 0 0 var(--h-border); }
+/* A folder's guide line runs straight down from the middle of its icon: row padding 6px + half the 14px icon, less half the line */
+.hb-files ul ul { margin-left: 12.5px; padding-left: 8px; box-shadow: inset 1px 0 0 var(--h-border); }
 .hb-files summary { list-style: none; cursor: pointer; }
 .hb-files summary::-webkit-details-marker { display: none; }
 .hb-files summary, .hb-files-row { display: flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 6px; border-radius: var(--h-radius-sm, 6px); }
