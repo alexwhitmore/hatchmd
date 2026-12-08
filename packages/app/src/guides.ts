@@ -1,4 +1,4 @@
-import { CHAT_PANEL } from './ai/chat.ts'
+import { CHAT_PANEL } from './ai/handle.ts'
 import { type Announcement, type CardDef, type CardHost, type Guide, type GuideStep, cardsFor } from './cards.ts'
 import { SITE_KITS } from './siteKits.ts'
 

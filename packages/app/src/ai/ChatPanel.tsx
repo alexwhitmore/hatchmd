@@ -316,7 +316,8 @@ function mentionAt(text: string, caret: number): { start: number; query: string 
 
 export function ChatPanel() {
   const store = useStore()
-  const chat = store.ai
+  // The panel mounts once the chat has loaded (chatPlugin.ts)
+  const chat = store.ai.loaded!
   const config = chat.config
   const state = useSyncExternalStore(chat.subscribe, chat.get)
   const ai = useSyncExternalStore(config.subscribe, config.get)

@@ -1,6 +1,6 @@
 import type { HatchPlugin } from '@hatch/plugin-api'
 import { createElement } from 'react'
-import { chatCode, mountLater } from '../deferred.ts'
+import { chatCode, deferred, mountLater } from '../deferred.ts'
 import type { Store } from '../store.ts'
 import { StoreContext } from '../storeContext.ts'
 
@@ -17,11 +17,13 @@ export function chatPlugin(store: Store): HatchPlugin {
       builtin: true,
     },
     activate(ctx) {
+      // The panel's screen and the chat itself (store.ai.load) arrive together, so it draws once, complete
+      const code = deferred(() => Promise.all([chatCode.get(), store.ai.load()]).then(([m]) => m))
       ctx.ui!.addPanel({
         id: 'chat',
         title: 'Chat',
         icon: 'chat',
-        render: (el) => mountLater(el, chatCode, (m) => createElement(StoreContext.Provider, { value: store }, createElement(m.ChatPanel)), 'h-chat-host'),
+        render: (el) => mountLater(el, code, (m) => createElement(StoreContext.Provider, { value: store }, createElement(m.ChatPanel)), 'h-chat-host'),
       })
     },
   }
