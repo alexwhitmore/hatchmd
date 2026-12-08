@@ -34,6 +34,18 @@ It also warns about properties that won't read: a `date`, `created` or `updated`
 
 A note with `unlisted: true` is published at its address, in search and as Markdown, but stays out of the sidebar and previous and next. Imported pages the original navigation didn't list come in this way.
 
+### Sidebar icons
+
+A page with an `icon` property gets that icon before its name in the sidebar. On a folder's own note, the icon goes before the folder's name. Entries without one stay as they are, and in a list where some entries have an icon, the others keep its room so the names line up.
+
+`icon` takes:
+
+- a [Lucide](https://lucide.dev/icons/) icon's name, like `rocket`, `book-open` or `shield-check`. The ones Hatch knows are in `scripts/site-icons.json` (about 200 picked for docs). Ask for one that's missing.
+- one emoji, like `"📦"` (in quotes)
+- a picture in the vault, like `"[[rocket.svg]]"` or `Site/icons/rocket.png`. It shows at 16 pixels and keeps its own colors.
+
+Anything else gives a warning naming the note, and no icon.
+
 ## Pages that aren't articles
 
 - **Landing.** A note with `layout: home` shows the site's name (or the note's own title), its `description`, up to three `actions` as buttons (`"[[Note|Label]]"` or `"[Label](https://…)"`), the note's text, then every section. It has no sidebar. Import makes one and leaves the old home as a page. See [The home page](#the-home-page) for how far you can change it.

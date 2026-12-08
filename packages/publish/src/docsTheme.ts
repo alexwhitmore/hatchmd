@@ -427,6 +427,16 @@ ${darkCss([
 .api-try-out pre{max-height:360px;margin:0;overflow:auto}
 /* An API page's method beside its name, colored by what it does */
 .kind-docs :is(.sidebar,.sidebar-list) a:has(.api-method){display:flex;align-items:center;gap:8px}
+/* Sidebar icons (an icon property): only on entries that set one */
+.kind-docs :is(.sidebar,.sidebar-list) :is(a:has(>.nav-i),.nav-t){display:flex;align-items:center;gap:8px;min-width:0}
+.kind-docs :is(.sidebar,.sidebar-list) .nav-i{flex:none;width:16px;height:16px}
+.kind-docs :is(.sidebar,.sidebar-list) img.nav-i{object-fit:contain}
+.kind-docs :is(.sidebar,.sidebar-list) .nav-emoji{font-size:12px;line-height:16px;text-align:center}
+/* In a list where some entries have an icon, the rest keep its room, so the names line up */
+.kind-docs :is(.sidebar,.sidebar-list) ul:has(>li>a>.nav-i,>li>details>summary>.nav-t)>li>:is(a:not(:has(>.nav-i)),details>summary:not(:has(>.nav-t))){display:flex;align-items:center;gap:8px}
+.kind-docs :is(.sidebar,.sidebar-list) ul:has(>li>a>.nav-i,>li>details>summary>.nav-t)>li>a:not(:has(>.nav-i))::before,.kind-docs :is(.sidebar,.sidebar-list) ul:has(>li>a>.nav-i,>li>details>summary>.nav-t)>li>details>summary:not(:has(>.nav-t))::before{content:'';flex:none;width:16px}
+.kind-docs :is(.sidebar,.sidebar-list) ul:has(>li>a>.nav-i,>li>details>summary>.nav-t)>li>details>summary:not(:has(>.nav-t)){justify-content:flex-start}
+.kind-docs :is(.sidebar,.sidebar-list) ul:has(>li>a>.nav-i,>li>details>summary>.nav-t)>li>details>summary:not(:has(>.nav-t))::after{margin-left:auto}
 /* An endpoint in the sidebar: its method in a fixed column on the left, then its name on one line, as Scalar and Mintlify list them */
 .kind-docs :is(.sidebar,.sidebar-list) a:has(.api-method)>.api-method{order:-1;width:3.2em;text-align:left}
 .kind-docs :is(.sidebar,.sidebar-list) a:has(.api-method)>span:not(.api-method){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -101,6 +101,35 @@ describe('docs sites', () => {
     expect(map).not.toMatch(/<loc>https:\/\/docs\.acme\.dev\/<\/loc><lastmod>/)
   })
 
+  it('draws sidebar icons only for pages and folders that set one', async () => {
+    const plain = text((await build()).files, 'guides/writing/index.html')
+    expect(plain).not.toContain('nav-i')
+    const { files, warnings } = await build(
+      {},
+      {
+        ...DOCS,
+        'Docs/1 Getting started/Quickstart.md': '---\norder: 1\nicon: Rocket\n---\n# Quickstart\n',
+        'Docs/1 Getting started/Install.md': '---\norder: 2\nicon: "📦"\n---\n# Install\n',
+        'Docs/2 Guides/Writing.md': '---\nicon: "[[pen.svg]]"\n---\n# Writing\n',
+        'Docs/2 Guides/Advanced/Advanced.md': '---\nicon: book-open\n---\n# Advanced\n',
+        'Docs/2 Guides/Advanced/Plugins.md': '---\nicon: no-such-thing\n---\n# Plugins\n',
+        'Docs/pen.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>',
+      },
+    )
+    const page = text(files, 'guides/writing/index.html')
+    expect(page).toMatch(/<a href="[^"]*getting-started\/quickstart\/"><svg class="nav-i"[^>]*>.*?<\/svg><span>Quickstart<\/span><\/a>/)
+    expect(page).toContain('<span class="nav-i nav-emoji" aria-hidden="true">📦</span><span>Install</span>')
+    expect(page).toMatch(/<img class="nav-i" src="..\/..\/assets\/pen\.[0-9a-f]+\.svg" alt=""[^>]*><span>Writing<\/span>/)
+    expect([...files.keys()].some((k) => /^assets\/pen\.[0-9a-f]+\.svg$/.test(k))).toBe(true)
+    // The folder's own note gives its folder the icon, and its own link goes without
+    expect(page).toMatch(/<summary><span class="nav-t"><svg class="nav-i"[^>]*>.*?<\/svg><span>Advanced<\/span><\/span><\/summary>/)
+    expect(page).toMatch(/<li><a href="[^"]*guides\/advanced\/advanced\/">Overview<\/a><\/li>/)
+    expect(page).toMatch(/<a href="[^"]*guides\/advanced\/plugins\/">Plugins<\/a>/)
+    expect(warnings).toContain(
+      'Docs/2 Guides/Advanced/Plugins.md: icon "no-such-thing" isn\'t an icon Hatch knows, an emoji or a picture in the vault, so it has none. See docs/docs-sites.md, Sidebar icons.',
+    )
+  })
+
   it('shows no trail on a page left out of the sidebar, so a holding folder’s name never shows', async () => {
     const { files } = await build({}, { ...DOCS, 'Docs/Not in the navigation/Settings.md': '---\nunlisted: true\n---\n# Settings\n' })
     expect(text(files, 'not-in-the-navigation/settings/index.html')).not.toContain('doc-crumbs')

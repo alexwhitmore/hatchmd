@@ -139,6 +139,7 @@ interface Page
   hide?: string[] | undefined
   unlisted?: boolean | undefined
   navLabel?: string | undefined
+  navIcon?: publish/navIcon:NavIcon | undefined
   method?: string | undefined
 function pageAsEmail: (page: publish/templates:Page, siteUrl: string) => { subject: string; html: string; text: string; url: string; path: string; }
 function parseField: (spec: string) => publish/forms:FormField | null

@@ -76,6 +76,8 @@ export interface Page {
   unlisted?: boolean
   /** Docs: a shorter name for the sidebar (`sidebar_title`); the page keeps its title */
   navLabel?: string
+  /** Docs: an icon before its name in the sidebar (`icon`), and before its folder's name on a folder's own note */
+  navIcon?: import('./navIcon.ts').NavIcon
   /** An API reference page's HTTP method, shown as a badge beside its name in the sidebar */
   method?: string
 }
