@@ -13,9 +13,9 @@ A Hatch vault that shows the machines on your tailnet (load, memory, disk) and a
 ## Use your own
 
 - **Machines:** set `sample: no` in the `fleet-hosts` block. Fleet reads `tailscale status --json`, then each online Linux machine or Mac over SSH (the Mac Hatch runs on reads its own numbers, without SSH) with your own keys (`BatchMode=yes`, so it never asks for a password, and only hosts already in your `known_hosts`). Set `stats: no` to skip SSH.
-- **Runners:** under Fleet in Settings, Plugins, paste a fine-grained GitHub token for the repository with Actions and Administration read (and Actions write, to re-run). Then set `repo:` and `sample: no` in the `fleet-runners` block, and the chart's `source:`.
+- **Runners:** under Fleet in Settings, Plugins, paste a fine-grained GitHub token for the repository with Actions and Administration read (and Actions write, to re-run). Then set `repo:` and `sample: no` in the `fleet-runners` and `fleet-runs` blocks.
 - **Snooze:** a machine that needs a look has a Snooze 1h button. Fleet remembers it on this device.
 
 ## How it's built
 
-`main.js` is about 400 lines of plain JavaScript, plus the two components it draws (about 300 lines of template and CSS), and `manifest.json` lists exactly what it may run. Read [plugins](../../docs/plugins.md#data-sources) to write your own: anything a program on your computer prints, or an API with your key answers, can go in a note the same way.
+`main.js` is about 400 lines of plain JavaScript, plus the three components it draws (about 400 lines of template and CSS), and `manifest.json` lists exactly what it may run. Read [plugins](../../docs/plugins.md#data-sources) to write your own: anything a program on your computer prints, or an API with your key answers, can go in a note the same way.

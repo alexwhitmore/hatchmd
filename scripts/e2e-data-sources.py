@@ -16,6 +16,8 @@ URL = sys.argv[1].rstrip('/') + '/?e2e'
 SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
 VAULT = Path(__file__).resolve().parent.parent / 'examples' / 'fleet'
 FILES = {str(p.relative_to(VAULT)): p.read_text() for p in VAULT.rglob('*') if p.is_file()}
+# Any chart in the vault can read Fleet's public source: a note of its own, wide like a dashboard
+FILES['Runs chart.md'] = '---\nwidth: full\n---\n# Runs\n\n```chart\ntype: bar\nsource: fleet/runs?repo=acme/app&sample=yes\nx: hours.*.at\nseries:\n  - title: Started\n    y: hours.*.started\n  - title: Failed\n    y: hours.*.failed\n```\n'
 failures = []
 
 INSTALL = '''async ({ files }) => {
@@ -53,7 +55,8 @@ with sync_playwright() as pw:
     check('labelled as sample data', 'Sample data' in p.locator(hosts).inner_text())
     check('meters carry their percent', p.evaluate(f"[...document.querySelectorAll('{hosts} .fill')].every(f => /%/.test(f.style.getPropertyValue('--hb-percent')))"))
     check('the runners component draws its runners and failed runs', wait_for(lambda: p.locator('.hb-x-fleet-runners .row').count() == 6), p.locator('.hb-x-fleet-runners').inner_text())
-    check('a chart reads the public source', wait_for(lambda: p.locator('.hb-chart rect, .hb-chart path').count() > 4), p.locator('.hb-chart').first.inner_html()[:300])
+    runs = '.hb-x-fleet-runs'
+    check('the runs component stacks failed runs on each hour', wait_for(lambda: p.locator(f'{runs} .col').count() == 12) and p.evaluate(f"[...document.querySelectorAll('{runs} .seg.fail')].some(s => s.style.getPropertyValue('--hb-percent') !== '0%')"), p.locator(runs).inner_text() if p.locator(runs).count() else 'no block')
 
     # An action from one of its own components runs at once, with the plugin's own words as its tooltip
     hide = p.locator(f'{hosts} button[data-hb-action^="fleet/snooze"]').first
@@ -84,7 +87,6 @@ with sync_playwright() as pw:
     check('width: full makes the note as wide as the window', p.evaluate("document.querySelector('.h-page').getBoundingClientRect().width") > 1200)
     check('the machines list shows its column headings', p.locator(f'{hosts} .row.head').is_visible())
     check('the runners card puts failed runs beside the runners', p.evaluate("(() => { const [a, b] = document.querySelectorAll('.hb-x-fleet-runners .pane'); return !!b && b.getBoundingClientRect().left > a.getBoundingClientRect().right - 2 })()"))
-    check('the chart draws its wide version', p.locator('.hb-chart .hb-svg-wide').first.is_visible() and not p.locator('.hb-chart .hb-svg:not(.hb-svg-wide)').first.is_visible())
     overflow = p.evaluate(f"[...document.querySelectorAll('{hosts} .row, .hb-x-fleet-runners .row')].some(r => r.scrollWidth > r.clientWidth + 1)")
     check('no row overflows in a wide window', not overflow)
     p.set_viewport_size({'width': 390, 'height': 844})
@@ -93,6 +95,11 @@ with sync_playwright() as pw:
     overflow = p.evaluate(f"[...document.querySelectorAll('{hosts} .row:not(.head), .hb-x-fleet-runners .row')].some(r => r.scrollWidth > r.clientWidth + 1)")
     check('no row overflows at phone width', not overflow)
     if SHOTS: p.screenshot(path=f'{SHOTS}/fleet-phone.png', full_page=True)
+    # A chart in another note reads the public source, and in a wide note draws its wide version
+    p.set_viewport_size({'width': 1600, 'height': 1000})
+    p.evaluate("__hatch.open('Runs chart.md')")
+    check('a chart reads the public source', wait_for(lambda: p.locator('.hb-chart rect, .hb-chart path').count() > 4), p.locator('.hb-chart').first.inner_html()[:300] if p.locator('.hb-chart').count() else 'no chart')
+    check('the chart draws its wide version', p.locator('.hb-chart .hb-svg-wide').first.is_visible() and not p.locator('.hb-chart .hb-svg:not(.hb-svg-wide)').first.is_visible())
     p.set_viewport_size({'width': 1360, 'height': 900})
 
     # Turned off: its components go back to their source, and the chart says why it's empty
