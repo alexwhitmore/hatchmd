@@ -209,7 +209,7 @@ Guides: [plugins.md](plugins.md), [react.md](react.md), [shadcn.md](shadcn.md), 
 - Themes are small JSON files, with a theme studio that makes one from three colors and keeps it readable.
 - Every design token (`--h-*`) is described in plain words and checked like a type (names, kinds of value, contrast), for people, editors (a JSON schema) and agents (the `design_tokens` tool). Themes read and write the W3C Design Tokens format used by Figma, Tokens Studio and Style Dictionary.
 - npm packages: the editor, headless React hooks, the MCP server, the vault, sync, publishing.
-- shadcn components: board, chat, search, editor and grid (`npx shadcn@4.24.0 add @hatchmd/board`).
+- shadcn components: board, chat, search, editor and grid (`npx shadcn@4.24.1 add @hatchmd/board`).
 - A documented HTTP API for the server, with versioning rules.
 - **No**: running Obsidian community plugins. There is no plugin marketplace in the app yet.
 

@@ -1,6 +1,6 @@
 # @hatch/registry
 
-Hatch's shadcn registry: the components people get with `npx shadcn@4.24.0 add @hatchmd/<item>`. The guide is `docs/shadcn.md`.
+Hatch's shadcn registry: the components people get with `npx shadcn@4.24.1 add @hatchmd/<item>`. The guide is `docs/shadcn.md`.
 
 ## Rules
 

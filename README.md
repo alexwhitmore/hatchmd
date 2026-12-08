@@ -54,7 +54,7 @@ The pieces Hatch is made of are published to npm under `@hatchmd`, so you can us
 | [`@hatchmd/vault`](packages/vault) | Read, index and safely write an Obsidian-compatible vault on any file system |
 | [`@hatchmd/publish`](packages/publish) | Turn a vault into a static site |
 
-There are shadcn components too (`npx shadcn@4.24.0 add @hatchmd/board`), described in [docs/shadcn.md](docs/shadcn.md). Every package is listed in [docs/npm.md](docs/npm.md).
+There are shadcn components too (`npx shadcn@4.24.1 add @hatchmd/board`), described in [docs/shadcn.md](docs/shadcn.md). Every package is listed in [docs/npm.md](docs/npm.md).
 
 ## Contributing
 
