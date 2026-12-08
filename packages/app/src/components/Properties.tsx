@@ -100,7 +100,7 @@ export function Properties({ path, props, locked }: { path: string; props: [stri
             <div key={k} className="h-prop">
               <dt className="h-prop-key">{locked ? <span className="h-prop-name">{k}</span> : <KeyButton name={k} path={path} value={v} keys={props.map(([x]) => x)} type={types[k]} />}</dt>
               <dd className="h-prop-val">
-                <Value name={k} value={v} types={types} locked={locked} startEditing={focusKey === k} onEdited={() => setFocusKey(null)} onChange={(next) => set(k, next)} />
+                <Value name={k} path={path} value={v} types={types} locked={locked} startEditing={focusKey === k} onEdited={() => setFocusKey(null)} onChange={(next) => set(k, next)} />
               </dd>
             </div>
           ))}
@@ -209,8 +209,15 @@ function KeyButton({ name, path, value, keys, type }: { name: string; path: stri
 }
 
 /** One value, drawn by its kind and edited in place */
+/** A value that is one link to a note, like `trip: "[[Lisbon]]"`: what it points at, and the words to show */
+function propLink(v: unknown): { target: string; label: string } | null {
+  const m = typeof v === 'string' ? /^\[\[([^\]|#]+)(#[^\]|]*)?(?:\|([^\]]+))?\]\]$/.exec(v.trim()) : null
+  return m ? { target: m[1]!.trim(), label: (m[3] ?? m[1]!).trim() } : null
+}
+
 function Value({
   name,
+  path,
   value: raw,
   types,
   locked,
@@ -219,6 +226,7 @@ function Value({
   onChange,
 }: {
   name: string
+  path: string
   value: unknown
   types: PropertyTypes
   locked: boolean
@@ -226,6 +234,8 @@ function Value({
   onEdited(): void
   onChange(v: FrontmatterValue | undefined): Promise<boolean>
 }) {
+  const store = useStore()
+  const vault = useAppState((s) => s.vault)
   const { kind, value } = kindFor(name, raw, types)
   const [editing, setEditing] = useState(false)
   const open = editing || startEditing
@@ -244,6 +254,27 @@ function Value({
       <label className="h-prop-checkwrap">
         <input type="checkbox" className="h-checkbox h-prop-check" checked={value === true} disabled={locked} aria-label={name} onChange={(e) => void onChange(e.target.checked)} />
       </label>
+    )
+  }
+  // A link opens its note, the way it does in the text. The pencil beside it changes it
+  const link = kind === 'text' || kind === null ? propLink(value) : null
+  if (link && !open) {
+    const to = vault?.resolveLink(link.target, path) ?? null
+    return (
+      <span className="h-prop-linkrow">
+        {to ? (
+          <button type="button" className="h-prop-link" onClick={() => void store.flushActive().then(() => store.open(to))}>
+            {link.label}
+          </button>
+        ) : (
+          <span className="h-prop-link unresolved">{link.label}</span>
+        )}
+        {!locked && (
+          <button ref={btn} type="button" className="h-icon-btn sm h-prop-link-edit" aria-label={`Edit ${name}`} data-tip="Edit" onClick={() => setEditing(true)}>
+            <Icon name="edit" size={14} />
+          </button>
+        )}
+      </span>
     )
   }
   if (locked || kind === null) return <span className="h-prop-text">{shown(value)}</span>

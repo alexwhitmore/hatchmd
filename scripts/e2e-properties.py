@@ -134,6 +134,19 @@ with sync_playwright() as pw:
     p.wait_for_timeout(300)
     check('clearing a value keeps the property, empty', '\nstage:\n' in file(p) and prop(p, 'stage').count() == 1, file(p)[:200])
 
+    # -- a link to a note ------------------------------------------------------------------
+    p.evaluate("__hatch.state.vault.write('Lisbon.md', '# Lisbon\\n').then(() => __hatch.setNoteProperty('Trip.md', 'place', '[[Lisbon]]'))")
+    p.wait_for_selector('.h-prop-link')
+    check('a link shows as its note name', prop(p, 'place').locator('.h-prop-link').inner_text() == 'Lisbon', prop(p, 'place').inner_text())
+    prop(p, 'place').locator('.h-prop-link').click()
+    p.wait_for_function("__hatch.state.activePath === 'Lisbon.md'", timeout=4000)
+    check('pressing it opens the note', p.evaluate("__hatch.state.activePath") == 'Lisbon.md')
+    p.evaluate(f"__hatch.open({NOTE!r})")
+    p.wait_for_selector('.h-prop-link')
+    prop(p, 'place').locator('.h-prop-link-edit').click()
+    check('the pencil edits it as written', prop(p, 'place').locator('input').input_value() == '[[Lisbon]]')
+    p.keyboard.press('Escape')
+
     # -- a locked note --------------------------------------------------------------------
     p.evaluate(f"__hatch.setLocked({NOTE!r}, true)")
     p.wait_for_selector('.h-locked')
