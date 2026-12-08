@@ -68,7 +68,8 @@ with sync_playwright() as pw:
 
     # -- Escape -------------------------------------------------------------------------
     hover_wait(p, p.locator('.h-sidebar-toggle'))
-    check('the sidebar button names its shortcut', 'Hide sidebar' in tip_text(p) and p.locator(f'{TIP} kbd').count() == 2, tip_text(p))
+    # Ctrl+Shift+\ off a Mac (commands.ts sidebarHotkey): one keycap per key
+    check('the sidebar button names its shortcut', 'Hide sidebar' in tip_text(p) and p.locator(f'{TIP} kbd').count() == 3, tip_text(p))
     p.keyboard.press('Escape')
     check('Escape hides it', not shown(p))
 
