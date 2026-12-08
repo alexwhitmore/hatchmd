@@ -28,6 +28,8 @@ Publish warns about links that go nowhere:
 
 Links to a block (`#^id`) aren't checked.
 
+It also warns about properties that won't read: a `date`, `created` or `updated` that isn't a date like 2026-12-08 (a post would lose its date), and any property whose value doesn't fit the type `.obsidian/types.json` gives it, like `rating: five` on a number. This holds for blogs and portfolios too.
+
 `sidebar_title` gives a page a shorter name in the sidebar, and the page keeps its title. Imports fill it from Next.js `nav_title`, Mintlify `sidebarTitle` and Docusaurus `sidebar_label`.
 
 A note with `unlisted: true` is published at its address, in search and as Markdown, but stays out of the sidebar and previous and next. Imported pages the original navigation didn't list come in this way.
