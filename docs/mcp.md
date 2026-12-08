@@ -51,7 +51,7 @@ When an agent has to guess (no rule for where meetings go, two notes with the sa
 
 Each problem becomes one line in `Agent friction.md` at the vault root, listed once however many agents hit it. Fix the cause, usually a line in `AGENTS.md`, then delete the line.
 
-Until you delete a line, `vault_guide` shows the last ten problems to every agent. To turn this off, hide the note from agents (see below).
+Until you delete a line, `vault_guide` shows the last ten problems to every agent. To turn this off, hide the note from agents ([Keeping a note from agents](#keeping-a-note-from-agents)).
 
 ## Tools
 
@@ -82,7 +82,9 @@ Because the agent has been doing that repeat work, it suggests what is worth kee
 
 ## Routines
 
-A routine is a chore that runs on a schedule with no model in the loop: fetch JSON or an RSS or Atom feed, keep the new items, query notes, write lines or notes. It's a YAML file in `.hatch/routines/`, and `routines` shows agents the format with an example. `save_routine` checks a file first and saves nothing while anything is wrong, including any key or password in it: a step names a key, and the runner that runs routines holds it. A new or changed routine runs only after you approve it on your runner, so an agent can propose one but can't make it run. [routines.md](routines.md) shows how to run them on a machine that stays on.
+A routine is a chore that runs on a schedule with no model in the loop: fetch JSON or an RSS or Atom feed, keep the new items, query notes, write lines or notes. It's a YAML file in `.hatch/routines/`, and `routines` shows agents the format with an example.
+
+`save_routine` checks a file first and saves nothing while anything is wrong, including any key or password in it: a step names a key, and the runner that runs routines holds it. A new or changed routine runs only after you approve it on your runner, so an agent can propose one but can't make it run. [routines.md](routines.md) shows how to run them on a machine that stays on.
 
 ## Keeping a note from agents
 

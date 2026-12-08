@@ -145,7 +145,9 @@ The desktop app opens only the app links in the table, and only with your open v
 
 ## In the panel
 
-- **Thinking.** While the model thinks, a "Thinking" line shows what it is thinking about. It folds to "Thought for 6s" once it moves on. Open or close it yourself and it stays that way. Claude 4.6 and later (Haiku from 5) are asked for a summary of their thinking (adaptive thinking). The signed thinking goes back to Anthropic unchanged with the tool results, as the API requires. OpenAI-compatible servers that send `reasoning_content` or `reasoning`, and agents that share their thoughts, show the same way.
+- **Thinking.** While the model thinks, a "Thinking" line shows what it is thinking about. It folds to "Thought for 6s" once it moves on, and stays open or closed once you set it.
+  - Claude 4.6 and later (Haiku from 5) are asked for a summary of their thinking (adaptive thinking). The signed thinking goes back to Anthropic unchanged with the tool results, as the API requires.
+  - OpenAI-compatible servers that send `reasoning_content` or `reasoning`, and agents that share their thoughts, show the same way.
 
 - **Steps.** Two or more tool calls in a row fold into one line, like "Read 3 notes, searched twice". While they run, the line says what is happening now ("Reading Cabin"). Open it to see each step. A step that failed says why.
 - **Notes used.** Under an answer, "Used 3 notes" opens into links to the notes it read to answer. An agent's own reads count too.

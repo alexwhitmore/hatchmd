@@ -1,6 +1,6 @@
 # Crash reports
 
-When something breaks for someone, Hatch can send a short report so we can fix it. Reports stay off until a Sentry DSN is configured (see below) and you turn on **Send crash reports** in Settings, Privacy. Each report checks the switch first, so turning it off stops reports at once. 
+When something breaks for someone, Hatch can send a short report so we can fix it. Reports stay off until a Sentry DSN is configured ([Turning it on](#turning-it-on)) and you turn on **Send crash reports** in Settings, Privacy. Each report checks the switch first, so turning it off stops reports at once. 
 
 The desktop app stores your choice in `hatch.json`. The web and mobile apps keep it in the device's local settings. Crash reports never include anything from your notes. Hatch collects no usage data or analytics.
 
