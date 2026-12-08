@@ -553,7 +553,7 @@ math[display=block]{font-size:1.15em}
 @media (hover:hover) and (pointer:fine){.pager a:hover{border-color:var(--h-border-strong);background:var(--h-bg-subtle)}}
 .pager small{display:block;margin-bottom:2px;color:var(--h-text-muted);font-size:var(--h-text-sm);font-weight:var(--h-weight-regular)}
 .pager .next{text-align:right}
-@media (max-width:520px){.pager{grid-template-columns:minmax(0,1fr)}.pager .next{grid-column:1;text-align:left}}
+@media (max-width:520px){.pager{grid-template-columns:minmax(0,1fr)}.pager .next{grid-column:1}}
 .series{margin:0 0 32px;padding:14px 16px;border:1px solid var(--h-border);border-radius:var(--h-radius-lg);font-size:var(--h-text-md)}
 .series-head{margin:0 0 6px;color:var(--h-text-muted)}.series-head strong{color:var(--h-text);font-weight:var(--h-weight-medium)}
 .series ol{margin:0;padding-left:20px}.series li{margin:2px 0}.series [aria-current]{font-weight:var(--h-weight-medium)}.series a{color:var(--h-text-muted)}
