@@ -49,6 +49,8 @@ export const presentCode = deferred(() => import('./components/Present.tsx'))
 export const galleryCode = deferred(() => import('./components/TemplateGallery.tsx'))
 /** The Site panel's live page, with the site builder behind it */
 export const sitePageCode = deferred(() => import('./components/SitePage.tsx'))
+/** The Sites button's panel, with the hosted site client behind it */
+export const sitesCode = deferred(() => import('./components/Sites.tsx'))
 /** The chat panel's screen, with its message and diff views behind it */
 export const chatCode = deferred(() => import('./ai/ChatPanel.tsx'))
 /** The History panel's screen, with the diff view behind it */
@@ -125,6 +127,7 @@ export function warmDeferred(features: Features = ALL_ON) {
   const go = () => {
     void exportCode.get()
     if (features.publish) void publishCode.get()
+    if (features.publish) void sitesCode.get()
     void importCode.get()
     void csvGridCode.get()
     void settingsCode.get()

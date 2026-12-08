@@ -192,7 +192,7 @@ The settings screen is `components/Settings.tsx` (sections list, `styles/11-sett
 
 | Name | Also called | Code | Suite |
 |---|---|---|---|
-| Sites button | Sites list | `components/Sites.tsx` | e2e-publish |
+| Sites button | Sites list | `components/SitesButton.tsx`, `components/Sites.tsx` | e2e-publish |
 | Publish settings | site settings, kind of site | `components/Publish.tsx`, `components/PublishStart.tsx`, `components/siteChanges.ts`, `styles/22-publish.css` | e2e-publish |
 | Site preview | preview before publishing, see the site first | `components/SitePreview.tsx`, `packages/publish/src/preview.ts`, `styles/22-publish.css` | e2e-publish |
 | Site panel | live site preview, the page beside the note, hot reload for sites | `sitePagePanel.tsx`, `components/SitePage.tsx`, `packages/publish/src/preview.ts`, `styles/22-publish.css` | e2e-site-page |
