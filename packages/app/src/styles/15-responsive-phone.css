@@ -72,7 +72,8 @@
   .h-mobile-search {
     display: inline-grid;
   }
-  .h-icon-btn {
+  /* A file's ⋯ in the tree keeps its own size (02-sidebar.css): this layer comes later and would win */
+  .h-icon-btn:not(.h-tree-more) {
     width: 40px;
     height: 40px;
   }
