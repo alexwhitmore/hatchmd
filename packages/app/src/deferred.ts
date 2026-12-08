@@ -112,6 +112,8 @@ export const exportNote = (store: Store, kind: ExportKind) => exportCode.get().t
 export const presentNote = (store: Store, start?: number) => exportCode.get().then((m) => m.presentNote(store, start))
 /** Export the open note's slides as PowerPoint or PDF */
 export const exportDeck = (store: Store, kind: 'pptx' | 'pdf') => exportCode.get().then((m) => m.exportDeck(store, kind))
+/** Bring form responses and job applications from hosted sites into the vault (inbox.ts, with the server clients behind it) */
+export const pullInbox = (store: Store) => import('./inbox.ts').then((m) => m.pullInbox(store))
 /** The open note's slides, for the Slides panel */
 export const noteDeck = (store: Store) => exportCode.get().then((m) => m.noteDeck(store))
 

@@ -1,6 +1,6 @@
 import { httpSites, readSiteConfig, type SiteKind } from '@hatch/publish'
 import { useEffect, useRef, useState } from 'react'
-import { CANDIDATES } from '../careers.ts'
+import { CANDIDATES } from '../candidate.ts'
 import { type Store, useAppState, useStore } from '../store.ts'
 import { Icon, type IconName } from './Icon.tsx'
 import { Popover, Spinner } from './ui.tsx'
