@@ -117,6 +117,14 @@ export function memoryBaseStore(): BaseStore & { map: Map<string, Uint8Array> } 
   }
 }
 
+/** Two reads of a file are the same bytes (both missing counts) */
+function sameBytes(a: Uint8Array | undefined, b: Uint8Array | undefined): boolean {
+  if (!a || !b) return a === b
+  if (a.length !== b.length) return false
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false
+  return true
+}
+
 /** Notes are merged; anything bigger than this keeps a conflict copy */
 const MERGE_MAX = 2_000_000
 
@@ -267,6 +275,26 @@ export class SyncEngine {
     }
   }
 
+  private async bytes(path: string): Promise<Uint8Array | undefined> {
+    try {
+      return await this.o.fs.readBinary(path)
+    } catch {
+      return undefined
+    }
+  }
+
+  /**
+   * Whether `path` still holds `was` (a hash, undefined for no file). Hashing
+   * takes a moment, so the last look is a plain read compared byte for byte: a
+   * caller that writes straight after never writes over a save the app made
+   * while this run was downloading or hashing.
+   */
+  private async still(path: string, was: string | undefined): Promise<boolean> {
+    const a = await this.bytes(path)
+    if ((a && (await this.hashOf(a))) !== was) return false
+    return sameBytes(a, await this.bytes(path))
+  }
+
   private async freePath(path: string) {
     if (!(await this.o.fs.exists(path))) return path
     const ext = extname(path)
@@ -291,7 +319,8 @@ export class SyncEngine {
    * (`base`), written here, or null to keep a conflict copy as before. The
    * file must still be what this run saw (`mine`), or it's left alone.
    */
-  private async merged(path: string, base: string | undefined, mine: string, theirs: { data: Uint8Array }): Promise<Uint8Array | null> {
+  /** The merged note, null when the two can't be merged, or 'again' when the app saved it while merging (the next run merges that) */
+  private async merged(path: string, base: string | undefined, mine: string, theirs: { data: Uint8Array }): Promise<Uint8Array | null | 'again'> {
     if (path === MOVE_LOG_FILE) return this.unioned(path, mine, theirs)
     const m = this.o.merge
     if (!m || !base || !this.mergeable(path) || theirs.data.length > MERGE_MAX) return null
@@ -313,18 +342,20 @@ export class SyncEngine {
     }
     if (text === null) return null
     const out = new TextEncoder().encode(text)
+    if (!sameBytes(data, await this.bytes(path))) return 'again'
     await this.o.fs.writeBinary(path, out)
     return out
   }
 
   /** The move log only ever gains lines: both sides' lines, each once, need no base and never conflict */
-  private async unioned(path: string, mine: string, theirs: { data: Uint8Array }): Promise<Uint8Array | null> {
+  private async unioned(path: string, mine: string, theirs: { data: Uint8Array }): Promise<Uint8Array | null | 'again'> {
     if (theirs.data.length > MERGE_MAX) return null
     try {
       const data = await this.o.fs.readBinary(path)
       if (data.length > MERGE_MAX || (await this.hashOf(data)) !== mine) return null
       const dec = new TextDecoder('utf-8', { fatal: true })
       const out = new TextEncoder().encode(mergeMoveLogs(dec.decode(data), dec.decode(theirs.data)))
+      if (!sameBytes(data, await this.bytes(path))) return 'again'
       await this.o.fs.writeBinary(path, out)
       return out
     } catch {
@@ -339,9 +370,12 @@ export class SyncEngine {
     return this.freePath(joinPath(dirname(path), name))
   }
 
-  private async toTrash(path: string) {
+  /** Moves `path` to the trash if it still holds `was`. False when the app saved it since. */
+  private async toTrash(path: string, was: string) {
     const to = await this.freePath(joinPath('.trash', path))
+    if (!(await this.still(path, was))) return false
     await this.o.fs.rename(path, to)
+    return true
   }
 
   /**
@@ -385,20 +419,39 @@ export class SyncEngine {
     const n = this.o.concurrency ?? 6
     const ignored = (st.ignored ??= {})
 
+    /** A change from the server left for the next run, because the app saved the file meanwhile */
+    let skipped = false
+    const skip = () => {
+      skipped = true
+      report.again = true
+    }
+
     /**
      * Where a file from the server can be written. On a case-insensitive disk
      * "note.md" and "Note.md" are one file: writing the second would destroy
      * the first, so it goes to a conflict copy and the path is ignored here.
      */
-    const target = async (path: string): Promise<string> => {
+    const target = async (path: string): Promise<string | null> => {
       if (local.has(path) || !(await fs.exists(path))) return path
+      // The same name, letter for letter: the app made this file since the scan. It isn't another
+      // file's case twin, so leave it and let the next run weigh both versions.
+      if ((await fs.list(dirname(path))).some((e) => e.kind === 'file' && e.path === path)) {
+        skip()
+        return null
+      }
       ignored[path] = true
       const copy = await this.conflictPath(path)
       report.conflicts.push(copy)
       return copy
     }
-    const save = async (path: string, file: { hash: string; data: Uint8Array }) => {
+    /** Writes a file from the server, unless the app saved over `was` (what this run saw there) since */
+    const save = async (path: string, file: { hash: string; data: Uint8Array }, was: string | undefined) => {
       const to = await target(path)
+      if (to === null) return null
+      if (to === path && !(await this.still(path, was))) {
+        skip()
+        return null
+      }
       await fs.writeBinary(to, file.data)
       local.set(to, file.hash)
       delete st.local[to]
@@ -418,12 +471,13 @@ export class SyncEngine {
       if (mine !== v.local || (await this.localHash(path)) !== mine) continue
       const file = await api.download(path)
       if (!file) continue
-      st.base[path] = file.hash
-      await this.remember(path, file.hash, file.data)
       if (file.hash !== mine) {
-        await save(path, file)
+        // Saved here during the download: leave the base as it was, so the push merges or keeps a copy
+        if ((await save(path, file, mine)) === null) continue
         report.pulled.push(path)
       }
+      st.base[path] = file.hash
+      await this.remember(path, file.hash, file.data)
     }
 
     // --- pull ---------------------------------------------------------------
@@ -431,8 +485,14 @@ export class SyncEngine {
     const emptied = new Set<string>()
     let page: Awaited<ReturnType<SyncApi['changes']>>
     let first = true
+    /**
+     * Where the next page starts. A change left for later (the app saved the file meanwhile)
+     * keeps the saved revision before its page, so the next run lists it again.
+     */
+    let cursor = st.rev
+    let replay: number | null = null
     do {
-      page = await api.changes(st.rev)
+      page = await api.changes(cursor)
       if (first) {
         first = false
         // What this account may read changed (folder rules): list everything again, so newly opened files arrive.
@@ -441,7 +501,7 @@ export class SyncEngine {
         if (page.epoch !== undefined && page.epoch !== st.epoch) {
           st.epoch = page.epoch
           if (st.rev > 0 && page.epoch !== was) {
-            st.rev = 0
+            st.rev = cursor = 0
             page = await api.changes(0)
           }
         }
@@ -463,10 +523,10 @@ export class SyncEngine {
           if (mine === base) {
             // Changed there only. Re-check right before touching the file, in
             // case the app saved it since the scan.
-            if ((await this.localHash(c.path)) !== mine) return void (report.again = true)
+            if ((await this.localHash(c.path)) !== mine) return skip()
             if (theirs === undefined) {
               if (mine !== undefined) {
-                await this.toTrash(c.path)
+                if (!(await this.toTrash(c.path, mine))) return skip()
                 emptied.add(c.path.includes('/') ? c.path.slice(0, c.path.lastIndexOf('/')) : '')
               }
               local.delete(c.path)
@@ -474,7 +534,7 @@ export class SyncEngine {
             } else {
               const file = await api.download(c.path)
               if (!file) return // deleted again since; a later change says so
-              if ((await save(c.path, file)) !== c.path) return
+              if ((await save(c.path, file, mine)) !== c.path) return
             }
             delete st.local[c.path]
             report.pulled.push(c.path)
@@ -498,11 +558,12 @@ export class SyncEngine {
               report.conflicts.push(copy)
               return void (report.again = true)
             }
-            if ((await save(c.path, file)) === c.path) report.pulled.push(c.path)
+            if ((await save(c.path, file, undefined)) === c.path) report.pulled.push(c.path)
             return
           }
           // Edited on both: one note with both sets of changes when they don't overlap
           const merged = await this.merged(c.path, base, mine, file)
+          if (merged === 'again') return skip()
           if (merged) {
             local.set(c.path, await this.hashOf(merged))
             delete st.local[c.path]
@@ -520,7 +581,9 @@ export class SyncEngine {
           report.conflicts.push(copy)
         },
       )
-      st.rev = page.rev
+      if (skipped && replay === null) replay = cursor
+      cursor = page.rev
+      st.rev = replay ?? cursor
       this.o.state.save(st)
     } while (page.more)
 
@@ -570,6 +633,11 @@ export class SyncEngine {
           return
         }
         const merged = theirs ? await this.merged(path, st.base[path], hash, theirs) : null
+        // Saved here while merging: the next run sends that
+        if (merged === 'again') {
+          notPushed.add(local.get(path)!)
+          return void (report.again = true)
+        }
         if (theirs && merged) {
           data = merged
           hash = await this.hashOf(merged)
