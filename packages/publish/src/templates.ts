@@ -457,7 +457,7 @@ main{min-width:0;padding:48px 0 72px;outline:none;overflow-wrap:break-word}
 /* A step's line stops as far above the next number as it starts below its own, so list spacing stays out of steps */
 .prose .hb-steps>.hb-step{margin:0}
 .prose :is(.hb-button-row,.hb-steps,.hb-cards,.hb-files,p:has(>img:only-child)){margin-block:var(--prose-gap)}
-.prose .hb-files ul{margin:0}
+.prose .hb-files ul{margin-block:0}
 /* Bullets and numbers step back a little. The words stay full strength */
 .prose li::marker{color:var(--h-text-faint)}
 .prose img{max-width:100%;height:auto;border-radius:var(--h-radius);border:1px solid var(--h-border)}

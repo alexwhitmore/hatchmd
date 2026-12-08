@@ -63,7 +63,7 @@ BLOCKS = [
     ('columns', '```columns\ncolumn:\nWhat goes on the left.\n\ncolumn:\nWhat goes on the right.\n```', dict(align='left', box=True)),
     ('preview', '```preview\n> [!tip] Previews\n> Readers see this as it looks.\n```', dict(align='left', box=True)),
     ('demo', '```demo\nsrc: "[[previews/button/index.html]]"\nheight: 240\n```', dict(align='left', box=True)),
-    ('files', '```files\n- src/\n  - app.tsx\n- package.json\n```', dict(align='left', box=True)),
+    ('files', '```files\n- src/\n  - components/\n    - button.tsx\n  - app.tsx\n- package.json\n```', dict(align='left', box=True)),
     ('prompt', '```prompt\ntitle: Set up with your agent\ncommand: npm install ridge\nprompt: |\n  Set up Ridge in this project.\n```', dict(align='left', box=True)),
     ('cards', '```cards\ncols: 2\nitems:\n  - title: Quickstart\n    text: Set up in five minutes.\n  - title: Guides\n    text: Step by step help.\n```', dict(align='left', box=True)),
     ('custom component', '```carousel\nlabel: The cabin\nslides:\n  - image: "[[pic.png]]"\n    caption: The first sketch\n```', dict(align='left', box=True)),
@@ -162,6 +162,19 @@ def layout_checks(where, page, sel, gaps, site=False):
     check(f'{where}: nothing reaches past the text column', not out, out)
     if gaps: check(f'{where}: every block is spaced like a code block', not bad_gap, bad_gap)
 
+TREE_LINES = """(sel) => [...document.querySelectorAll(`${sel} .hb-files ul ul`)].map((ul) => {
+  const icon = ul.closest('details')?.querySelector(':scope > summary .hb-files-i')
+  if (!icon) return null
+  const i = icon.getBoundingClientRect(), u = ul.getBoundingClientRect()
+  return u.left + 0.5 - (i.left + i.width / 2)
+}).filter((d) => d !== null)"""
+
+def tree_line_checks(where, page, sel):
+    """A file tree's guide line runs straight down from the middle of its folder's icon"""
+    offs = page.evaluate(TREE_LINES, sel)
+    bad = [f'{d:+.1f}px' for d in offs if abs(d) > 1]
+    check(f'{where}: file tree lines start under the middle of their folder icon', offs and not bad, bad or 'no nested folders found')
+
 def shoot(page, sel, prefix, with_handles):
     if not SHOTS: return
     for n, (name, _md, _how) in enumerate(BLOCKS):
@@ -201,6 +214,7 @@ with sync_playwright() as pw:
         p.on('pageerror', lambda e: errors.append(str(e)))
         setup(p)
         layout_checks(f'editor {scheme}', p, ed, True)
+        tree_line_checks(f'editor {scheme}', p, ed)
         handle_checks(f'editor {scheme}', p)
         shoot(p, ed, f'editor-{scheme}', True)
         check(f'editor {scheme}: no page errors', not errors, errors)
@@ -211,6 +225,7 @@ with sync_playwright() as pw:
     p = ctx.new_page()
     setup(p)
     layout_checks('editor phone', p, ed, True)
+    tree_line_checks('editor phone', p, ed)
     wide = p.evaluate("(() => { const s = document.querySelector('.h-editor').closest('[class*=scroll], main') || document.documentElement; return [document.documentElement.scrollWidth, innerWidth] })()")
     check('editor phone: the page never scrolls sideways', wide[0] <= wide[1], wide)
     shoot(p, ed, 'editor-phone', False)
@@ -232,6 +247,7 @@ with sync_playwright() as pw:
                 check(f'site {label}: finds the page text', body)
                 if body:
                     layout_checks(f'site {label}', p, '[data-blocks]', True, site=True)
+                    tree_line_checks(f'site {label}', p, '[data-blocks]')
                     shoot(p, '[data-blocks]', f'site-{label}', False)
                 p.close()
     b.close()
