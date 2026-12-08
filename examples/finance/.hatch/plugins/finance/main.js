@@ -229,7 +229,7 @@ const minus = (s) => s.replace('-', '−')
 const money = (n) => minus(fmt(2).format(n))
 const whole = (n) => minus(fmt(0).format(Math.round(n)))
 /** What's left of a budget, from the rounded figures people see, so $5,270 and $5,242 leave $28 */
-const left = (budget, used) => (Math.round(used) > Math.round(budget) ? `${whole(Math.round(used) - Math.round(budget))} over` : Math.round(used) === Math.round(budget) ? 'Paid' : `${whole(Math.round(budget) - Math.round(used))} left`)
+const left = (budget, used) => (Math.round(used) > Math.round(budget) ? `${whole(Math.round(used) - Math.round(budget))} over` : Math.round(used) === Math.round(budget) ? 'On budget' : `${whole(Math.round(budget) - Math.round(used))} left`)
 const signed = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${whole(Math.abs(n))}`
 const monthName = (ym, style = 'long') => new Date(`${ym}-15T12:00:00`).toLocaleDateString(undefined, style === 'long' ? { month: 'long', year: 'numeric' } : { month: 'short' })
 const shortDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
@@ -348,9 +348,13 @@ function balanceAt(a, ym) {
   return a.balance - a.txns.filter((t) => t.date > end).reduce((s, t) => s + t.amount, 0)
 }
 
+const axisMonth = (ym, i) => `${monthName(ym, 'short')}${i === 0 || ym.endsWith('-01') ? ` ’${ym.slice(2, 4)}` : ''}`
+
 function totals(L, ym) {
-  const assets = L.accounts.reduce((s, a) => s + Math.max(0, ym ? balanceAt(a, ym) : a.balance), 0)
-  const debts = -L.accounts.reduce((s, a) => s + Math.min(0, ym ? balanceAt(a, ym) : a.balance), 0)
+  // In whole dollars, as they show, so the rows on screen add up to the totals
+  const at = (a) => Math.round(ym ? balanceAt(a, ym) : a.balance)
+  const assets = L.accounts.reduce((s, a) => s + Math.max(0, at(a)), 0)
+  const debts = -L.accounts.reduce((s, a) => s + Math.min(0, at(a)), 0)
   return { assets, debts, net: assets - debts }
 }
 
@@ -406,7 +410,8 @@ export default {
           net: whole(now.net),
           change: signed(change),
           tone: change >= 0 ? 'pos' : 'neg',
-          level: budgeted > 0 && out > budgeted ? 'over' : 'ok',
+          level: budgeted > 0 && out > budgeted ? 'over' : budgeted > 0 && pct(out, budgeted) >= 90 ? 'near' : 'ok',
+          period: new Date(`${ym}-15T12:00:00`).toLocaleDateString(undefined, { month: 'long' }),
           assets: whole(now.assets),
           debts: whole(now.debts),
           income: whole(income),
@@ -431,7 +436,7 @@ export default {
         for (const kind of KINDS) {
           const list = L.accounts.filter((a) => a.kind === kind)
           if (!list.length) continue
-          const sum = list.reduce((s, a) => s + a.balance, 0)
+          const sum = list.reduce((s, a) => s + Math.round(a.balance), 0)
           const name = kind === 'Credit card' ? 'Credit cards' : kind === 'Property' ? kind : `${kind}s`.replace('Cashs', 'Cash')
           // Without detail, one row per kind. With it, a heading per kind (its total only when it has more than one account)
           if (!detail) {
@@ -468,7 +473,7 @@ export default {
           spent: whole(used),
           total: whole(total),
           percent: Math.min(100, pct(used, total)),
-          level: left(total, used).endsWith('over') ? 'over' : 'ok',
+          level: left(total, used).endsWith('over') ? 'over' : pct(used, total) >= 90 && left(total, used).endsWith('left') ? 'near' : 'ok',
           left: left(total, used),
           watch: params.show === 'watch',
           fine: rows.length - shown.length,
@@ -505,6 +510,8 @@ export default {
         // In and out: money that counts as income or spending, not moves between your own accounts
         const inflow = list.filter((t) => counts(t) && t.amount > 0).reduce((s, t) => s + t.amount, 0)
         const outflow = -list.filter((t) => counts(t) && t.amount < 0).reduce((s, t) => s + t.amount, 0)
+        // Dates in the newest year go without it, older ones with it
+        const year = (list[0]?.date ?? '').slice(0, 4)
         return {
           scope: [ym ? monthName(ym) : 'All months', only(params.account), only(params.category)].filter(Boolean).join(' · '),
           count: list.length,
@@ -513,23 +520,24 @@ export default {
           empty: cat === 'uncategorized' ? 'Every transaction has a category.' : 'No transactions match.',
           inflow: whole(inflow),
           outflow: whole(outflow),
-          rows: list.slice(0, limit).map((t) => ({ date: shortDay(t.date), iso: t.date, payee: t.payee || 'No description', category: t.category, account: t.account, amount: `${t.amount > 0 ? '+' : '−'}${money(Math.abs(t.amount))}`, tone: t.amount > 0 ? 'pos' : '', chip: t.category === 'Transfer' ? 'quiet' : t.category === 'Uncategorized' ? 'warn' : '' })),
+          rows: list.slice(0, limit).map((t) => ({ date: t.date.startsWith(year) ? shortDay(t.date) : `${shortDay(t.date)}, ${t.date.slice(0, 4)}`, iso: t.date, payee: t.payee || 'No description', category: t.category, account: t.account, amount: `${t.amount > 0 ? '+' : '−'}${money(Math.abs(t.amount))}`, tone: t.category === 'Transfer' ? 'muted' : t.amount > 0 ? 'pos' : '', chip: t.category === 'Transfer' ? 'quiet' : t.category === 'Uncategorized' ? 'warn' : '' })),
         }
       }),
 
       // For Hatch's own charts: plain numbers, one row per month
+      // A year on the first month and on each January, so a year's turn reads on the axis
       source('networth', 'Net worth by month', 'Assets, debts and net worth at the end of each of the last 12 months: { months: [{ month, assets, debts, net }] }', (L) => ({
-        months: L.months.slice(-12).map((ym) => {
+        months: L.months.slice(-12).map((ym, i) => {
           const t = totals(L, ym)
-          return { month: monthName(ym, 'short'), assets: Math.round(t.assets), debts: Math.round(t.debts), net: Math.round(t.net) }
+          return { month: axisMonth(ym, i), assets: Math.round(t.assets), debts: Math.round(t.debts), net: Math.round(t.net) }
         }),
       })),
       source('cashflow', 'Income and spending by month', 'Income, spending and what was left in each of the last 12 months: { months: [{ month, income, spending, saved }] }', (L) => ({
-        months: L.months.slice(-12).map((ym) => {
+        months: L.months.slice(-12).map((ym, i) => {
           const list = L.txns.filter((t) => t.date.startsWith(ym) && counts(t))
           const income = list.filter((t) => t.category === 'Income').reduce((s, t) => s + t.amount, 0)
           const out = spent(list)
-          return { month: monthName(ym, 'short'), income: Math.round(income), spending: Math.round(out), saved: Math.round(income - out) }
+          return { month: axisMonth(ym, i), income: Math.round(income), spending: Math.round(out), saved: Math.round(income - out) }
         }),
       })),
       source('categories', 'Spending by category, for charts', 'What each category took in a month, biggest first, the smallest together as Other so a pie keeps one color each: { categories: [{ name, amount }] }. month=YYYY-MM', (L, params) => {
@@ -566,12 +574,14 @@ const BASE = `  .fin { overflow: hidden; border: 1px solid var(--h-border); bord
   .track { display: block; height: 6px; border-radius: 3px; background: var(--h-surface-active); overflow: hidden; }
   .fill { display: block; height: 100%; width: var(--hb-percent); border-radius: inherit; background: var(--h-text-muted); }
   .over .fill { background: var(--h-danger); }
+  .near .fill { background: var(--h-warning); }
+  .head > span + span::before { content: "·"; margin-right: var(--h-space-3); color: var(--h-text-faint); }
   .note { margin: 0; padding: var(--h-space-3) var(--h-space-4); border-top: 1px solid var(--h-border); color: var(--h-text-muted); font-size: var(--h-text-sm); }
   .note.warn { background: var(--h-warning-bg); color: var(--h-warning); }
   .wait { margin: 0; padding: var(--h-space-4); color: var(--h-text-muted); font-size: var(--h-text-sm); }
   .cols { padding: var(--h-space-2) var(--h-space-4); border-bottom: 1px solid var(--h-border); }
   .cols span { color: var(--h-text-faint); font-size: var(--h-text-xs); }
-  @media (max-width: 640px) { .head h3 { flex-basis: 100%; } }`
+  @media (max-width: 640px) { .head h3 { flex-basis: 100%; } .head > span + span::before { display: none; } }`
 
 const MONTH_KEY = `  month:
     type: text
@@ -589,6 +599,7 @@ data:
   every: 1m
   keys:
     label: { type: text }
+    period: { type: text }
     net: { type: text }
     change: { type: text }
     tone: { type: text }
@@ -618,12 +629,12 @@ template: |
       {{#if @data}}<span class="sub"><b class="{{tone}}">{{change}}</b> this month</span>{{else}}<span class="sub">Reading your accounts</span>{{/if}}
     </div>
     <div class="tile">
-      <span class="label">Income</span>
+      <span class="label">Income{{#if @data}} in {{period}}{{/if}}</span>
       <strong class="big">{{#if @data}}{{income}}{{else}}&nbsp;{{/if}}</strong>
       <span class="sub">{{#if @data}}<b class="{{incomeTone}}">{{incomeChange}}</b> vs {{before}}{{else}}&nbsp;{{/if}}</span>
     </div>
     <div class="tile">
-      <span class="label">Spending</span>
+      <span class="label">Spent{{#if @data}} in {{period}}{{/if}}</span>
       <strong class="big">{{#if @data}}{{spent}}{{else}}&nbsp;{{/if}}</strong>
       {{#if hasBudget}}
       <span class="sub">{{#if over}}<b class="neg">{{left}} over</b> budget{{else}}{{budgetPercent}}% of {{budgeted}} budget{{/if}}</span>
@@ -631,7 +642,7 @@ template: |
       {{else}}<span class="sub">{{#if @data}}No budget yet{{else}}&nbsp;{{/if}}</span>{{/if}}
     </div>
     <div class="tile">
-      <span class="label">Saved</span>
+      <span class="label">Saved{{#if @data}} in {{period}}{{/if}}</span>
       <strong class="big">{{#if @data}}{{saved}}{{else}}&nbsp;{{/if}}</strong>
       <span class="sub">{{#if rate}}{{rate}} of income{{else}}&nbsp;{{/if}}</span>
     </div>
@@ -646,7 +657,8 @@ ${BASE}
   .big { color: var(--h-text); font-size: var(--h-text-xl); font-weight: var(--h-weight-medium); line-height: 1.25; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sub { color: var(--h-text-muted); font-size: var(--h-text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sub b { font-weight: var(--h-weight-medium); }
-  .tile .track { margin-top: var(--h-space-1); height: 4px; }
+  .tile .track { margin-top: auto; height: 4px; }
+  .near .fill { background: var(--h-warning); }
   .note { margin-top: var(--h-space-2); border: 1px solid var(--h-warning-border); border-radius: var(--h-radius-sm); }
   @media (max-width: 760px) {
     .sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -683,7 +695,7 @@ data:
         total: { type: text }
 template: |
   <section class="fin" aria-label="Accounts">
-    <header class="head"><h3>Accounts</h3>{{#if listed}}<span>Net worth <strong>{{net}}</strong></span>{{/if}}</header>
+    <header class="head">{{#if listed}}<h3>Net worth</h3><span><strong>{{net}}</strong></span>{{else}}<h3>Accounts</h3>{{#if @data}}<span>{{count}} accounts</span><span>Net worth <strong>{{net}}</strong></span>{{/if}}{{/if}}</header>
     {{#if @data}}
     {{#if rows}}
     <ul class="rows">
@@ -708,7 +720,8 @@ template: |
   </section>
 style: |
 ${BASE}
-  .group { display: flex; align-items: baseline; justify-content: space-between; gap: var(--h-space-3); padding: var(--h-space-2) var(--h-space-4); border-bottom: 1px solid var(--h-border); background: var(--h-bg-subtle); color: var(--h-text-muted); font-size: var(--h-text-sm); font-weight: var(--h-weight-medium); }
+  .group { display: flex; align-items: baseline; justify-content: space-between; gap: var(--h-space-3); padding: var(--h-space-2) var(--h-space-4); border-bottom: 1px solid var(--h-border); background: var(--h-bg-subtle); color: var(--h-text-muted); font-size: var(--h-text-xs); font-weight: var(--h-weight-medium); letter-spacing: 0.04em; text-transform: uppercase; }
+  .group span + span { color: var(--h-text-faint); font-weight: var(--h-weight-regular); letter-spacing: 0; }
   .group:not(:first-child) { border-top: 1px solid var(--h-border); }
   .acct { display: flex; align-items: center; justify-content: space-between; gap: var(--h-space-4); }
   .who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -763,9 +776,9 @@ template: |
     <ul class="rows">
       {{#each rows}}
       <li class="row cat {{level}}">
-        <span class="name">{{name}} <small class="faint of">{{spent}} of {{budget}}</small></span>
+        <span class="name">{{name}} <small class="muted of"><b>{{spent}}</b> of {{budget}}</small></span>
         <span class="track"><span class="fill" data-hb-percent="{{percent}}" aria-label="{{name}}"></span></span>
-        <span class="spent">{{spent}} <span class="faint">of {{budget}}</span></span>
+        <span class="spent"><span>{{spent}}</span><span class="faint">of</span><span class="faint">{{budget}}</span></span>
         <span class="left {{level}}-text">{{left}}</span>
       </li>
       {{/each}}
@@ -782,10 +795,12 @@ template: |
 style: |
 ${BASE}
   .all { padding: var(--h-space-3) var(--h-space-4); border-bottom: 1px solid var(--h-border); }
-  .cat { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 8.5rem 6rem; align-items: center; gap: var(--h-space-4); }
+  .cat { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 9.5rem 6.5rem; align-items: center; gap: var(--h-space-4); }
   .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .name .of { display: none; margin-left: var(--h-space-1); font-size: var(--h-text-sm); }
-  .spent, .left { text-align: right; white-space: nowrap; }
+  .name .of { display: none; font-size: var(--h-text-sm); }
+  .of b { color: var(--h-text); font-weight: var(--h-weight-regular); }
+  .spent { display: grid; grid-template-columns: minmax(0, 1fr) auto 3.75rem; gap: var(--h-space-1); text-align: right; white-space: nowrap; }
+  .left { text-align: right; white-space: nowrap; }
   .left { color: var(--h-text-muted); }
   .near-text { color: var(--h-warning); }
   .over-text { color: var(--h-danger); font-weight: var(--h-weight-medium); }
@@ -793,7 +808,7 @@ ${BASE}
   @media (max-width: 640px) {
     .cat { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--h-space-2); }
     .cat .track { grid-column: 1 / -1; grid-row: 2; }
-    .name .of { display: inline; }
+    .name .of { display: block; margin-top: 2px; }
     .spent { display: none; }
   }
 `
@@ -854,15 +869,16 @@ ${BASE}
   .cols span:nth-child(n+3), .amt, .share, .change { text-align: right; }
   .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .amt { font-weight: var(--h-weight-medium); }
+  .cat .track { background: none; }
   .change { color: var(--h-text-muted); font-size: var(--h-text-sm); }
   .change.up { color: var(--h-danger); }
   .change.down { color: var(--h-success); }
   .vs { display: none; }
   @media (max-width: 640px) {
     .cols { display: none; }
-    .cat { grid-template-columns: minmax(0, 1fr) auto 4rem; row-gap: var(--h-space-2); }
-    .cat .track { grid-column: 1 / -1; grid-row: 2; }
-    .share { display: none; }
+    .cat { grid-template-columns: minmax(0, 1fr) auto 4rem; row-gap: var(--h-space-1); }
+    .cat .track { grid-column: 1; grid-row: 2; align-self: center; }
+    .share { grid-column: 2; grid-row: 2; font-size: var(--h-text-sm); }
     .vs { display: inline; }
   }
 `
@@ -912,7 +928,7 @@ example: |
   month: latest
 template: |
   <section class="fin" aria-label="Transactions">
-    <header class="head"><h3>{{#if @data}}{{scope}}{{else}}Transactions{{/if}}</h3>{{#if rows}}<span><strong>{{count}}</strong> transactions</span>{{#if capped}}<span>newest {{shown}} listed</span>{{/if}}<span>{{inflow}} in</span><span>{{outflow}} out</span>{{/if}}</header>
+    <header class="head"><h3>{{#if @data}}{{scope}}{{else}}Transactions{{/if}}</h3>{{#if rows}}<span><strong>{{count}}</strong> transactions{{#if capped}}, the newest {{shown}} here{{/if}}</span><span class="nowrap">{{inflow}} in · {{outflow}} out</span>{{/if}}</header>
     {{#if @data}}
     {{#if rows}}
     <div class="cols" aria-hidden="true"><span>Date</span><span>Payee</span><span>Category</span><span>Account</span><span>Amount</span></div>
@@ -936,7 +952,11 @@ template: |
   </section>
 style: |
 ${BASE}
-  .tx, .cols { display: grid; grid-template-columns: 4.5rem minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 7.5rem; align-items: center; gap: var(--h-space-4); }
+  .tx, .cols { display: grid; grid-template-columns: 6rem minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 7.5rem; align-items: center; gap: var(--h-space-4); }
+  .nowrap { white-space: nowrap; }
+  .amt.muted { color: var(--h-text-muted); }
+  .hb-more { margin: 0; padding: var(--h-space-2) var(--h-space-4); border: 1px solid var(--h-border); border-top: 0; border-radius: 0 0 var(--h-radius) var(--h-radius); background: var(--h-surface); justify-content: space-between; }
+  .fin:has(+ .hb-more:not([hidden])) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
   .tx { align-items: baseline; padding-block: var(--h-space-3); }
   .cols span:last-child, .amt { text-align: right; }
   .date, .acct { font-size: var(--h-text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -951,7 +971,10 @@ ${BASE}
     .payee { grid-column: 1 / 3; grid-row: 1; }
     .amt { grid-column: 3; grid-row: 1; }
     .date { grid-column: 1; grid-row: 2; }
-    .cat { grid-column: 2 / 4; grid-row: 2; }
-    .acct { display: none; }
+    .cat { grid-column: 2; grid-row: 2; }
+    .acct { grid-column: 3; grid-row: 2; text-align: right; }
+    .hb-more { flex-direction: column; align-items: stretch; }
+    .hb-more-count { order: -1; text-align: center; }
+    .hb-more .hb-button { justify-content: center; min-height: 44px; }
   }
 `

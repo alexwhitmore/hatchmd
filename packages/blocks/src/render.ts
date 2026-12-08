@@ -214,11 +214,11 @@ function axes(kind: 'bar' | 'line', labels: string[], series: { data: number[] }
         `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="hb-grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="hb-tick">${tick(Math.round(v * 100) / 100, Math.max(Math.abs(hi), Math.abs(lo)))}</text>`,
     )
     .join('')
-  // Many labels on a phone would run together: every other one can step aside (css.ts)
+  // Many labels on a phone would run together: every other one can step aside (css.ts), counted from the newest so it keeps its label
   const xl = labels
     .map(
       (l, i) =>
-        `<text x="${L + band * (i + 0.5)}" y="${H - 8}" text-anchor="middle" class="hb-tick${labels.length > 8 && i % 2 ? ' hb-tick-alt' : ''}">${esc(l.length > 12 ? `${l.slice(0, 11)}…` : l)}</text>`,
+        `<text x="${L + band * (i + 0.5)}" y="${H - 8}" text-anchor="middle" class="hb-tick${labels.length > 8 && (labels.length - 1 - i) % 2 ? ' hb-tick-alt' : ''}">${esc(l.length > 12 ? `${l.slice(0, 11)}…` : l)}</text>`,
     )
     .join('')
   // One hover area per label, under the marks: it lights the band and shows the tooltip

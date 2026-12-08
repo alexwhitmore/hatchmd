@@ -52,8 +52,10 @@ describe('finance example', () => {
     expect(dollars(accounts[2]!.total)).toBeLessThan(0)
     expect(dollars(accounts[3]!.total)).toBeLessThan(0)
     const sum = accounts.reduce((s, r) => s + dollars(r.total), 0)
-    // Net worth is shown in whole dollars
-    expect(Math.abs(dollars(a.net) - sum)).toBeLessThanOrEqual(3)
+    // Whole dollars, added up as they show: the rows on screen sum to each total exactly
+    expect(dollars(a.net)).toBe(sum)
+    const cards = rows.find((r) => r.name === 'Credit cards')!
+    expect(dollars(cards.total)).toBe(dollars(accounts[2]!.total) + dollars(accounts[3]!.total))
     expect(accounts[2]!.total.startsWith('−')).toBe(true)
     expect((await sources.accounts!({ detail: 'no' })).rows).toHaveLength(5)
     expect(a.problems).toBe('')

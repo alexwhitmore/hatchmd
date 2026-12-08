@@ -23,6 +23,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Fixed
 
+- `@hatchmd/blocks`: on a phone, a chart with many labels keeps the newest one (every other label is dropped counting from the end). Show more's count reads "Showing 50 of 500".
 - `@hatchmd/blocks`: a component's size limit counts each character once. Nested markup used to count several times, so a component could stop drawing at a fraction of its limit.
 - `@hatchmd/editor`: a mark an extension adds (underline, say) is saved as its plain text. It used to write `undefined` around it.
 - `@hatchmd/editor`: on a computer, the `/` menu stays at the caret in a narrow window or frame. Only phones get the full-width menu.
