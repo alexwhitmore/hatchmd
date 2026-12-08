@@ -171,6 +171,8 @@ with sync_playwright() as pw:
     phone.goto(base + 'quickstart/'); phone.wait_for_selector('.docs-top')
     wide = phone.evaluate('document.documentElement.scrollWidth')
     check('nothing scrolls sideways on a phone', wide <= 390, wide)
+    nxt = phone.evaluate("""(() => { const a = document.querySelector('.pager a.next'); if (!a) return null; const card = a.getBoundingClientRect(), label = a.querySelector('small').getBoundingClientRect(); const r = document.createRange(); r.selectNodeContents(a.lastChild); const title = r.getBoundingClientRect(); return [Math.round(card.right - label.right), Math.round(card.right - title.right)] })()""")
+    check('on a phone the Next card lines its label and title up on the right', nxt and abs(nxt[0] - nxt[1]) <= 2, nxt)
     head = phone.evaluate("(() => { const t = document.querySelector('.docs-top'); return [getComputedStyle(t.querySelector('.top-nav')).display, Math.round(t.getBoundingClientRect().height)] })()")
     check('on a phone the header is one row, its tabs in the page list', head == ['none', 56], head)
     phone.mouse.wheel(0, 800); phone.wait_for_timeout(100)
