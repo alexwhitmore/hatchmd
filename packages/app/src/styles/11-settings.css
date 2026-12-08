@@ -541,3 +541,38 @@
 .h-plugin-row:has(> .h-plugin-text > .h-component-preview) {
   align-items: flex-start;
 }
+
+/* Settings, Vaults: one row per vault, its name to edit with its folder under it */
+.h-vault-list {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
+.h-vault-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--h-border);
+}
+.h-vault-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.h-vault-row-path {
+  font-size: var(--h-text-sm);
+  color: var(--h-text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h-vault-row-open {
+  font-size: var(--h-text-sm);
+  color: var(--h-text-muted);
+}
+.h-vault-error {
+  color: var(--h-danger);
+}

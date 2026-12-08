@@ -1,3 +1,4 @@
+import type { SavedVault } from '@hatch/platform'
 import type { Peer } from '@hatch/live'
 import type { Theme } from '@hatch/theme'
 import type { TreeNode, Vault } from '@hatch/vault'
@@ -129,6 +130,8 @@ export interface AppState {
   vault: Vault | null
   vaultName: string
   vaultLocation: string
+  /** Desktop: the vaults to switch between, the open one among them (store/vaults.ts) */
+  vaults: SavedVault[]
   tree: TreeNode[]
   /** Bumps whenever the index changes, to refresh derived views */
   indexVersion: number

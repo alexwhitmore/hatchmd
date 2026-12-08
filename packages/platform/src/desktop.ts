@@ -2,7 +2,7 @@ import { deepLinkAddress, hashAddress } from '@hatch/url-state'
 import type { AgentBridge } from '@hatch/ai'
 import type { SessionsBridge } from '@hatch/sessions'
 import type { FileEntry, FileSystem } from '@hatch/vault'
-import { detectOS, localSettings, type OpenedVault, type Platform } from './index.ts'
+import { detectOS, localSettings, type OpenedVault, type Platform, type SavedVault } from './index.ts'
 
 /**
  * What the Electron preload script exposes on `window.hatch`. Every file call
@@ -26,6 +26,11 @@ export interface DesktopBridge {
   vault: {
     current(): Promise<{ name: string; path: string; fresh?: boolean }>
     pick(): Promise<{ name: string; path: string } | null>
+    /** The list of vaults to switch between. Missing in older shells */
+    list?(): Promise<SavedVault[]>
+    open?(path: string): Promise<{ name: string; path: string }>
+    rename?(path: string, name: string): Promise<void>
+    forget?(path: string): Promise<void>
   }
   platform: string
   openExternal(url: string): void
@@ -112,6 +117,7 @@ export function createDesktopPlatform(bridge: DesktopBridge = window.hatch!): Pl
       const v = await bridge.vault.pick()
       return v ? { fs: new BridgeFileSystem(bridge.fs, v.path), name: v.name, location: v.path } : null
     },
+    ...(bridge.vault.list && bridge.vault.open && bridge.vault.rename && bridge.vault.forget ? { vaults: savedVaults(bridge) } : {}),
     openExternal: (url) => bridge.openExternal(url),
     ...(bridge.openApp ? { openApp: (url: string) => bridge.openApp!(url) } : {}),
     onBeforeClose: (fn) => bridge.onBeforeClose?.(fn),
@@ -126,6 +132,20 @@ export function createDesktopPlatform(bridge: DesktopBridge = window.hatch!): Pl
     ...(bridge.ai ? { agents: bridge.ai, secrets: bridge.ai.keys } : {}),
     ...(bridge.export ? { saveFile: (name: string, data: Uint8Array) => bridge.export!.save(name, data), savePdf: (name: string, html: string) => bridge.export!.pdf(name, html) } : {}),
   }
+}
+
+/** The shell's list of vaults, opening each through the same file bridge as the first */
+function savedVaults(bridge: DesktopBridge): NonNullable<Platform['vaults']> {
+  const v = bridge.vault
+  return plainErrors({
+    list: () => v.list!(),
+    open: async (path: string): Promise<OpenedVault> => {
+      const o = await v.open!(path)
+      return { fs: new BridgeFileSystem(bridge.fs, o.path), name: o.name, location: o.path }
+    },
+    rename: (path: string, name: string) => v.rename!(path, name),
+    forget: (path: string) => v.forget!(path),
+  })
 }
 
 /**

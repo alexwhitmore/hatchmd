@@ -41,6 +41,7 @@ interface Platform
   examplePlugins?: string[] | undefined
   openInitialVault: () => Promise<OpenedVault>
   pickVault?: (() => Promise<OpenedVault | null>) | undefined
+  vaults?: { list(): Promise<SavedVault[]>; open(path: string): Promise<OpenedVault>; rename(path: string, name: string): Promise<void>; forget(path: string): Promise<void>; } | undefined
   settings: { get<T>(key: string, fallback: T): T; set(key: string, value: unknown): void; }
   openExternal?: ((url: string) => void) | undefined
   openApp?: ((url: string) => void) | undefined
@@ -60,6 +61,11 @@ type PlatformKind = (itself)
 interface PrivacyChoices
   crashReports: boolean
   updates: boolean
+interface SavedVault
+  name: string
+  path: string
+  open: boolean
+  missing: boolean
 const tracesOn: () => boolean
 ```
 
@@ -69,7 +75,7 @@ const tracesOn: () => boolean
 function createDesktopPlatform: (bridge?: DesktopBridge) => Platform
 interface DesktopBridge
   fs: { list(vault: string, under?: string): Promise<FileEntry[]>; readText(vault: string, path: string): Promise<string>; writeText(vault: string, path: string, text: string): Promise<void>; readBinary(vault: string, path: string): Promise<Uint8Array>; writeBinary(vault: string, path: string, data: Uint8Array): Promise<void>; exists(vault: string, path: string): Promise<boolean>; mkdir(vault: string, path: string): Promise<void>; remove(vault: string, path: string): Promise<void>; removeDir?(vault: string, path: string): Promise<void>; rename(vault: string, from: string, to: string): Promise<void>; }
-  vault: { current(): Promise<{ name: string; path: string; fresh?: boolean; }>; pick(): Promise<{ name: string; path: string; } | null>; }
+  vault: { current(): Promise<{ name: string; path: string; fresh?: boolean; }>; pick(): Promise<{ name: string; path: string; } | null>; list?(): Promise<SavedVault[]>; open?(path: string): Promise<{ name: string; path: string; }>; rename?(path: string, name: string): Promise<void>; forget?(path: string): Promise<void>; }
   platform: string
   openExternal: (url: string) => void
   openApp?: ((url: string) => void) | undefined

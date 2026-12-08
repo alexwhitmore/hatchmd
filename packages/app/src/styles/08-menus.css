@@ -94,6 +94,28 @@
 .h-menu-label {
   flex: 1;
 }
+/* A row with a second line (a vault and its folder) */
+.h-menu-item.has-detail {
+  height: auto;
+  min-height: var(--h-menu-item);
+  padding-block: 4px;
+}
+.h-menu-item.has-detail .h-menu-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.h-menu-detail {
+  max-width: 360px;
+  font-size: var(--h-text-sm);
+  font-weight: var(--h-weight-regular);
+  color: var(--h-text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.h-menu-item:is(:hover, :focus) .h-menu-detail {
+  color: var(--h-text-muted);
+}
 .h-menu-hint {
   font-size: var(--h-text-sm);
   color: var(--h-text-faint);

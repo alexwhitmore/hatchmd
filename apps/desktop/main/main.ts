@@ -1,7 +1,7 @@
 import { started } from './started.ts'
 import { app, BrowserWindow, dialog, ipcMain, nativeTheme, net, protocol, screen, session, shell } from 'electron'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, extname, isAbsolute, join, normalize, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -12,6 +12,7 @@ import { registerAi } from './ai.ts'
 import { registerLocal } from './localIpc.ts'
 import { registerSessions } from './sessions.ts'
 import { type CaptureSettings, registerCapture } from './capture.ts'
+import { cleanVaults, forgotten, renamed, type SavedVault, withVault } from './vaults.ts'
 import { type Bounds, MIN_HEIGHT, MIN_WIDTH, openingBounds } from './windowState.ts'
 import { hiddenByClose, sendPendingLink, setLinkWindow, show as showWindow, takeLinks } from './links.ts'
 
@@ -76,6 +77,8 @@ const settingsPath = () => join(app.getPath('userData'), 'hatch.json')
 
 interface Settings {
   vault?: string
+  /** Vaults to switch between, each with the name the person gave it (vaults.ts) */
+  vaults?: SavedVault[]
   /** Set to false (Settings, Privacy) to stop checking for new versions */
   autoUpdate?: boolean
   /** Crash reports from this process. Off until the person turns them on in Settings, Privacy */
@@ -139,7 +142,17 @@ const fsFor = (vault: unknown) => {
 function setVault(path: string) {
   vaultPath = path
   if (!opened.has(path)) opened.set(path, new NodeFileSystem(path))
-  if (!process.env.HATCH_VAULT) writeSettings({ vault: path })
+  if (!process.env.HATCH_VAULT) writeSettings({ vault: path, vaults: withVault(savedVaults(), path) })
+}
+
+/** The vaults in the list, the open one always among them */
+const savedVaults = () => withVault(cleanVaults(readSettings().vaults), vaultPath)
+const isFolder = (path: string) => {
+  try {
+    return statSync(path).isDirectory()
+  } catch {
+    return false
+  }
 }
 
 function registerIpc() {
@@ -164,7 +177,26 @@ function registerIpc() {
   handle('fs:remove', (v: string, p: string) => fsFor(v).remove(p))
   handle('fs:removeDir', (v: string, p: string) => fsFor(v).removeDir(p))
   handle('fs:rename', (v: string, a: string, b: string) => fsFor(v).rename(a, b))
+  // A vault's name is its folder's: notes keep device state under it. The name the person gives it (vault:list) is only shown
   handle('vault:current', () => ({ name: basename(vaultPath), path: vaultPath, fresh: !!madeVault && vaultPath === madeVault }))
+  // The list of vaults to switch between. The window only ever opens a folder already in it:
+  // folders get in through the system's own folder dialog (vault:pick), never by a path the window names
+  handle('vault:list', () => savedVaults().map((v) => ({ ...v, open: v.path === vaultPath, missing: !isFolder(v.path) })))
+  handle('vault:open', (path: unknown) => {
+    const v = savedVaults().find((s) => s.path === path)
+    if (!v) throw new Error('That vault is not in the list')
+    if (!isFolder(v.path)) throw new Error(`"${v.name}" is not there anymore. It may have been moved or renamed`)
+    setVault(v.path)
+    return { name: basename(v.path), path: v.path }
+  })
+  handle('vault:rename', (path: unknown, name: unknown) => {
+    if (typeof path !== 'string') throw new Error('That vault is not in the list')
+    writeSettings({ vaults: renamed(savedVaults(), path, name) })
+  })
+  handle('vault:forget', (path: unknown) => {
+    if (typeof path !== 'string') throw new Error('That vault is not in the list')
+    writeSettings({ vaults: forgotten(savedVaults(), path, vaultPath) })
+  })
   handle('vault:pick', async () => {
     const win = BrowserWindow.getFocusedWindow()
     // Start in Documents. Without a defaultPath, Electron 43+ opens in Downloads
@@ -495,7 +527,8 @@ async function start() {
     writeSettings({ build })
   }
   serveApp()
-  setVault(vaultPath || defaultVault())
+  // The last vault may have moved: open the first one in the list that's still there before making a new one
+  setVault((vaultPath && isFolder(vaultPath) ? vaultPath : savedVaults().find((v) => isFolder(v.path))?.path) || defaultVault())
   registerIpc()
   createWindow()
   // A few seconds in, so the update check never competes with opening the window

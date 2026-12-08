@@ -18,6 +18,7 @@ import { CANDIDATES } from '../candidate.ts'
 import { ResizeHandle, SIDEBAR_SIZE } from './ResizeHandle.tsx'
 import { withPages } from '../treePages.ts'
 import { BOARD as BOARD_PREFIX, isSessions } from '../views.ts'
+import { VaultButton } from './VaultButton.tsx'
 
 type NewKind = 'note' | 'folder' | 'canvas' | 'base'
 type MenuAt = HTMLElement | { x: number; y: number }
@@ -66,8 +67,6 @@ export function Sidebar() {
   const store = useStore()
   const tree = useAppState((s) => s.tree)
   const expanded = useAppState((s) => s.expanded)
-  const name = useAppState((s) => s.vaultName)
-  const location = useAppState((s) => s.vaultLocation)
   const open = useAppState((s) => s.sidebarOpen)
   const active = useAppState((s) => s.activePath)
   const features = useAppState((s) => s.features)
@@ -375,9 +374,7 @@ export function Sidebar() {
               <SitesButton />
             </span>
           )}
-          <button type="button" className="h-vault no-drag" data-tip={location} aria-label={`${name}, open another vault`} onClick={() => store.attempt(() => store.pickVault(), 'That vault could not be opened.')}>
-            <span className="h-vault-name">{name}</span>
-          </button>
+          <VaultButton />
           <button
             type="button"
             className="h-icon-btn no-drag h-tree-add"

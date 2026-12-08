@@ -12,6 +12,7 @@ import { EditorSettings } from './settings/Editor.tsx'
 import { FeatureSettings } from './settings/Features.tsx'
 import { Hotkeys } from './settings/Hotkeys.tsx'
 import { Plugins } from './settings/Plugins.tsx'
+import { VaultSettings } from './settings/Vaults.tsx'
 import { WorkspaceSettings } from './settings/Workspace.tsx'
 import { About, PrivacySettings } from './PrivacySettings.tsx'
 
@@ -39,6 +40,7 @@ export function Settings() {
     { id: 'appearance', title: 'Appearance', icon: 'palette', group: 'App', render: () => <Appearance /> },
     { id: 'editor', title: 'Editor', icon: 'type', group: 'App', render: () => <EditorSettings /> },
     { id: 'hotkeys', title: 'Hotkeys', icon: 'keyboard', group: 'App', render: () => <Hotkeys /> },
+    ...(store.platform.vaults ? [{ id: 'vaults', title: 'Vaults', icon: 'folder', group: 'App', render: () => <VaultSettings /> }] : []),
     { id: 'features', title: 'Features', icon: 'checkCircle', group: 'App', render: () => <FeatureSettings /> },
     ...(features.ai ? [{ id: 'ai', title: 'AI', icon: 'chat', group: 'App', render: () => <AiSettings /> }] : []),
     { id: 'plugins', title: 'Plugins', icon: 'puzzle', group: 'Extensions', render: () => <Plugins /> },

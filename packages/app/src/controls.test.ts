@@ -193,7 +193,7 @@ const ROWS_AND_CONTENT: Record<string, string> = {
   'packages/app/src/components/Sessions.tsx | button | h-sessions-row': 'A session in the list, a two-line row',
   'packages/app/src/components/SessionsCorrections.tsx | button | h-correction-quote': 'A quote of what was said, a row that opens its session',
   'packages/app/src/components/SessionsNotes.tsx | button | h-correction-quote': 'A note to keep, quoted, a row that opens the session it came from',
-  'packages/app/src/components/Sidebar.tsx | button | h-vault no-drag': 'The vault name at the top of the sidebar, a row',
+  'packages/app/src/components/VaultButton.tsx | button | h-vault no-drag': 'The vault name at the top of the sidebar, a row',
   'packages/app/src/components/SidebarButtons.tsx | button | h-search-btn': 'The search row in the sidebar, laid out like a tree row',
   'packages/app/src/components/NoteView.tsx | textarea | h-inline-title': 'The note title, drawn as its first heading, not a form field',
   'packages/app/src/components/DatePicker.tsx | button | h-datepicker-day': 'A day in the date picker, a cell of the month grid',

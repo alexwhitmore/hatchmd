@@ -169,6 +169,13 @@ export function appCommands(store: Store, listing = false): AppCommand[] {
   // Desktop: the quick capture box, also a shortcut in any app (Settings, Hotkeys)
   if (store.platform.capture?.open) cmds.push({ id: 'app:capture', title: 'Quick capture to Inbox', icon: 'plus', run: () => store.platform.capture?.open?.() })
   if (store.platform.pickVault) cmds.push({ id: 'app:vault', title: 'Open another vault', icon: 'open', run: () => void store.pickVault() })
+  // Desktop: one command per vault in the list, so each can have its own shortcut (Settings, Hotkeys)
+  if (store.platform.vaults) {
+    cmds.push({ id: 'app:vaults', title: 'Switch vault', icon: 'folder', hotkey: 'Mod-Alt-v', run: () => store.openPalette('>Switch to ') })
+    for (const v of s.vaults)
+      if (listing || (!v.open && !v.missing))
+        cmds.push({ id: `app:vault:${v.path}`, title: `Switch to ${v.name}`, icon: 'folder', run: () => store.attempt(() => store.savedVaults.switchTo(v.path), `"${v.name}" could not be opened.`) })
+  }
   if (store.accountClient) cmds.push({ id: 'app:account', title: s.account.user ? 'Account and sync' : 'Sign in to sync', icon: 'user', run: () => store.openSettings('account') })
   return cmds
 }

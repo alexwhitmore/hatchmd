@@ -15,6 +15,18 @@ export interface OpenedVault {
   fresh?: boolean
 }
 
+/** A vault in the desktop app's list, to switch to in one click */
+export interface SavedVault {
+  /** The name the person gave it, or its folder's name */
+  name: string
+  /** Its folder */
+  path: string
+  /** It is the vault open now */
+  open: boolean
+  /** Its folder isn't there anymore (moved, renamed, or on a drive that's out) */
+  missing: boolean
+}
+
 /**
  * Everything shell-specific lives behind this interface. The app never
  * imports Electron, Capacitor, or browser file APIs directly.
@@ -45,6 +57,17 @@ export interface Platform {
   openInitialVault(): Promise<OpenedVault>
   /** Let the user pick a folder. Null if unsupported or cancelled. */
   pickVault?(): Promise<OpenedVault | null>
+  /**
+   * Desktop: the vaults to switch between, each with a name and its folder. A
+   * folder joins the list when `pickVault` opens it. Left out where a vault
+   * can't be reopened by its path (web, phone)
+   */
+  vaults?: {
+    list(): Promise<SavedVault[]>
+    open(path: string): Promise<OpenedVault>
+    rename(path: string, name: string): Promise<void>
+    forget(path: string): Promise<void>
+  }
   /** Small key-value settings store */
   settings: {
     get<T>(key: string, fallback: T): T

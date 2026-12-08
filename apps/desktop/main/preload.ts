@@ -25,6 +25,10 @@ contextBridge.exposeInMainWorld('hatch', {
   vault: {
     current: call('vault:current'),
     pick: call('vault:pick'),
+    list: call('vault:list'),
+    open: call('vault:open'),
+    rename: call('vault:rename'),
+    forget: call('vault:forget'),
   },
   export: {
     save: call('export:save'),

@@ -194,6 +194,8 @@ export interface MenuItem {
   label: string
   icon?: IconName
   hint?: string
+  /** A second, quieter line under the label (a vault's folder). Search finds it too */
+  detail?: string
   /** The shortcut that does the same, as commands write it ("Mod-d"). Shown on the right, the way this device writes it */
   hotkey?: string
   /** A setting the row turns on and off. It shows a switch, and the menu stays open when it's pressed */
@@ -235,7 +237,7 @@ function tidy(entries: MenuEntry[]): MenuEntry[] {
 
 /** A row matches when every word typed starts a word of its label or keywords */
 export function menuMatches(item: MenuItem, query: string): boolean {
-  const words = `${item.label} ${item.keywords ?? ''}`.toLowerCase().split(/[^\p{L}\p{N}]+/u)
+  const words = `${item.label} ${item.detail ?? ''} ${item.keywords ?? ''}`.toLowerCase().split(/[^\p{L}\p{N}]+/u)
   return query
     .toLowerCase()
     .split(/\s+/)
@@ -341,7 +343,7 @@ export function Menu({ anchor, items, label, onClose, search, footer }: MenuProp
         tabIndex={-1}
         aria-disabled={item.disabled || undefined}
         aria-keyshortcuts={item.hotkey ? hotkeyAria(item.hotkey) : undefined}
-        className={`h-menu-item ${item.danger ? 'danger' : ''} ${q && item === actionable[0] ? 'first-match' : ''}`}
+        className={`h-menu-item ${item.danger ? 'danger' : ''} ${item.detail ? 'has-detail' : ''} ${q && item === actionable[0] ? 'first-match' : ''}`}
         onClick={() => choose(item)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -352,7 +354,14 @@ export function Menu({ anchor, items, label, onClose, search, footer }: MenuProp
         }}
       >
         {item.icon ? <Icon name={item.icon} size={15} /> : <span className="h-menu-pad" />}
-        <span className="h-menu-label">{item.label}</span>
+        {item.detail ? (
+          <span className="h-menu-label">
+            {item.label}
+            <span className="h-menu-detail">{item.detail}</span>
+          </span>
+        ) : (
+          <span className="h-menu-label">{item.label}</span>
+        )}
         {item.hint && <span className="h-menu-hint">{item.hint}</span>}
         {item.hotkey && (
           <span className="h-menu-hint h-menu-keys">

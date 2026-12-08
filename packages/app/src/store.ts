@@ -39,6 +39,7 @@ import { AccountActions } from './store/accounts.ts'
 import { NewFiles } from './store/creating.ts'
 import { FileActions } from './store/files.ts'
 import { NoteProperties } from './store/noteProps.ts'
+import { SavedVaults } from './store/vaults.ts'
 import { CloudSync } from './store/syncing.ts'
 import { FeatureSwitches } from './store/features.ts'
 import { FEATURES_KEY, readFeatures } from './features.ts'
@@ -68,6 +69,7 @@ export class Store {
   readonly accounts = new AccountActions(this)
   /** Note properties (store/noteProps.ts) */
   readonly noteProps = new NoteProperties(this)
+  readonly savedVaults = new SavedVaults(this) // the desktop app's list of vaults
   readonly platform: Platform
   readonly plugins: PluginHost
   /** Whole areas turned on or off (Settings, Features) */
@@ -131,6 +133,7 @@ export class Store {
       vault: null,
       vaultName: '',
       vaultLocation: '',
+      vaults: [],
       tree: [],
       indexVersion: 0,
       componentsVersion: 0,
@@ -229,6 +232,7 @@ export class Store {
   private async start() {
     // The account check talks to the server: never make opening the vault wait for it
     const account = this.accounts.checkAccount()
+    void this.savedVaults.refresh() // the vaults to switch between, read beside the vault, never before it
     try {
       const opened = await this.platform.openInitialVault()
       // A vault made just now: ask what they're making, until they answer (a reload asks again)
@@ -397,6 +401,7 @@ export class Store {
   async pickVault() {
     const opened = await this.platform.pickVault?.()
     if (opened) await this.loadVault(opened.fs, opened.name, opened.location ?? '')
+    if (opened) await this.savedVaults.refresh()
   }
 
   // -- navigation -------------------------------------------------------------------
