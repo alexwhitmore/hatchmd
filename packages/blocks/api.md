@@ -93,6 +93,7 @@ interface DataValues
   at: number
 const DATE_PARTS: readonly string[]
 function dayNumber: (v: string) => number | null
+const DEFAULT_PROMPT_APPS: string[]
 interface Diagnostic
   line: number
   message: string
@@ -183,6 +184,14 @@ function pickData: (spec: blocks/liveData:DataSpec, json: unknown) => yaml/index
 function pictureSlot: (def: blocks/defs:BlockDef | undefined) => { list: string; key: string; } | { key: string; } | null
 function pluginComponents: (components: readonly { name: string; source: string; }[] | undefined, files: readonly { path: string; }[]) => { path: string; text: string; }[]
 const POSTS_SLOT: RegExp
+const PROMPT_APPS: readonly blocks/promptLinks:PromptApp[]
+const promptApp: (id: string) => blocks/promptLinks:PromptApp | undefined
+interface PromptApp
+  id: string
+  label: string
+  app: boolean
+  maxLink: number
+  link: (prompt: string) => string
 function publicHost: (host: string) => boolean
 function readComponent: (path: string, source: string, o?: blocks/custom:ReadOptions) => { def: blocks/defs:BlockDef | null; error: string | null; }
 interface ReadComponent

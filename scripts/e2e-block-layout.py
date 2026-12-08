@@ -64,6 +64,7 @@ BLOCKS = [
     ('preview', '```preview\n> [!tip] Previews\n> Readers see this as it looks.\n```', dict(align='left', box=True)),
     ('demo', '```demo\nsrc: "[[previews/button/index.html]]"\nheight: 240\n```', dict(align='left', box=True)),
     ('files', '```files\n- src/\n  - app.tsx\n- package.json\n```', dict(align='left', box=True)),
+    ('prompt', '```prompt\ntitle: Set up with your agent\ncommand: npm install ridge\nprompt: |\n  Set up Ridge in this project.\n```', dict(align='left', box=True)),
     ('cards', '```cards\ncols: 2\nitems:\n  - title: Quickstart\n    text: Set up in five minutes.\n  - title: Guides\n    text: Step by step help.\n```', dict(align='left', box=True)),
     ('custom component', '```carousel\nlabel: The cabin\nslides:\n  - image: "[[pic.png]]"\n    caption: The first sketch\n```', dict(align='left', box=True)),
 ]

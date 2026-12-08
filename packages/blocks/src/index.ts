@@ -9,6 +9,7 @@ export * from './liveRedraw.ts'
 export * from './siteParts.ts'
 export * from './codeFrame.ts'
 export * from './pageTree.ts'
+export * from './promptLinks.ts'
 export * from './web.ts'
 // The player itself is @hatch/blocks/video, so an app (or the editor) loads it only with a video
 export type { VideoOptions, VideoPlayer } from './video.ts'

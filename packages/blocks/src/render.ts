@@ -5,6 +5,7 @@ import { customPart, drawCustom } from './custom.ts'
 import { type BlockDef, blockDef, formAlign } from './defs.ts'
 import { chartData, type DataValues, LIVE_CLOSE, liveOpen } from './liveData.ts'
 import type { PageNode } from './pageTree.ts'
+import { DEFAULT_PROMPT_APPS, promptApp } from './promptLinks.ts'
 
 /** What `renderBlock` needs from the host, so the same code draws in the editor and on published sites. */
 export interface RenderContext {
@@ -104,6 +105,8 @@ function draw(name: string, title: string, src: string, ctx: RenderContext): str
       return preview(p.tabs[0]?.body ?? '', ctx)
     case 'cards':
       return cardGrid(d, ctx)
+    case 'prompt':
+      return agentPrompt(d, ctx)
     case 'form':
       return ctx.form?.(src) ?? formPreview(d)
   }
@@ -348,6 +351,35 @@ function button(d: YamlMap, ctx: RenderContext): string {
   const cls = `hb-button ${str(d.style) === 'secondary' ? 'secondary' : 'primary'}`
   const ext = url && /^https?:/i.test(url) ? ' rel="noopener noreferrer"' : ''
   return url ? `<p class="hb-button-row"><a class="${cls}" href="${esc(url)}"${ext}>${esc(text)}</a></p>` : `<p class="hb-button-row"><span class="${cls}" aria-disabled="true">${esc(text)}</span></p>`
+}
+
+/** Text as a fenced code block, with a fence longer than any run of backticks inside */
+function fenced(text: string, lang: string): string {
+  const longest = Math.max(2, ...[...text.matchAll(/`+/g)].map((m) => m[0].length))
+  const fence = '`'.repeat(longest + 1)
+  return `${fence}${lang}\n${text}\n${fence}`
+}
+
+/**
+ * A prompt for the reader's agent: the install command, the prompt in a
+ * scrolling code block (both get the site's copy button), and links that open
+ * it in each app with the prompt waiting. A link too long for its app is left out.
+ */
+function agentPrompt(d: YamlMap, ctx: RenderContext): string {
+  const text = str(d.prompt)
+  if (!text) return '<div class="hb-error" role="note">Prompt for agents: write what the agent should do under "prompt: |"</div>'
+  const title = str(d.title)
+  const command = str(d.command)
+  const ids = Array.isArray(d.apps) ? d.apps.map((a) => str(a)) : DEFAULT_PROMPT_APPS
+  const links = ids
+    .map((id) => promptApp(id))
+    .filter((a, i, all) => !!a && all.indexOf(a) === i)
+    .map((a) => ({ a: a!, href: a!.link(text) }))
+    .filter((x) => x.href.length <= x.a.maxLink)
+    .map(({ a, href }) => `<a class="hb-prompt-link${a.app ? ' hb-prompt-app' : ''}" href="${esc(href)}"${a.app ? '' : ' rel="noopener noreferrer"'}>${esc(a.label)}</a>`)
+  return `<div class="hb-prompt">${title ? `<p class="hb-prompt-title">${esc(title)}</p>` : ''}${command ? `<div class="hb-prompt-command">${ctx.markdown(fenced(command, 'sh'))}</div>` : ''}<div class="hb-prompt-text">${ctx.markdown(fenced(text, 'text wrap'))}</div>${
+    links.length ? `<p class="hb-prompt-open"><span>Open in</span>${links.join('')}</p>` : ''
+  }</div>`
 }
 
 function toc(d: YamlMap, ctx: RenderContext): string {

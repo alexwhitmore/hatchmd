@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ASSISTANTS, assistantsFor, customAssistant, isAppLink, safeAppLink, sendPrompt } from './sendTo.ts'
+import { PROMPT_APPS } from '@hatch/blocks'
 
 const by = (id: string) => ASSISTANTS.find((a) => a.id === id)!
 const note = { path: 'Meetings/Sam.md', title: 'Sam', text: '---\ntags: [x]\n---\n# Sam\n\nWe should ship the export first.' }
@@ -95,5 +96,16 @@ describe('send to AI', () => {
   it('takes off only real front matter', () => {
     expect(sendPrompt(by('chatgpt'), { ...note, text: '---\n---\nbody one\n\n---\nbody two' }).prompt).toContain('body one')
     expect(sendPrompt(by('chatgpt'), { ...note, text: '---\nA rule first\n\n---\nmore' }).prompt).toContain('A rule first')
+  })
+})
+
+describe('the prompt component on sites', () => {
+  it('opens each app with the same link Send to AI uses', () => {
+    for (const app of PROMPT_APPS) {
+      const ours = by(app.id)
+      expect(ours, app.id).toBeTruthy()
+      expect(app.link('set it up'), app.id).toBe(ours.link('set it up'))
+      expect(app.app, app.id).toBe(!!ours.app)
+    }
   })
 })

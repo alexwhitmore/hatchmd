@@ -7,7 +7,7 @@ Components are fenced code blocks with a name, like ```` ```chart ````. Hatch sh
 
 ## Insert and edit a component
 
-- Type `/` and pick one (Chart, Progress bar, Tabs, Steps, Columns, Cards, Button, Table of contents, Page tree, Post list, Form). You get a working example to edit.
+- Type `/` and pick one (Chart, Progress bar, Tabs, Steps, Columns, Cards, Prompt for agents, Button, Table of contents, Page tree, Post list, Form). You get a working example to edit.
 - Or type ```` ``` ```` at the start of a line. Block names come up as you type.
 - Click a component to edit its source. Click elsewhere to see the result.
 - Suggestions come up as you type keys and values. Press Ctrl+Space on an empty line to see them all. Enter or Tab picks one, Escape closes the list.
@@ -236,6 +236,27 @@ items:
 - `items`: each card has a `title`, and an optional `text` and `link` (a web address, or a `[[note]]` in quotes).
 - `cols`: cards in a row on wide screens, 1 to 4 (default 2). Phones show one.
 - `look`: `list` draws quiet rows instead of boxes, good for a list of projects on a home page.
+
+### Prompt for agents
+
+A `prompt` block hands readers a prompt for their own AI agent, for setting up your tool the way you would. It shows an optional install command, the prompt with a copy button, and links that open the prompt in Claude Code, Codex or Cursor, waiting for the reader to press send.
+
+````preview
+```prompt
+title: Set up with your agent
+command: npm install ridge
+prompt: |
+  Set up Ridge in this project. Read https://ridge.dev/llms.txt first.
+  Look at the project before you change anything. Then ask me about the settings, a few at a time, with your recommendation first.
+```
+````
+
+- `prompt`: what the agent should do. Write `prompt: |` and the text on the lines under it.
+- `command`: an install command shown above the prompt, with its own copy button.
+- `title`: shown above it.
+- `apps`: where the Open in links go, in order: `claude-code`, `codex`, `cursor`, `claude` or `chatgpt` (default the first three). Links to apps are hidden on phones. A prompt too long for an app's link leaves that link out, and readers copy it instead.
+
+A good setup prompt tells the agent to look before it changes anything, to ask about settings with a recommendation, and where your docs for agents are (an `llms.txt`, or Markdown pages).
 
 ### Page tree
 
