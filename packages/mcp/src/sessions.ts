@@ -68,6 +68,11 @@ const within = (folder: string, root: string) => {
   return folder === r || folder.startsWith(r + '/') || folder.startsWith(r + '\\')
 }
 
+/** Case folded where the disk ignores it */
+const fold = (p: string) => (process.platform === 'darwin' || process.platform === 'win32' ? p.toLowerCase() : p)
+/** Included, and not in the work folder: that one is read only by Hatch's work library, whatever rule inside it says */
+const allowed = (folder: string, s: { folders: Record<string, string>; work: string[] }) => included(folder, s.folders) && !s.work.some((w) => within(fold(folder), fold(w)))
+
 /** The longest included or excluded folder containing this one decides; no rule means not included */
 export const included = (folder: string | undefined, rules: Record<string, string>) => ruleOf(folder, rules) === 'include'
 
@@ -112,8 +117,9 @@ export async function createSessionsMcpServer(o: SessionsMcpOptions) {
   const loaded = new Map<string, Loaded>()
   const loading = new Map<string, Promise<Loaded>>()
 
-  const settings = async (): Promise<{ folders: Record<string, string>; days: number; forgotten: Set<string> }> => {
+  const settings = async (): Promise<{ folders: Record<string, string>; days: number; forgotten: Set<string>; work: string[] }> => {
     let folders: Record<string, string> = {}
+    let work: string[] = []
     let days = DAYS
     try {
       const v = JSON.parse(await readFile(o.settingsFile, 'utf8')) as { folders?: unknown; keepDays?: unknown }
@@ -122,6 +128,13 @@ export async function createSessionsMcpServer(o: SessionsMcpOptions) {
     } catch {
       // No settings: nothing is included
     }
+    // The work folder is read only by Hatch's work library: never here, whatever a rule under it says
+    try {
+      const w = JSON.parse(await readFile(join(dirname(o.settingsFile), 'work-notes.json'), 'utf8')) as { folder?: unknown; aliases?: unknown }
+      if (typeof w.folder === 'string' && w.folder) work = [w.folder, ...(Array.isArray(w.aliases) ? w.aliases.filter((a): a is string => typeof a === 'string' && !!a) : [])]
+    } catch {
+      // No work folder
+    }
     let forgotten = new Set<string>()
     try {
       const f: unknown = JSON.parse(await readFile(join(dirname(o.settingsFile), 'forgotten.json'), 'utf8'))
@@ -129,7 +142,7 @@ export async function createSessionsMcpServer(o: SessionsMcpOptions) {
     } catch {
       // None forgotten yet
     }
-    return { folders, days, forgotten }
+    return { folders, days, forgotten, work }
   }
   const placeAt = async (folder?: string): Promise<Place> => {
     if (!folder) return {}
@@ -147,7 +160,7 @@ export async function createSessionsMcpServer(o: SessionsMcpOptions) {
       (list) => list.some((e) => e.name === repo && e.isDirectory()),
       () => false,
     )
-    const p = real && included(dir, (await settings()).folders) ? await placeAt(dir) : {}
+    const p = real && allowed(dir, await settings()) ? await placeAt(dir) : {}
     return p.root === dir ? { place: p, name: repo } : { place: {}, name }
   }
 
@@ -167,7 +180,8 @@ export async function createSessionsMcpServer(o: SessionsMcpOptions) {
   const load = async (repo: string): Promise<Loaded> => {
     // A repo made or moved since the last read is seen
     places.clear()
-    const { folders, days, forgotten } = await settings()
+    const set = await settings()
+    const { days, forgotten } = set
     const sameRepo = async (cwd: string) => (await placeAt(cwd)).repo === repo
     const since = now() - days * 86_400_000
     const files = (await listSources(r)).filter((f) => f.mtime >= since && f.size <= MAX_SIZE).sort((a, b) => b.mtime - a.mtime)
@@ -180,7 +194,7 @@ export async function createSessionsMcpServer(o: SessionsMcpOptions) {
       if (dir && byDir.get(dir) === false) continue
       const head = await peekCwd(f)
       if (head.sub) continue
-      const ok = !!head.cwd && included(head.cwd, folders) && (await sameRepo(head.cwd))
+      const ok = !!head.cwd && allowed(head.cwd, set) && (await sameRepo(head.cwd))
       if (dir && head.cwd) byDir.set(dir, ok)
       if (ok) keep.push(f)
     }
@@ -195,7 +209,7 @@ export async function createSessionsMcpServer(o: SessionsMcpOptions) {
       }
       if (!s || forgotten.has(s.id) || !s.turns.some((t) => t.kind === 'user')) continue
       // Where it ended counts too: a session that moved into a folder that isn't included stays out
-      if (!s.cwd || !included(s.cwd, folders) || !(await sameRepo(s.cwd))) continue
+      if (!s.cwd || !allowed(s.cwd, set) || !(await sameRepo(s.cwd))) continue
       list.push(s)
       index.put(s.id, searchText(s))
     }

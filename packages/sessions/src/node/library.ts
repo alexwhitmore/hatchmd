@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { board, type Card, type HookEvent } from '../board.ts'
 import { collisions, type Collision, type Place } from '../collide.ts'
-import { alreadySaid, type Correction, type CorrectionCheck, findCorrections, ruleLines, followUp, sameRule, type TrackedRule } from '../corrections.ts'
+import { alreadySaid, type Correction, type CorrectionCheck, findCorrections, followUp, sameRule, type TrackedRule } from '../corrections.ts'
 import { type InstructionFile, usageReport } from '../usage.ts'
 import { quietRules } from '../quiet.ts'
 import { reviewPatterns } from '../reviews.ts'
@@ -15,6 +15,7 @@ import { buildRecall, type Decision } from '../recall.ts'
 import { buildBrief, type BriefLine } from '../brief.ts'
 import type { Guard } from '../guards.ts'
 import { readPeerReviews } from './reviews.ts'
+import { readInstructions } from './instructions.ts'
 import type { CorrectionsLook } from '../bridge.ts'
 import { readHookEvents } from '../hooks.ts'
 import { SearchIndex, searchText } from '../search.ts'
@@ -61,7 +62,6 @@ export interface LibrarySettings {
   claudeDirs: string[]
 }
 
-
 interface Entry {
   summary: SessionSummary
   /** Source file, its size and time when read */
@@ -95,6 +95,7 @@ const within = (folder: string, root: string) => {
   const r = root.replace(/[\\/]+$/, '')
   return folder === r || folder.startsWith(r + '/') || folder.startsWith(r + '\\')
 }
+/** Case folded where the disk ignores it, so the work folder's rule holds however a tool spelled it */ const fold = (p: string) => (process.platform === 'darwin' || process.platform === 'win32' ? p.toLowerCase() : p)
 /** A big file still being written is read again at most this often on quick scans */
 const BIG = 2 * 1024 * 1024
 const BIG_EVERY = 30_000
@@ -110,6 +111,8 @@ export interface LibraryOptions {
   checker?: (list: Correction[]) => Promise<Map<string, CorrectionCheck>>
   /** Sessions changed: the list, the board or a session the person has open */
   onChange?: () => void
+  /** Folders never read, whatever the settings say (the work folder, read by a library of its own) */
+  never?: () => string[]
 }
 
 const DEFAULTS: LibrarySettings = { folders: {}, keepDays: 365, correctionsEvery: 7, checkWithClaude: false, claudeDirs: [] }
@@ -267,6 +270,7 @@ export class SessionLibrary {
   /** The rule for a folder: the longest folder with a rule that contains it */
   ruleFor(folder?: string): FolderRule | 'ask' {
     if (!folder) return 'ask'
+    if (this.o.never?.().some((f) => within(fold(folder), fold(f)))) return 'exclude'
     let best = ''
     let rule: FolderRule | 'ask' = 'ask'
     for (const [f, r] of Object.entries(this.settings.folders)) {
@@ -754,6 +758,18 @@ export class SessionLibrary {
     this.o.onChange?.()
   }
 
+  /** Drop every copy from inside a folder now, whether or not its tool still has the file */
+  async dropWithin(folder: string) {
+    for (const f of [...this.unknown.keys()]) if (within(fold(f), fold(folder))) this.unknown.delete(f)
+    const gone = [...this.entries.values()].filter((e) => e.summary.cwd && within(fold(e.summary.cwd), fold(folder))).map((e) => e.summary.id)
+    for (const id of gone) this.drop(id)
+    if (this.key) for (const id of gone) await rm(this.file(id), { force: true })
+    if (!gone.length) return
+    this.corrections = null
+    await this.saveIndex(true)
+    this.o.onChange?.()
+  }
+
   /** Delete everything Hatch copied */
   async clear() {
     for (const id of [...this.entries.keys()]) this.drop(id)
@@ -781,20 +797,4 @@ export class SessionLibrary {
     this.o.onChange?.()
     await this.scan()
   }
-}
-
-/** The lines of the agents' instruction files: personal ones, and CLAUDE.md and AGENTS.md at the top of each repo */
-async function readInstructions(global: string[], worktrees: Set<string>): Promise<{ file: string; repo?: string; lines: string[]; chars: number }[]> {
-  const out: { file: string; repo?: string; lines: string[]; chars: number }[] = []
-  const read = async (file: string, repo?: string) => {
-    try {
-      const s = await stat(file)
-      if (!s.isFile() || s.size > 512_000) return
-      const text = await readFile(file, 'utf8')
-      out.push({ file, ...(repo ? { repo } : {}), lines: ruleLines(text), chars: text.length })
-    } catch {}
-  }
-  for (const f of new Set(global)) await read(f)
-  for (const root of [...worktrees].slice(0, 50)) for (const name of ['CLAUDE.md', 'AGENTS.md', join('.claude', 'CLAUDE.md')]) await read(join(root, name), root)
-  return out
 }

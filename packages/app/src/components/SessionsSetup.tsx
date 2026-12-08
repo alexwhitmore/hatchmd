@@ -1,5 +1,6 @@
 import { type FileChangePreview, type SessionsBridge, type SessionsStatus, type Tool, TOOL_NAMES } from '@hatch/sessions'
 import { useState } from 'react'
+import { useLive } from '../sessionsLive.ts'
 import { tilde, TOOLS, why } from '../sessionsText.ts'
 import { useStore } from '../store.ts'
 import { DiffView, noteDiff } from './DiffView.tsx'
@@ -125,6 +126,8 @@ export function SessionsSetup({ open, onClose, bridge, status }: { open: boolean
             </Button>
           </div>
 
+          {bridge.workNotes && <WorkNotes bridge={bridge} home={status.home} />}
+
           <h3 className="h-settings-section">Hooks</h3>
           <p className="h-settings-intro">
             With hooks, each agent tells Hatch when a turn starts or ends, or when it waits on a permission. That’s what puts sessions in Needs you the moment they stop.
@@ -193,6 +196,47 @@ export function SessionsSetup({ open, onClose, bridge, status }: { open: boolean
           if (ok && days !== null) void bridge.setKeep(days).catch(fail('That could not be changed.'))
         }}
       />
+    </>
+  )
+}
+
+/**
+ * Work notes: one folder's sessions (a day job's) are read apart, and what was decided and learned there is
+ * kept in a vault of its own, never the one open here. Its sessions stay out of everything else in Hatch.
+ */
+function WorkNotes({ bridge, home }: { bridge: SessionsBridge; home: string }) {
+  const store = useStore()
+  const state = useLive(bridge, 'work-notes', (b) => b.workNotes?.() ?? Promise.resolve(null))
+  if (!state) return null
+  const pick = (fn: (() => Promise<boolean>) | undefined) => () => void fn?.().catch((e: unknown) => store.notify(why(e, 'That folder could not be chosen.'), 'warning'))
+  return (
+    <>
+      <h3 className="h-settings-section">Work notes</h3>
+      <p className="h-settings-intro">
+        Sessions in your work folder are read apart from everything else here, and what was decided and learned in them goes only to a vault of its own, for agents working in the work folder. Nothing
+        from the work folder itself is copied.
+      </p>
+      <div className="h-setting">
+        <div className="h-setting-text">
+          <span className="h-setting-label">Work folder</span>
+          <p className="h-setting-desc">{state.folder ? tilde(state.folder, home) : 'Not set'}</p>
+        </div>
+        <Button onClick={pick(bridge.pickWorkFolder)}>{state.folder ? 'Change' : 'Choose'}</Button>
+      </div>
+      <div className="h-setting">
+        <div className="h-setting-text">
+          <span className="h-setting-label">Work vault</span>
+          <p className="h-setting-desc">
+            {state.vault ? `${tilde(state.vault, home)}${state.folder ? `, ${state.kept === 1 ? '1 note reaches' : `${state.kept} notes reach`} agents` : ''}` : 'Not set'}
+          </p>
+        </div>
+        <Button onClick={pick(bridge.pickWorkVault)}>{state.vault ? 'Change' : 'Choose'}</Button>
+      </div>
+      {(state.folder || state.vault) && (
+        <div className="h-row-actions h-sessions-add">
+          <Button onClick={() => void bridge.workNotesOff?.().catch(() => store.notify('Work notes could not be turned off.', 'warning'))}>Turn off work notes</Button>
+        </div>
+      )}
     </>
   )
 }

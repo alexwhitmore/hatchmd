@@ -91,6 +91,45 @@ describe('notes your agents share', () => {
     expect(noteName('github.com/acme/shop', (n) => n !== 'Agent notes/acme-shop 2.md')).toBe('Agent notes/acme-shop 2.md')
   })
 
+  it('hands work notes only to agents inside the work folder, and those no others', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'hatch-notes-'))
+    const work = join(dir, 'work')
+    const clones = [join(work, 'shop'), join(dir, 'personal', 'shop')]
+    for (const c of clones) {
+      mkdirSync(join(c, '.git'), { recursive: true })
+      writeFileSync(join(c, '.git', 'config'), '[remote "origin"]\n\turl = git@github.com:acme/shop.git\n')
+    }
+    const notes = join(dir, 'notes.json')
+    writeFileSync(
+      notes,
+      JSON.stringify([
+        { text: 'Work: the cache table needs a vacuum after imports', repo: 'github.com/acme/shop', at: NOW, under: work },
+        { text: 'Personal: the cache table is fine to drop after imports', repo: 'github.com/acme/shop', at: NOW },
+      ]),
+    )
+    const script = join(dir, 'hatch-recall.js')
+    writeFileSync(script, recallScript({ index: join(dir, 'none.json'), log: join(dir, 'log'), brief: join(dir, 'none-brief.json'), notes, notesLog: join(dir, 'notes-used.log'), folders: [] }))
+    const said = (cwd: string) =>
+      spawnSync(process.execPath, [script], {
+        input: JSON.stringify({ session_id: 's', hook_event_name: 'SessionStart', source: 'startup', cwd }),
+        encoding: 'utf8',
+        env: { ...process.env, HOME: dir, CLAUDE_CONFIG_DIR: '' },
+      }).stdout
+    const [inWork, outside] = clones.map(said)
+    expect(inWork).toContain('Work: the cache table')
+    expect(inWork).not.toContain('Personal:')
+    expect(outside).toContain('Personal: the cache table')
+    expect(outside).not.toContain('Work:')
+    // Before any work note is kept, the work folder Hatch names still keeps personal notes out
+    writeFileSync(notes, JSON.stringify([{ text: 'Personal: the cache table is fine to drop after imports', repo: 'github.com/acme/shop', at: NOW }]))
+    writeFileSync(
+      script,
+      recallScript({ index: join(dir, 'none.json'), log: join(dir, 'log'), brief: join(dir, 'none-brief.json'), notes, notesLog: join(dir, 'notes-used.log'), folders: [], work: [work] }),
+    )
+    expect(said(clones[0]!)).not.toContain('Personal:')
+    expect(said(clones[1]!)).toContain('Personal:')
+  })
+
   it('hands kept notes to an agent in any clone of the repo, on matching prompts and at the start', () => {
     const dir = mkdtempSync(join(tmpdir(), 'hatch-notes-'))
     const clone = join(dir, 'other-clone')

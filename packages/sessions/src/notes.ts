@@ -250,4 +250,6 @@ export interface DeliveredNote {
   repo: string
   session?: string
   at: number
+  /** A work note (see the desktop's workNotes.ts): only for agents working inside this folder, and those get only work notes */
+  under?: string
 }

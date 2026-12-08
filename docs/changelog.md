@@ -8,6 +8,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- Work notes: one folder's agent sessions read apart, their notes kept in a vault of their own and handed only to agents in those repos.
 - Agent notes follow a repo whose remote moved, by the folder in the note.
 - `@hatchmd/sessions`: `keptOnTheirOwn(proposals)`, the notes Hatch keeps without a press: the person's decisions and agents' lines that couldn't steer the next agent.
 - `demo` blocks take `fit: true`: the frame takes its page's height once it loads, so nothing inside scrolls and the reader's scroll never gets caught in it.

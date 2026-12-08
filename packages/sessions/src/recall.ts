@@ -97,6 +97,8 @@ export interface RecallOptions {
   /** Notes the person kept (see notes.ts), for the repo the agent works in, and the log of when they were handed over */
   notes?: string
   notesLog?: string
+  /** The work folder, as on disk and as picked: agents inside it get only work notes, even before there are any */
+  work?: string[]
 }
 
 export function recallScript(o: RecallOptions): string {
@@ -108,6 +110,7 @@ export function recallScript(o: RecallOptions): string {
     live: o.live ?? '',
     notes: o.notes ?? '',
     notesLog: o.notesLog ?? '',
+    work: o.work ?? [],
     liveMinutes: NOW_MINUTES,
     folders: o.folders,
     max: o.maxChars ?? 900,

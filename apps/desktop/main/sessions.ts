@@ -7,6 +7,8 @@ import { checkWithClaude, findClaude } from './claudeCheck.ts'
 import { registerReplay, stopReplay } from './replayIpc.ts'
 import { registerSessionsMcp } from './sessionsMcpIpc.ts'
 import { registerNotes } from './notesIpc.ts'
+import { inside, readWorkFolders, real } from './workNotes.ts'
+import { registerWorkNotes } from './workNotesIpc.ts'
 import { registerDoctor } from './doctorIpc.ts'
 import { registerSkills } from './skillsIpc.ts'
 import { registerGuards } from './guardsIpc.ts'
@@ -94,7 +96,7 @@ async function confirm(message: string, detail: string, ok: string): Promise<boo
   return r.response === 0
 }
 
-export function registerSessions(handle: Handle): { stop(): void; shown(folder: string): boolean } {
+export function registerSessions(handle: Handle, vaults: () => string[] = () => []): { stop(): void; shown(folder: string): boolean } {
   const home = app.getPath('home')
   const dir = join(app.getPath('userData'), 'sessions')
   const script = join(dir, 'hatch-hook.sh')
@@ -121,17 +123,36 @@ export function registerSessions(handle: Handle): { stop(): void; shown(folder: 
   let hot: ReturnType<typeof setInterval> | null = null
   let full: ReturnType<typeof setInterval> | null = null
 
+  const makeSealer = async () =>
+    !weak() && (await safeStorage.isAsyncEncryptionAvailable())
+      ? {
+          seal: async (b: Buffer) => Buffer.from(await safeStorage.encryptStringAsync(b.toString('base64'))),
+          open: async (b: Buffer) => Buffer.from((await safeStorage.decryptStringAsync(b)).result, 'base64'),
+        }
+      : null
+  /** The personal rules for the work folder: excluded, with no rule inside it that could include part of it back */
+  const excludeWork = async (l: SessionLibrary, folders: string[]) => {
+    const rules = Object.fromEntries(Object.entries(l.settings.folders).filter(([f]) => !folders.some((w) => inside(f, w))))
+    for (const w of folders) rules[w] = 'exclude'
+    if (JSON.stringify(rules) !== JSON.stringify(l.settings.folders)) await l.saveSettings({ folders: rules })
+  }
+  /** The work folder, as on disk and as picked: the personal library never reads inside it (see workNotes.ts) */
+  let workFolders: string[] = []
   const library = () =>
     (starting ??= (async () => {
-      const sealer =
-        !weak() && (await safeStorage.isAsyncEncryptionAvailable())
-          ? {
-              seal: async (b: Buffer) => Buffer.from(await safeStorage.encryptStringAsync(b.toString('base64'))),
-              open: async (b: Buffer) => Buffer.from((await safeStorage.decryptStringAsync(b)).result, 'base64'),
-            }
-          : null
-      const l: SessionLibrary = new SessionLibrary({ roots: async () => ({ ...roots(home, process.env), claude: await claudeDirs(home, process.env, l.settings.claudeDirs) }), dir, sealer, checker: (list) => checkWithClaude(home, list), onChange: changed })
+      const sealer = await makeSealer()
+      workFolders = await readWorkFolders(dir, readOr)
+      const l: SessionLibrary = new SessionLibrary({
+        roots: async () => ({ ...roots(home, process.env), claude: await claudeDirs(home, process.env, l.settings.claudeDirs) }),
+        dir,
+        sealer,
+        checker: (list) => checkWithClaude(home, list),
+        onChange: changed,
+        never: () => workFolders,
+      })
       await l.start()
+      // Its exclude rule is what the MCP tools read: put back if it went missing
+      if (workFolders.length) await excludeWork(l, workFolders)
       // Recent files often, for the board; everything now and then, for new folders and expiry
       // Only while a window shows sessions
       hot = setInterval(() => {
@@ -296,6 +317,7 @@ export function registerSessions(handle: Handle): { stop(): void; shown(folder: 
   handle('sessions:folder', async (folder: unknown, rule: unknown) => {
     if (typeof folder !== 'string' || !folder.startsWith('/') && !/^[A-Za-z]:[\\/]/.test(folder)) throw new Error('That folder can’t be set.')
     const l = await library()
+    if (workFolders.some((w) => inside(folder, w)) || (await real(folder).then((r) => workFolders.some((w) => inside(r, w))))) throw new Error('That’s your work folder: its sessions are read apart, for work notes. Turn work notes off to change it.')
     const folders = { ...l.settings.folders }
     if (rule === 'include' || rule === 'exclude') folders[folder] = rule
     else delete folders[folder]
@@ -377,7 +399,17 @@ export function registerSessions(handle: Handle): { stop(): void; shown(folder: 
   registerSessionsMcp({ handle, from, dir, home, claudeHere, confirm, changed, readOr, writeAtomic })
   registerDoctor({ handle, home, claudeHere, readOr })
   registerSkills({ handle, from, home, claudeHere, confirm })
-  const { notesFile, notesLog } = registerNotes({ handle, dir, home, library, recallOn: async () => (await recallHooked()).any, readOr, writeAtomic, changed })
+  // ---- work notes: one folder's sessions, read apart, their notes kept in a vault of their own (workNotesIpc.ts) ----
+
+  let redeliver: () => Promise<void> = async () => {}
+  const workReg = registerWorkNotes({ handle, from, dir, home, readOr, writeAtomic, changed: () => void redeliver().then(changed, () => {}), vaults, library, sealer: makeSealer, window: () => (asking && !asking.isDestroyed() ? asking : null), confirm, folders: { get: () => workFolders, set: (f) => (workFolders = f) }, exclude: excludeWork, recall: async () => {
+      if (await recallInUse()) await writeRecall()
+    } })
+  const work = workReg.work
+  const notesReg = registerNotes({ handle, dir, home, library, recallOn: async () => (await recallHooked()).any, readOr, writeAtomic, changed, extra: () => work.delivered() })
+  const { notesFile, notesLog } = notesReg
+  redeliver = notesReg.redeliver
+  void work.start().catch(() => {})
 
   // ---- recall at prompt time: past decisions from this repo, added to matching prompts ----
 
@@ -420,7 +452,7 @@ export function registerSessions(handle: Handle): { stop(): void; shown(folder: 
         await writeAtomic(briefFile, JSON.stringify(brief))
         await chmod(briefFile, 0o600)
       }
-      for (const [path, text, mode] of [[recallJs, recallScript({ index: recallIndex, log: recallLog, brief: briefFile, briefLog, live: liveFile, notes: notesFile, notesLog, folders: [] }), 0o644], [recallPath, nodeWrapper(process.execPath, recallJs), 0o755]] as const) {
+      for (const [path, text, mode] of [[recallJs, recallScript({ index: recallIndex, log: recallLog, brief: briefFile, briefLog, live: liveFile, notes: notesFile, notesLog, folders: [], work: workFolders }), 0o644], [recallPath, nodeWrapper(process.execPath, recallJs), 0o755]] as const) {
         if ((await readOr(path)) !== text) await writeAtomic(path, text)
         await chmod(path, mode)
       }
@@ -651,7 +683,12 @@ export function registerSessions(handle: Handle): { stop(): void; shown(folder: 
     'sessions:clear',
     async () => {
       if (!(await confirm('Delete Hatch’s copy of every session?', 'Hatch also forgets which folders you included, so it reads nothing until you choose again. Each tool’s own files are left as they are. Sessions they have already deleted can’t be brought back.', 'Delete copies'))) return false
-      await (await library()).clear()
+      const l = await library()
+      await l.clear()
+      // The work folder stays out of the personal library, and its own copies go too
+      if (workFolders.length) await excludeWork(l, workFolders)
+      await workReg.dropLibrary()
+      void work.look().catch(() => {})
       if (await recallInUse()) await writeRecall()
       return true
     },
@@ -665,6 +702,7 @@ export function registerSessions(handle: Handle): { stop(): void; shown(folder: 
       if (hot) clearInterval(hot)
       if (full) clearInterval(full)
       void starting?.then((l) => l.stop()).catch(() => {})
+      workReg.stop()
     },
   }
 }
