@@ -36,9 +36,9 @@ function googleSheetDownload: (link: string) => string | null
 interface HNode
   tag: string
   attrs: Record<string, string>
-  children: import/html:HNode[]
+  children: import/parseHtml:HNode[]
   text?: string | undefined
-function htmlToMarkdown: (html: string | import/html:HNode, opts?: import/html:ToMarkdownOptions) => string
+function htmlToMarkdown: (html: string | import/parseHtml:HNode, opts?: import/html:ToMarkdownOptions) => string
 function importDocsSite: (all: InputFile[]) => { files: Map<string, Uint8Array>; notes: number; attachments: number; warnings: string[]; site: DocsSiteSettings; } | null
 function importFiles: (input: InputFile[], source?: ImportSource) => Promise<ImportResult>
 interface ImportResult
@@ -62,7 +62,7 @@ const LAYOUT_ROWS: Record<SheetLayout, number>
 function matchCsv: ({ data: b, sep: sepText, starts }: import/csvBytes:CsvRows, col: number, value: string, within?: Uint32Array) => Uint32Array
 function mdxToMarkdown: (src: string, ctx: MdxContext) => string
 function parseCsv: (text: string, sep?: string) => string[][]
-function parseHtml: (html: string) => import/html:HNode
+function parseHtml: (html: string) => import/parseHtml:HNode
 function readCsv: (text: string, name: string, tab?: boolean) => Sheet
 function readCsvFile: (data: Uint8Array, name: string, ext: "csv" | "tsv") => Sheet
 function readXlsx: (data: Uint8Array) => Promise<Sheet[]>
