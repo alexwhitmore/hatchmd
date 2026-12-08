@@ -103,8 +103,9 @@
   }
 
   /* Small controls keep their look and take the press on a bigger area around them.
-     Block handles are placed absolutely, beside their block */
-  .h-icon-btn.sm:not(.h-bh-grip, .h-bh-add),
+     Block handles are placed absolutely, beside their block, and a cell's pencil is
+     for screen readers only on touch screens (27-bases.css) */
+  .h-icon-btn.sm:not(.h-bh-grip, .h-bh-add, .h-base-edit),
   .h-btn.sm,
   .h-tag-chip,
   .h-ghost-btn,
