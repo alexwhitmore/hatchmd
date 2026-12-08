@@ -1,6 +1,6 @@
 import { httpCareers, httpSites, readSiteConfig, type RemoteApplication } from '@hatch/publish'
 import { joinPath } from '@hatch/vault'
-import { CANDIDATES } from './candidate.ts'
+import { CANDIDATES, STAGES } from './candidate.ts'
 import type { Store } from './store.ts'
 
 /**
@@ -10,7 +10,6 @@ import type { Store } from './store.ts'
  * groups by. Once a note is written, the copy on the server is deleted.
  */
 
-export const STAGES = ['Applied', 'Screen', 'Interview', 'Offer', 'Hired', 'Rejected']
 export { CANDIDATES }
 
 /** A safe file name on every OS: no separators, no leading dots, no Windows device names */

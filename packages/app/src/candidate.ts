@@ -2,6 +2,8 @@ import type { NoteMeta } from '@hatch/vault'
 
 /** The folder candidate notes go in, one subfolder per role */
 export const CANDIDATES = 'Candidates'
+/** A candidate's stages, in order: the board's columns */
+export const STAGES = ['Applied', 'Screen', 'Interview', 'Offer', 'Hired', 'Rejected']
 
 /**
  * A candidate note made from an application: it knows who applied and how to
