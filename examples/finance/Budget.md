@@ -9,7 +9,7 @@ month: latest
 
 ## Monthly amounts
 
-Change a number and the budget above follows. Categories match the ones in [[Categories]].
+Change a number and the budget above follows, and so does the Total row. Categories match the ones in [[Categories]].
 
 | Category | Monthly |
 | --- | ---: |
@@ -23,3 +23,4 @@ Change a number and the budget above follows. Categories match the ones in [[Cat
 | Health | 150 |
 | Entertainment | 60 |
 | Travel | 250 |
+| Total | 5,270 |

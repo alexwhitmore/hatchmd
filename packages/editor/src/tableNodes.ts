@@ -2,6 +2,7 @@
 
 import { duplicateInTable, moveInTable, sortColumn, tableToolsPlugin } from './tableTools.ts'
 import { tablePinsPlugin } from './tablePins.ts'
+import { addTotalRow, tableTotalsPlugin } from './tableTotals.ts'
 import { minTableWidth, nudgeColumn, resetColumnWidths, tableView, tableWidths as tableWidthsOf } from './tableWidths.ts'
 import type { DOMOutputSpec } from 'prosemirror-model'
 import { type Command } from 'prosemirror-state'
@@ -54,7 +55,7 @@ export const Table = defineExtension({
     table_cell: cellSpec('td'),
     table_header: cellSpec('th'),
   },
-  plugins: ({ options }) => [tableEditing({ allowTableNodeSelection: true }), tableToolsPlugin(), tablePinsPlugin(options)],
+  plugins: ({ options }) => [tableEditing({ allowTableNodeSelection: true }), tableToolsPlugin(), tablePinsPlugin(options), tableTotalsPlugin()],
   nodeViews: () => ({ table: (node, _view, _pos, decos) => tableView(node, decos) }),
   keymap: () => ({
     Tab: goToNextCell(1),
@@ -77,6 +78,8 @@ export const Table = defineExtension({
     /** Sort the rows under the header by the caret's column, A to Z (1) or Z to A (-1) */
     sortColumn: (dir: 1 | -1) => sortColumn(dir),
     duplicateRow: () => duplicateInTable(true),
+    /** Add a Total row at the bottom, which adds up every column of numbers and keeps adding them up */
+    addTotalRow: () => addTotalRow,
     duplicateColumn: () => duplicateInTable(false),
     /** Make the caret's column wider (1) or narrower (-1) */
     nudgeColumn: (dir: 1 | -1) => nudgeColumn(dir),

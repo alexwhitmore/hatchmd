@@ -18,7 +18,7 @@ export function wireCharts(root: HTMLElement | Document): () => void {
     const hit = (ev.target as Element).closest?.('[data-hb-i]')
     const fig = hit?.closest<HTMLElement>('[data-hb-chart]')
     if (!hit || !fig) return hide()
-    let data: { type: string; labels: string[]; series: { title: string; data: number[] }[] }
+    let data: { type: string; labels: string[]; series: { title: string; data: number[] }[]; c?: number[]; f?: string; sym?: string }
     try {
       data = JSON.parse(fig.dataset.hbChart!) as typeof data
     } catch {
@@ -43,14 +43,23 @@ export function wireCharts(root: HTMLElement | Document): () => void {
       n.textContent = name
       const v = document.createElement('span')
       v.className = 'hb-tip-value'
-      v.textContent = Number.isInteger(value) ? value.toLocaleString() : value.toLocaleString(undefined, { maximumFractionDigits: 2 })
+      // A chart with format: currency or percent says $1,234.50 or 40% (render.ts full)
+      const abs = Math.abs(value).toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: data.f === 'currency' && !Number.isInteger(value) ? 2 : 0 })
+      v.textContent =
+        data.f === 'currency'
+          ? `${value < 0 ? '−' : ''}${data.sym ?? '$'}${abs}`
+          : data.f === 'percent'
+            ? `${value < 0 ? '−' : ''}${abs}%`
+            : Number.isInteger(value)
+              ? value.toLocaleString()
+              : value.toLocaleString(undefined, { maximumFractionDigits: 2 })
       r.append(sw, n, v)
       return r
     }
     const head = document.createElement('div')
     head.className = 'hb-tip-head'
     head.textContent = data.labels[i] ?? ''
-    const color = (k: number) => `var(--hb-c${(k % 8) + 1})`
+    const color = (k: number) => `var(--hb-c${((data.c?.[k] ?? k) % 8) + 1})`
     tip.replaceChildren(head, ...(data.type === 'pie' ? [row(color(i), data.series[0]?.title ?? '', data.series[0]?.data[i] ?? 0)] : data.series.map((s, k) => row(color(k), s.title, s.data[i] ?? 0))))
     const box = fig.getBoundingClientRect()
     const x = ev.clientX - box.left
@@ -272,14 +281,16 @@ export const CHARTS_JS = `(function(){
 var tip=null;
 function hide(){if(tip&&tip.parentNode)tip.parentNode.removeChild(tip);tip=null}
 function make(tag,cls,text){var e=document.createElement(tag);e.className=cls;if(text!==undefined)e.textContent=text;return e}
-function fmt(v){return typeof v!=='number'?'':Number.isInteger(v)?v.toLocaleString():v.toLocaleString(undefined,{maximumFractionDigits:2})}
-function color(k){return 'var(--hb-c'+((k%8)+1)+')'}
+var fmtd=null;
+function fmt(v){if(typeof v!=='number')return '';var d=fmtd||{};var sign=v<0?'\u2212':'';var n=Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:d.f==='currency'&&!Number.isInteger(v)?2:0});
+if(d.f==='currency')return sign+(d.sym||'$')+n;if(d.f==='percent')return sign+n+'%';return Number.isInteger(v)?v.toLocaleString():v.toLocaleString(undefined,{maximumFractionDigits:2})}
+function color(k){var c=fmtd&&Array.isArray(fmtd.c)&&typeof fmtd.c[k]==='number'?fmtd.c[k]:k;return 'var(--hb-c'+((c%8)+1)+')'}
 function row(c,name,value){var r=make('div','hb-tip-row');var sw=make('span','hb-tip-swatch');sw.style.background=c;r.appendChild(sw);r.appendChild(make('span','hb-tip-name',name==null?'':String(name)));r.appendChild(make('span','hb-tip-value',fmt(value==null?0:value)));return r}
 document.addEventListener('pointermove',function(e){
 var t=e.target;var hit=t&&t.closest?t.closest('[data-hb-i]'):null;var fig=hit?hit.closest('[data-hb-chart]'):null;
 if(!hit||!fig)return hide();
 var data;try{data=JSON.parse(fig.getAttribute('data-hb-chart'))}catch(err){return hide()}
-if(!data||!Array.isArray(data.labels)||!Array.isArray(data.series))return hide();
+if(!data||!Array.isArray(data.labels)||!Array.isArray(data.series))return hide();fmtd=data;
 var i=Number(hit.getAttribute('data-hb-i'));
 if(!tip||tip.parentNode!==fig){hide();tip=make('div','hb-tip');tip.setAttribute('aria-hidden','true');fig.appendChild(tip)}
 while(tip.firstChild)tip.removeChild(tip.firstChild);

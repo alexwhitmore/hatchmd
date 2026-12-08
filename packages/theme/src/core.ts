@@ -272,6 +272,9 @@ export interface ThemeInput {
   fonts?: Theme['fonts']
 }
 
+/** Status colors that are also text: each must read on the page, on a surface and on its own tint */
+const STATUS_KEYS = ['info', 'warning', 'danger', 'success'] as const
+
 /** Fill in every token a partial theme leaves out, from its bg, text and accent. */
 export function deriveTheme(input: ThemeInput): Theme {
   const base = input.appearance === 'dark' ? hatchDark.tokens : hatchLight.tokens
@@ -320,6 +323,8 @@ export function deriveTheme(input: ThemeInput): Theme {
   // Code colors start from the built-in palette, nudged until they read on this theme's code background
   // A color the contrast check can't read (#rgba, hsl, transparent) falls back to Hatch's own
   for (const k of SYNTAX_KEYS) t[k] = ensureContrast(parseColor(t[k]) && /^(#[0-9a-f]{3}|#[0-9a-f]{6}|rgb)/i.test(t[k].trim()) ? t[k] : base[k], t.codeBg, 4.5, text)
+  // Status words (2 over, $36 left, Saved) read on the page, a card's header and their own tint
+  for (const k of STATUS_KEYS) for (const on of [t[`${k}Bg`], t.surface, t.bg]) t[k] = ensureContrast(t[k], on, 4.5, text)
   t.borderControl = ensureContrast(t.borderControl, t.bg, 3, text)
   // The base theme's values would be the wrong colors here: work them out from this theme's own borders
   const hc = highContrastBorders(t)
@@ -358,6 +363,11 @@ export function checkTheme(theme: Theme): ThemeIssue[] {
     ['tag on tagBg', t.tag, t.tagBg, 4.5],
     ['codeText on codeBg', t.codeText, t.codeBg, 4.5],
     ...SYNTAX_KEYS.map((k): [string, string, string, number] => [`${k} on codeBg`, t[k], t.codeBg, 4.5]),
+    ...STATUS_KEYS.flatMap((k): [string, string, string, number][] => [
+      [`${k} on bg`, t[k], t.bg, 4.5],
+      [`${k} on surface`, t[k], t.surface, 4.5],
+      [`${k} on ${k}Bg`, t[k], t[`${k}Bg`], 4.5],
+    ]),
     ['borderControl on bg', t.borderControl, t.bg, 3],
     ['focus on bg', t.focus, t.bg, 3],
   ]

@@ -26,7 +26,7 @@ describe('blocks', () => {
     const d = parseBlock('chart', 'type: bars\nlabels: [a, b]\nseries:\n  - title: x\n    data: [1, two]\n  - dta: [1]\ncolour: red\n').diagnostics
     expect(d).toEqual([
       { line: 0, message: '"type" should be "bar", "line" or "pie"', severity: 'error' },
-      { line: 6, message: 'A chart has no "colour"', severity: 'warning' },
+      { line: 6, message: 'A chart has no "colour". Did you mean "colors"?', severity: 'warning' },
       { line: 5, message: 'A "series" item has no "dta". Did you mean "data"?', severity: 'warning' },
       { line: 5, message: 'A "series" item needs "data"', severity: 'error' },
       { line: 4, message: '"data" should be numbers only', severity: 'error' },
@@ -38,7 +38,25 @@ describe('blocks', () => {
 
   it('suggests keys, values, item keys and form field types', () => {
     expect(labels('chart', 'ty|')).toEqual(['type'])
-    expect(labels('chart', 'type: bar\n|', true)).toEqual(['labels', 'series', 'title', 'beginAtZero', 'values', 'collection', 'view', 'x', 'y', 'aggregate', 'url', 'source', 'every', 'last'])
+    expect(labels('chart', 'type: bar\n|', true)).toEqual([
+      'labels',
+      'series',
+      'title',
+      'beginAtZero',
+      'values',
+      'format',
+      'currency',
+      'colors',
+      'collection',
+      'view',
+      'x',
+      'y',
+      'aggregate',
+      'url',
+      'source',
+      'every',
+      'last',
+    ])
     expect(labels('chart', 'type: |', true)).toEqual(['bar', 'line', 'pie'])
     expect(labels('chart', 'type: l|')).toEqual(['line'])
     expect(labels('chart', 'series:\n  - title: x\n    d|')).toEqual(['data'])

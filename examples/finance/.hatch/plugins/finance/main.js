@@ -23,7 +23,7 @@ const MAX_ROWS = 500
 
 // -- Reading what's in the vault ---------------------------------------------------------
 
-/** The first Markdown table in a note, as objects keyed by lowercase header */
+/** The first Markdown table in a note, as objects keyed by lowercase header. A Total row (Hatch adds one up as you type) isn't a row */
 function readTable(md) {
   const lines = md.split('\n').map((l) => l.trim())
   const start = lines.findIndex((l, i) => l.startsWith('|') && /^\|?\s*:?-{2,}/.test(lines[i + 1] ?? ''))
@@ -34,6 +34,7 @@ function readTable(md) {
   for (const l of lines.slice(start + 2)) {
     if (!l.startsWith('|')) break
     const c = cells(l)
+    if (/^(\*\*|__)?\s*totals?\s*:?\s*(\*\*|__)?$/i.test(c[0] ?? '')) continue
     rows.push(Object.fromEntries(head.map((h, i) => [h, c[i] ?? ''])))
   }
   return rows

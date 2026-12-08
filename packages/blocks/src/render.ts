@@ -141,6 +141,32 @@ function custom(def: BlockDef, src: string, ctx: RenderContext): string {
 
 const COLORS = 8
 const color = (i: number) => `var(--hb-c${(i % COLORS) + 1})`
+/** The chart palette by name, for `colors: [gray, green]`: --hb-c1 to --hb-c8 in order */
+export const CHART_COLORS = ['default', 'blue', 'green', 'yellow', 'purple', 'pink', 'teal', 'gray'] as const
+
+/** How a chart writes its numbers: plain, as money (`format: currency`, `currency: EUR`) or as percents */
+type NumberFormat = { kind: 'number' | 'currency' | 'percent'; symbol: string }
+function numberFormat(d: YamlMap): NumberFormat {
+  const kind = str(d.format) === 'currency' ? 'currency' : str(d.format) === 'percent' ? 'percent' : 'number'
+  if (kind !== 'currency') return { kind, symbol: '' }
+  const code = /^[a-z]{3}$/i.test(str(d.currency)) ? str(d.currency).toUpperCase() : 'USD'
+  try {
+    return { kind, symbol: new Intl.NumberFormat('en-US', { style: 'currency', currency: code }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? '$' }
+  } catch {
+    return { kind, symbol: `${code} ` }
+  }
+}
+/** A number written out in full, for tooltips, values over bars and the table screen readers get: $1,234.50, 40% */
+function full(n: number, f: NumberFormat): string {
+  if (f.kind === 'number') return fmt(n)
+  const abs = Math.abs(n).toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: f.kind === 'currency' && !Number.isInteger(n) ? 2 : 0 })
+  return f.kind === 'percent' ? `${n < 0 ? '−' : ''}${abs}%` : `${n < 0 ? '−' : ''}${f.symbol}${abs}`
+}
+/** Which palette color each series (or pie slice) takes: its name in `colors`, else the next one */
+function seriesColors(d: YamlMap, count: number): number[] {
+  const asked = Array.isArray(d.colors) ? d.colors.map((c) => (CHART_COLORS as readonly string[]).indexOf(str(c).toLowerCase())) : []
+  return Array.from({ length: count }, (_, i) => ((asked[i] ?? -1) >= 0 ? (asked[i] ?? 0) : i % COLORS))
+}
 
 /**
  * A chart whose numbers come from a web address (`url`, see chartData), drawn
@@ -165,24 +191,47 @@ function chart(d: YamlMap, id: string): string {
   })
   const type = str(d.type)
   const title = str(d.title)
-  const table = `<div class="hb-sr"><table><caption>${esc(title || 'Chart data')}</caption><thead><tr><th scope="col">Label</th>${series.map((s) => `<th scope="col">${esc(s.title)}</th>`).join('')}</tr></thead><tbody>${labels.map((l, j) => `<tr><th scope="row">${esc(l)}</th>${series.map((s) => `<td>${fmt(s.data[j]!)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+  const f = numberFormat(d)
+  const c = seriesColors(d, type === 'pie' ? labels.length : series.length)
+  const table = `<div class="hb-sr"><table><caption>${esc(title || 'Chart data')}</caption><thead><tr><th scope="col">Label</th>${series.map((s) => `<th scope="col">${esc(s.title)}</th>`).join('')}</tr></thead><tbody>${labels.map((l, j) => `<tr><th scope="row">${esc(l)}</th>${series.map((s) => `<td>${full(s.data[j]!, f)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
   const legend =
     series.length > 1 || type === 'pie'
-      ? `<ul class="hb-legend" aria-hidden="true">${(type === 'pie' ? labels : series.map((s) => s.title)).map((t, i) => `<li><span style="background:${color(i)}"></span>${esc(t)}</li>`).join('')}</ul>`
+      ? `<ul class="hb-legend" aria-hidden="true">${(type === 'pie' ? labels : series.map((s) => s.title)).map((t, i) => `<li><span style="background:${color(c[i]!)}"></span>${esc(t)}</li>`).join('')}</ul>`
       : ''
   const head = title ? `<figcaption class="hb-chart-title">${esc(title)}</figcaption>` : ''
   const kind = type === 'line' ? 'line' : 'bar'
   // Two drawings: the usual one, and a wider one a wide note (width: full) shows instead, so its bars and words keep their size
   const svg =
-    type === 'pie' ? pie(series[0]?.data ?? []) : axes(kind, labels, series, d.beginAtZero !== false, d.values === true) + axes(kind, labels, series, d.beginAtZero !== false, d.values === true, true)
-  const tipData = esc(JSON.stringify({ type: type === 'pie' ? 'pie' : type === 'line' ? 'line' : 'bar', labels, series }))
+    type === 'pie'
+      ? pie(series[0]?.data ?? [], c)
+      : axes(kind, labels, series, d.beginAtZero !== false, d.values === true, false, f, c) + axes(kind, labels, series, d.beginAtZero !== false, d.values === true, true, f, c)
+  const tipData = esc(
+    JSON.stringify({
+      type: type === 'pie' ? 'pie' : type === 'line' ? 'line' : 'bar',
+      labels,
+      series,
+      ...(Array.isArray(d.colors) ? { c } : {}),
+      ...(f.kind === 'number' ? {} : { f: f.kind, sym: f.symbol }),
+    }),
+  )
   return `<figure class="hb-chart" id="${esc(id)}" data-hb-chart="${tipData}">${head}<div aria-hidden="true">${svg}</div>${legend}${table}</figure>`
 }
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2))))
 
 /** An axis number short enough for its gutter: 250000 as 250k, 1500000 as 1.5M. On an axis that reaches 10k, all of them in k (2.5k, 5k, 7.5k, 10k) */
-const tick = (n: number, top: number) => (n === 0 ? '0' : Math.abs(top) >= 1e6 ? `${Number((n / 1e6).toFixed(2))}M` : Math.abs(top) >= 1e4 ? `${Number((n / 1e3).toFixed(1))}k` : fmt(n))
+const short = (n: number, top: number) => (Math.abs(top) >= 1e6 ? `${Number((n / 1e6).toFixed(2))}M` : Math.abs(top) >= 1e4 ? `${Number((n / 1e3).toFixed(1))}k` : fmt(n))
+/** With a format: $250k, −$5k, 40% */
+const tick = (n: number, top: number, f: NumberFormat = { kind: 'number', symbol: '' }) =>
+  n === 0
+    ? f.kind === 'currency'
+      ? `${f.symbol}0`
+      : f.kind === 'percent'
+        ? '0%'
+        : '0'
+    : f.kind === 'number'
+      ? short(n, top)
+      : `${n < 0 ? '−' : ''}${f.kind === 'currency' ? f.symbol : ''}${short(Math.abs(n), top)}${f.kind === 'percent' ? '%' : ''}`
 
 function niceMax(n: number): number {
   if (n <= 0) return 1
@@ -190,10 +239,20 @@ function niceMax(n: number): number {
   return [1, 2, 2.5, 5, 10].map((m) => m * p).find((x) => x >= n)!
 }
 
-function axes(kind: 'bar' | 'line', labels: string[], series: { data: number[] }[], zero: boolean, values = false, wide = false): string {
+function axes(
+  kind: 'bar' | 'line',
+  labels: string[],
+  series: { data: number[] }[],
+  zero: boolean,
+  values = false,
+  wide = false,
+  f: NumberFormat = { kind: 'number', symbol: '' },
+  c: number[] = [],
+): string {
   const W = wide ? 1100 : 600
   const H = wide ? 240 : 260
-  const L = 44
+  // A currency symbol takes room beside the axis numbers
+  const L = f.kind === 'number' ? 44 : 44 + 7 * f.symbol.length
   const B = 28
   const T = 10
   const all = series.flatMap((s) => s.data)
@@ -211,7 +270,7 @@ function axes(kind: 'bar' | 'line', labels: string[], series: { data: number[] }
   const grid = lines
     .map(
       (v) =>
-        `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="hb-grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="hb-tick">${tick(Math.round(v * 100) / 100, Math.max(Math.abs(hi), Math.abs(lo)))}</text>`,
+        `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="hb-grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="hb-tick">${tick(Math.round(v * 100) / 100, Math.max(Math.abs(hi), Math.abs(lo)), f)}</text>`,
     )
     .join('')
   // Many labels on a phone would run together: every other one can step aside (css.ts), counted from the newest so it keeps its label
@@ -231,31 +290,31 @@ function axes(kind: 'bar' | 'line', labels: string[], series: { data: number[] }
       s.data.forEach((v, i) => {
         const x = L + band * i + (band - inner) / 2 + w * si
         const top = Math.min(y(v), y(Math.max(lo, 0)))
-        marks += `<rect x="${x + 1}" y="${top}" width="${Math.max(1, w - 2)}" height="${Math.abs(y(v) - y(Math.max(lo, 0)))}" rx="3" fill="${color(si)}"/>`
+        marks += `<rect x="${x + 1}" y="${top}" width="${Math.max(1, w - 2)}" height="${Math.abs(y(v) - y(Math.max(lo, 0)))}" rx="3" fill="${color(c[si] ?? si)}"/>`
         // values: the number over its bar, so a bar of 0 still says so
-        if (values) marks += `<text x="${x + w / 2}" y="${top - 6}" text-anchor="middle" class="hb-val">${fmt(v)}</text>`
+        if (values) marks += `<text x="${x + w / 2}" y="${top - 6}" text-anchor="middle" class="hb-val">${full(v, f)}</text>`
       }),
     )
   } else {
     series.forEach((s, si) => {
       const pts = s.data.map((v, i) => `${L + band * (i + 0.5)},${y(v)}`)
-      marks += `<polyline points="${pts.join(' ')}" fill="none" stroke="${color(si)}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`
-      marks += s.data.map((v, i) => `<circle cx="${L + band * (i + 0.5)}" cy="${y(v)}" r="3.5" fill="${color(si)}"/>`).join('')
+      marks += `<polyline points="${pts.join(' ')}" fill="none" stroke="${color(c[si] ?? si)}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`
+      marks += s.data.map((v, i) => `<circle cx="${L + band * (i + 0.5)}" cy="${y(v)}" r="3.5" fill="${color(c[si] ?? si)}"/>`).join('')
     })
   }
   return `<svg viewBox="0 0 ${W} ${H}" class="hb-svg${wide ? ' hb-svg-wide' : ''}">${grid}${hits}<g class="hb-marks">${marks}</g>${xl}</svg>`
 }
 
-function pie(data: number[]): string {
+function pie(data: number[], c: number[] = []): string {
   const total = data.reduce((a, b) => a + Math.max(0, b), 0)
   if (!total) return '<svg viewBox="0 0 200 200" class="hb-svg hb-pie"><circle cx="100" cy="100" r="80" class="hb-grid" fill="none"/></svg>'
   let a = -Math.PI / 2
   const parts = data.map((v, i) => {
     const frac = Math.max(0, v) / total
-    if (frac >= 0.9999) return `<circle cx="100" cy="100" r="80" fill="${color(i)}" class="hb-slice" data-hb-i="${i}"/>`
+    if (frac >= 0.9999) return `<circle cx="100" cy="100" r="80" fill="${color(c[i] ?? i)}" class="hb-slice" data-hb-i="${i}"/>`
     const b = a + frac * Math.PI * 2
     const p = (t: number) => `${100 + 80 * Math.cos(t)},${100 + 80 * Math.sin(t)}`
-    const path = frac ? `<path d="M100,100 L${p(a)} A80,80 0 ${frac > 0.5 ? 1 : 0} 1 ${p(b)} Z" fill="${color(i)}" class="hb-slice" data-hb-i="${i}"/>` : ''
+    const path = frac ? `<path d="M100,100 L${p(a)} A80,80 0 ${frac > 0.5 ? 1 : 0} 1 ${p(b)} Z" fill="${color(c[i] ?? i)}" class="hb-slice" data-hb-i="${i}"/>` : ''
     a = b
     return path
   })
