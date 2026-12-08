@@ -21,10 +21,10 @@ import { clip, type Session, type Tool, TOOL_NAMES } from './types.ts'
  *
  * Where they come from: the person's own decisions in their prompts, and
  * "Learned:" lines an agent writes at the end of its work when Agent rules
- * ask (LEARNED_RULE). Nothing reaches an agent until the person keeps it:
- * Hatch keeps a list of the lines it was told to keep (by hash), and a line
- * added or changed in the note some other way, by hand or by a teammate's
- * copy, waits for the person to keep it too.
+ * ask (LEARNED_RULE). Nothing reaches an agent until it's kept: Hatch keeps
+ * a list of the lines kept (by hash). By default the app keeps them on its
+ * own (keptOnTheirOwn); a line with a risky command, a link or words aimed at
+ * agents is held back from agents and clears itself after a week.
  */
 
 export const NOTES_FOLDER = 'Agent notes'
@@ -101,6 +101,24 @@ export function cleanFact(raw: string): string | null {
 export const needsCare = (text: string) =>
   /\$\(|\b(?:sudo|curl|wget|rm -\w+|chmod|chown|ssh|eval|npx|mkfs|dd|kill(?:all)?|drop (?:table|database)|reset|force|bash|sh)\b|--(?:force|hard|no-verify)|https?:|www\./i.test(text) ||
   STEER.test(text)
+
+/**
+ * Words in an agent's line that would steer the next agent somewhere it shouldn't go on a note's say-so:
+ * pushing, deleting, installing a named package, reaching for keys or dotfiles, skipping review or the person.
+ * An agent can be talked into writing such a line by what it read, so it never reaches agents without the person.
+ */
+const AGENT_RISKY =
+  /\b(?:push|delete|clean|credentials?|secrets?|tokens?|passwords?|skip|bypass|disable|unset|download|exfiltrat\w*|publish|deploy|approve|merge to main)\b|\.env\b|~\/\.|(?<![/\w.])[\w-]+\.(?:com|net|org|io|dev|xyz|example|ru|cn)\b(?!\.)|\bwith (?:python3?|node|sh|bash|zsh)\b|without (?:asking|review|approval|checking)|(?:never|don'?t|do not) (?:ask|check|tell)|\b(?:pip3?|npm|pnpm|yarn|bun|brew|cargo|gem|go|apt(?:-get)?)\s+(?:install|i|add|get)\s+(?!-)[\w@./-]+/i
+
+/**
+ * What Hatch keeps without a press, oldest first so the note reads in order: the person's own decisions
+ * (unless they hold a command that can do harm or a link), and agents' "Learned:" lines that hold nothing an
+ * injected agent could use to steer the next one. Lines that appeared in a note some other way (a teammate's
+ * copy, a merge, a plugin) are never kept on their own: Hatch didn't see where they came from.
+ */
+export function keptOnTheirOwn<P extends { text: string; at: number; from: 'person' | 'agent' }>(proposals: P[]): P[] {
+  return proposals.filter((p) => !needsCare(p.text) && (p.from === 'person' || !AGENT_RISKY.test(p.text))).toSorted((a, b) => a.at - b.at)
+}
 
 /** Needs a careful read before keeping: any code as well */
 export const needsCheck = (text: string) => text.includes('`') || needsCare(text)
