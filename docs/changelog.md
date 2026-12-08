@@ -8,6 +8,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- `@hatchmd/publish`: site builds warn about properties that won't read: a `date`, `created` or `updated` that isn't a date, and values that don't fit their type in `.obsidian/types.json`.
 - `@hatchmd/publish`: `hatch-site` takes when each page last changed from its last Git commit, so a site built from a fresh clone (Cloudflare Pages, Vercel) no longer shows the build day as Last updated on every page. `BuildOptions.changedAt` passes the times in; the sitemap's `lastmod` uses them too.
 - Work notes: one folder's agent sessions read apart, their notes kept in a vault of their own and handed only to agents in those repos.
 - Agent notes follow a repo whose remote moved, by the folder in the note.

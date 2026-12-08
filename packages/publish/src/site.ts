@@ -26,6 +26,7 @@ import { makeLandings } from './docsLanding.ts'
 import { PICTURES_CSS, PICTURES_JS } from './pictures.ts'
 import { accentCss, docsNotFound, feedPage, docsArticle, DOCS_CSS, DOCS_JS, DOCS_SIDE_JS, type DocsShell, pageActions } from './docsTheme.ts'
 import { FRAME_JS, KEYS_JS, MODE_JS, modeJs, SIDE_HIDDEN_JS } from './mode.ts'
+import { propertyProblems } from './propertyCheck.ts'
 import { pageFoot, siteChrome, siteSlots, sitemapDate } from './siteChrome.ts'
 import type { BuildOptions, BuiltSite } from './buildTypes.ts'
 import { siteLook } from './siteLook.ts'
@@ -84,13 +85,12 @@ export async function buildSite(vault: Vault, config: SiteConfig, opts: BuildOpt
 
 async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, parse: typeof parseDocument): Promise<BuiltSite> {
   const warnings: string[] = []
-  const warnOnce = (w: string) => {
-    if (!warnings.includes(w)) warnings.push(w)
-  }
+  const warnOnce = (w: string) => (warnings.includes(w) ? undefined : void warnings.push(w))
   const files = new Map<string, Uint8Array>()
   const notes = selectNotes(vault.allNotes(), config)
   // Careers sites keep hiring details in job notes' properties: no content API there
   const withApi = !!config.api && config.kind !== 'careers'
+  warnings.push(...propertyProblems(notes, vault.propertyTypes()))
   if (!notes.length) warnings.push('No notes are published yet. Pick folders to publish, or add "publish: true" to a note’s properties.')
 
   // -- URLs -----------------------------------------------------------------
