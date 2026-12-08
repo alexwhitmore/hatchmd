@@ -458,8 +458,9 @@ function demo(d: YamlMap, ctx: RenderContext): string {
   const h = num(d.height)
   const height = Number.isFinite(h) ? Math.min(1200, Math.max(80, Math.round(h))) : 280
   if (!url) return `<figure class="hb-demo hb-demo-off" style="height:${height}px"><figcaption>${esc(title)} shows on the published site</figcaption></figure>`
-  // An opaque origin: its scripts can't reach the page, the site's cookies or its storage
-  return `<figure class="hb-demo"><iframe data-hb-demo src="${esc(url)}" sandbox="allow-scripts allow-forms" loading="lazy" title="${esc(title)}" style="height:${height}px"></iframe></figure>`
+  // An opaque origin: its scripts can't reach the page, the site's cookies or its storage.
+  // fit: the frame takes its page's height once loaded, so nothing in it scrolls and the page's scroll is never caught
+  return `<figure class="hb-demo"><iframe data-hb-demo${d.fit === true ? ' data-fit' : ''} src="${esc(url)}" sandbox="allow-scripts allow-forms" loading="lazy" title="${esc(title)}" style="height:${height}px"></iframe></figure>`
 }
 
 function preview(body: string, ctx: RenderContext): string {

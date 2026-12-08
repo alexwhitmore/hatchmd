@@ -397,3 +397,11 @@ describe('docs blocks', () => {
     expect(renderBlock('files', '- <img src=x onerror=alert(1)>', ctx)).toContain('&lt;img')
   })
 })
+
+describe('demo', () => {
+  const framed: RenderContext = { ...ctx, frame: (src) => `/frames/${src}` }
+  it('marks a frame that takes its page height with data-fit', () => {
+    expect(renderBlock('demo', 'src: "[[d/index.html]]"\nfit: true\nheight: 500\n', framed)).toContain('<iframe data-hb-demo data-fit src="/frames/d/index.html"')
+    expect(renderBlock('demo', 'src: "[[d/index.html]]"\n', framed)).not.toContain('data-fit')
+  })
+})
