@@ -1,4 +1,4 @@
-import { type AgentStatus, ANTHROPIC_MODELS, anthropicProvider, ChatFailure, type ChatProvider, type ModelInfo, OPENAI_BASE, openAiProvider } from '@hatch/ai'
+import { type AgentStatus, ANTHROPIC_MODELS, ChatFailure, type ChatProvider, type ModelInfo, OPENAI_BASE } from '@hatch/ai'
 import type { Platform } from '@hatch/platform'
 import { type KeyStore, keyStoreFor } from './keys.ts'
 
@@ -291,6 +291,7 @@ export class AiConfig {
   /** The service a key provider talks to, with the key in it. Null when it has no key and needs one */
   async service(provider: KeyProvider): Promise<ChatProvider | null> {
     const key = await this.key(provider)
+    const { anthropicProvider, openAiProvider } = await import('./services.ts')
     if (provider === 'anthropic') return key ? anthropicProvider({ apiKey: key }) : null
     const base = this.state.settings.openaiBaseUrl
     // A server of your own (Ollama, LM Studio) may ask for no key. OpenAI itself always does

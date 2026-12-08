@@ -1,6 +1,6 @@
 import { ChatFailure, errorDetail, httpError, isAbort, networkError } from './errors.ts'
 import { sseEvents } from './sse.ts'
-import type { ChatMessage, ChatProvider, ChatRequest, Fetch, ModelInfo, StopReason, StreamEvent, ToolCall } from './types.ts'
+import type { ChatMessage, ChatProvider, ChatRequest, Fetch, StopReason, StreamEvent, ToolCall } from './types.ts'
 
 export interface AnthropicOptions {
   apiKey: string
@@ -8,13 +8,6 @@ export interface AnthropicOptions {
   baseUrl?: string
   fetch?: Fetch
 }
-
-/** Shown when the list can't be fetched (no key yet, offline) */
-export const ANTHROPIC_MODELS: ModelInfo[] = [
-  { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5' },
-  { id: 'claude-opus-5-5', label: 'Claude Opus 5.5' },
-  { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5' },
-]
 
 /** The transcript in the shape the Messages API takes */
 export function anthropicMessages(messages: ChatMessage[]): unknown[] {
