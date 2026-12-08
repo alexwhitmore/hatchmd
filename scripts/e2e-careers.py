@@ -237,8 +237,12 @@ with sync_playwright() as pw:
     check('it says what goes and that it can’t be undone', 'resumes, saved versions and comments' in d.inner_text() and 'can’t undo this' in d.inner_text())
     d.get_by_role('button', name='Delete candidate').click()
     p.wait_for_selector('.h-board-retention', state='detached')
-    p.wait_for_function(f"!__hatch.state.vault.has({json.dumps(pat)})")
-    check('the note and its resume are gone', p.evaluate(f"!__hatch.state.vault.has({json.dumps(pat)}) && !__hatch.state.vault.findPath('Candidates/Product designer/Old Pat.assets/cv.pdf') && !__hatch.state.vault.hasFolder('Candidates/Product designer/Old Pat.assets')"), p.evaluate("[...__hatch.state.vault.files.keys(), ...__hatch.state.vault.dirs, ...__hatch.state.vault.notes.keys()].filter(p => p.includes('Pat'))"))
+    # The note goes first, then its resume and the emptied .assets folder, so wait for all three.
+    # Polled from here: wait_for_function evaluates a string, which the app's CSP refuses
+    gone = f"!__hatch.state.vault.has({json.dumps(pat)}) && !__hatch.state.vault.findPath('Candidates/Product designer/Old Pat.assets/cv.pdf') && !__hatch.state.vault.hasFolder('Candidates/Product designer/Old Pat.assets')"
+    deadline = time.time() + 10
+    while not p.evaluate(gone) and time.time() < deadline: time.sleep(0.05)
+    check('the note and its resume are gone', p.evaluate(gone), p.evaluate("[...__hatch.state.vault.files.keys(), ...__hatch.state.vault.dirs, ...__hatch.state.vault.notes.keys()].filter(p => p.includes('Pat'))"))
     check('its comments are gone, the set-aside copy too', p.evaluate("""async () => !(await __hatch.state.vault.fs.exists('.hatch/comments/Candidates/Product designer/Old Pat.md.json')) && !(await __hatch.state.vault.fs.exists('.hatch/comments/.deleted/Candidates/Product designer/Old Pat.md.json'))"""))
     check('other candidates stay', p.evaluate(f"__hatch.state.vault.has({json.dumps(note)})"))
     p.get_by_role('button', name='Move Sam Lee').click()
