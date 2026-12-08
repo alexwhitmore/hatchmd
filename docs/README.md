@@ -62,6 +62,7 @@ The guides are also published as a docs site, built with Hatch from this folder:
 | [../AGENTS.md](../AGENTS.md) | Start here: commands, where code lives, rules |
 | [development.md](development.md) | Running it, server settings, packages, checks |
 | [architecture.md](architecture.md) | How the pieces fit together |
+| [writing.md](writing.md) | How to write a guide: one job per page, short paragraphs, one name for each thing |
 | [design-rules.md](design-rules.md) | Binding rules for every interface change |
 | [ui-map.md](ui-map.md) | The name of every part of the app, and its code |
 | [url-state.md](url-state.md) | Typed state in the address |
