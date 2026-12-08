@@ -26,6 +26,7 @@ const BLOCKS_JS: string
 interface Chapter
   time: number
   title: string
+const CHART_COLORS: readonly ["default", "blue", "green", "yellow", "purple", "pink", "teal", "gray"]
 function chartData: (d: yaml/index:YamlMap) => { spec: blocks/liveData:DataSpec; url: string; titles: string[]; } | string
 const CHARTS_JS: string
 function checkComponent: (path: string, source: string, o?: blocks/custom:ReadOptions) => { def: blocks/defs:BlockDef | null; errors: string[]; warnings: string[]; }

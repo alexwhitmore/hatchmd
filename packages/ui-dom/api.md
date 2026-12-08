@@ -8,7 +8,7 @@ Written by `npx tsx scripts/api-report.ts`. Don't edit by hand: a change here is
 function button: (o: ButtonOptions) => HTMLButtonElement
 interface ButtonOptions
   label: string
-  variant?: "flat" | "accent" | "danger" | "default" | "primary" | "ghost" | "on-image" | undefined
+  variant?: "flat" | "default" | "accent" | "danger" | "primary" | "ghost" | "on-image" | undefined
   size?: "sm" | "md" | "lg" | undefined
   icon?: "chat" | "edit" | "folder" | "user" | "sort" | "filter" | "type" | "image" | "link" | "more" | "hash" | "file" | "base" | "code" | "settings" | "table" | "cards" | "list" | "chart" | "x" | "copy" | "search" | "bold" | "strike" | "canvas" | "menu" | "highlight" | "send" | "comment" | "plus" | "minus" | "chevron" | "chevronDown" | "folderOpen" | "sidebar" | "panel" | "back" | "forward" | "sun" | "moon" | "command" | "keyboard" | "palette" | "open" | "check" | "calendar" | "shuffle" | "trash" | "smile" | "puzzle" | "info" | "alert" | "octagon" | "checkCircle" | "flame" | "grip" | "sync" | "logout" | "mail" | "graph" | "lock" | "cloud" | "cloudOff" | "board" | "external" | "expand" | "eye" | "history" | "undo" | "redo" | "loader" | "italic" | "link2" | "unlink" | "s-text" | "s-bullet" | "s-ordered" | "s-task" | "s-quote" | "s-callout" | "s-code" | "s-math" | "s-diagram" | "s-image" | "s-divider" | "s-form" | "s-chart" | "s-progress" | "s-button" | "s-toc" | "s-tabs" | "s-collection" | "s-template" | "s-table" | "lightbulb" | "star" | "starFilled" | "s-video" | "presentation" | "alignLeft" | "alignCenter" | "alignRight" | "s-columns" | "sparkles" | undefined
   loading?: boolean | undefined

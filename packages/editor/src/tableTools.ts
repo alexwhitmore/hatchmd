@@ -6,6 +6,7 @@ import { iconButton, menuItem, menuSeparator } from '@hatch/ui-dom'
 import { lockScroll } from './scrollLock.ts'
 import { visibleBounds } from './bounds.ts'
 import { pinColumns, pinnedColumns } from './tablePins.ts'
+import { addTotalRow, cellNumber, hasTotalRow } from './tableTotals.ts'
 import { MIN_PX, layoutTable, nudgeColumn, resetColumnWidths, resizeColumns, tableWidths, widthsFromPx } from './tableWidths.ts'
 
 /**
@@ -143,17 +144,23 @@ export const sortColumn =
     if (grid.length < 3) return false
     const col = rect.left
     const text = (r: Node[]) => r[col]?.textContent.trim() ?? ''
-    const body = grid.slice(1).map((cells, i) => ({ cells, i }))
+    // A Total row stays at the bottom
+    const total = hasTotalRow(rect.table) ? grid.at(-1)! : null
+    const body = grid.slice(1, total ? -1 : undefined).map((cells, i) => ({ cells, i }))
+    if (body.length < 2) return false
     body.sort((a, b) => {
       const x = text(a.cells)
       const y = text(b.cells)
       if (!x || !y) return x ? -1 : y ? 1 : a.i - b.i
-      return dir * collator.compare(x, y) || a.i - b.i
+      // 1,000 and $250.50 sort by their value
+      const nx = cellNumber(x)
+      const ny = cellNumber(y)
+      return dir * (nx && ny ? nx.value - ny.value : collator.compare(x, y)) || a.i - b.i
     })
     if (body.every((r, i) => r.i === i)) return false
     if (dispatch) {
       // The caret stays in the column, on the header
-      dispatch(replaceTable(state, rect, [grid[0]!, ...body.map((r) => r.cells)], 0, col).scrollIntoView())
+      dispatch(replaceTable(state, rect, [grid[0]!, ...body.map((r) => r.cells), ...(total ? [total] : [])], 0, col).scrollIntoView())
     }
     return true
   }
@@ -431,6 +438,7 @@ export function tableToolsPlugin() {
         const row = [
           ...(body ? [item('Insert row above', run(addRowBefore))] : []),
           item('Insert row below', run(addRowAfter)),
+          ...(tableNode && tableNode.childCount >= 2 && !hasTotalRow(tableNode) ? [item('Add total row', run(addTotalRow))] : []),
           ...(body
             ? [
                 sep(),

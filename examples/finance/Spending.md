@@ -17,4 +17,6 @@ series:
     y: months.*.spending
   - title: Income
     y: months.*.income
+format: currency
+colors: [default, teal]
 ```

@@ -14,6 +14,7 @@ source: finance/networth
 x: months.*.month
 y: months.*.net
 beginAtZero: false
+format: currency
 ```
 
 ```finance-accounts

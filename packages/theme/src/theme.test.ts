@@ -41,6 +41,13 @@ describe('dim text', () => {
     expect(checkTheme(t)).toEqual([])
     expect(t.tokens.text).not.toBe('#5a625a')
   })
+
+  it('keeps status words readable when a theme picks pale ones', () => {
+    const t = deriveTheme({ id: 'sand', name: 'Sand', appearance: 'light', tokens: { bg: '#fbf8f1', text: '#2b2a26', accent: '#7a5c2e', warning: '#f0c050', success: '#8fd19e', danger: '#f4a4a4' } })
+    expect(checkTheme(t)).toEqual([])
+    expect(contrast(t.tokens.warning, t.tokens.surface)).toBeGreaterThanOrEqual(4.5)
+    expect(t.tokens.warning).not.toBe('#f0c050')
+  })
 })
 
 describe('foundation tokens', () => {

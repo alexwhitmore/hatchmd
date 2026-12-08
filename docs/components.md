@@ -35,6 +35,8 @@ series:
 - `labels`: the names along the bottom.
 - `series`: one `title` and `data` each. A pie chart uses the first series.
 - `title` and `beginAtZero` are optional. `values: true` writes each number over its bar.
+- `format`: `currency` writes the numbers as money, `$250k` on the axis and `$212,631` in the tooltip and over bars. `percent` writes `40%`. `currency` takes a three-letter code, like `EUR`, to pick the sign. USD is the default.
+- `colors` gives each series (or pie slice) a color from the chart palette, in order: `colors: [default, teal]`. The names are `default`, `blue`, `green`, `yellow`, `purple`, `pink`, `teal` and `gray`, and they follow the theme.
 - Hover a chart to see each value, in the app and on published sites.
 
 #### Charting a collection
@@ -470,6 +472,7 @@ The chat and the MCP server get the full rules, built from the checker's own lis
   - The grip beside a row inserts, moves or deletes it. The header row stays first.
   - The + on the right edge adds a column, and the + along the bottom adds a row.
 - A wide table scrolls sideways and keeps its first column in place.
+- A Total row adds up the table. Pick **Add total row** from a row's grip, or write a last row whose first cell says Total. Each column of numbers (like `2,140`, `$40.50` or `(12)`) gets its sum, written the way the column writes numbers, and the sum follows as you change them. A word you write in the Total row stays, and sorting keeps the row at the bottom. The sums are saved in the Markdown, so published pages and other apps show them too.
 - Column widths aren't saved, since Markdown tables have no place for them.
 
 Put a file name after the language and it shows above the code, in notes and on sites. `title="app.js"` works too.
