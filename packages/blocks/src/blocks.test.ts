@@ -82,9 +82,11 @@ describe('blocks', () => {
     const ticks = (src: string) => [...renderBlock('chart', src, ctx).matchAll(/class="hb-tick">([^<]*)</g)].map((m) => m[1])
     // Not from zero: grid lines on round numbers around the data, written short
     expect(ticks('type: line\nbeginAtZero: false\nlabels: [a, b, c]\nseries:\n  - data: [191931, 203400, 212630]').slice(0, 4)).toEqual(['190k', '200k', '210k', '220k'])
-    expect(ticks('type: bar\nlabels: [a]\nseries:\n  - data: [1500000]')[4]).toBe('2M')
-    expect(ticks('type: bar\nlabels: [a]\nseries:\n  - data: [8]').slice(0, 5)).toEqual(['0', '2.5', '5', '7.5', '10'])
-    expect(ticks('type: bar\nlabels: [a]\nseries:\n  - data: [9000]').slice(0, 5)).toEqual(['0', '2.5k', '5k', '7.5k', '10k'])
+    // From zero: round steps (2, 4, 6), never quarters like 2.5 or 12.5
+    expect(ticks('type: bar\nlabels: [a]\nseries:\n  - data: [1500000]').slice(0, 4)).toEqual(['0', '0.5M', '1M', '1.5M'])
+    expect(ticks('type: bar\nlabels: [a]\nseries:\n  - data: [8]').slice(0, 5)).toEqual(['0', '2', '4', '6', '8'])
+    expect(ticks('type: bar\nlabels: [a]\nseries:\n  - data: [9000]').slice(0, 3)).toEqual(['0', '5k', '10k'])
+    expect(ticks('type: bar\nlabels: [a]\nseries:\n  - data: [30]').slice(0, 4)).toEqual(['0', '10', '20', '30'])
   })
 
   it('renders escaped HTML', () => {

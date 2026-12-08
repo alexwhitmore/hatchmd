@@ -3,6 +3,7 @@ import type { YamlMap, YamlValue } from '@hatch/yaml'
 import { columnShare, MAX_COLUMNS, parseBlock, sameTab, type Tab } from './check.ts'
 import { customPart, drawCustom } from './custom.ts'
 import { type BlockDef, blockDef, formAlign } from './defs.ts'
+import { axisTexts, CHART_BUCKETS, dateLabels, labelWidth } from './axisLabels.ts'
 import { chartData, type DataValues, LIVE_CLOSE, liveOpen } from './liveData.ts'
 import type { PageNode } from './pageTree.ts'
 import { DEFAULT_PROMPT_APPS, promptApp } from './promptLinks.ts'
@@ -187,7 +188,8 @@ export function liveChart(d: YamlMap, id: string, got: DataValues | null | undef
 }
 
 function chart(d: YamlMap, id: string): string {
-  const labels = (Array.isArray(d.labels) ? d.labels : []).map(str)
+  // Dates read Dec 1 on the axis and Dec 1, 2026 in the tooltip and table (axisLabels.ts)
+  const { axis: short, full: labels } = dateLabels((Array.isArray(d.labels) ? d.labels : []).map(str))
   const series = (Array.isArray(d.series) ? d.series : []).map((s, i) => {
     const m = s && typeof s === 'object' && !Array.isArray(s) ? s : {}
     return { title: str(m.title) || `Series ${i + 1}`, data: labels.map((_, j) => num(Array.isArray(m.data) ? m.data[j] : undefined)).map((n) => (Number.isFinite(n) ? n : 0)) }
@@ -207,7 +209,7 @@ function chart(d: YamlMap, id: string): string {
   const svg =
     type === 'pie'
       ? pie(series[0]?.data ?? [], c)
-      : axes(kind, labels, series, d.beginAtZero !== false, d.values === true, false, f, c) + axes(kind, labels, series, d.beginAtZero !== false, d.values === true, true, f, c)
+      : axes(kind, short, series, d.beginAtZero !== false, d.values === true, false, f, c) + axes(kind, short, series, d.beginAtZero !== false, d.values === true, true, f, c)
   const tipData = esc(
     JSON.stringify({
       type: type === 'pie' ? 'pie' : type === 'line' ? 'line' : 'bar',
@@ -236,6 +238,13 @@ const tick = (n: number, top: number, f: NumberFormat = { kind: 'number', symbol
       ? short(n, top)
       : `${n < 0 ? '−' : ''}${f.kind === 'currency' ? f.symbol : ''}${short(Math.abs(n), top)}${f.kind === 'percent' ? '%' : ''}`
 
+/** A grid step of 1, 2 or 5 times a power of ten, at least n */
+function niceStep(n: number): number {
+  if (!(n > 0)) return 1
+  const p = 10 ** Math.floor(Math.log10(n))
+  return [1, 2, 5, 10].map((m) => m * p).find((x) => x >= n * (1 - 1e-9))!
+}
+
 function niceMax(n: number): number {
   if (n <= 0) return 1
   const p = 10 ** Math.floor(Math.log10(n))
@@ -254,34 +263,40 @@ function axes(
 ): string {
   const W = wide ? 1100 : 600
   const H = wide ? 240 : 260
-  // A currency symbol takes room beside the axis numbers
-  const L = f.kind === 'number' ? 44 : 44 + 7 * f.symbol.length
-  const B = 28
+  // The buckets (ranges of widths, axisLabels.ts) this drawing shows in, and the biggest its words get there
+  const mine = (k: number) => CHART_BUCKETS[k]!.box === W
+  const big = Math.max(...CHART_BUCKETS.filter((b) => b.box === W).map((b) => b.size))
+  // Each label is cut to 12 characters, the last so it ends inside the drawing
+  const shown = labels.map((l) => (l.length > 12 ? `${l.slice(0, 11)}…` : l))
+  const B = 14 + big
   const T = 10
   const all = series.flatMap((s) => s.data)
   // From the data itself, so a chart of only negative numbers (not from zero) doesn't stretch up to 0
   const max = all.reduce((a, b) => (b > a ? b : a), zero || !all.length ? 0 : all[0]!)
   const min = all.reduce((a, b) => (b < a ? b : a), all.length ? all[0]! : 0)
   // Not from zero: grid lines on round numbers around the data (180k to 260k), not at its exact ends
-  const step = zero ? 0 : niceMax((max - min) / 4 || Math.abs(max) / 4 || 1)
-  const hi = zero ? niceMax(max) : Math.ceil(max / step) * step
-  const lo = zero ? Math.min(0, min) : Math.min(Math.floor(min / step) * step, hi - step)
+  // From zero: grid lines a round step apart (2, 4, 6 or 0, 5k, 10k), never quarters like 1.25 or 12.5
+  const step = zero ? niceStep(Math.max(Math.abs(max), Math.abs(min)) / 4) : niceMax((max - min) / 4 || Math.abs(max) / 4 || 1)
+  const hi = zero ? Math.max(step, Math.ceil(max / step) * step) : Math.ceil(max / step) * step
+  const lo = zero ? Math.min(0, Math.floor(min / step) * step) : Math.min(Math.floor(min / step) * step, hi - step)
   const span = hi - lo || 1
   const y = (v: number) => T + (H - T - B) * (1 - (v - lo) / span)
-  const band = (W - L) / Math.max(1, labels.length)
   const lines = step ? Array.from({ length: Math.round(span / step) + 1 }, (_, i) => lo + step * i) : [0, 0.25, 0.5, 0.75, 1].map((f) => lo + span * f)
+  const top = Math.max(Math.abs(hi), Math.abs(lo))
+  const tickText = (v: number) => tick(Math.round(v * 100) / 100, top, f)
+  // The gutter fits the widest axis number at its biggest, so none runs off the left edge
+  const L = Math.ceil(Math.max(44, 6 + 4 + Math.max(...lines.map((v) => labelWidth(tickText(v), big)))))
+  // Room on the right for the last label's second half, so it ends inside the drawing
+  const last = shown.at(-1) ?? ''
+  const halfBand = (W - L) / Math.max(1, labels.length) / 2
+  const R = Math.ceil(Math.max(0, Math.min(W / 6, labelWidth(last, big) / 2 - halfBand + 6)))
+  const band = (W - L - R) / Math.max(1, labels.length)
   const grid = lines
-    .map(
-      (v) =>
-        `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="hb-grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="hb-tick">${tick(Math.round(v * 100) / 100, Math.max(Math.abs(hi), Math.abs(lo)), f)}</text>`,
-    )
+    .map((v) => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="hb-grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="hb-tick">${tickText(v)}</text>`)
     .join('')
-  // Many labels on a phone would run together: every other one can step aside (css.ts), counted from the newest so it keeps its label
-  const xl = labels
-    .map(
-      (l, i) =>
-        `<text x="${L + band * (i + 0.5)}" y="${H - 8}" text-anchor="middle" class="hb-tick${labels.length > 8 && (labels.length - 1 - i) % 2 ? ' hb-tick-alt' : ''}">${esc(l.length > 12 ? `${l.slice(0, 11)}…` : l)}</text>`,
-    )
+  // Dates that wouldn't fit side by side step aside at that width, counted from the newest so it keeps its label. Names are cut to fit (axisLabels.ts)
+  const xl = axisTexts(shown, CHART_BUCKETS, () => band, mine)
+    .flatMap((versions, i) => versions.map((v) => `<text x="${L + band * (i + 0.5)}" y="${H - 8}" text-anchor="middle" class="hb-tick hb-xl${v.cls}" data-hb-x="${i}">${esc(v.text)}</text>`))
     .join('')
   // One hover area per label, under the marks: it lights the band and shows the tooltip
   const hits = labels.map((_, i) => `<rect class="hb-hit" data-hb-i="${i}" x="${L + band * i}" y="${T}" width="${band}" height="${H - T - B}" rx="4"/>`).join('')
