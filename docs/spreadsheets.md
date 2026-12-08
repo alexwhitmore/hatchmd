@@ -70,15 +70,11 @@ A private sheet can't be read that way. Either share it with the link, or choose
 
 It's a one-time copy: changes in Google later don't flow in. Import again to get a fresh copy.
 
-## Samples
-
-- `fixtures/sample-sheets/Trail store.xlsx`: a workbook with three tabs (products, 2,000 orders, a team list) to try the import with.
-- The demo showcase vault includes these files pre-imported: `Trail store/Products.base`, `Data/Orders.csv`, and a 250,000-row `Data/Trail sensor log.csv` when the vault is created (`sensorLog` in `packages/starter`).
-
 ## In the code
 
 - `packages/import/src/sheets.ts`: the .xlsx reader (on the zip reader), CSV and TSV, Google links, and turning sheets into files.
 - `packages/app/src/sheets/`: the worker (`sheetWorker.ts`), what it does (`protocol.ts`), the page's side (`reader.ts`) and the grid's file reading (`grid.ts`).
 - `packages/app/src/components/Import.tsx`: the dialog (the layout choice and the link field). `components/CsvGrid.tsx`: the grid for .csv and .tsv files, with `sheets/painter.ts` (rows on screen) and `sheets/tallScroll.ts` (scrolling). Cells, sorting and filtering from bytes: `packages/import/src/csvBytes.ts` and `csvView.ts`.
+- Samples: `fixtures/sample-sheets/Trail store.xlsx` (three tabs: products, 2,000 orders, a team list) for trying the import. The showcase vault (`HATCH_STARTER=showcase`) comes with `Trail store/Products.base`, `Data/Orders.csv` and a 250,000-row `Data/Trail sensor log.csv`, made when the vault is created (`sensorLog` in `packages/starter`).
 - Tests: `packages/import/src/sheets.test.ts` with workbooks saved by openpyxl and LibreOffice in `packages/import/fixtures/`, `packages/app/src/sheets/grid.test.ts`, and `scripts/e2e-import.py` (a 100,000-row CSV through the grid).
 
