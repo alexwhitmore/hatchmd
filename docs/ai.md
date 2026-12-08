@@ -2,21 +2,27 @@
 
 Hatch has a chat panel in the right sidebar. It answers questions about your notes and proposes changes to them. This page says how it works, where your keys live, and what it can and can't do.
 
-## Opening it
+## Open the Chat panel
 
-- The chat icon in the side panel, Ctrl+J (Cmd+J on a Mac), or "Open chat" in the command palette.
-- On a phone it opens as a full screen sheet.
-- Settings are at Settings, AI (`/settings/ai`).
+Open the Chat panel in any of these ways:
 
-## What it can do
+- Click the chat icon in the Right panel, press Ctrl+J (Cmd+J on a Mac), or run **Open chat** in the Command palette.
+- On a phone, the Chat panel opens as a full-screen sheet.
+- Change providers, keys and agents in **Settings, AI** (`/settings/ai`).
 
-- Read any note in the open vault. Hidden folders (`.hatch`, `.obsidian`) and notes you keep from agents ("Hide from agents" in the ⋯ menu, `agents: false`) are left out, unless you add one to a message yourself.
+## What the Chat panel can do
+
+The Chat panel can take these actions in your open vault:
+
+- Read any note in the open vault. Hidden folders (`.hatch`, `.obsidian`) and notes you keep from agents (**Hide from agents** in the Note actions menu, `agents: false`) are left out, unless you add one to a message yourself.
 - Search notes, list a folder, and look up which notes link to a note. Each note comes with the date it last changed, and a word of caution when nobody changed or reviewed it in 180 days.
 - Propose a change to a note, or a new note.
 
-## What it can't do
+## What the Chat panel can't do
 
-- Change a note on its own. Every change shows as a diff with Accept and Reject. Nothing is written before you accept.
+The Chat panel never does these things:
+
+- Change a note on its own. Every change shows as a diff with **Accept** and **Reject**. Nothing is written before you accept.
 - Overwrite a note that changed after the change was proposed. The card says "This note changed since" and offers to run again.
 - Delete, move or rename notes (through an API key provider).
 - See your API keys. They are sent to the service as a request header, never as part of a message.
@@ -77,7 +83,9 @@ How an agent's changes reach you:
 
 ## Ask AI on selected text
 
-- Select text in a note and press Ask AI, the first button of the toolbar over the selection. It shows when the selection stays inside one paragraph, heading or list item. Across several, the toolbar still shows (formatting, Send to AI, Comment) but without Ask AI.
+Rewrite selected text inside a note without opening the Chat panel:
+
+- Select text in a note and press **Ask AI**, the first button on the Selection toolbar. **Ask AI** shows when the selection stays inside one paragraph, heading or list item. Across several blocks, the Selection toolbar still shows (formatting, **Send to AI**, **Comment**) without **Ask AI**.
 - Pick one of the asks (Improve writing, Fix spelling and grammar, Make shorter, Make simpler) or type your own, then Enter.
 - The new text shows under the field as it arrives. Nothing in the note changes until you press Replace or Insert below. Undo takes either back in one step.
 - Try again asks the same again. Discard or Escape closes it. Stop ends an answer still on its way.
@@ -88,9 +96,9 @@ How an agent's changes reach you:
 
 ## Send to AI
 
-Talk a note over with the assistant you already use, without copying and pasting.
+Open a note or selection in an external assistant you already use, without copying and pasting:
 
-- Select text and press Send to AI in the toolbar over it (next to Ask AI), or pick Send to AI from the note's ⋯ menu, the command palette, or Ctrl+Shift+J (Cmd+Shift+J on a Mac).
+- Select text and press **Send to AI** on the Selection toolbar (next to **Ask AI**), or pick **Send to AI** from the Note actions menu, the Command palette, or Ctrl+Shift+J (Cmd+Shift+J on a Mac).
 - Pick an assistant. Hatch writes a prompt with the note (or the part you selected) and opens the assistant with it waiting in the message box. Nothing is sent until you press send there.
 - The assistant you used last comes first next time.
 
@@ -143,7 +151,9 @@ The desktop app opens only the app links in the table, and only with your open v
 - Notes you add by typing `@`.
 - With an API key provider the text of these notes is sent along. An agent gets their paths and reads them itself.
 
-## In the panel
+## Inside the Chat panel
+
+The Chat panel shows these controls and status lines during a conversation:
 
 - **Thinking.** While the model thinks, a "Thinking" line shows what it is thinking about. It folds to "Thought for 6s" once it moves on, and stays open or closed once you set it.
   - Claude 4.6 and later (Haiku from 5) are asked for a summary of their thinking (adaptive thinking). The signed thinking goes back to Anthropic unchanged with the tool results, as the API requires.

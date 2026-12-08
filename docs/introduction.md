@@ -4,9 +4,9 @@ Hatch is a notes app that keeps everything as Markdown files in a folder you own
 
 ![Hatch with a note open and the chat adding a line to its budget table](images/hero.png)
 
-## How it fits together
+## Parts of Hatch
 
-Hatch has a few parts. Only the first is needed.
+Hatch has six parts, and only the app is needed:
 
 | Part | What it does |
 |---|---|
@@ -19,12 +19,14 @@ Hatch has a few parts. Only the first is needed.
 
 ## What Hatch promises
 
+Hatch keeps four guarantees for your notes and settings:
+
 - **Your files, untouched.** Opening a note never changes it. Editing one paragraph rewrites only that paragraph. Formatting Hatch doesn't know is kept exactly as typed.
 - **Safe saves.** Edits from agents or other apps are merged in. A real conflict keeps both versions.
-- **No account needed** to write. Accounts only add sync, sharing and hosting.
+- **No account needed.** You can write without an account. Accounts only add sync, sharing and hosting.
 - **Nothing hidden.** Settings live in the vault as small JSON files you can read, and every component is a fenced block that still reads fine as plain text.
 
-## Where to go next
+## Next guides
 
 ```cards
 cols: 2

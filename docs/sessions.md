@@ -2,9 +2,9 @@
 
 On the desktop app, Hatch reads the sessions your coding agents left on this computer: Claude Code, Codex, Grok, OpenCode and Antigravity. See what's running, search everything they did, and turn the corrections you keep repeating into rules for every agent.
 
-Open it from Agent sessions in the sidebar, or with the command Open agent sessions board. The web and phone apps don't have it.
+Open **Agent sessions** in the **Sidebar**, or run **Open agent sessions board** from the **Command palette**. Agent sessions is desktop-only: the web and phone apps don't have it. Hooks, command guards and replay tests don't run on Windows, and Grok, OpenCode and Antigravity aren't guarded yet.
 
-## Using it
+## Agent sessions views and features
 
 ### Board
 
@@ -51,7 +51,7 @@ When you tell agents the same thing three times in at least two sessions in the 
 
 ### Blocked commands
 
-When a suggestion bans a command ("use pnpm, not npm"), "Block npm" stops Claude Code and Codex from running it, in that repo or everywhere. The system asks first.
+On the **Corrections** tab, when a suggestion bans a command (like "use pnpm, not npm"), click **Block npm** to stop Claude Code and Codex from running it in that repo or everywhere. Confirm the system dialog that opens. Hatch then adds the command to your guards list and tracks how often it fired this week.
 
 > [!details]- Details
 > - Hatch keeps the guards in `guards.json` in its data folder and writes them into `hatch-guard.js`, run by Hatch's own Node through a small `hatch-guard.sh` (which lets everything through if Hatch was moved or removed), with one PreToolUse hook for shell commands in each Claude Code account's `settings.json`.
@@ -80,7 +80,9 @@ Replay real prompts tests whether a rule changes what agents do, by running your
 > - A run that hits its cap, errors or takes too long is counted as not finished, and the rest go on.
 > - If no finished run without the rule tries the command, it stops there and says the mistake didn't happen again, so there was nothing to test.
 > - One replay runs at a time, quitting Hatch stops it, results are kept in `replays.json` in Hatch's data folder, and replays aren't offered on Windows yet.
-> - Nothing the replayed agent does runs on your computer. Each case gets a plain copy of the repo at the last commit before that prompt (`git archive`, so no checkout and no git hooks, at most 300 MB, and both git and tar must finish cleanly), in a private `replay-work` folder in Hatch's data folder that is emptied before and after. Claude Code's settings files, `.mcp.json`, other agents' settings and every symlink are taken out of the copy. Claude Code runs with only read, search and Bash tools, no MCP servers, and none of your personal settings or hooks, and settings that stop every Bash command with a PreToolUse hook (exit 2, noted) and also set Bash to ask, with `--permission-prompts none` so nobody answers. A run whose start message shows other tools, or where any Bash result lacks the hook's note, stops the whole replay. Each run is capped with `--max-budget-usd 0.50` (checked between turns, so a run can go a little over) and 3 minutes, and the prompt goes in on stdin, never as an argument.
+> - Nothing the replayed agent does runs against your working tree. Each case uses a clean `git archive` copy of the repo (at most 300 MB, no git hooks, no symlinks and no agent settings files) in a temporary `replay-work` folder that is emptied before and after.
+> - Claude Code runs with read, search and Bash tools only, no MCP servers and no personal hooks or settings. A PreToolUse hook stops every Bash command (exit 2), and `--permission-prompts none` ensures nothing can run. Any unexpected tool or unhooked Bash result aborts the replay.
+> - Each run is capped at `--max-budget-usd 0.50` (checked between turns) and 3 minutes, with the prompt passed on stdin.
 > - What it can't promise: the copy is the repo's committed state near that time, not your working tree then, and your personal CLAUDE.md isn't there, so runs can differ from the real sessions. Two runs per arm is a small sample, so the raw counts are shown rather than a score. Only commands the agent tried count, not ones it describes. Claude Code signs in as usual, but an `apiKeyHelper` or API key set in your Claude Code settings isn't used, since replays skip those settings. If a future Claude Code update stops loading the copy's CLAUDE.md, runs with and without the rule will look the same.
 
 ### Reading big files
@@ -162,7 +164,7 @@ A read-only MCP server lets agents search your past sessions in the repo they wo
 > - Each call is counted in `mcp.jsonl` (time, which tool, how many results, never the query). Usage shows the week's searches, hits and reads.
 > - Turning it off runs `claude mcp remove` in each account Hatch added it to.
 
-### Checking before it says done
+### Check Claude Code before it says done
 
 Sends Claude Code back once when it says something works without running anything to show it. Off until you turn it on, on Usage.
 
@@ -171,7 +173,7 @@ Sends Claude Code back once when it says something works without running anythin
 > - When a turn ends with a reply that says something works or tests pass, and the agent changed files and ran no command after its last change, the hook sends it back once with "Run the test or command that shows it, then answer with what it printed".
 > - A second stop always goes through, so it can't loop.
 > - Plans ("I'll run them to make sure the tests pass") and negations don't count.
-> - The script is `hatch-gate.js`, run by Hatch's own Node through `hatch-gate.sh`, and reads only the end of the transcript Claude Code names.
+> - The hook runs through Hatch's bundled Node and reads only the end of the transcript Claude Code passes to it.
 > - Each time it fires it notes the time, session, folder and the sentence in `gate.jsonl` on this computer, and Usage shows how often it then ran a check (it was right) or answered without one (maybe a false alarm).
 
 ### Rules you added
@@ -273,16 +275,13 @@ A week of numbers: sessions, prompts, how long agents waited on you and how work
 > - "Make it a skill" starts a note in "Agent skills" with the rule in it, for you to give a one-line description and take the line out of its file.
 > - All of it is counted on this computer.
 
-## Set up
+## Set up Agent sessions
 
-"Set up" on the Agent sessions page:
+Open **Set up** on the **Agent sessions** page to configure folders, accounts, hooks and retention:
 
 - **Folders.** Hatch reads nothing until you include a folder. Each folder agents worked in is listed once, with how many sessions it has. Including or excluding a folder covers its subfolders too, and the most specific folder setting wins. New folders are asked about, never read by default.
 - **Claude Code accounts.** People with several subscriptions run each with its own `CLAUDE_CONFIG_DIR`. Hatch reads `~/.claude`, `$CLAUDE_CONFIG_DIR`, and folders next to `~/.claude` that hold sessions (`~/.claude-work`, `~/.claude-max2`). "Add a folder" adds any other. A session from another account shows as "Claude Code (work)", and its resume command sets `CLAUDE_CONFIG_DIR`. Hooks and rules go to every account.
-- **Hooks.** One switch per tool. With hooks on, each agent runs a small script when a turn starts or ends, or when it waits on a permission, so a session lands in Needs you the moment it stops.
-  - Without them the board goes by the transcript, which can't tell a finished turn from a paused one, so quiet sessions show as "Idle" instead of Needs you.
-  - Hatch shows the change to the settings file first, and the system asks again before anything is written. Codex asks you to trust new hooks in `/hooks` before it runs them.
-  - Hooks need a Unix shell, so Windows has none yet.
+- **Hooks.** Flip the switch for each tool you want to track. Hatch previews the change to that tool's settings file and opens a system dialog before writing. After you confirm, sessions move to **Needs you** as soon as an agent stops or waits on a permission. For Codex, also run `/hooks` in Codex to trust the new hook. Without hooks, quiet sessions show as **Idle** instead of **Needs you**. Hooks need a Unix shell, so Windows has none yet.
 - **Keep sessions for** 30 days, 90 days, a year (the default) or forever. Agents delete their own old sessions. Hatch's copy keeps them this long. Choosing a shorter time asks first, since it deletes the older sessions from Hatch's copy.
 - **Delete Hatch's copy.** Each tool's own files stay as they are.
 

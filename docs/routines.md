@@ -21,7 +21,7 @@ steps:
       line: "- [{{title}}]({{url}})"
 ```
 
-## Running them with the laptop closed
+## Run routines with hatch-runner
 
 `hatch-runner` runs a vault's routines on a machine that stays on: a small VPS, a NAS, a Raspberry Pi. For now it runs a vault that's a folder on that machine (a plain vault, or one kept in step by git or Syncthing). Joining a synced Hatch vault as a device comes next.
 
@@ -62,7 +62,7 @@ The runner keeps what it remembers (approvals, what each routine has seen, when 
 
 A feed reads as `{ title, items }`, and each item has `id`, `title`, `url`, `date` (ISO) and `summary` (plain text). A JSON answer is used as it is.
 
-## What keeps it safe
+## Routine security rules
 
 - **Nothing runs until you approve it.** Approval pins the file as it is now. Any edit to it, by you, an agent, someone you share the vault with or a sync conflict, stops the routine until you approve it again.
 - **Keys never go in the vault.** A step names a key (`key: github`). `runner.json` says where the key's value is (an environment variable, or a file such as a Docker secret) and the exact hosts it may go to. A routine asking to send it anywhere else fails. `save_routine` refuses files with keys, bearer headers or passwords in addresses.

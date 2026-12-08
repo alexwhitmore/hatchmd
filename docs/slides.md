@@ -35,15 +35,13 @@ Note: The land price is the one from March.
 
 The file stays plain Markdown, so Obsidian and other tools open it as a normal note.
 
-## Examples
+## Example slide decks
 
-"Slide decks" in the template gallery (the + at the top of the sidebar, then From the template gallery) opens on "How slides work", a deck about the format itself. It also adds three more: a product pitch, a quarterly review and a talk.
-
-Together they use every layout, pictures, tables, charts, progress bars, callouts, code, a diagram and math.
+Click **+** at the top of the Sidebar, pick **From the template gallery**, and choose **Slide decks**. Hatch adds four decks to your vault and opens "How slides work" (a deck about the format itself), along with a product pitch, a quarterly review and a talk. Together those four decks use every slide layout, pictures, tables, charts, progress bars, callouts, code, a diagram and math.
 
 ## Presenting in the app
 
-"Present as slides" in the command palette or the note menu presents any note. A deck also has a Present button in the top bar.
+Pick **Present as slides** from the Command palette or the Note actions menu to open any note in the slide presenter. A deck also shows a **Present** button in the Top bar.
 
 | Key | Does |
 |---|---|
@@ -82,9 +80,9 @@ On a site, a deck page shows one slide at a time with Previous, Next and Present
 
 Speaker notes are never published: not on the page, in site search, in the page's description or in email updates.
 
-## Agents
+## Writing slides with agents
 
-Hatch's MCP server has a `slides` tool: the format, the layouts, how much fits on a slide and how to turn a page into a deck. The server tells agents to call it before writing slides. Hatch's built-in chat includes the same `slides` tool.
+Hatch's MCP server and the Chat panel both include a `slides` tool that returns the slide format, layouts, size limits and steps to turn a note into a deck. The MCP server tells agents to call `slides` before writing a deck.
 
 ## In the code
 

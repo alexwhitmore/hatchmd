@@ -4,10 +4,10 @@ In about ten minutes you'll have Hatch running, a note with a link and a chart i
 
 ## Before you start
 
+Hatch isn't in app stores yet, so you run it from the repo. You need:
+
 - Node 22 or newer, and pnpm 10 (`corepack enable` sets it up).
 - An AI agent that supports MCP (Model Context Protocol), like Claude Code, Codex, Cursor or Claude Desktop, for step 4.
-
-Hatch isn't in app stores yet, so you run it from the repo.
 
 ````steps
 step: Run Hatch
@@ -20,9 +20,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5173. The start screen asks what you're making. Pick **Notes** to start from a welcome note, or a site kit (blog, docs, portfolio) to start with a site already set up.
-
-For the desktop app, run `pnpm dev:desktop` instead. It opens the folder `~/Documents/Hatch`.
+Open http://localhost:5173. The Welcome screen asks what you're making. Pick **Notes** to open a starter vault with a welcome note.
 
 step: Open your own folder
 A vault is your folder of notes. The web app keeps your first vault in the browser, so it works offline with no loading screen. To use a folder on your computer instead, click the vault's name at the top of the sidebar and pick a folder. This needs Chrome, Edge or another browser that can open folders. An Obsidian vault opens as it is.

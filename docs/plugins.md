@@ -5,7 +5,7 @@ Hatch's own features are plugins. The slash menu, outline, backlinks, tags, word
 ## The shortest plugin
 
 ```ts
-import { definePlugin } from '@hatch/plugin-api'
+import { definePlugin } from '@hatchmd/plugin-api'
 
 export default definePlugin({
   id: 'hello',
@@ -33,7 +33,7 @@ export default definePlugin({
 | `vault:read` | `ctx.vault`: notes, search, backlinks, tags, link resolution |
 | `vault:write` | `ctx.vaultWrite`: create and change notes and attachments (includes read). Never dot folders such as `.git`, `.obsidian` or `.hatch`, which other programs run or trust |
 | `network` | Lets a community plugin reach `https:` addresses. Without it, its frame has no network at all |
-| `site` | `ctx.site`: components and looks for blogs and portfolios ([What you can add](#what-you-can-add)) |
+| `site` | `ctx.site`: components and looks for blogs and portfolios ([What you can add](#what-a-plugin-can-add)) |
 | `live` | `ctx.live`: live channels to other devices and people on the vault ([Live channels](#live-channels)) |
 | `agent` | `ctx.agent`: tools and instructions for Hatch's AI chat ([The AI chat](#the-ai-chat)) |
 | `data` | `ctx.data`: sources components and charts read, and actions their buttons run ([Data sources](#data-sources)) |
@@ -41,15 +41,17 @@ export default definePlugin({
 
 People see the permissions before they turn a community plugin on. The manifest decides what a plugin gets, not its code.
 
-## What you can add
+## What a plugin can add
 
-- **Commands** with optional hotkeys. They show up in the palette (`⌘K`, then `>`).
+A Hatch plugin can register these extensions:
+
+- **Commands** with optional hotkeys. They show up in the Command palette (Ctrl+K or Cmd+K on a Mac, then `>`).
 - **Views**: a screen of your own in the main area, with its own address ([A screen of your own](#a-screen-of-your-own)).
-- **Panels** in the right sidebar. You get a DOM element and return a cleanup function. Use any framework or none.
+- **Panels** in the Right panel. You get a DOM element and return a cleanup function. Use any framework or none.
 - **Status bar items** that re-read their text after edits, debounced.
-- **Settings tabs**, rendered into Settings under "Plugin options".
+- **Settings tabs**, rendered in Settings under **Plugin options**.
 - **Themes** from a token object.
-- **Editor extensions**: nodes, marks, input rules, keymaps and ProseMirror plugins, through `defineExtension` from `@hatch/editor`. The slash menu is one.
+- **Editor extensions** (built-in plugins only): nodes, marks, input rules, keymaps and ProseMirror plugins, through `defineExtension` from `@hatchmd/editor`. The Slash menu is one.
 
 - **Components and site looks**, with the `site` permission. Both are data, not code: a component is the same YAML as a file in `.hatch/components/`, and a look is the same as a template in `.hatch/site-templates/`. They're checked the same way before anything uses them, so nothing a plugin adds runs on a published site.
 
@@ -71,9 +73,7 @@ Anything you register is removed when the plugin is turned off. Push your own cl
 
 ## Building an app on Hatch
 
-Hatch can't have every feature. Like Vite, it has a few general hooks, and a chat, a task board or a tracker is a plugin built on them. The plan behind them is `docs/plans/extension-api.md`.
-
-Two complete apps, written to be read and copied (or handed to an agent): `examples/plugins/chat` and `examples/plugins/tasks`.
+Hatch provides general plugin hooks so you can build full apps like a chat, task board or tracker on top of a vault. Hatch includes two example apps (Chat and Tasks) that you can turn on in Settings, Plugins and copy to start your own.
 
 Hatch lists both in every vault's Settings, Plugins, off until you turn them on (the showcase build starts with them on), so trying one takes a switch.
 
@@ -162,8 +162,8 @@ export default {
 - A component reads it with `data: { source: <plugin id>/hosts }`. `read` gets the address's query (`fleet/hosts?tag=ci` gives `{ tag: 'ci' }`) as plain strings.
 - An answer is any JSON up to 128 KB, within 20 seconds. Throw to say what's wrong: the message shows under the block.
 - Sources are read in the app while a block shows them and the window is in view, at most every `every` (30 seconds at the least).
-- **Only your components read a source**, unless you pass `public: true`. Values in a note's block come from whoever wrote the note, so a source that runs commands with them stays private, and still checks each value (Fleet checks a host is on your tailnet before it connects).
-- After one of your actions, your sources are read again; their values stay on screen until the new ones arrive. `ctx.data.refresh()` does the same (once a second at most), for when something outside Hatch changed.
+- **Private by default.** Only your plugin's components can read a source unless you pass `public: true`. Values in a note's block come from whoever wrote the note, so a source that runs commands stays private and still checks each value (Fleet checks that a host is on your tailnet before connecting).
+- **Automatic refresh.** After one of your actions, your sources are read again, and their values stay on screen until the new ones arrive. Call `ctx.data.refresh()` (once a second at most) when something outside Hatch changed.
 - Actions run only from a click. Give anything that changes a machine or an account a `confirm`, like `'Re-run the failed jobs of run {run}?'`. Hatch also asks whenever the button isn't in one of your own components.
 
 ### This computer: `local`
@@ -197,14 +197,13 @@ A source that needs a program on the computer (`tailscale`, `ssh`, `gh`) or a ke
 - Hatch reads no credential files. `ssh` uses your own agent and config, as it does in a terminal.
 - `ctx.local.available` is false on the web and phones, where every call refuses. Built-in and example plugins (Settings, Plugins lists them in every vault) can't use `local`: the desktop checks a manifest in the vault's `.hatch/plugins/`.
 
-## Reading the API
+## Reading the plugin API
 
-The API is documented in the source, so you don't need a separate reference.
+The plugin API is documented inline in TypeScript source:
 
-- Every export of `@hatchmd/plugin-api`, `@hatchmd/editor`, `@hatchmd/theme` and `@hatchmd/blocks` has a TSDoc comment.
-- The comments show in editor hovers and autocomplete. Hover `definePlugin` or `ctx.ui.addCommand` to read them.
-- The main entry points have an `@example` you can copy.
-- Every public export includes a doc comment so your editor shows its usage inline.
+- Every export of `@hatchmd/plugin-api`, `@hatchmd/editor`, `@hatchmd/theme` and `@hatchmd/blocks` has a TSDoc comment that shows in editor hovers and autocomplete.
+- Hover `definePlugin` or `ctx.ui.addCommand` to see usage and types.
+- The main entry points include an `@example` you can copy.
 
 ## Shipping a community plugin
 
@@ -237,12 +236,12 @@ Two rules keep this safe:
 1. Hatch reads only the manifest when a vault opens. `main.js` loads the first time someone turns the plugin on.
 2. Choices are per vault. Turning a plugin on in one vault does not turn it on anywhere else.
 
-## The sandbox
+## How community plugins are sandboxed
 
 Community plugins never run inside the app. Each one gets sandboxed iframes with an opaque origin and its own Content-Security-Policy:
 
-- A hidden **main frame** holds its commands, status items and themes.
-- **One frame per open panel or settings tab** renders that view. It looks native because the app's theme comes in as CSS variables.
+- **Main frame.** A hidden frame holds the plugin's commands, status items and themes.
+- **View frames.** One frame per open panel or settings tab renders that view, styled with the app's theme CSS variables.
 
 From inside its frames, a plugin can't touch:
 - the app's DOM, storage, sync keys or account token

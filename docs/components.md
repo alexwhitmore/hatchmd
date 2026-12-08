@@ -5,7 +5,7 @@ Components are fenced code blocks with a name, like ```` ```chart ````. Hatch sh
 ![A note with a bar chart, a progress bar and tabs](images/app/components-light.webp#gh-light-mode-only)
 ![A note with a bar chart, a progress bar and tabs](images/app/components-dark.webp#gh-dark-mode-only)
 
-## Writing one
+## Insert and edit a component
 
 - Type `/` and pick one (Chart, Progress bar, Tabs, Steps, Columns, Cards, Button, Table of contents, Page tree, Post list, Form). You get a working example to edit.
 - Or type ```` ``` ```` at the start of a line. Block names come up as you type.
@@ -316,7 +316,11 @@ thanks: Thanks. We'll reply within a day.
 
 Make your own components, like a carousel or a pull quote. They sit in the / menu beside the built-in ones, get the same suggestions and checks, and work on published sites.
 
-The quickest way is to ask the chat. Open Settings, then Your components, pick Make one with the chat, and describe it: "Make a carousel for the pictures in Projects/Cabin.assets". The chat writes the file, checks it and shows it to you to accept.
+The quickest way is to ask the chat:
+
+1. Open **Settings**, then **Your components**.
+2. Pick **Make one with the chat** and describe the component, such as "Make a carousel for the pictures in Projects/Cabin.assets".
+3. Review the file the chat writes and accept it. Hatch saves it to `.hatch/components/<name>.yaml` and adds the component to the `/` menu.
 
 - Each component is one file, `.hatch/components/<name>.yaml`. The file name is the block's name.
 - Change the file and every note using it redraws.
@@ -510,7 +514,7 @@ Paste as usual. Hatch keeps the structure and drops the clutter those apps put o
 > - Copying between Hatch notes keeps everything, but addresses that could run code (`javascript:`, `vbscript:`, `file:`, and `data:` other than a picture) are still removed, since any page can pretend to be Hatch.
 > - When the clipboard holds text and a picture of it (Excel does this), the text wins.
 
-## For agents
+## MCP tools for components
 
 Agents get the exact syntax from the Hatch MCP server, so they don't have to guess:
 - `components` returns the rules and every key and setting of every component, with an example each. Pass `names` for just the ones you need. The rules tell agents to try a component's settings before making a new one.
@@ -532,11 +536,9 @@ Write a link as an image, the way Obsidian does. Pasting a YouTube link on its o
 - On a published site the player loads lazily in a sandboxed frame.
 - Any other web page written this way shows as a link card in Hatch.
 
-## On published sites
+## Components on published sites
 
-Every component works on a published site. Tabs, chart tooltips, copy buttons and carousel arrows use a small script served by the site itself.
-
-- Copy buttons work on plain http too, and say "Copied" or "Could not copy".
+Built-in and custom components render on published sites, with two limits: plugin data sources (`source`) don't fetch on published sites (they show the loading fallback), and plugin action buttons (`data-hb-action`) are disabled. Tabs, chart tooltips, copy buttons and carousel arrows use a small script served by the site itself. Copy buttons work on plain HTTP too and show "Copied" or "Could not copy".
 
 ## In the code
 

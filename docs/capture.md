@@ -6,21 +6,19 @@ Type a note, a link or a prompt you want to try next, press Enter, and it lands 
 
 Your agents read the vault, so what you keep from a chat in ChatGPT, Claude or Cursor is there for them too.
 
-- **Shortcut:** ⌥⇧Space on a Mac, Alt+Shift+Space on Windows and Linux. Change it or turn quick capture off in Settings, Hotkeys, under "Anywhere on this computer".
-  - It stays clear of the shortcuts common apps hold around it: ⌘Space Spotlight, ⌥Space ChatGPT, Alfred and Raycast, ⇧⌘Space 1Password, ⌃⌥ VoiceOver.
-  - It works in every app, so it needs two modifiers, one of them ⌘, Ctrl or ⌥. ⌘C, ⌘Space or Alt+Tab can never be taken from other apps.
-  - If another app already holds the shortcut, Settings says so and keeps the old one. Some apps take a shortcut in a way Hatch can't see: if another app opens instead of the box, pick a different shortcut in Settings.
+- **Shortcut:** ⌥⇧Space on a Mac, Alt+Shift+Space on Windows and Linux. Change the shortcut or turn Quick capture off in **Settings**, **Hotkeys**, under "Anywhere on this computer".
+  - The default shortcut avoids shortcuts held by common apps: ⌘Space (Spotlight), ⌥Space (ChatGPT, Alfred and Raycast), ⇧⌘Space (1Password) and ⌃⌥ (VoiceOver).
+  - Because the Quick capture shortcut works in every app, it needs two modifiers, including ⌘, Ctrl or ⌥. Shortcuts like ⌘C, ⌘Space and Alt+Tab are not allowed.
+  - If another app already holds your chosen shortcut, **Settings** says so and keeps the old one. Some apps claim shortcuts in a way Hatch can't detect: if another app opens instead of the Quick capture box, pick a different shortcut in **Settings**, **Hotkeys**.
 - **What you just copied** is waiting in the box, selected, so Enter keeps it and typing replaces it. It's offered once: the next time the box opens, it's empty until you copy something new. Text a password manager marks as private is never offered.
 - **Sections:** type `# Research` alone and press Enter. Captures go under `## Research` in the Inbox from then on, until you pick another section. A missing section is added at the end of the note. `#` alone (or `# Inbox`) goes back to no section: captures then go to the top part of the note, above its first section. Each vault remembers its own section.
 - **Long captures** stay one item. Lines after the first are indented under it, so a pasted answer's own headings never become sections of the Inbox.
 - **Esc** closes the box and the app you were in comes back. Clicking somewhere else closes it too.
 - **From inside Hatch:** "Quick capture to Inbox" in the command palette opens the same box.
 
-## Working through a list of prompts
+## Copy open tasks as a numbered list
 
-Select some task lines and press ⇧⌘C (Ctrl+Shift+C), or run "Copy open tasks as a list" from the command palette. The open tasks are copied as a numbered list, ready to paste into ChatGPT, Claude or Cursor as one prompt.
-
-With nothing selected, every open task in the note goes. Done tasks stay behind, so you can check each one off once it's sent. This works in every version of Hatch, not only the desktop app.
+Select task lines in any note and press ⇧⌘C (Ctrl+Shift+C on Windows and Linux), or run **Copy open tasks as a list** from the Command palette. Hatch copies the open tasks as a numbered list, ready to paste into ChatGPT, Claude or Cursor as one prompt. With nothing selected, Hatch copies every open task in the note and leaves completed tasks behind. **Copy open tasks as a list** works in every version of Hatch, not only the desktop app.
 
 ## How captures are saved
 

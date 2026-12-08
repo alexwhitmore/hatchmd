@@ -1,12 +1,8 @@
 # Hatch's shadcn registry
 
-Hatch's board, chat, search, editor and grid as shadcn components: the code lands in your project, you own it, and it reads and writes a Hatch vault (plain Markdown notes that agents, sync and Obsidian share).
+Install Hatch's board, chat, search and editor into a React app as shadcn components you own. Each component reads and writes a Hatch vault of plain Markdown notes shared with agents, sync and Obsidian. If you want headless hooks without shadcn styling, use `@hatchmd/react` directly ([react.md](react.md)).
 
-```sh
-npx shadcn@4.23.1 add @hatchmd/board @hatchmd/chat @hatchmd/editor @hatchmd/search
-```
-
-> The grid needs `@hatchmd/app`, which isn't on npm (the app is built with Vite). Inside this repo it works as is (`apps/shadcn-demo`). The other items install from npm.
+> `@hatchmd/grid` is not on npm yet because it depends on `@hatchmd/app`. The other items install from npm after you add the `@hatchmd` registry in `components.json` (see [Set up the Hatch shadcn registry](#set-up)).
 
 ## Set up
 
@@ -37,7 +33,7 @@ import { Board } from '@/components/hatch/board'
 
 To open a folder, a server vault or anything else, use `HatchProvider` from `@hatchmd/react` with your own `Vault` (see [react.md](react.md)).
 
-## The items
+## Available shadcn components
 
 | Item | What you get | Built on |
 |---|---|---|
@@ -46,7 +42,7 @@ To open a folder, a server vault or anything else, use `HatchProvider` from `@ha
 | `@hatchmd/chat` | `<Chat channel="general" />`: messages, who's typing, older days | `useChannel` |
 | `@hatchmd/search` | `<VaultSearch onPick={(path) => ...} />`: tasks by id, status, assignee or label, then full text | `useVaultSearch` |
 | `@hatchmd/editor` | `<Editor value={md} onChange={setMd} />`: Hatch's Markdown editor, unchanged blocks byte for byte | `@hatchmd/editor/react` |
-| `@hatchmd/grid` | `<Grid csv={text} onChange={save} />`: a million-row CSV opens as fast as ten rows; select, copy, paste, edit, sort, filter | `@hatchmd/app/grid` |
+| `@hatchmd/grid` | `<Grid csv={text} onChange={save} />`: opens a million-row CSV as fast as ten rows, with select, copy, paste, edit, sort and filter. Not on npm yet | `@hatchmd/app/grid` |
 
 Each item also gives the AI built into the browser its own tools while it's on screen (WebMCP): `board_read`, `board_add_card` and `board_move_card`, `chat_read` and `chat_post`, `search_vault` and `open_result`, `editor_read` and `editor_edit`.
 

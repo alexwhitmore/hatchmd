@@ -1,6 +1,6 @@
 # Developing Hatch
 
-How to run Hatch from this repo, what each package does, and the checks to run. Agents: read [AGENTS.md](../AGENTS.md) first.
+Run Hatch's web, desktop, mobile and server apps from this repository, see what each package does and run the test suites. Agents: read [AGENTS.md](../AGENTS.md) first.
 
 ## Run it
 
@@ -27,7 +27,7 @@ To open the app from another device (a phone on your Tailscale network, say), se
 
 Add `VITE_HATCH_REQUIRE_ACCOUNT=true` to require sign-in before using the app. The same server stores synced vaults and published sites in SQLite.
 
-Publishing settings on the server:
+For local testing with published sites and email, set `HATCH_SITES_HOST=sites.localhost:8787` (works in Chrome) and `HATCH_MAIL=log` (prints email to stdout). For all production server, limit and Stripe variables, see [Server settings](deploy.md#server-settings).
 
 - `HATCH_SITES_HOST=sites.example.com` gives every site its own address, like `notes.sites.example.com`. Point a wildcard DNS record at the server. Private sites need this. For local testing, `sites.localhost:8787` works in Chrome.
 - Without it, sites are served at `/s/<address>/` in a sandbox, and only public sites are allowed.
@@ -39,7 +39,7 @@ Publishing settings on the server:
 
 Plans and billing (optional):
 
-- `STRIPE_SECRET_KEY` turns on plans. Accounts start on Free and pay for Pro or Careers through Stripe Checkout. Products, prices and the billing portal's settings are made in Stripe on first use. Without it, every account gets every feature, up to the limits above.
+- `STRIPE_SECRET_KEY` turns on plans. Accounts start on Free and pay for Pro or Careers through Stripe Checkout. Products, prices and the billing portal's settings are created in Stripe on first use. Without `STRIPE_SECRET_KEY`, every account gets every feature up to the `HATCH_MAX_SITES`, `HATCH_MAX_SITE_BYTES` and `HATCH_MAX_SUBSCRIBERS` limits.
 - `STRIPE_WEBHOOK_SECRET` is the signing secret of a webhook endpoint at `https://<server>/api/billing/webhook`, sending `checkout.session.completed` and `customer.subscription.created`, `.updated` and `.deleted`. Plans only change when Stripe calls it, so the server won't start with a key but no webhook secret.
 - Plans, their prices and what each turns on are in `apps/server/src/plans.ts`. A plan can lower a limit, never raise it past the server's.
 
@@ -53,7 +53,7 @@ pnpm ios            # builds, syncs and opens Xcode
 
 Android works the same way with `add:android` and `android`.
 
-## Layout
+## Repository layout
 
 Every package is standalone and could live in its own repo. Workspace packages use `@hatch/*` here and publish to npm as `@hatchmd/*`.
 
@@ -106,7 +106,7 @@ Unit test files share a process per worker (`isolate: false` in `vitest.config.t
 
 Past reviews and their fixes are in [reviews/](reviews/).
 
-### Which tests to keep
+## Test standards
 
 Proving a fix and keeping a test are different things. Every fix needs proof in its pull request: a failing test that now passes, a repro command, or before and after screenshots. Keep a new test only when both are true:
 

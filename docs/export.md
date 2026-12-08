@@ -8,9 +8,9 @@ Turn the open note into a Word document or a PDF.
 - Properties (frontmatter) are left out.
 - The note itself is never changed.
 
-## Word
+## Word export (.docx)
 
-You get a real `.docx` file, built from the note's Markdown.
+Exporting to Word creates a `.docx` file from the note's Markdown with this mapping:
 
 - Headings become Word headings, so Word's outline and table of contents work.
 - Bold, italic, strikethrough, inline code, highlights and web links are kept.
@@ -36,12 +36,12 @@ Components become the plainest thing that says the same:
 
 Math and diagrams are exported as their source text.
 
-## PDF
+## PDF export
 
-- In a browser and on phones, Hatch opens the print dialog. Choose "Save as PDF" as the printer.
-- In the desktop app, Hatch asks where to save and writes the PDF itself.
-- The page is always light, whatever theme you use.
-- It fits A4 and Letter.
+PDF export renders the open note as a light page sized to fit A4 and Letter:
+
+- In a browser and on phones, Hatch opens the print dialog. Choose **Save as PDF** as the printer.
+- In the desktop app, Hatch asks where to save and writes the PDF directly.
 - Headings stay with the text under them. Tables, code blocks and images aren't split across pages when they fit on one.
 - Charts, math and diagrams are drawn as they are on a published site. Every tab is shown, one under the other.
 - Images from your vault are included. Hatch waits for them to load before printing.

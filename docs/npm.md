@@ -1,6 +1,6 @@
 # Publishing to npm
 
-Hatch's packages are published under the `@hatchmd` scope: `@hatch/vault` in this repo installs as `@hatchmd/vault`. The `@hatch` scope on npm belongs to someone else. The scope, the version and the packages left out are in `scripts/publish.json`.
+Build, verify and publish Hatch's npm packages under the `@hatchmd` scope from this repository. This guide is for Hatch maintainers cutting a release, not for app developers installing `@hatchmd/*` packages. Package names map from `@hatch/*` in the repo to `@hatchmd/*` on npm because someone else owns `@hatch`.
 
 ## Build and publish
 

@@ -1,8 +1,10 @@
 # Addresses and the Sites button
 
-## What's open is in the address
+Every open note, panel, board, settings page and search has its own address, so you can copy links, bookmark views, reload in place and move with Back and Forward.
 
-The path says what you're looking at. Copy it, bookmark it or reload, and you land in the same place.
+## Address formats
+
+The path says what you're looking at. Copy it, bookmark it or reload to land in the same place:
 
 | Address | Opens |
 | --- | --- |
@@ -33,17 +35,15 @@ The path says what you're looking at. Copy it, bookmark it or reload, and you la
 
 | Shell | Address | Links from outside |
 | --- | --- | --- |
-| Web | The real path. The server answers every path with the app (`deploy/Caddyfile`, and `apps/web/public/sw.js` offline) | Any link to the app |
-| Desktop | The hash of `hatch://app/index.html` | `hatch://open/Projects/Cabin` from a browser, another app or the terminal (`apps/desktop/main/links.ts`) |
+| Web | The real path. The server and offline service worker answer every path with the app | Any link to the app |
+| Desktop | The hash of `hatch://app/index.html` | `hatch://open/Projects/Cabin` from a browser, another app or the terminal |
 | Mobile | The hash | `hatch://open/...`, and the web app's own links when `VITE_HATCH_APP_URL` is set and the app is set up to take them (iOS associated domains, an Android intent filter) |
 
-When building the mobile apps yourself, register the URL scheme in each native project: `CFBundleURLTypes` with `hatch` in the iOS `Info.plist`, and an intent filter for `hatch://open` in the Android manifest. https links also need an associated domain (iOS) and a verified app link (Android).
-
-Desktop takes `hatch://` links only when installed. A development run leaves them to the installed app (set `HATCH_DEV_LINKS=1` to try them). Starting Hatch with `HATCH_VAULT` opens a separate window. Any other launch sends its link to the window that is already open.
+Desktop handles `hatch://` links once installed, and opening a link sends it to the window that is already open (starting Hatch with `HATCH_VAULT` opens a separate window). For registering `hatch://` links in custom mobile builds or testing them during desktop development, see [development.md](development.md).
 
 Deep links only ever show something. They can't write to the vault.
 
-Copy link (the note's menu) gives the link that opens what's on screen from anywhere it can: the page's address on the web, and `hatch://open/...` in the desktop and phone apps (the web app's address on a phone app built with `VITE_HATCH_APP_URL`). It keeps the open panel and leaves out test flags.
+Pick **Copy link** from the Note actions menu to copy a link to what is on screen: the page's address on the web, or `hatch://open/...` in the desktop and phone apps (the web app's address on a phone app built with `VITE_HATCH_APP_URL`). **Copy link** keeps the open panel and leaves out test flags.
 
 Published sites follow moves too: a published note's old address answers with a `301` to its new one on Hatch hosting, and a redirect page (with `rel="canonical"`) on any other host.
 

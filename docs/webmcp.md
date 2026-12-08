@@ -1,8 +1,6 @@
 # Tools for the AI in the browser (WebMCP)
 
-Browsers are getting their own agents: you ask the browser to do something on a page and it does it.
-
-Without help, an agent reads the page (a screenshot or the accessibility tree), clicks and types, and reads the page again after every step. WebMCP lets the page hand the agent tools instead: `create_note`, `edit_note`, `board_move_card`. The agent calls them directly, with the right input, and gets a short answer back.
+WebMCP lets Hatch hand a browser's built-in AI agent direct tools like `create_note`, `edit_note` and `board_move_card` instead of making the agent click through screenshots or the accessibility tree. The agent calls a tool with structured input and gets a short answer back.
 
 Hatch gives tools from three places:
 
@@ -10,11 +8,11 @@ Hatch gives tools from three places:
 - **The shadcn components.** The board, chat, search and editor each give their own while they're on screen.
 - **Your components.** `useWebMcpTools` from `@hatchmd/react`, or `registerTools` from `@hatchmd/webmcp` outside React.
 
-## Turning it on
+## Turn WebMCP on or off
 
-WebMCP is in Chrome behind a flag and in an origin trial. To try it, open `chrome://flags/#enable-webmcp-testing`, set it to Enabled and restart Chrome. In a browser without WebMCP, nothing changes: no tools, no switch, no extra code loaded.
+WebMCP is in Chrome behind a flag and in an origin trial. To try it, open `chrome://flags/#enable-webmcp-testing`, set it to **Enabled** and restart Chrome. When it's active, **Let your browser's AI use Hatch** appears in Settings, Privacy. In a browser without WebMCP, nothing changes: no tools, no switch and no extra code loaded.
 
-People can turn Hatch's tools off in Settings, Privacy ("Let your browser's AI use Hatch"). The switch shows only in a browser that has WebMCP, and other open tabs follow it. It's on by default: the tools only run when the person asks their browser's agent to do something, and every change can be undone.
+Turn Hatch's WebMCP tools off in Settings, Privacy with **Let your browser's AI use Hatch**, and other open tabs follow the switch. Hatch's WebMCP tools are on by default because they only run when you ask your browser's agent to act, and every change can be undone.
 
 ## The app's tools
 
@@ -25,12 +23,12 @@ People can turn Hatch's tools off in Settings, Privacy ("Let your browser's AI u
 | `open_note` | Show a note | By path or name |
 | `create_note` | Make a note and open it | Fails if it's already there |
 | `edit_note` | Find and replace, append, or rewrite a note | Goes in like an accepted chat change: undo takes it back, History keeps the version before |
-| `list_commands`, `run_command` | The command palette's commands, by id | Only commands on a list in `webmcp.ts`: ones that show something, make something new, or change a note in a way undo takes back. Nothing that sends, publishes, exports, imports, unlocks or switches vaults, and no plugin commands (plugins give tools of their own). A new command stays off until it's added |
-| `<plugin>__<tool>` | Each plugin's agent tools | The same ones the AI chat gets |
+| `list_commands`, `run_command` | The Command palette's commands, by id | Only allowlisted commands: ones that show something, make something new, or change a note in a way undo takes back. Nothing that sends, publishes, exports, imports, unlocks or switches vaults, and no plugin commands (plugins give tools of their own). A new command stays off until it's allowlisted |
+| `<plugin>__<tool>` | Each plugin's agent tools | The same ones the Chat panel gets |
 
-Reading tools say `readOnlyHint` and `untrustedContentHint` (notes are text people wrote, which the agent should treat as data). Nothing Hatch gives is `consequentialHint`, because everything can be undone. The code is `packages/app/src/ai/webmcp.ts`, loaded only in a browser with WebMCP.
+Reading tools set `readOnlyHint` and `untrustedContentHint` (notes are text people wrote, which the agent should treat as data). Nothing Hatch registers sets `consequentialHint`, because every change can be undone. Hatch loads its WebMCP code only in browsers that support WebMCP.
 
-## Your own tools
+## Register your own WebMCP tools
 
 ```tsx
 import { useBoard, useWebMcpTools } from '@hatchmd/react'
@@ -71,7 +69,7 @@ Good tools, from what we found writing these:
 - **Annotate honestly.** `readOnlyHint` only if nothing changes, `untrustedContentHint` on anything people wrote, `consequentialHint` on anything that can't be undone.
 - **All or nothing.** `registerTools` registers a batch at once and takes it all back if one fails, so the agent never sees half a workflow.
 
-## With UI SDK
+## Use Hatch WebMCP tools with UI SDK
 
 [UI SDK](https://ui-sdk.dev) (Vercel's library of component behaviors) gives the browser's agent three tools for its components: `snapshot` lists the controls on screen with their values and actions, `query` lists a control's choices, and `act` sets values and presses buttons.
 
@@ -104,9 +102,9 @@ const page = Object.fromEntries(agentTools.map(({ name, description, inputSchema
 
 The browser side runs each call with `agent[toolName](input)` in `useChat`'s `onToolCall`, as UI SDK's guide to running the model on your server shows.
 
-## The benchmark
+## WebMCP benchmark
 
-`bench/webmcp` runs the same task in Hatch with Claude Code three ways: the usual browser tools (Playwright MCP) in a browser without WebMCP, the same browser tools in a browser with it (Playwright MCP then lists the page's tools too, as `webmcp_<name>`), and only Hatch's WebMCP tools.
+This benchmark compares the same task in Hatch with Claude Code three ways: browser tools (Playwright MCP) in a browser without WebMCP, browser tools in a browser with WebMCP (where Playwright MCP also lists the page's tools as `webmcp_<name>`), and only Hatch's WebMCP tools.
 
 The task: make a note with a checklist in a folder, add a link to it at the end of another note, and switch to the dark theme. Every run starts from a fresh vault and is checked against the files afterwards.
 
@@ -122,11 +120,7 @@ Results on 2026-12-04, Claude Sonnet through Claude Code, medians of three runs 
 
 With only WebMCP, the agent made 82% fewer tool calls, used 94% fewer tokens, cost 91% less and finished 85% sooner than with browser tools alone.
 
-Most of the browser runs went on reading the page again after each click (8 snapshots and 10 clicks a run).
-
-With both kinds of tools, the agent still took one page snapshot and a couple of clicks before it found the page's own tools, which is most of the gap between the last two columns.
-
-One task on one app, and a task Hatch's tools cover well (each step is one tool), so read it as a direction, not a law. A task the tools don't cover would leave the agent clicking for that part.
+Most browser-only runs went on reading the page again after each click (8 snapshots and 10 clicks per run), while mixed runs still took a page snapshot and extra clicks before finding the WebMCP tools. Because this measures one task that Hatch's tools cover well, treat it as a direction rather than a rule: a task the tools don't cover still leaves the agent clicking.
 
 Medians count only runs that finished the task correctly. Failed runs appear in the first row of the script's table. The same script runs any task: change `TASK` and `verify` in `run.mjs`.
 

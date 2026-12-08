@@ -1,6 +1,6 @@
 # The file tree and tag colors
 
-The sidebar shows the vault as a tree of folders and notes, the same folders you see on disk. This page covers where new things go, renaming, moving and deleting, and tag colors.
+Use the **Sidebar** file tree to create, rename, move and delete notes, folders, canvases and collections on disk, and to pick colors for tags.
 
 ![The file tree beside an open note](images/app/note-light.webp#gh-light-mode-only)
 ![The file tree beside an open note](images/app/note-dark.webp#gh-dark-mode-only)
@@ -14,21 +14,23 @@ New notes, folders, canvases and collections go in the current folder.
 - Click the empty space under the tree to go back to the top of the vault.
 - Open a note any other way (search, a link) and its folder becomes current again.
 
-## Making things
+## Create notes, folders, canvases and collections
 
-- The + button at the top of the sidebar opens a menu: New note, New folder, New canvas, New collection.
-- Right-click a folder for the same four inside that folder.
-- Right-click a note for "New note next to this".
-- Right-click empty space for a note or folder at the top of the vault.
-- Shift+F10 or the Menu key opens the menu for the focused row.
-- Ctrl+N (Cmd+N on a Mac) makes a note in the current folder.
+Create a new item in the current folder in any of these ways:
+
+- Click **+** at the top of the **Sidebar** and pick **New note**, **New folder**, **New canvas** or **New collection**.
+- Right-click a folder for the same four options inside that folder.
+- Right-click a note and pick **New note next to this**.
+- Right-click the empty space under the tree to add a note or folder at the top of the vault.
+- Press Shift+F10 or the Menu key to open the menu for the focused row.
+- Press Ctrl+N (Cmd+N on a Mac) to create a note in the current folder.
 
 A new item shows up with its name selected, ready to type over. Enter keeps the name, Escape leaves it as it is. After you name a new note, the caret is in the note.
 
 ## Folders
 
 - A folder is a real folder on disk, made with the platform's `mkdir`. So an empty folder is still there after a reload, and Obsidian sees it too.
-- The vault keeps the list of folders (`Vault.folders()`, `createFolder`, `move`, `removeFolder`).
+- Hatch tracks every folder in the vault, including empty folders.
 - A folder stays after its last note is deleted.
 - Sync sends files, not folders. An empty folder reaches your other devices once it has a note in it.
 
@@ -49,6 +51,7 @@ What follows a file to its new path:
 - Saves of the open note wait while the files move, and go to the new path once they are there. You can keep typing during a move.
 - A note's `.assets` folder, its comments (`.hatch/comments/`) and its version history.
 - Canvas cards that show the file.
+- Collection filters that name a moved folder, in `.base` files and `base` blocks, also when an agent moves a note with `move_note`.
 - The open note, the address, Back and Forward, the current folder, folder icons, which folders are open in the tree, and the templates folder setting.
 
 Deleting a folder:
@@ -58,15 +61,6 @@ Deleting a folder:
 - Every note's last text is kept in History first (the Deleted notes list), so a note can come back later. That needs History to be on.
 - Comments are set aside in `.hatch/comments/.deleted/` and come back with the note.
 - Undo in the toast brings back the whole folder: notes, canvases, collections, empty folders and other files. Other files are kept for Undo up to 64 MB in all. Past that the toast says how many could not come back.
-
-How it is built:
-
-- `Vault.move(from, to)` moves a file or a folder. It asks the file system to rename the folder in one step (`FileSystem.movesFolders`: desktop, mobile, memory). The browser's file system can't do that, so there each file is moved (never over a file already at the new path) and the old folders removed only once they are empty (`FileSystem.removeDir`). The index is moved, not read again.
-- `Vault.syncFolder(path)` reads one folder from the disk again. Deleting a folder uses it before it asks.
-- `Vault.planLinkFixes(moves)` works out the link changes before anything moves, while every link can still be followed.
-- Renaming or moving a folder updates links, canvas cards and collection filters that point to it. The MCP server's `move_note` uses it too. `folderRefsRewriter` in `packages/bases` follows a renamed or moved folder in collection filters (`file.inFolder("Old")`, `file.folder == "Old"`), in `.base` files and in ```` ```base ```` blocks.
-- `packages/app/src/fileMoves.ts` adds comments and deleting. `store.renameNote`, `store.renameFolder` and `store.moveTo` all go through one method, `relocateNow`.
-- `packages/app/src/treeDrag.ts` is the drag and drop. `components/MovePicker.tsx` is the folder picker.
 
 Limits to know about:
 
@@ -92,7 +86,6 @@ Limits to know about:
 
 - Tag names are stored in lower case. `#Work` and `#work` share a color.
 - Anything in the file that Hatch doesn't know is kept when it saves.
-- Anything that draws a tag sets `data-tag="<name>"`: tags in a note, the tags property, the Tags panel. One stylesheet (`tagColorCss` in `packages/app/src/tagColors.ts`) maps those names to colors. Tag names are escaped, so an odd name can't break out of its rule.
 - Published sites don't use tag colors yet. Tags there keep the site theme's tag color.
 
 ## In the code
@@ -102,3 +95,14 @@ Where new things go is `packages/app/src/treeFolder.ts`: `store.currentFolder()`
 - `packages/app/src/treeFolder.test.ts`, `packages/app/src/tagColors.test.ts` and the folder tests in `packages/vault/src/vault.test.ts`.
 - `packages/app/src/fileMoves.test.ts` covers renaming, moving and deleting folders with notes in them: links, canvases, comments and history. The sync side is in `apps/server/src/sync.test.ts`.
 - `scripts/e2e-tree.py` drives all of it in a browser.
+
+How moving is built:
+
+- `Vault.move(from, to)` moves a file or a folder. It asks the file system to rename the folder in one step (`FileSystem.movesFolders`: desktop, mobile, memory). The browser's file system can't do that, so there each file is moved (never over a file already at the new path) and the old folders removed only once they are empty (`FileSystem.removeDir`). The index is moved, not read again.
+- `Vault.syncFolder(path)` reads one folder from the disk again. Deleting a folder uses it before it asks.
+- `Vault.planLinkFixes(moves)` works out the link changes before anything moves, while every link can still be followed.
+- Renaming or moving a folder updates links, canvas cards and collection filters that point to it. The MCP server's `move_note` uses it too. `folderRefsRewriter` in `packages/bases` follows a renamed or moved folder in collection filters (`file.inFolder("Old")`, `file.folder == "Old"`), in `.base` files and in ```` ```base ```` blocks.
+- `packages/app/src/fileMoves.ts` adds comments and deleting. `store.renameNote`, `store.renameFolder` and `store.moveTo` all go through one method, `relocateNow`.
+- `packages/app/src/treeDrag.ts` is the drag and drop. `components/MovePicker.tsx` is the folder picker.
+
+- Anything that draws a tag sets `data-tag="<name>"`: tags in a note, the tags property, the Tags panel. One stylesheet (`tagColorCss` in `packages/app/src/tagColors.ts`) maps those names to colors. Tag names are escaped, so an odd name can't break out of its rule.

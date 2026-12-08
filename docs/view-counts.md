@@ -1,6 +1,6 @@
 # View counts
 
-A blog or portfolio can show how many times each post was read, like "1,204 views", in post lists and beside a post's date. Turn it on in Publish, Look, Posts, View counts, or in `.hatch/site.json`:
+Show how many times each post on a blog or portfolio was read (like "1,204 views") in post lists and beside a post's date. View counts require Hatch hosting on a plan with site analytics or Cloudflare Pages with a D1 database, and stay empty on other static hosts. Because view counts are public counters with no cookies, repeated reloads can add to a count. Turn view counts on in **Settings**, **Publish**, **Look**, **Posts**, **View counts**, or in `.hatch/site.json`:
 
 ```json
 { "style": { "views": "show" } }
@@ -8,9 +8,9 @@ A blog or portfolio can show how many times each post was read, like "1,204 view
 
 The Look preview shows made-up numbers so you can see where they go. A post with no views yet shows nothing there.
 
-## How it works
+## How view counts work
 
-The builder leaves an empty mark wherever a count goes, naming the page by its path (`<span class="views" data-views="/posts/hello/"></span>`). Whatever serves the site fills the marks in as it sends the page. The numbers are in the HTML from the start: no script, nothing loads late, nothing moves.
+When Hatch builds a site with view counts enabled, it leaves an empty placeholder wherever a count goes, naming the page by its path (`<span class="views" data-views="/posts/hello/"></span>`). Whatever serves the site fills those placeholders in as it sends the page, so the numbers are in the HTML from the start with no client script and no layout shift.
 
 Nothing about readers is stored. A count is one number per page. No cookie is set, and no address or browser is kept. Crawlers, link previews and prefetches don't count. If a browser prefetches a page, a small script reports the view only once the reader opens it.
 
@@ -30,4 +30,4 @@ Running `hatch-site build` (from `@hatchmd/publish`) detects the marks and adds 
 
 Without the binding the site is served as it is, with empty marks. Other static hosts ignore `_worker.js`, so the marks stay empty there.
 
-The free plan allows 100,000 worker requests and 100,000 database writes a day. Anyone can add to a count by loading a page many times, as on any public counter. The worker counts only pages the site has, and at most 5,000 of them.
+Cloudflare's free plan allows 100,000 Worker requests and 100,000 D1 database writes a day. The worker counts only pages the site publishes, up to 5,000 pages per site. As on any public counter, loading a page many times still adds to its count.

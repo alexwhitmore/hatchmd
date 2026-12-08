@@ -1,18 +1,20 @@
 # Version history
 
-Hatch keeps older versions of every note on this device. You can compare a version with the note now, copy it, or restore it. It needs no account and no Git backup.
+Hatch keeps older versions of every Markdown note on this device so you can compare, copy or restore them without an account or Git backup. Local versions don't sync and are erased if you clear site data, so use sync or Git backup when you need an off-device backup.
 
-## Using it
+## Open, compare and restore a version
 
-- Open it from the note's "…" menu ("Version history") or the command "Version history".
-- The History panel lists the versions of the open note, newest first, with how long ago and how the size changed.
+Open **Version history** from the note's **…** menu or the command palette. The **History** panel opens and lists the open note's versions, newest first, with how long ago and how the size changed.
+
+In the panel:
+
 - Click a version to see what changed since then. Removed lines are from that version. Added lines are in the note now.
 - "Restore this version" puts the old text back. The text you had is kept as a version first, and undo works too.
 - "Copy" copies that version as Markdown.
 - Notes you deleted in Hatch show under "Deleted notes". "Bring back this note" writes the last kept text to the same path, and puts the note's comments back (see [Comments](comments.md)).
 - With Git backup set up, the same panel also lists the note's GitHub backups in a second group.
 
-## When a version is kept
+## When a local version is kept
 
 - The first time you edit a note on this device, the text from before the edit is kept.
 - After that, a save is kept when it differs from the newest version and that version is at least 5 minutes old.
@@ -20,7 +22,7 @@ Hatch keeps older versions of every note on this device. You can compare a versi
 - The current text is always kept before a restore, before a change from outside Hatch is loaded into the open note, and before a note is deleted in Hatch.
 - Text that matches the newest version is never kept twice. Empty text is never kept.
 
-## Limits
+## Local version history limits
 
 - 100 versions per note. The oldest go first.
 - Versions older than 60 days are dropped.

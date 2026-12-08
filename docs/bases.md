@@ -1,6 +1,6 @@
 # Collections (Obsidian Bases)
 
-In Hatch they're called collections. On disk they're Obsidian Bases (`.base` files), so both apps open them.
+Collections gather the notes in your vault that match your filters and display their properties as tables, cards, lists, boards, calendars or charts. On disk they are Obsidian Bases (`.base` files), so both Hatch and Obsidian open them.
 
 ![A collection of projects as a table, sorted by due date](images/app/collection-table-light.webp#gh-light-mode-only)
 ![A collection of projects as a table, sorted by due date](images/app/collection-table-dark.webp#gh-dark-mode-only)
@@ -10,14 +10,16 @@ Hatch opens them as tables, cards, lists, boards, calendars and charts. Boards, 
 ![The same collection as a board, grouped by status](images/app/collection-board-light.webp#gh-light-mode-only)
 ![The same collection as a board, grouped by status](images/app/collection-board-dark.webp#gh-dark-mode-only)
 
-## What works
+## What collections support
 
-- Filters for the whole base and for each view, nested with `and`, `or` and `not`.
+Collections in Hatch support these features:
+
+- Filters for the whole collection and for each view, nested with `and`, `or` and `not`.
 - Formulas, property display names and column summaries.
 - Table, cards, list, board, calendar and chart views. Sorting, grouping and a row limit.
-- Editing a note's property from its cell. The note changes, the base doesn't.
+- Editing a note's property from its cell. The note changes, the collection doesn't.
 - Dates and durations: `due < today() + "1w"`, `(now() - file.ctime).days`.
-- Editing the base as YAML, which is also how you fix a file Hatch can't read.
+- Editing the collection as YAML, which is also how you fix a file Hatch can't read.
 
 ## Rules
 
@@ -26,10 +28,12 @@ Hatch opens them as tables, cards, lists, boards, calendars and charts. Boards, 
 - A filter that doesn't parse shows no rows and says why.
 - Expressions have a work budget and size caps, so a formula can't freeze the app.
 
-## Not yet
+## What collections don't support yet
 
-- The map view.
-- Property types from `.obsidian/types.json`. Dates written as text (`2026-05-01`) count as dates next to other dates and durations.
+Hatch collections don't support these Obsidian Bases features yet:
+
+- **No map view.** Map views aren't drawn yet.
+- **No `.obsidian/types.json` property types.** Dates written as text (`2026-05-01`) still count as dates next to other dates and durations.
 
 ## New notes
 
@@ -48,11 +52,22 @@ groupBy:
   order: [Backlog, Doing, Done]
 ```
 
-## Charts
+## Collection charts
 
-- `chart: bar`, `hbar` or `line`, with `x` (one bar or point for each value), `y` (what to measure) and `aggregate` (sum, average, min, max, count).
-- `min` sets where the scale starts, such as `min: 1` for a 1 to 5 score. It's 0 unless set, and 0 whenever a value is below it.
-- `title` replaces the caption made from what the chart measures. Both are in **Edit view**.
+```yaml
+chart: bar
+x: status
+y: hours
+aggregate: sum
+min: 0
+title: Hours by status
+```
+
+Set these keys on a collection chart view:
+
+- `chart`: `bar`, `hbar` or `line`, paired with `x` (one bar or point per value), `y` (what to measure) and `aggregate` (`sum`, `average`, `min`, `max` or `count`).
+- `min`: where the scale starts, such as `min: 1` for a 1 to 5 score. The default is `0`, and `0` is used whenever any value is below `min`. Set it in **Edit view**.
+- `title`: replaces the default caption made from what the chart measures. Set it in **Edit view**.
 
 ## Calendars
 
@@ -61,16 +76,18 @@ groupBy:
 - Notes without a date are listed under the month, and can be dragged onto a day.
 - On a phone the month reads as a list of the days that have notes.
 - Dates are written bare (`due: 2026-12-05`), so Obsidian reads them as dates too.
-- A view can start new notes from a template. Pick it in Edit view, under "New notes start from". It's saved as a `template` key on the view. Obsidian keeps the key and ignores it.
+- Any collection view can start new notes from a template. Pick one in **Edit view** under **New notes start from**. Hatch saves it as a `template` key on the view, which Obsidian keeps and ignores.
 
-## Inside a note
+## Embed a collection in a note
+
+Put a collection inside a note as a fenced `base` block or a file embed:
 
 - Write a ```` ```base ```` block in any note, the same way Obsidian does, or type `/collection`.
-- The block shows the collection. Its views switch, its table sorts, and **New** works, just like a `.base` file.
-- Sorting there is just for looking: it never rewrites the block. Use Edit YAML (the pencil) to change it for good.
-- `this` is the note the block is in, so `file.folder == this.file.folder` lists the notes next to it.
-- On a published site the block becomes a table of its first view. Only published notes are listed.
-- `![[Books.base]]` shows a collection file in a note. `![[Books.base#View]]` opens on that view. It's read-only there: open the collection to change it. Sites don't draw these yet.
+- The block shows the collection with view switching, table sorting and **New**, like a `.base` file.
+- Sorting an inline collection block doesn't rewrite the block. Pick **Edit YAML** (the pencil icon) to save a permanent sort.
+- `this` refers to the note containing the block, so `file.folder == this.file.folder` lists sibling notes.
+- On a published site, a `base` block renders as a table of its first view and lists only published notes.
+- `![[Books.base]]` embeds a collection file, and `![[Books.base#View]]` opens on that view. Embedded `.base` files are read-only in a note (open the collection file to edit them) and don't render on published sites yet.
 
 ## In the code
 

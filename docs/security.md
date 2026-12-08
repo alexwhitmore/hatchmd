@@ -1,6 +1,6 @@
 # Security overview
 
-Answers to the questions security teams ask about Hatch, based on how the app and server work.
+Hatch stores notes as plain Markdown files on your device and uses optional end-to-end encryption, TLS, scoped bearer tokens and role-based workspaces when you sync or publish through a Hatch server.
 
 ## Architecture
 
@@ -14,7 +14,7 @@ Published sites are served from their own domain (`HATCH_SITES_HOST`), which the
 |---|---|
 | In transit | TLS on every domain, from Caddy (or Cloudflare in front, Full strict). HSTS on the app. Cookies are `Secure` on https. |
 | Vault contents, end to end | Optional per vault. A passphrase becomes an AES-256-GCM key on the device, and the server stores only ciphertext. See [End-to-end encryption](#end-to-end-encryption). |
-| Files and backups at rest | R2 encrypts every object with AES-256. Backups go to R2 (below). |
+| Files and backups at rest | R2 encrypts every object with AES-256. Backups go to R2 (see [Backups and recovery](#backups-and-recovery)). |
 | The database at rest | On the server's disk, so it's as encrypted as the host's volume. Use an encrypted volume (most cloud hosts do this by default). |
 | Passwords | Hashed with scrypt by Better Auth. Never stored or logged in plain text. |
 
@@ -158,7 +158,7 @@ An owner who just entered their password can send each new event to the company'
 > - If you upgraded from an older server, earlier backups may still hold unencrypted secrets, so remove the stream or webhook and set it again to get a new secret.
 > - If the auth secret changes, these secrets can't be read. Deliveries stop with that reason shown in Settings and everything else keeps working. Setting the address again (or opening a site's webhook) makes a new secret for the receiver.
 
-## Logs
+## Server request logs
 
 The server writes one JSON line per request to stdout: time, request id, method, route pattern (`/api/sites/:id`, never the real path or query), status, milliseconds and, on signed-in vault and live routes, the account id. Never a body, a note, a header or a visitor's address.
 
