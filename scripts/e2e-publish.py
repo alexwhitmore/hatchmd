@@ -55,7 +55,7 @@ with sync_playwright() as pw:
     fr.locator('h1').first.wait_for(timeout=15000)
     check('preview shows the home page', 'Cabin notes' in fr.locator('body').inner_text(), fr.locator('body').inner_text()[:200])
     check('preview styles are written in', fr.locator('body').evaluate("(b) => getComputedStyle(b).fontFamily !== 'Times New Roman' && !document.querySelector('link[rel=stylesheet]')"))
-    fr.locator('a[href*="cabin/"]').first.click()
+    fr.locator('a[href*="cabin/"]:visible').first.click()
     p.wait_for_function("() => document.querySelector('.h-site-preview-address')?.textContent.includes('cabin')")
     check('a link opens another page of the preview', 'Cabin' in fr.locator('h1').first.inner_text())
     check('pictures show in the preview', fr.locator('img').count() == 0 or fr.locator('img').first.evaluate('(i) => i.src.startsWith("data:")'))
@@ -98,8 +98,11 @@ with sync_playwright() as pw:
     reader.context.close()
 
     v = b.new_context(viewport={'width': 1280, 'height': 860}, device_scale_factor=2).new_page()
+    # A docs site's home is its landing (no sidebar), so the sidebar is read on a page
     v.goto(url); v.wait_for_selector('main')
-    check('anyone can read a public site', 'Cabin build' in v.inner_text('.sidebar'), v.inner_text('body')[:200])
+    check('anyone can read a public site', 'Cabin notes' in v.inner_text('main'), v.inner_text('body')[:200])
+    v.goto(url + 'cabin/'); v.wait_for_selector('.sidebar')
+    check('and its pages list the others', 'Cabin build' in v.inner_text('.sidebar'), v.inner_text('body')[:200])
     v.click('.sidebar >> text=Solar sizing'); v.wait_for_selector('math')
     check('math and links work on the site', v.locator('math').count() >= 1 and v.locator('.diagram svg').count() == 1)
     if SHOTS: v.screenshot(path=f'{SHOTS}/23-site.png')
