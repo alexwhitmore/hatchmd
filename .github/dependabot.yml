@@ -13,7 +13,18 @@ updates:
     # before it reaches us. Security fixes skip the wait.
     cooldown:
       default-days: 3
+    ignore:
+      # The typescript package stays on 5.x for the tools that use its JavaScript API (docs/development.md).
+      # Type checking already runs on TypeScript 7 through @typescript/native
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # Capacitor 9's CLI needs Node 24 and the repo targets Node 22. Drop this when it moves to 24
+      - dependency-name: '@capacitor/*'
+        versions: ['>=9']
     groups:
+      # Capacitor's core, CLI and native packages must share a major, so they come together
+      capacitor:
+        patterns: ['@capacitor/*']
       # Patch and minor updates together. Majors come one by one, since they can break things
       minor-and-patch:
         update-types: [minor, patch]
