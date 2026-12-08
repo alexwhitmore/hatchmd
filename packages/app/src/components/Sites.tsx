@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CANDIDATES } from '../candidate.ts'
 import { type Store, useAppState, useStore } from '../store.ts'
 import { Icon, type IconName } from './Icon.tsx'
-import { Popover, Spinner } from './ui.tsx'
+import { Spinner } from './ui.tsx'
 
 const KIND: Record<SiteKind, { label: string; icon: IconName }> = {
   docs: { label: 'Docs', icon: 'file' },
@@ -94,25 +94,8 @@ async function loadSites(store: Store): Promise<Loaded> {
 }
 
 /** The grid button at the top left: every site you publish, and a way to start one */
-export function SitesButton() {
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
-  // Publishing is turned off (Settings, Features)
-  if (!useAppState((s) => s.features.publish)) return null
-  return (
-    <>
-      <button type="button" className="h-icon-btn h-sites-btn" aria-label="Sites" aria-haspopup="dialog" aria-expanded={!!anchor} onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}>
-        <Icon name="cards" />
-      </button>
-      {anchor && (
-        <Popover anchor={anchor} label="Sites" onClose={() => setAnchor(null)} className="h-sites">
-          <SitesPanel close={() => setAnchor(null)} />
-        </Popover>
-      )}
-    </>
-  )
-}
 
-function SitesPanel({ close }: { close(): void }) {
+export function SitesPanel({ close }: { close(): void }) {
   const store = useStore()
   const user = useAppState((s) => s.account.user)
   const canSignIn = useAppState((s) => s.account.available)
