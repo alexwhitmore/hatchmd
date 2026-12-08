@@ -1,4 +1,4 @@
-import { parseThemeJson } from '@hatch/theme'
+import { parseThemeObject } from '@hatch/theme'
 import type { NoteMeta } from '@hatch/vault'
 import { localVault } from './host.ts'
 import type { Channel, Disposable, HatchPlugin, Json, PluginContext, PluginManifest } from './types.ts'
@@ -297,7 +297,7 @@ export function createSandboxedPlugin(manifest: PluginManifest, code: string, ba
             d = ctx.agent?.addInstructions(raw.text.slice(0, 2000))
           } else if (kind === 'theme' && smallJson(raw, 32_000)) {
             // Same checks as a theme file: known tokens, plain colours only
-            const theme = parseThemeJson(JSON.stringify(raw))
+            const theme = parseThemeObject(raw)
             d = ctx.ui?.addTheme({ ...theme, name: short(theme.name, 60) || theme.id, ...(theme.author ? { author: short(theme.author, 60) } : {}) })
           } else if (kind === 'component' && typeof raw.source === 'string' && raw.source.length <= 32_000 && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(item.id)) {
             // The YAML is checked like a component file when the app reads it: nothing in it runs

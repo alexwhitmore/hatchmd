@@ -42,6 +42,7 @@ const nord: theme/core:Theme
 const paper: theme/core:Theme
 function parseColor: (c: string) => [number, number, number] | null
 function parseThemeJson: (json: string) => theme/core:Theme
+function parseThemeObject: (parsed: unknown) => theme/core:Theme
 function resolveTheme: (pref: theme/core:ThemePreference, prefersDark: boolean, themes?: theme/core:Theme[]) => theme/core:Theme
 const rosePineDawn: theme/core:Theme
 const SYNTAX_KEYS: readonly ["syntaxComment", "syntaxKeyword", "syntaxString", "syntaxNumber", "syntaxFunction", "syntaxType", "syntaxProperty"]
