@@ -97,6 +97,7 @@
       "title": "Contributing",
       "pages": [
         "development.md",
+        "writing.md",
         "architecture.md"
       ]
     }

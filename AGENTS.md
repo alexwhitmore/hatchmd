@@ -15,7 +15,7 @@ An open source, Obsidian-compatible notes app. One TypeScript codebase for web, 
 - Nothing secret goes in the vault.
 - Every UI works by keyboard and screen reader, at phone width and in dark mode. Styles use theme tokens (`var(--h-*)`).
 - Server input is hostile: size limits, ownership checks, rate limits.
-- Writing (docs, UI text, commits): plain language, no semicolons.
+- Writing (docs, UI text, commits): plain language, no semicolons. Before writing or editing a guide in `docs/`, read `docs/writing.md`.
 
 ## Find it fast
 
