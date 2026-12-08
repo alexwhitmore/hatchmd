@@ -40,7 +40,8 @@
 .h-chat-bar .h-input {
   /* As wide as the longest name needs, up to a limit, and narrower only when the panel is */
   flex: 0 1 auto;
-  min-width: 0;
+  /* Never narrower than a finger: an empty model picker shrank to its 38px chevron on a 320px phone */
+  min-width: 44px;
   max-width: 220px;
   width: auto;
   text-overflow: ellipsis;
