@@ -8,10 +8,11 @@ import { describe, expect, it } from 'vitest'
 import { registerNotes } from './notesIpc.ts'
 
 /** The notes handlers with a stand-in library that has no sessions */
-function setup() {
+function setup(places: Record<string, string> = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'hatch-notes-ipc-'))
   const handlers = new Map<string, (...a: unknown[]) => unknown>()
-  const library = { list: () => [], get: async () => null, place: async () => ({}) } as unknown as SessionLibrary
+  // A folder in `places` is a clone whose git directory is the value
+  const library = { list: () => [], get: async () => null, place: async (f: string) => (places[f] ? { repo: places[f], root: f } : {}) } as unknown as SessionLibrary
   registerNotes({
     handle: (name, fn) => void handlers.set(name, fn as (...a: unknown[]) => unknown),
     dir,
@@ -25,8 +26,8 @@ function setup() {
     },
   })
   const call = (name: string, ...a: unknown[]) => handlers.get(name)!(...a) as Promise<unknown>
-  const delivered = () => JSON.parse(readFileSync(join(dir, 'notes.json'), 'utf8')) as { text: string }[]
-  return { call, delivered }
+  const delivered = () => JSON.parse(readFileSync(join(dir, 'notes.json'), 'utf8')) as { text: string; repo: string }[]
+  return { call, delivered, dir }
 }
 
 const REPO = 'github.com/acme/shop'
@@ -61,5 +62,26 @@ describe('kept notes', () => {
     await Promise.all(items.map((i) => call('sessions:notes:keep', noteId(i.text, REPO))))
     expect(delivered().length).toBe(2)
     await expect(call('sessions:notes:keep', 'zzz')).rejects.toThrow()
+  })
+})
+
+describe('kept notes over time', () => {
+  it('follow a repo whose remote moved, by the folder in the note', async () => {
+    const clone = mkdtempSync(join(tmpdir(), 'hatch-notes-clone-'))
+    await mkdir(join(clone, '.git'), { recursive: true })
+    await writeFile(join(clone, '.git', 'config'), '[remote "origin"]\n\turl = git@github.com:acme/shop-next.git\n')
+    const { call, delivered } = setup({ [clone]: join(clone, '.git') })
+    const items = [{ id: 'x', text: 'Run the import job before the cache warms up' }]
+    await call('sessions:notes:sync', [{ path: 'Agent notes/shop.md', repo: REPO, folder: clone, items }])
+    await call('sessions:notes:keep', noteId(items[0]!.text, REPO))
+    expect(delivered().map((n) => n.repo)).toEqual([REPO, 'github.com/acme/shop-next'])
+  })
+
+  it('leave network folders alone', async () => {
+    const { call, delivered } = setup({ '//host/share': '//host/share/.git' })
+    const items = [{ id: 'x', text: 'Run the import job before the cache warms up' }]
+    await call('sessions:notes:sync', [{ path: 'Agent notes/shop.md', repo: REPO, folder: '//host/share', items }])
+    await call('sessions:notes:keep', noteId(items[0]!.text, REPO))
+    expect(delivered().map((n) => n.repo)).toEqual([REPO])
   })
 })

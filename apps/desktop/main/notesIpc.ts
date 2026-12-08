@@ -12,6 +12,10 @@ import type { Handle } from './sessions.ts'
  * merge, a plugin) waits on "Notes to keep" until the person keeps it too.
  * The kept lines go to `notes.json` for the recall hook. All three files are
  * readable only by the person's user.
+ *
+ * A note follows its repo when the repo moves: the folder in its front matter
+ * is asked for its origin now, so a note kept as github.com/a/old still
+ * reaches agents in that folder once its remote says github.com/a/new.
  */
 
 export interface SyncedNote {
@@ -85,6 +89,7 @@ export function registerNotes(ctx: {
   const keyOf = async (repo: string | undefined): Promise<string | undefined> => {
     if (!repo) return undefined
     if (!/^(?:~|\/|[A-Za-z]:[\\/])/.test(repo)) return repoKey(`https://${repo}`) || undefined
+    if (/^[\\/]{2}/.test(repo)) return undefined
     const folder = resolve(repo.replace(/^~(?=$|[\\/])/, home))
     return (await (await ctx.library()).place(folder)).repo
   }
@@ -96,24 +101,50 @@ export function registerNotes(ctx: {
     return { repo: origin || p.repo, folder: p.root }
   }
 
-  /** Notes from the vault with the repo key resolved and each line's id worked out here: the window's ids aren't trusted */
+  /** The repo the note's folder belongs to now, when it isn't the one in the note: the remote moved or was renamed */
+  const movedTo = async (folder: string | undefined, repo: string): Promise<string | undefined> => {
+    // A network path (//host/share) would make the disk reach out to that host: only local folders
+    if (!folder || !/^(?:~|\/|[A-Za-z]:[\\/])/.test(folder) || /^[\\/]{2}/.test(folder)) return undefined
+    const dir = resolve(folder.replace(/^~(?=$|[\\/])/, home))
+    const common = (await (await ctx.library()).place(dir)).repo
+    if (!common) return undefined
+    const now = repoKey(originUrl((await readOr(join(common, 'config'))) ?? '')) || common
+    return now !== repo ? now : undefined
+  }
+
+  /**
+   * Notes from the vault with the repo key resolved and each line's id worked out here: the window's ids aren't trusted.
+   * `also` is where the repo lives now when it moved; a line's id stays tied to the repo it was kept for.
+   */
   const resolved = async () => {
-    const out: { path: string; repo: string; items: { id: string; text: string; session?: string }[] }[] = []
+    const out: { path: string; repo: string; also?: string; items: { id: string; text: string; session?: string }[] }[] = []
     for (const n of synced) {
       const repo = await keyOf(n.repo).catch(() => undefined)
-      if (repo) out.push({ path: n.path, repo, items: n.items.map((i) => ({ ...i, id: noteId(i.text, repo) })) })
+      if (!repo) continue
+      const also = await movedTo(n.folder, repo).catch(() => undefined)
+      out.push({ path: n.path, repo, ...(also ? { also } : {}), items: n.items.map((i) => ({ ...i, id: noteId(i.text, repo) })) })
     }
     return out
   }
   /** Kept: the id and the very words kept, so a line made to share a kept line's id still isn't the line kept */
   const isKept = (kept: Ledger, id: string, text: string) => kept[id]?.text === noteText(text)
 
-  /** The kept lines, written where the hook reads them */
+  /** The kept lines, written where the hook reads them: newest first, under the repo's old and new key, each line once per key */
   const deliver = async () => {
     const kept = await readJson<Ledger>(keptFile, {})
-    const out: DeliveredNote[] = []
+    const all: DeliveredNote[] = []
     for (const n of await resolved())
-      for (const i of n.items) if (isKept(kept, i.id, i.text)) out.push({ text: noteText(i.text), repo: n.repo, at: kept[i.id]!.at, ...(i.session ? { session: i.session } : {}) })
+      for (const i of n.items)
+        if (isKept(kept, i.id, i.text))
+          for (const repo of [n.repo, ...(n.also ? [n.also] : [])]) all.push({ text: noteText(i.text), repo, at: kept[i.id]!.at, ...(i.session ? { session: i.session } : {}) })
+    const out: DeliveredNote[] = []
+    const seen = new Set<string>()
+    for (const d of all.toSorted((a, b) => b.at - a.at)) {
+      const key = `${d.repo}\n${d.text.toLowerCase()}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      out.push(d)
+    }
     const text = JSON.stringify(out)
     if ((await readOr(notesFile)) !== text) await save(notesFile, out)
   }
@@ -153,7 +184,7 @@ export function registerNotes(ctx: {
             places.set(s.id, await placeOf(l, s))
           }
           const keptText = new Map<string, string[]>()
-          for (const n of await resolved()) keptText.set(n.repo, [...(keptText.get(n.repo) ?? []), ...n.items.map((i) => i.text)])
+          for (const n of await resolved()) for (const repo of [n.repo, ...(n.also ? [n.also] : [])]) keptText.set(repo, [...(keptText.get(repo) ?? []), ...n.items.map((i) => i.text)])
           const list = noteProposals({ sessions, placeOf: (s) => places.get(s.id), done: new Set(), kept: keptText, now: Date.now() })
           cache = { at: Date.now(), list, sessions, places }
           return list
