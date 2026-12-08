@@ -486,7 +486,7 @@ ${darkCss([
    fades or appears on touch: a wide line just runs to the edge, the way every code view scrolls. Each line
    gets room past its end, so scrolled to the end no code sits under Copy. Blocks with a title or tabs keep
    Copy in that bar. Touch hides the scrollbar strip, which only flashed in while dragging */
-.prose div.hb-pre{margin:13.5px 0;background:var(--h-code-bg);border:1px solid var(--h-border);border-radius:var(--h-radius-lg);overflow:hidden}
+.prose div.hb-pre{margin:var(--prose-gap) 0;background:var(--h-code-bg);border:1px solid var(--h-border);border-radius:var(--h-radius-lg);overflow:hidden}
 .prose div.hb-pre>pre{margin:0;border:0;border-radius:0;background:none}
 .prose div.hb-pre>pre:not(.wrap)>code{display:block;min-width:max-content;padding-right:92px}
 /* Copy sits on a patch of the code background that reaches the box's edge, so code passing under it never peeks out beside it */
