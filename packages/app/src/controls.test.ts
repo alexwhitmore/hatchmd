@@ -238,6 +238,7 @@ const ROWS_AND_CONTENT: Record<string, string> = {
   'packages/app/src/components/bases/Calendar.tsx | button | h-base-cal-note': 'A note on a calendar day: a chip you can press or drag',
   'packages/app/src/components/bases/Results.tsx | button | h-base-name': "A row's name in a collection table: a cell you can press",
   'packages/app/src/components/bases/cells.tsx | button | h-base-link': 'A linked note inside a cell',
+  'packages/app/src/components/Properties.tsx | button | h-prop-link': 'A property that links to a note, drawn as the link',
   'packages/app/src/components/bases/Results.tsx | button | h-base-th': 'A column heading: a table cell that sorts',
   'packages/app/src/components/CsvGridHead.tsx | button | h-base-th': 'A column heading: a cell that selects its column',
   'packages/app/src/components/CsvGrid.tsx | input | h-csv-edit': 'The editor laid over a grid cell while it is edited, the size of the cell',
