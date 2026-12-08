@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SearchIndex, snippet, tokenize } from './index.ts'
+import { stem } from './tokens.ts'
 
 const notes = [
   { id: 'cabin', title: 'Cabin', body: 'The roof needs cedar shingles before winter. Porch plans are in the folder.', tags: ['projects'], path: 'Projects/Cabin' },
@@ -21,7 +22,59 @@ describe('tokenize', () => {
   })
 })
 
+describe('stem', () => {
+  it('takes common English endings off so other forms share a start', () => {
+    expect(['deploying', 'deployment', 'deploys', 'running', 'stories', 'merged', 'class', 'status', 'paged', 'v0.1s'].map(stem)).toEqual([
+      'deploy',
+      'deploy',
+      'deploy',
+      'run',
+      'story',
+      'merg',
+      'class',
+      'status',
+      'paged',
+      'v0.1s',
+    ])
+  })
+})
+
 describe('SearchIndex', () => {
+  it('finds other forms of a word', () => {
+    const ix = new SearchIndex()
+    ix.set({ id: 'a', title: 'Notes', body: 'Deploy the blog from the repo root.' })
+    ix.set({ id: 'b', title: 'Other', body: 'Nothing about it here.' })
+    expect(ix.search('deploying the blog').map((h) => h.id)).toEqual(['a'])
+    expect(ix.search('deployment').map((h) => h.id)).toEqual(['a'])
+  })
+
+  it('finds only real forms, not words that share a start with the stem', () => {
+    const pairs = [
+      ['evening', 'event'],
+      ['indeed', 'index'],
+      ['experiment', 'experience'],
+      ['complement', 'complete'],
+      ['banned', 'bank'],
+      ['planning', 'planet'],
+      ['logging', 'logic'],
+    ]
+    for (const [q, word] of pairs) {
+      const ix = new SearchIndex()
+      ix.set({ id: 'a', title: 'Note', body: `Something about the ${word} here.` })
+      expect(
+        ix.search(q!).map((h) => h.id),
+        q,
+      ).toEqual([])
+    }
+  })
+
+  it('snippets count a word and its forms once, and land on the word after an emoji', () => {
+    const text = 'Deployments are weekly.\nOther things.\ndeploy to staging first'
+    expect(snippet(text, ['deploy', 'deployments', 'staging'])).toBe('deploy to staging first')
+    expect(snippet('Ship it 🚀deploy now', ['deploy'])).toBe('Ship it 🚀deploy now')
+    expect(snippet('- [ ] renew the domain', ['renew'])).toBe('renew the domain')
+  })
+
   it('ranks a title match above a body match', () => {
     expect(ids(index(), 'porch')).toEqual(['porch', 'cabin'])
   })

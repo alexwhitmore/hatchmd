@@ -9,6 +9,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 ### Added
 
 - Agent notes follow a repo whose remote moved, by the folder in the note.
+- `@hatchmd/sessions`: `keptOnTheirOwn(proposals)`, the notes Hatch keeps without a press: the person's decisions and agents' lines that couldn't steer the next agent.
 - `demo` blocks take `fit: true`: the frame takes its page's height once it loads, so nothing inside scrolls and the reader's scroll never gets caught in it.
 - `@hatchmd/editor`: `editor.subscribe()`, `hasUnsavedChanges()` and `markSaved()`, `editorStatus(editor)` (active marks, block, list, counts, undo and redo, unsaved, focus), and the React hooks `useEditorState(editor, select)` and `useEditorStatus(editor)`, which re-render only when what they read changes.
 - `@hatchmd/theme`: every `--h-*` token described in `TOKENS` (what it does, kind of value, default, the words that mean it), with `checkTokens()`, `findTokens()`, `tokenGuide()`, `themeSchema()`, and `toDesignTokens()` / `fromDesignTokens()` for the W3C Design Tokens format. Theme files may be design tokens files. MCP tool `design_tokens` (find and check).
@@ -28,6 +29,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 ### Fixed
 
 - `@hatchmd/editor`: sorting a table column of numbers orders them by value, so 2,140 comes after 1,000 and $-amounts sort as amounts.
+- `@hatchmd/search`: snippets come from the line that holds the most query words, and query words also match other forms through their stem ("deploying" finds "deploy"). `stem()` is exported from the tokens module.
 - `@hatchmd/blocks`: on a phone, a chart with many labels keeps the newest one (every other label is dropped counting from the end). Show more's count reads "Showing 50 of 500".
 - `@hatchmd/blocks`: a component's size limit counts each character once. Nested markup used to count several times, so a component could stop drawing at a fraction of its limit.
 - `@hatchmd/editor`: a mark an extension adds (underline, say) is saved as its plain text. It used to write `undefined` around it.
