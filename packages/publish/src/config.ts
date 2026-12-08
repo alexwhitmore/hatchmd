@@ -83,7 +83,7 @@ export interface SiteConfig {
   landing?: DocsLanding
   /** Docs: an Edit this page link to where the source lives, with {path} for the note's path, like https://github.com/acme/docs/edit/main/{path} */
   editUrl?: string
-  /** Docs: show when each page last changed, from its `updated` property or the file's time */
+  /** Docs: show when each page last changed, from its `updated` property, its last Git commit (hatch-site builds) or the file's time */
   lastUpdated?: boolean
   /** The browser tab's icon: a picture in the vault. Falls back to the logo, then to the site's first letter in its accent color; false for none */
   favicon?: string | false

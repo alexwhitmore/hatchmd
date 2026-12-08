@@ -28,6 +28,7 @@ interface BuildOptions
   components?: readonly { name: string; source: string; }[] | undefined
   looks?: readonly publish/siteStyle:OwnTemplate[] | undefined
   cache?: publish/renderCache:BuildCache | undefined
+  changedAt?: ReadonlyMap<string, number> | undefined
   now?: Date | undefined
   dataToken?: ((name: string) => string | null) | undefined
 function buildSite: (vault: vault/vault:Vault, config: publish/config:SiteConfig, opts?: publish/buildTypes:BuildOptions) => Promise<publish/buildTypes:BuiltSite>

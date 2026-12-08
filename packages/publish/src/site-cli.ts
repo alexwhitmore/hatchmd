@@ -11,6 +11,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { Vault } from '@hatch/vault'
 import { NodeFileSystem } from '@hatch/vault/node'
 import { readSiteConfig } from './config.ts'
+import { gitTimes } from './gitTimes.ts'
 import { createBuildCache } from './renderCache.ts'
 import type { CardRaster } from './socialCards.ts'
 import { buildSite } from './site.ts'
@@ -59,7 +60,9 @@ async function preview(dir: string) {
     const config = await readSiteConfig(vault)
     if (!config) return console.error('This vault has no .hatch/site.json yet. Set up the site in Publish first.')
     try {
-      const site = await buildSite(vault, config, { cache })
+      // Last updated: each note's last commit, when the vault is in Git
+      const changedAt = config.lastUpdated || config.url ? await gitTimes(dir) : null
+      const site = await buildSite(vault, config, { cache, ...(changedAt ? { changedAt } : {}) })
       if (run !== latest) return
       files = site.files
       const problems = [...new Set([...site.warnings, ...(config.style || config.template ? checkStyle(config.template, config.style ?? {}) : [])])]
@@ -124,7 +127,9 @@ async function buildTo(dir: string) {
   try {
     // Keys for live components come from the environment, never the vault (HATCH_DATA_... only)
     const dataToken = (name: string) => (/^HATCH_DATA_[A-Z0-9_]+$/.test(name) ? (process.env[name] ?? null) : null)
-    site = await buildSite(vault, conf, { dataToken, ...(cards ? { cards: cards.raster } : {}) })
+    // A host's fresh clone gives every file the clone's time: each note's last commit says when it changed
+    const changedAt = conf.lastUpdated || conf.url ? await gitTimes(dir) : null
+    site = await buildSite(vault, conf, { dataToken, ...(changedAt ? { changedAt } : {}), ...(cards ? { cards: cards.raster } : {}) })
   } finally {
     await cards?.close()
   }
