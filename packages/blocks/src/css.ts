@@ -48,7 +48,7 @@ export const customBlocksCss = (): string => {
  * installs them with its theme, and published sites carry them in site.css.
  */
 export const BLOCKS_CSS = `
-.hb-chart, .hb-progress, .hb-toc, .hb-tabs, .hb-form, .hb-error, .hb-steps, .hb-columns, .hb-cards, .hb-posts, .hb-preview, .hb-demo, .hb-files, .hb-pages { margin: 1.2em 0; }
+.hb-chart, .hb-progress, .hb-toc, .hb-tabs, .hb-form, .hb-error, .hb-steps, .hb-columns, .hb-cards, .hb-posts, .hb-preview, .hb-demo, .hb-files, .hb-pages, .hb-prompt { margin: 1.2em 0; }
 .hb-steps { list-style: none; padding: 0; counter-reset: none; }
 .hb-step { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 14px; margin: 0; padding-bottom: 8px; }
 .hb-step:not(:last-child)::before { content: ''; position: absolute; left: 13.5px; top: 34px; bottom: 6px; width: 1px; background: var(--h-border); }
@@ -166,6 +166,17 @@ a.hb-card:focus-visible { outline: 2px solid var(--h-focus, var(--h-accent)); ou
 @media (hover: hover) and (pointer: fine) { .hb-pages a:hover { text-decoration: underline; } }
 .hb-pages-folder { color: var(--h-text-muted); font-weight: var(--h-weight-medium, 500); }
 .hb-pages-desc { display: block; color: var(--h-text-muted); font-size: 0.9em; }
+.hb-prompt-title { margin: 0 0 0.5em !important; font-weight: var(--h-weight-medium, 500); }
+.hb-prompt-command > :first-child, .hb-prompt-text > :first-child { margin-top: 0; }
+.hb-prompt-command > :last-child { margin-bottom: 8px; }
+.hb-prompt-text > :last-child { margin-bottom: 0; }
+.hb-prompt-text pre > code { display: block; max-height: 18em; overflow-y: auto; overscroll-behavior: contain; padding-right: 64px; box-sizing: border-box; }
+.hb-prompt-text .hb-copy { opacity: 1; }
+.hb-prompt-open { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 8px 0 0 !important; color: var(--h-text-muted); font-size: var(--h-text-sm, 12px); }
+.hb-prompt-link { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: var(--h-radius-sm, 6px); box-shadow: 0 0 0 1px var(--h-border); color: var(--h-text) !important; text-decoration: none !important; transition: background var(--h-dur-1, 100ms) ease; }
+@media (hover: hover) and (pointer: fine) { .hb-prompt-link:hover { background: color-mix(in srgb, var(--h-text) 5%, transparent); } }
+.hb-prompt-link:focus-visible { outline: none; box-shadow: var(--site-focus-ring, var(--h-focus-ring, 0 0 0 2px var(--h-focus))); }
+@media (hover: none) and (pointer: coarse) { .hb-prompt-app { display: none; } .hb-prompt-open:not(:has(.hb-prompt-link:not(.hb-prompt-app))) { display: none; } }
 .hb-files { padding: 10px 12px; border: 1px solid var(--h-border); border-radius: var(--h-radius-xl, 12px); font: var(--h-text-ui, 13px)/1.5 var(--h-font-mono, ui-monospace, monospace); }
 .hb-files ul { margin: 0; padding: 0; list-style: none; }
 .hb-files ul ul { margin-left: 7px; padding-left: 12px; box-shadow: inset 1px 0 0 var(--h-border); }

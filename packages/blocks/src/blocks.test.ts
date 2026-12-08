@@ -72,7 +72,7 @@ describe('blocks', () => {
     expect(labels('chart', '|')).toEqual([])
     expect(completeBlockName('')).toHaveLength(BLOCKS.length)
     expect(completeBlockName('c').map((s) => s.label)).toEqual(BLOCKS.filter((b) => b.name.startsWith('c')).map((b) => b.name))
-    expect(completeBlockName('pr').map((s) => s.label)).toEqual(['progress', 'preview'])
+    expect(completeBlockName('pr').map((s) => s.label)).toEqual(['progress', 'preview', 'prompt'])
     const [src, off] = at('series:\n  - |')
     expect(complete('chart', src, off, true)!.items[1]!.insert).toBe('data: ')
     expect(complete('chart', 'ser', 3)!.items[0]!.insert).toBe('series:\n  - ')
@@ -421,5 +421,41 @@ describe('demo', () => {
   it('marks a frame that takes its page height with data-fit', () => {
     expect(renderBlock('demo', 'src: "[[d/index.html]]"\nfit: true\nheight: 500\n', framed)).toContain('<iframe data-hb-demo data-fit src="/frames/d/index.html"')
     expect(renderBlock('demo', 'src: "[[d/index.html]]"\n', framed)).not.toContain('data-fit')
+  })
+})
+
+describe('agent prompt', () => {
+  const src = 'title: Set up with your agent\ncommand: npm i ridge\nprompt: |\n  Set up Ridge. Read https://ridge.dev/llms.txt first.\n'
+  it('draws the command, the prompt and links that open it in each app', () => {
+    const html = renderBlock('prompt', src, { ...ctx, markdown: (t) => `<pre>${t}</pre>` })
+    expect(html).toContain('<p class="hb-prompt-title">Set up with your agent</p>')
+    expect(html).toContain('```sh\nnpm i ridge\n```')
+    expect(html).toContain('```text wrap\nSet up Ridge. Read https://ridge.dev/llms.txt first.\n```')
+    expect(html).toContain('href="claude-cli://open?q=Set%20up%20Ridge.')
+    expect(html).toContain('>Codex</a>')
+    expect(html).toContain('href="cursor://anysphere.cursor-deeplink/prompt?text=')
+    expect(html).not.toContain('chatgpt')
+  })
+  it('opens only the apps it names, and marks web ones as not hidden on phones', () => {
+    const html = renderBlock('prompt', 'prompt: hi\napps: [chatgpt, claude-code]', ctx)
+    expect(html.indexOf('ChatGPT')).toBeLessThan(html.indexOf('Claude Code'))
+    expect(html).toContain('class="hb-prompt-link" href="https://chatgpt.com/?prompt=hi" rel="noopener noreferrer"')
+    expect(html).toContain('class="hb-prompt-link hb-prompt-app" href="claude-cli://open?q=hi"')
+  })
+  it('uses a fence longer than any backticks in the prompt', () => {
+    expect(renderBlock('prompt', 'prompt: |\n  run ```npm test```\n', { ...ctx, markdown: (t) => t })).toContain('````text wrap\nrun ```npm test```\n````')
+  })
+  it('warns about unknown apps and leaves out links too long for their app', () => {
+    expect(parseBlock('prompt', 'prompt: hi\napps: [claude-code, gemini]').diagnostics).toEqual([
+      { line: 1, message: '"gemini" isn\'t an app the prompt can open. Use claude-code, codex, cursor, claude, chatgpt', severity: 'warning' },
+    ])
+    const long = `prompt: ${'word '.repeat(1400)}\napps: [cursor, claude-code]`
+    expect(parseBlock('prompt', long).diagnostics.map((d) => d.message)).toEqual([expect.stringContaining('too long for a link to Cursor,')])
+    const html = renderBlock('prompt', long, ctx)
+    expect(html).not.toContain('cursor://')
+    expect(html).toContain('claude-cli://')
+  })
+  it('needs a prompt', () => {
+    expect(parseBlock('prompt', 'title: x').diagnostics[0]?.message).toBe('A prompt for agents needs "prompt"')
   })
 })

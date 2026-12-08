@@ -1,6 +1,7 @@
 import { chartData } from './liveData.ts'
 import { parseYaml, YamlError, type YamlMap, type YamlValue } from '@hatch/yaml'
 import { type BlockDef, blockDef, type KeySpec } from './defs.ts'
+import { DEFAULT_PROMPT_APPS, PROMPT_APPS, promptApp } from './promptLinks.ts'
 
 /** A problem found in a block, tied to one line. */
 export interface Diagnostic {
@@ -186,6 +187,18 @@ function extra(def: BlockDef, d: YamlMap, lines: string[], top: Map<string, numb
     if (!(Number.isInteger(n) && n >= 1 && n <= 6)) err(at('depth'), '"depth" should be 1 to 6')
   }
   if (def.name === 'button' && typeof d.link === 'string' && /^\s*javascript:/i.test(d.link)) err(at('link'), "That kind of link isn't allowed")
+  if (def.name === 'prompt') {
+    const text = scalarText(d.prompt ?? '')
+    if (d.prompt !== undefined && !text.trim()) err(at('prompt'), '"prompt" is empty')
+    const ids = Array.isArray(d.apps) ? d.apps.map(scalarText) : DEFAULT_PROMPT_APPS
+    const long: string[] = []
+    for (const id of ids) {
+      const app = promptApp(id)
+      if (!app) err(at('apps'), `"${id}" isn't an app the prompt can open. Use ${PROMPT_APPS.map((x) => x.id).join(', ')}`, 'warning')
+      else if (text.trim() && app.link(text.trim()).length > app.maxLink) long.push(app.label)
+    }
+    if (long.length) err(at('prompt'), `The prompt is too long for a link to ${long.join(', ')}, so readers copy it instead. Shorten it, or point the agent at a page to read`, 'warning')
+  }
   if (def.name === 'cards' && d.cols !== undefined) {
     const n = Number(d.cols)
     if (!(Number.isInteger(n) && n >= 1 && n <= 4)) err(at('cols'), '"cols" should be 1 to 4')

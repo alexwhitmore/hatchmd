@@ -1,8 +1,11 @@
 # Set up Hatch with an agent
 
-Set up Hatch with an AI agent to connect a vault, build a site or install `@hatchmd/*` packages. If you're a person, copy this prompt into your agent:
+Set up Hatch with an AI agent to connect a vault, build a site or install `@hatchmd/*` packages. If you're a person, copy this prompt into your agent, or open it there:
 
-> Set up Hatch for me. Follow https://hatch-docs.pages.dev/get-started/set-up-hatch-with-an-agent.md and read the pages it links before you run anything.
+```prompt
+prompt: |
+  Set up Hatch for me. Follow https://hatch-docs.pages.dev/get-started/set-up-hatch-with-an-agent.md and read the pages it links before you run anything.
+```
 
 ## Rules for agents
 

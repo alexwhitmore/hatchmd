@@ -286,6 +286,32 @@ export const BLOCKS: BlockDef[] = [
     example: '- src/\n  - components/\n    - **button.tsx** # the one you add\n  - app.tsx\n- package.json\n',
   },
   {
+    name: 'prompt',
+    title: 'Prompt for agents',
+    doc: 'A prompt readers hand to their AI agent to set something up, with a copy button and links that open it in Claude Code, Codex or Cursor. An install command can go above it.',
+    glyph: '❯',
+    keywords: 'agent ai setup install prompt claude codex cursor chatgpt llm',
+    keys: [
+      { name: 'title', type: 'text', doc: 'Shown above it, like Set up with your agent. Default: none' },
+      { name: 'command', type: 'text', doc: 'An install command shown above the prompt, with its own copy button' },
+      { name: 'prompt', type: 'text', doc: 'What the agent is asked to do. Write "prompt: |" and the text on the lines under it', required: true },
+      {
+        name: 'apps',
+        type: 'list',
+        doc: 'Where the Open in links go, in order. Default: [claude-code, codex, cursor]. Links to apps are hidden on phones',
+        listValues: [
+          { label: 'claude-code', doc: 'Claude Code on the computer' },
+          { label: 'codex', doc: 'Codex in the ChatGPT desktop app' },
+          { label: 'cursor', doc: 'Cursor' },
+          { label: 'claude', doc: 'A new chat on claude.ai' },
+          { label: 'chatgpt', doc: 'A new chat on chatgpt.com' },
+        ],
+      },
+    ],
+    example:
+      'title: Set up with your agent\ncommand: npm install my-package\nprompt: |\n  Set up my-package in this project. Read https://example.com/llms.txt first.\n  Look at the project before you change anything, then ask me about the settings, with your recommendation first.\n',
+  },
+  {
     name: 'cards',
     title: 'Cards',
     doc: 'Linked cards in a grid, for pointing readers to the next pages.',

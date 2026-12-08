@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
  * About 3% over the size on 2026-12-06: lower these when the editor gets smaller.
  * The bench in bench/editors compares the built package with Tiptap and Lexical.
  */
-const BUDGET = { core: 145_000, lean: 152_500, full: 201_000 }
+const BUDGET = { core: 145_000, lean: 152_500, full: 203_000 }
 const ENTRIES = {
   core: `import { createEditor } from './index.ts'\ncreateEditor({ mount: document.body, content: '' })`,
   lean: `import { createEditor, RichRender, slashExtension } from './index.ts'\ncreateEditor({ mount: document.body, content: '', extensions: [RichRender, slashExtension()] })`,
