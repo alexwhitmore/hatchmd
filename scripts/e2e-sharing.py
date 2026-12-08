@@ -75,7 +75,7 @@ with sync_playwright() as pw:
     a.get_by_role('button', name='Invite', exact=True).click()
     a.wait_for_selector(f'.h-sync-person:has-text("{sam_email}")')
     check('the invite shows as waiting', 'Waiting for them to accept' in a.inner_text('.h-sync-people-list'))
-    check('the owner is told what to tell them', 'sign in to Hatch with that address and confirm it' in a.inner_text('.h-sync-people'))
+    check('the owner is told what to tell them', 'Copy the invite link and send it to them' in a.inner_text('.h-sync-people'), a.inner_text('.h-sync-people')[-300:])
     a.get_by_label('Invite by email').fill('not an address')
     a.get_by_role('button', name='Invite', exact=True).click()
     a.wait_for_selector('.h-sync-people .h-form-error')
