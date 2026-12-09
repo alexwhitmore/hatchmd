@@ -30,9 +30,22 @@ if (webApp) platform.shareLink = (address) => webApp.replace(/\/$/, '') + addres
 
 if (native) {
   const { StatusBar, Style } = await import('@capacitor/status-bar')
-  const sync = () => void StatusBar.setStyle({ style: document.documentElement.dataset.appearance === 'dark' ? Style.Dark : Style.Light })
-  new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-appearance'] })
-  sync()
+  const { SystemBars, SystemBarsStyle } = await import('@capacitor/core')
+  const { watchStatusBar } = await import('./statusBar.ts')
+  watchStatusBar(document, {
+    setStyle(style) {
+      const dark = style === 'DARK'
+      void StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light })
+      void SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light })
+    },
+    setBackgroundColor(color) {
+      void StatusBar.setBackgroundColor({ color })
+    },
+    setOverlay() {
+      // Overlay lets the page background show through. The color call is for Android builds where the bar is opaque.
+      void StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {})
+    },
+  })
 }
 
 if (native) {

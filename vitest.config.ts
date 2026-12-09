@@ -9,6 +9,7 @@ export default defineConfig({
       'apps/registry/src/**/*.test.ts',
       'apps/server/src/**/*.test.ts',
       'apps/desktop/main/**/*.test.ts',
+      'apps/mobile/src/**/*.test.ts',
       'scripts/docs-site/*.test.ts',
       'scripts/lint/*.test.ts',
     ],
