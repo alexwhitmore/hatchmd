@@ -10,8 +10,8 @@ where a wrong answer costs little and you check the result: summarise a long log
 something is used, draft copy variants, a first look at an idea. Never for edits, decisions or anything
 secret. When to use which: the hatch-delegate skill.
 
-  grok     xAI's Grok Build CLI `grok` (SuperGrok or X Premium+ sign-in). Fast and cheap. --web lets it search
-           and fetch the web (the CLI has no X search).
+  grok     xAI's Grok Build CLI `grok` (SuperGrok or X Premium+ sign-in). Fast and cheap. --web adds its
+           web_search and web_fetch tools (fetches only grok's allowed doc sites; the CLI has no X search).
   gemini   Gemini through the Antigravity CLI `agy` (Google AI Pro sign-in). Long files, whole folders.
 
 Env:
@@ -120,7 +120,7 @@ def ask(argv: list[str]) -> int:
         if helper == 'grok':
             # Read tools only, dontAsk denies the rest, and the read-only sandbox writes nowhere but ~/.grok and temp
             cmd = [tool, '--prompt-file', str(tmp / 'prompt'), '--cwd', os.getcwd(), '--output-format', 'json',
-                   '--tools', 'read_file,grep,list_dir', '--disallowed-tools', 'Agent', '--permission-mode', 'dontAsk',
+                   '--tools', 'read_file,grep,list_dir' + (',web_search,web_fetch' if web else ''), '--disallowed-tools', 'Agent', '--permission-mode', 'dontAsk',
                    '--sandbox', 'read-only', '--no-subagents', '--no-auto-update', '--max-turns', '30',
                    *([] if web else ['--disable-web-search']), '-m', model]
         else:
@@ -129,7 +129,8 @@ def ask(argv: list[str]) -> int:
             cmd = [tool, '-p', arg, '--model', model, '--output-format', 'json', '--sandbox',
                    '--disable-slash-commands', '--print-timeout', f'{int(timeout)}s',
                    *(['--add-dir', str(tmp)] if arg is not prompt else [])]
-        env = {**os.environ, 'GROK_MEMORY': '0', 'GROK_DISABLE_AUTOUPDATER': '1'}
+        # web_fetch is off in grok unless GROK_WEB_FETCH=1, even when --tools allows it
+        env = {**os.environ, 'GROK_MEMORY': '0', 'GROK_DISABLE_AUTOUPDATER': '1', **({'GROK_WEB_FETCH': '1'} if web else {})}
         start = time.time()
         try:
             with open(tmp / 'out', 'w') as out, open(tmp / 'err', 'w') as err:
@@ -192,8 +193,11 @@ args = sys.argv[1:]
 grok = os.path.basename(sys.argv[0]) == 'grok'
 if grok:
     prompt = open(args[args.index('--prompt-file') + 1]).read()
-    need = ['--sandbox', 'read-only', 'dontAsk', 'read_file,grep,list_dir', '--no-subagents', 'grok-4.7-build-fast']
-    if ('--disable-web-search' in args) == (mode == 'web') or os.environ.get('GROK_MEMORY') != '0':
+    web = mode == 'web'
+    tools = 'read_file,grep,list_dir' + (',web_search,web_fetch' if web else '')
+    need = ['--sandbox', 'read-only', 'dontAsk', tools, '--no-subagents', 'grok-4.7-build-fast']
+    if (('--disable-web-search' in args) == web or os.environ.get('GROK_MEMORY') != '0'
+            or (os.environ.get('GROK_WEB_FETCH') == '1') != web):
         sys.exit(9)
 else:
     prompt = args[args.index('-p') + 1]
