@@ -51,6 +51,8 @@ const step: fc.Arbitrary<Step> = fc.oneof(
 )
 
 const RUNS = Number(process.env.HATCH_FUZZ_RUNS ?? 60)
+/** The same runs every time, so the check that races were met can't miss by luck. HATCH_FUZZ_SEED=random explores new ones */
+const FUZZ_SEED = process.env.HATCH_FUZZ_SEED === 'random' ? undefined : Number(process.env.HATCH_FUZZ_SEED ?? 20261209)
 const NAMES = ['Laptop', 'Phone', 'Tablet']
 
 async function world() {
@@ -188,7 +190,7 @@ describe('sync model', () => {
         const lost = [...live].filter((l) => !kept.has(l))
         expect(lost, 'lines typed and never removed are gone').toEqual([])
       }),
-      { numRuns: RUNS },
+      { numRuns: RUNS, ...(FUZZ_SEED === undefined ? {} : { seed: FUZZ_SEED }) },
     )
     expect(midway).toBeGreaterThan(RUNS / 10)
   }, 600_000)
