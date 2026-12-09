@@ -5,7 +5,8 @@ import { Decoration, DecorationSet } from 'prosemirror-view'
 import { aiPanel, aiTransaction } from './askAi.ts'
 import { commentSelection } from './comments.ts'
 import type { EditorOptions } from './extension.ts'
-import { type IconName, iconButton, input as field, linkButton, toolbarSeparator, visibleViewport } from '@hatch/ui-dom'
+import { type IconName, iconButton, input as field, keyboardState, linkButton, onViewportChange, toolbarSeparator, visibleViewport } from '@hatch/ui-dom'
+import { bubblePlacement } from './bubblePlace.ts'
 
 /**
  * The toolbar over selected text: bold, italic, strikethrough, code,
@@ -511,24 +512,22 @@ export function bubblePlugin(options: EditorOptions = {}) {
       /**
        * Centered above the selection, or below it when there's no room. Ask AI
        * goes below first, so it grows away from the text as the answer arrives.
-       * Always inside the window: on a short screen (a phone on its side) neither
-       * may fit, and a selection can run past the window's edge
+       * With the keyboard open the bar sits on top of it and stays put as the caret moves.
+       * Always inside the window: on a short screen neither may fit, and a selection can run past the edge
        */
       const place = () => {
         const { state } = view
-        const from = view.coordsAtPos(state.selection.from)
-        const to = view.coordsAtPos(state.selection.to, -1)
-        const w = bar.offsetWidth
-        const h = bar.offsetHeight
-        const v = visibleViewport()
-        const mid = (Math.min(from.left, to.left) + Math.max(from.right, to.right)) / 2
-        const above = Math.min(from.top, to.top) - h - 8
-        const below = Math.max(from.bottom, to.bottom) + 8
-        const fitsAbove = above > v.top + 8
-        const fitsBelow = below + h < v.bottom - 8
-        const top = bar.classList.contains('is-ai') ? (fitsBelow || !fitsAbove ? below : above) : fitsAbove ? above : below
-        bar.style.left = `${Math.max(v.left + 8, Math.min(v.right - w - 8, mid - w / 2))}px`
-        bar.style.top = `${Math.max(v.top + 8, Math.min(top, v.bottom - h - 8))}px`
+        const p = bubblePlacement({
+          from: view.coordsAtPos(state.selection.from),
+          to: view.coordsAtPos(state.selection.to, -1),
+          width: bar.offsetWidth,
+          height: bar.offsetHeight,
+          view: visibleViewport(),
+          ai: bar.classList.contains('is-ai'),
+          keyboardOpen: keyboardState().open,
+        })
+        bar.style.left = `${p.left}px`
+        bar.style.top = `${p.top}px`
       }
 
       barShown = () => !bar.hidden
@@ -583,6 +582,9 @@ export function bubblePlugin(options: EditorOptions = {}) {
           if (!view.hasFocus() && !bar.contains(document.activeElement)) hide()
         })
       const reposition = () => !bar.hidden && draw()
+      const stopFollow = onViewportChange(() => {
+        if (!bar.hidden) place()
+      })
       view.dom.addEventListener('mousedown', down)
       document.addEventListener('mouseup', up)
       document.addEventListener('dragend', stuck)
@@ -598,6 +600,7 @@ export function bubblePlugin(options: EditorOptions = {}) {
         update: draw,
         destroy() {
           stopAi()
+          stopFollow()
           bar.remove()
           barShown = () => false
           focusBar = () => {}

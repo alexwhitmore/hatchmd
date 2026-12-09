@@ -44,11 +44,13 @@ export function visibleViewport(): ViewportBox {
   // Pinched in, the visual viewport is a small window onto the page: keep placing against the whole window
   // A phone keyboard often brings a strip above it (the address bar, autofill, a Done button) that some browsers
   // count as visible. Keep a menu clear of it, with room to spare
-  const strip = keyboardState().open ? KEYBOARD_STRIP : 0
-  if (!vv || vv.scale > 1.01) return { ...box, bottom: box.bottom - strip }
+  const k = keyboardState()
+  const strip = k.open ? KEYBOARD_STRIP : 0
+  const limit = innerHeight - k.cover
+  if (!vv || vv.scale > 1.01) return { ...box, bottom: Math.min(box.bottom, limit) - strip }
   return {
     top: Math.max(box.top, vv.offsetTop),
-    bottom: Math.min(box.bottom, vv.offsetTop + vv.height) - strip,
+    bottom: Math.min(box.bottom, vv.offsetTop + vv.height, limit) - strip,
     left: Math.max(box.left, vv.offsetLeft),
     right: Math.min(box.right, vv.offsetLeft + vv.width),
   }
@@ -76,21 +78,46 @@ export function touchFirst(): boolean {
 /** How tall a gap counts as a keyboard rather than browser bars coming and going */
 const KEYBOARD_MIN = 120
 
+/** Height the native shell reported, when the visual viewport does not move. Null while the keyboard is closed. */
+let shellCover: number | null = null
+
+function measuredCover(): number {
+  const vv = typeof visualViewport === 'undefined' ? null : visualViewport
+  if (!vv || vv.scale > 1.01) return 0
+  return Math.max(0, Math.round(innerHeight - vv.offsetTop - vv.height))
+}
+
+/** The shell height, or 0 when the browser already shows the gap or has already shrunk the window. */
+function shellOverlay(measured: number): number {
+  if (shellCover == null || shellCover < KEYBOARD_MIN) return 0
+  if (measured >= KEYBOARD_MIN) return 0
+  if (innerHeight < shellCover + 160) return 0
+  return shellCover
+}
+
 /**
  * The keyboard's state: `open` while a phone keyboard is up, `cover` how much
  * of the window it lays over (0 where the browser shrinks the window instead).
  * A pointer that can hover means a real keyboard, so never open there
  */
 export function keyboardState(): { open: boolean; cover: number } {
-  const vv = typeof visualViewport === 'undefined' ? null : visualViewport
-  const cover = vv && vv.scale < 1.01 ? Math.max(0, Math.round(innerHeight - vv.offsetTop - vv.height)) : 0
+  const measured = measuredCover()
   const touch = typeof matchMedia === 'function' && matchMedia('(hover: none) and (pointer: coarse)').matches
   if (!touch || !typing()) return { open: false, cover: 0 }
   // Where the window itself shrinks there's no gap to measure, but a focused field on a touch screen means the keyboard is up
-  return { open: true, cover: cover >= KEYBOARD_MIN ? cover : 0 }
+  const cover = Math.max(measured >= KEYBOARD_MIN ? measured : 0, shellOverlay(measured))
+  return { open: true, cover }
 }
 
 const listeners = new Set<() => void>()
+
+/** The native shell says how tall the keyboard is. Pass null when it closes. A browser that already measured the gap ignores this. */
+export function reportKeyboard(cover: number | null): void {
+  const next = cover == null ? null : Math.max(0, Math.round(cover))
+  if (next === shellCover) return
+  shellCover = next
+  listeners.forEach((fn) => fn())
+}
 
 /** When to look again after focus moves: the keyboard takes about a quarter of a second to slide in */
 const SETTLE_MS = [150, 350, 700]

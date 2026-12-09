@@ -83,6 +83,7 @@ interface ParsedHotkey
   key: string
 function parseHotkey: (hotkey: string) => ui-dom/hotkeys:ParsedHotkey
 function pressedControl: () => HTMLElement | null
+function reportKeyboard: (cover: number | null) => void
 function row: (o: ControlOptions & { children: (Node | string)[]; ariaLabel?: string; }) => HTMLButtonElement
 function segmented: <T extends string>(o: { label: string; options: { value: T; label: string; }[]; value: T; onChange(value: T): void; className?: string; }) => SegmentedControl<T>
 interface SegmentedControl

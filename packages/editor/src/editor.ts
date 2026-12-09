@@ -1,4 +1,5 @@
 import { isVideo } from '@hatch/markdown'
+import { onViewportChange } from '@hatch/ui-dom'
 import { baseKeymap } from 'prosemirror-commands'
 import { dropCursor } from 'prosemirror-dropcursor'
 import { gapCursor } from 'prosemirror-gapcursor'
@@ -8,6 +9,7 @@ import { keymap } from 'prosemirror-keymap'
 import { DOMParser, Fragment, type MarkSpec, type Node as PMNode, type NodeSpec, Schema, Slice } from 'prosemirror-model'
 import { type Command, EditorState, Plugin, Selection, TextSelection, type Transaction } from 'prosemirror-state'
 import { EditorView, type NodeViewConstructor } from 'prosemirror-view'
+import { revealCaret } from './caretScroll.ts'
 import { blockHooks } from './codeBlocks.ts'
 import { type DocMeta, fragmentToMarkdown, markdownToFragment, markdownToPM, pmToMarkdown } from './bridge.ts'
 import { coreExtensions } from './core.ts'
@@ -257,7 +259,10 @@ export function createEditor<const E extends readonly Extension[] = []>(config: 
       const next = view.state.apply(tr)
       view.updateState(next)
       if (tr.docChanged) config.onChange?.(self.editor)
-      if (tr.selectionSet || tr.docChanged) config.onSelectionChange?.(self.editor)
+      if (tr.selectionSet || tr.docChanged) {
+        config.onSelectionChange?.(self.editor)
+        revealCaret(view)
+      }
     },
     clipboardTextParser: (text, $context) => {
       if ($context.parent.type.spec.code) return new Slice(Fragment.from(text ? schema.text(text) : []), 0, 0)
@@ -289,6 +294,7 @@ export function createEditor<const E extends readonly Extension[] = []>(config: 
       return true
     },
   })
+  const stopCaret = typeof addEventListener === 'function' ? onViewportChange(() => revealCaret(view)) : () => {}
 
   fileInserters.set(view, (files) => {
     if (!options.onFiles) return Promise.resolve()
@@ -493,6 +499,7 @@ export function createEditor<const E extends readonly Extension[] = []>(config: 
     hasUnsavedChanges: () => saved.frontmatter !== meta.frontmatter || !saved.doc.eq(view.state.doc),
     markSaved,
     destroy() {
+      stopCaret()
       listeners.clear()
       view.destroy()
     },

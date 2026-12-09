@@ -1,4 +1,5 @@
 import type { CapacitorConfig } from '@capacitor/cli'
+import { KeyboardResize } from '@capacitor/keyboard'
 
 const config: CapacitorConfig = {
   appId: 'app.hatch.notes',
@@ -13,6 +14,9 @@ const config: CapacitorConfig = {
       insetsHandling: 'css',
       initialViewportFitValueHint: 'cover',
     },
+    // resize none keeps the webview still (no layout jump). resizeOnFullScreen would
+    // shrink it on Android while the status bar overlays the page, so it stays off.
+    Keyboard: { resize: KeyboardResize.None, resizeOnFullScreen: false },
   },
 }
 

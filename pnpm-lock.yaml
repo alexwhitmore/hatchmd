@@ -150,6 +150,9 @@ importers:
       '@capacitor/filesystem':
         specifier: ^8.0.0
         version: 8.1.6(@capacitor/core@8.6.3)
+      '@capacitor/keyboard':
+        specifier: ^8.0.6
+        version: 8.0.6(@capacitor/core@8.6.3)
       '@capacitor/status-bar':
         specifier: ^8.0.0
         version: 8.0.4(@capacitor/core@8.6.3)
@@ -168,6 +171,9 @@ importers:
       '@hatch/starter':
         specifier: workspace:*
         version: link:../../packages/starter
+      '@hatch/ui-dom':
+        specifier: workspace:*
+        version: link:../../packages/ui-dom
       '@hatch/url-state':
         specifier: workspace:*
         version: link:../../packages/url-state
@@ -1420,6 +1426,11 @@ packages:
     resolution: {integrity: sha512-6J51zrE2pjH5SuQJ7n8WfffDGKeK1N504cydhxiuY5R0gfndyIajnhmhPlyA6BYKXObVC3ylwXPBdwFiInGvTA==}
     peerDependencies:
       '@capacitor/core': ^8.6.0
+
+  '@capacitor/keyboard@8.0.6':
+    resolution: {integrity: sha512-Bbe+9V0qaT6dzEFJEK7BUWR01l2+vZE8FM5ITF/WgKtx+G6eGZ6d5+YiSMRJBAK0VGjdO59v8yiQ10Doa5KyvQ==}
+    peerDependencies:
+      '@capacitor/core': '>=8.0.0'
 
   '@capacitor/status-bar@8.0.4':
     resolution: {integrity: sha512-ZMzBUyHBzwDUxcHadEhvOvmoPmMQGMZgaMRJu8ohELeI6IaxoVH9ZhdF/OHnY3/yykv3Glev8Tnbh4aZY/0B0w==}
@@ -6026,6 +6037,10 @@ snapshots:
       '@capacitor/synapse': 1.0.4
 
   '@capacitor/ios@8.6.3(@capacitor/core@8.6.3)':
+    dependencies:
+      '@capacitor/core': 8.6.3
+
+  '@capacitor/keyboard@8.0.6(@capacitor/core@8.6.3)':
     dependencies:
       '@capacitor/core': 8.6.3
 

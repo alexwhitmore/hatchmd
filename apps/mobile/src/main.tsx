@@ -29,6 +29,11 @@ const webApp = import.meta.env.VITE_HATCH_APP_URL as string | undefined
 if (webApp) platform.shareLink = (address) => webApp.replace(/\/$/, '') + address
 
 if (native) {
+  const { installNativeKeyboard } = await import('./keyboard.ts')
+  installNativeKeyboard()
+}
+
+if (native) {
   const { StatusBar, Style } = await import('@capacitor/status-bar')
   const { SystemBars, SystemBarsStyle } = await import('@capacitor/core')
   const { watchStatusBar } = await import('./statusBar.ts')

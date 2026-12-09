@@ -181,6 +181,10 @@ select {
   /* Above the home bar, or above the on-screen keyboard while it's up */
   bottom: calc(40px + max(env(safe-area-inset-bottom), var(--h-keyboard, 0px)));
 }
+/* Room to scroll the caret clear of the keyboard. Zero while it is closed, so the page does not move. */
+.h-page {
+  padding-bottom: var(--h-keyboard, 0px);
+}
 /* Centered over the note, not the window, so a toast never sits on the sidebar's card */
 @media (min-width: 760px) {
   .h-app:not(.sidebar-closed) .h-toasts {
