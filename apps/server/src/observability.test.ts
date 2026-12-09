@@ -14,6 +14,14 @@ describe('request ids and the access log', () => {
     expect(JSON.stringify(lines[0])).not.toContain('secret-vault-name')
   })
 
+  it('logs the pattern of the route that answered, not the middleware that logs it', async () => {
+    const lines: AccessLine[] = []
+    const { app } = await testApp(() => ({ log: (l: AccessLine) => void lines.push(l) }))
+    app.get('/api/notes/:id', (c) => c.json({ ok: true }))
+    await app.fetch(new Request(`${API}/api/notes/secret-note`))
+    expect(lines[0]).toMatchObject({ method: 'GET', route: '/api/notes/:id', status: 200 })
+  })
+
   it('leaves health checks out of the log', async () => {
     const lines: AccessLine[] = []
     const { app } = await testApp(() => ({ log: (l: AccessLine) => void lines.push(l) }))
