@@ -381,6 +381,25 @@ describe('docs sites', () => {
     expect(text(moved.files, 'llms.txt')).toContain('## Guides')
   })
 
+  it('publishes an agent skill that reads the pages, where `npx skills add` looks for it', async () => {
+    const { files } = await build({ url: 'https://docs.acme.dev', title: 'Acme Docs', description: 'Acme’s API' })
+    const index = JSON.parse(text(files, '.well-known/agent-skills/index.json'))
+    expect(index.$schema).toBe('https://schemas.agentskills.io/discovery/0.2.0/schema.json')
+    const [entry] = index.skills
+    expect(entry).toMatchObject({ name: 'acme-docs', type: 'skill-md', url: 'acme-docs/SKILL.md' })
+    const skill = text(files, '.well-known/agent-skills/acme-docs/SKILL.md')
+    const hash = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(skill))).toString('hex')
+    expect(entry.digest).toBe(`sha256:${hash}`)
+    expect(skill).toMatch(/^---\nname: acme-docs\ndescription: "Acme’s API\. Use when a task involves Acme Docs: [^\n]+"\n---\n/)
+    expect(skill).toContain('- [Writing](https://docs.acme.dev/guides/writing.md)')
+    expect(skill).toContain('https://docs.acme.dev/llms.txt')
+    expect(text(files, 'llms.txt')).toContain('Install it with `npx skills add docs.acme.dev`.')
+    // Off with skill: false, a name of its own, and none without the site's address (its links must be full)
+    expect((await build({ url: 'https://docs.acme.dev', skill: false })).files.has('.well-known/agent-skills/index.json')).toBe(false)
+    expect((await build({ url: 'https://docs.acme.dev', skill: { name: 'acme' } })).files.has('.well-known/agent-skills/acme/SKILL.md')).toBe(true)
+    expect((await build({})).files.has('.well-known/agent-skills/index.json')).toBe(false)
+  })
+
   it('warns about links that go nowhere on the site', async () => {
     const { warnings } = await build({}, { ...DOCS, 'Docs/2 Guides/Writing.md': '# Writing\n\n[[Gone]] and [[Secret]] and [[Gone]].\n', 'Notes/Secret.md': '# Secret\n' })
     expect(warnings).toEqual(['Writing links to "Gone", which isn\'t in the vault.', 'Writing links to "Secret", which isn\'t published.'])

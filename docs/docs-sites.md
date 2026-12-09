@@ -220,6 +220,13 @@ Every docs page is also served as Markdown, so agents read it without the page a
 - **`llms-full.txt`.** All pages together. Each top-level folder has its own too (`guides/llms-full.txt`), so an agent can read one part of a big site. A folder whose pages don't share the first part of their address (one moved by `slug`) has none.
 - **`llms.txt`.** Links the `.md` files under a heading for each top-level folder, in sidebar order, with each folder's own file at the top of its list.
 - **Asking for Markdown.** On a Hatch server, a request with `Accept: text/markdown` (as coding agents send it) gets the Markdown at the page's own address. Pages say `Vary: Accept` so caches keep both. Browsers, crawlers and `Accept: */*` get the page. A static host serves the files as they are, so agents there use the `.md` addresses.
+- **An agent skill.** With `url` set, the site also publishes a skill at `.well-known/agent-skills/` (the Agent Skills discovery format). `npx skills add docs.example.com` installs it into Claude Code, Codex, Cursor and other agents. The skill lists every page with its `.md` address and tells the agent to fetch the page it needs, so it always reads the current docs and nobody reinstalls after an edit. `llms.txt` names it.
+
+  ```json
+  { "url": "https://docs.example.com/", "skill": { "name": "acme", "description": "Use when a task touches the Acme API or SDK." } }
+  ```
+
+  The name defaults to the site's title (`Acme Docs` becomes `acme-docs`), the description to the site's description plus when to use it. `"skill": false` leaves it out.
 - **What's in it.** Only what the page shows: no properties, no `%%comments%%`, no collections or forms. Links to notes that aren't published become their names.
 - **Copy page.** The button copies it, and its menu opens it or hands it to Claude or ChatGPT.
 

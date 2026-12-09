@@ -97,6 +97,8 @@ export interface SiteConfig {
   redirects?: { from: string; to: string }[]
   /** Every published page as JSON under api/, with its properties, Markdown and HTML (see api.ts) */
   api?: boolean
+  /** Docs sites: an agent skill at .well-known/agent-skills/, so `npx skills add <site>` installs it (agentSkill.ts). On when `url` is set, unless false */
+  skill?: boolean | import('./agentSkill.ts').SkillConfig
   /** Docs sites: API reference pages made from an OpenAPI spec in the vault on every build (see apiReference.ts) */
   openapi?: import('./apiReference.ts').ApiReferenceConfig | import('./apiReference.ts').ApiReferenceConfig[]
   /** Blogs and portfolios: the starting look (spacing, fonts, header, post lists), a built-in or a template saved in .hatch/site-templates. See docs/site-templates.md */
