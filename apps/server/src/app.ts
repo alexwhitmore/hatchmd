@@ -1,5 +1,5 @@
 import type Database from 'better-sqlite3'
-import { Hono } from 'hono'
+import { type Context, Hono } from 'hono'
 import { createReplays } from './replay.ts'
 import { cors } from 'hono/cors'
 import { secureHeaders } from 'hono/secure-headers'
@@ -7,7 +7,7 @@ import { requestId } from 'hono/request-id'
 import { Failure } from './failure.ts'
 import { authLimits, type Limits } from './limits.ts'
 import { APP_ORIGINS, AUTH_STATE_HEADER, authStateRelay } from './authState.ts'
-import { routePath } from 'hono/route'
+import { matchedRoutes, routePath } from 'hono/route'
 import { type Auth, authRequestIp, signedIn } from './auth.ts'
 import { ALL_ENTITLED, type AppEnv, type Entitlements, type ServerModule, type SiteModule } from './features.ts'
 import { type BillingStore, mountBilling } from './billing.ts'
@@ -112,6 +112,15 @@ const OWN_LIMITS = /^\/api\/(?:sync|sites|billing)(?:\/|$)/
  * The Hatch API: accounts, plus each feature whose store is passed in. Every
  * feature is a module (see features.ts) that mounts its own routes.
  */
+/**
+ * The pattern of the route that answered, for logs and traces (never the path: paths hold site names and ids).
+ * Hono puts `routeIndex` back as each `next()` returns, so `routePath(c)` read after `next()` names the middleware
+ * itself (`/*`). The first matched route whose handler takes no `next` is the one that answered.
+ */
+function answeredRoute(c: Context) {
+  return matchedRoutes(c).find((r) => r.handler.length < 2)?.path ?? routePath(c)
+}
+
 export function createApp(auth: Auth, origins: string[], sync?: SyncStore, sites?: SitesStore, opts: AppOptions = {}) {
   const app = new Hono<AppEnv>()
   // Every response says which request it was, so a support question or a crash report can name it
@@ -166,8 +175,9 @@ export function createApp(auth: Auth, origins: string[], sync?: SyncStore, sites
           await next()
           c.header('x-hatch-tracing', '1')
           if (!c.get('userId')) return span.drop()
-          span.rename(`${c.req.method} ${routePath(c)}`)
-          span.set({ 'http.route': routePath(c), 'http.response.status_code': c.res.status })
+          const route = answeredRoute(c)
+          span.rename(`${c.req.method} ${route}`)
+          span.set({ 'http.route': route, 'http.response.status_code': c.res.status })
           if (c.res.status >= 500) span.fail('server error')
         },
         { kind: 'server', root: true },
@@ -184,7 +194,7 @@ export function createApp(auth: Auth, origins: string[], sync?: SyncStore, sites
         at: new Date(clock.now()).toISOString(),
         id: c.get('requestId'),
         method: c.req.method,
-        route: routePath(c),
+        route: answeredRoute(c),
         status: c.res.status,
         ms: Math.round(performance.now() - start),
         ...(userId ? { user: userId } : {}),
