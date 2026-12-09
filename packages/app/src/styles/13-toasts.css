@@ -7,14 +7,14 @@
   z-index: var(--h-z-toast);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--h-space-2);
   align-items: center;
   pointer-events: none;
 }
 .h-toast {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--h-space-2);
   padding: 8px 14px;
   border: 1px solid var(--h-border);
   border-radius: var(--h-radius);
@@ -37,7 +37,7 @@
 .h-panel-empty {
   color: var(--h-text-faint);
   font-size: var(--h-text-ui);
-  padding: 8px;
+  padding: var(--h-space-2);
   margin: 0;
 }
 

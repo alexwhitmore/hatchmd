@@ -4,8 +4,8 @@
   flex: none;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 0 12px;
+  gap: var(--h-space-1);
+  padding: 0 var(--h-space-3);
   background: transparent;
   font-size: var(--h-text-sm);
   font-weight: var(--h-weight-regular);

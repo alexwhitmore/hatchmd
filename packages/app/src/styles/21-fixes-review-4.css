@@ -10,7 +10,7 @@
     white-space: nowrap;
   }
   .h-rightpanel-head {
-    padding-left: 8px;
+    padding-left: var(--h-space-2);
   }
   .h-rightpanel-tools {
     flex: 1;
@@ -43,10 +43,10 @@
   position: sticky;
   /* Reach over the settings body's 32px bottom padding, so nothing scrolls by underneath */
   bottom: -32px;
-  margin-bottom: -32px;
+  margin-bottom: calc(var(--h-space-8) * -1);
   display: grid;
   gap: var(--h-space-3);
-  padding: var(--h-space-3) 0 calc(var(--h-space-3) + 32px);
+  padding: var(--h-space-3) 0 calc(var(--h-space-3) + var(--h-space-8));
   background: var(--h-surface-elevated);
   border-top: 1px solid var(--h-border);
 }

@@ -91,7 +91,7 @@
     border-bottom: 2px solid var(--h-accent);
   }
   .w-tree-empty {
-    padding: var(--h-space-1) 0 var(--h-space-1) 40px;
+    padding: var(--h-space-1) 0 var(--h-space-1) var(--h-space-10);
   }
 
   /* -- a page -------------------------------------------------------------- */

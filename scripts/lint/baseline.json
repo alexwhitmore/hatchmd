@@ -38,6 +38,12 @@
   "apps/server/src/sites.ts": {
     "hatch/format": 1
   },
+  "apps/team/src/team.css": {
+    "design/spacing": 4
+  },
+  "apps/wiki/src/wiki.css": {
+    "design/spacing": 1
+  },
   "packages/app/src/ai/ChatPanel.tsx": {
     "hatch/format": 1
   },
@@ -47,6 +53,7 @@
   "packages/app/src/components/CanvasView.tsx": {
     "hatch/file-size": 1,
     "hatch/format": 1,
+    "hatch/use-icon": 1,
     "jsx-a11y(no-noninteractive-element-interactions)": 1,
     "jsx-a11y(no-noninteractive-tabindex)": 1,
     "jsx-a11y(no-static-element-interactions)": 1
@@ -85,21 +92,34 @@
     "jsx-a11y(no-noninteractive-element-interactions)": 2,
     "jsx-a11y(role-supports-aria-props)": 1
   },
+  "packages/app/src/components/SiteBlocks.tsx": {
+    "hatch/use-icon": 1
+  },
+  "packages/app/src/components/SiteStats.tsx": {
+    "hatch/use-icon": 1
+  },
   "packages/app/src/components/Sites.tsx": {
     "jsx-a11y(no-static-element-interactions)": 1
   },
   "packages/app/src/components/bases/Board.tsx": {
     "jsx-a11y(no-noninteractive-element-interactions)": 2
   },
+  "packages/app/src/components/bases/Chart.tsx": {
+    "hatch/use-icon": 1
+  },
   "packages/app/src/components/bases/Results.tsx": {
     "jsx-a11y(click-events-have-key-events)": 1,
     "jsx-a11y(no-static-element-interactions)": 1
   },
   "packages/app/src/components/canvas/nodes.tsx": {
+    "hatch/use-icon": 1,
     "jsx-a11y(click-events-have-key-events)": 1,
     "jsx-a11y(no-noninteractive-element-interactions)": 1,
     "jsx-a11y(no-noninteractive-tabindex)": 1,
     "react(no-danger)": 2
+  },
+  "packages/app/src/components/settings/Security.tsx": {
+    "hatch/use-icon": 1
   },
   "packages/app/src/components/ui.tsx": {
     "jsx-a11y(control-has-associated-label)": 1,
@@ -110,6 +130,12 @@
     "jsx-a11y(no-static-element-interactions)": 1,
     "react(no-danger)": 1
   },
+  "packages/app/src/grid.css": {
+    "design/spacing": 1
+  },
+  "packages/app/src/shell.css": {
+    "design/z-index": 2
+  },
   "packages/app/src/store.ts": {
     "hatch/format": 1
   },
@@ -117,31 +143,134 @@
     "browser/animate-layout": 1,
     "design/no-gradient": 1,
     "design/no-raw-color": 2,
-    "design/shadow": 1
+    "design/shadow": 1,
+    "design/spacing": 24
+  },
+  "packages/app/src/styles/02-sidebar.css": {
+    "design/spacing": 38
   },
   "packages/app/src/styles/03-main.css": {
-    "design/motion": 1
+    "design/motion": 1,
+    "design/spacing": 13,
+    "design/z-index": 1
   },
   "packages/app/src/styles/04-page-header.css": {
     "design/font-size": 1,
-    "design/no-raw-color": 2
+    "design/no-raw-color": 2,
+    "design/spacing": 10
+  },
+  "packages/app/src/styles/05-properties.css": {
+    "design/spacing": 24
+  },
+  "packages/app/src/styles/06-status-bar.css": {
+    "design/spacing": 1
+  },
+  "packages/app/src/styles/07-right-panel.css": {
+    "design/spacing": 1,
+    "design/z-index": 1
+  },
+  "packages/app/src/styles/08-menus.css": {
+    "design/spacing": 30
+  },
+  "packages/app/src/styles/09-palette.css": {
+    "design/spacing": 10
+  },
+  "packages/app/src/styles/10-dialogs.css": {
+    "design/spacing": 32
   },
   "packages/app/src/styles/11-settings.css": {
-    "design/no-gradient": 1
+    "design/no-gradient": 1,
+    "design/spacing": 52
+  },
+  "packages/app/src/styles/12-sign-in.css": {
+    "design/spacing": 8
+  },
+  "packages/app/src/styles/13-toasts.css": {
+    "design/spacing": 1
   },
   "packages/app/src/styles/15-responsive-phone.css": {
-    "design/font-size": 1
+    "design/font-size": 1,
+    "design/spacing": 11
+  },
+  "packages/app/src/styles/17-sync.css": {
+    "design/spacing": 6
+  },
+  "packages/app/src/styles/18-import.css": {
+    "design/spacing": 6
+  },
+  "packages/app/src/styles/20-theme-studio.css": {
+    "design/spacing": 14
+  },
+  "packages/app/src/styles/22-publish.css": {
+    "design/spacing": 19
   },
   "packages/app/src/styles/23-canvas.css": {
     "design/no-gradient": 1,
-    "design/no-raw-color": 2
+    "design/no-raw-color": 2,
+    "design/shadow": 2,
+    "design/spacing": 16,
+    "design/z-index": 2
+  },
+  "packages/app/src/styles/24-git-backup.css": {
+    "design/spacing": 10
+  },
+  "packages/app/src/styles/25-newsletter.css": {
+    "design/spacing": 9,
+    "design/z-index": 1
+  },
+  "packages/app/src/styles/26-board.css": {
+    "design/spacing": 22
+  },
+  "packages/app/src/styles/27-bases.css": {
+    "design/spacing": 112,
+    "design/z-index": 1
+  },
+  "packages/app/src/styles/28-live.css": {
+    "design/spacing": 2
+  },
+  "packages/app/src/styles/29-kit.css": {
+    "design/spacing": 22
   },
   "packages/app/src/styles/30-comments.css": {
-    "design/shadow": 3
+    "design/shadow": 3,
+    "design/spacing": 15
+  },
+  "packages/app/src/styles/32-history.css": {
+    "design/spacing": 8
+  },
+  "packages/app/src/styles/33-nav.css": {
+    "design/spacing": 14
   },
   "packages/app/src/styles/34-touch.css": {
     "design/font-size": 1,
-    "design/no-gradient": 1
+    "design/no-gradient": 1,
+    "design/spacing": 7
+  },
+  "packages/app/src/styles/35-ai.css": {
+    "design/spacing": 45,
+    "design/z-index": 1
+  },
+  "packages/app/src/styles/35-present.css": {
+    "design/spacing": 16
+  },
+  "packages/app/src/styles/36-dev.css": {
+    "design/spacing": 1
+  },
+  "packages/app/src/styles/36-sessions.css": {
+    "design/spacing": 55
+  },
+  "packages/app/src/styles/37-desktop.css": {
+    "design/spacing": 6
+  },
+  "packages/app/src/styles/38-csv.css": {
+    "design/spacing": 6,
+    "design/z-index": 2
+  },
+  "packages/app/src/styles/39-scroll-fade.css": {
+    "design/spacing": 2
+  },
+  "packages/app/src/styles/40-invite-link.css": {
+    "design/spacing": 2
   },
   "packages/blocks/src/custom.ts": {
     "hatch/format": 1
@@ -152,13 +281,21 @@
   "packages/editor/src/editor.css": {
     "design/font-size": 3,
     "design/no-raw-color": 2,
-    "design/shadow": 2
+    "design/shadow": 3,
+    "design/spacing": 46,
+    "design/z-index": 2
   },
   "packages/editor/src/highlight.ts": {
     "typescript(no-deprecated)": 1
   },
+  "packages/editor/src/media.ts": {
+    "hatch/use-icon": 1
+  },
   "packages/import/src/docs.ts": {
     "hatch/format": 1
+  },
+  "packages/plugins/src/plugins.css": {
+    "design/spacing": 39
   },
   "packages/publish/src/llm.ts": {
     "hatch/format": 1

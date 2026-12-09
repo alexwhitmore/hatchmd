@@ -10,6 +10,7 @@ export default defineConfig({
       'apps/server/src/**/*.test.ts',
       'apps/desktop/main/**/*.test.ts',
       'scripts/docs-site/*.test.ts',
+      'scripts/lint/*.test.ts',
     ],
     environment: 'node',
     // One process per worker for many test files instead of a fresh one each: the suite takes a third of

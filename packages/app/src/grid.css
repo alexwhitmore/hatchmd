@@ -35,7 +35,7 @@ kbd:not(:where(.h-csv, .h-csv-bar, .h-menu, .h-popover) kbd) {
 .h-base-th {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--h-space-1);
   width: 100%;
   padding: 7px 10px;
   font: inherit;

@@ -67,7 +67,7 @@
   }
   .t-list-head {
     font-size: var(--h-text-ui);
-    font-weight: 500;
+    font-weight: var(--h-weight-medium);
     padding: 0 var(--h-space-2) var(--h-space-1);
     border-bottom: 1px solid var(--h-border);
     margin-bottom: var(--h-space-1);
@@ -107,7 +107,7 @@
   }
   .t-column-head h2 {
     font-size: var(--h-text-base);
-    font-weight: 500;
+    font-weight: var(--h-weight-medium);
   }
   .t-assignee {
     display: inline-flex;
@@ -124,7 +124,7 @@
     height: 18px;
     border-radius: 50%;
     font-size: var(--h-text-xs);
-    font-weight: 500;
+    font-weight: var(--h-weight-medium);
     line-height: 1;
     color: var(--h-text);
     background: color-mix(in srgb, var(--avatar, var(--h-text-faint)) 22%, var(--h-surface));
@@ -230,7 +230,7 @@
     margin: var(--h-space-4) 0 var(--h-space-2);
     color: var(--h-text-muted);
     font-size: var(--h-text-sm);
-    font-weight: 500;
+    font-weight: var(--h-weight-medium);
   }
   .t-message {
     padding: var(--h-space-1) 0;
@@ -242,7 +242,7 @@
     min-height: 26px;
   }
   .t-author {
-    font-weight: 500;
+    font-weight: var(--h-weight-medium);
   }
   .t-message-actions {
     margin-inline-start: auto;
@@ -292,7 +292,7 @@
   }
   .t-mention {
     color: var(--h-accent-text);
-    font-weight: 500;
+    font-weight: var(--h-weight-medium);
   }
   .t-replies {
     margin-inline-start: calc(var(--h-space-2) * -1);
@@ -375,7 +375,7 @@
   }
   .t-thread-head h2 {
     font-size: var(--h-text-base);
-    font-weight: 500;
+    font-weight: var(--h-weight-medium);
   }
   .t-thread .t-composer {
     padding-inline: var(--h-space-4);
