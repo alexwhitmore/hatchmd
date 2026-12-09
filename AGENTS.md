@@ -97,7 +97,7 @@ Each package's `AGENTS.md` says what it is and its own rules. What's easy to get
 
 ## Peer review
 
-Complex or security-sensitive work gets an independent review before it merges, from a second person or a different model. Any user-facing copy (sites, docs, UI strings, posts, tweets) gets a prose review (`scripts/peer-review.py --prose diff`, or `scripts/ask.py prose` for standalone text). The `hatch-peer-review` skill has the steps.
+Complex or security-sensitive work gets an independent review before it merges, from a second person or a different model. The `hatch-peer-review` skill has the steps.
 
 Small read-only jobs (summarise a log, find callers, draft copy) can go to Grok or Gemini with `scripts/ask.py`, so your own usage goes to the hard part. The `hatch-delegate` skill says which helper and how to check the answer.
 
