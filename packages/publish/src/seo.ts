@@ -111,6 +111,8 @@ export interface LlmsSections {
   groups: { label: string; pages: Pick<Page, 'title' | 'url' | 'description' | 'noindex' | 'deck'>[]; full?: string }[]
   /** Every page in one file */
   full: string
+  /** The agent skill's index, when the site has one (agentSkill.ts) */
+  skill?: string
 }
 
 export function llmsTxt(
@@ -123,6 +125,13 @@ export function llmsTxt(
   const lines = [`# ${site.title.replace(/\s+/g, ' ').trim() || 'Site'}`, '']
   if (site.description.trim()) lines.push(`> ${site.description.replace(/\s+/g, ' ').trim()}`, '')
   if (sections) lines.push(`Every page in one file: [llms-full.txt](${link(sections.full)})`, '')
+  if (sections?.skill)
+    lines.push(
+      `Agent skill for these docs: [${sections.skill}](${link(sections.skill)}). Install it with \`npx skills add ${link('')
+        .replace(/^https?:\/\//, '')
+        .replace(/\/$/, '')}\`.`,
+      '',
+    )
   const item = (p: Pick<Page, 'title' | 'url' | 'description' | 'deck'>) => {
     const about = p.description?.replace(/\s+/g, ' ').trim()
     return `- [${mdLabel(p.title) || 'Untitled'}](${link(path(p))})${about ? `: ${about}` : ''}`

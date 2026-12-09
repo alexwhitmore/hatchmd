@@ -279,9 +279,25 @@ describe('published sites', () => {
     const sites = httpSites(alex.request, 'http://localhost:8787')
     const site = await sites.create('odd-site', 'Odd')
     await expect(sites.deploy(site.id, writeZip({ 'a.html': 'x' }))).rejects.toThrow(/index.html/)
-    await sites.deploy(site.id, writeZip({ 'index.html': '<p>hi</p>', '../escape.html': 'x', '.env': 'SECRET', 'run.exe': 'MZ', 'ok.css': 'p{}' }))
+    await sites.deploy(
+      site.id,
+      writeZip({
+        'index.html': '<p>hi</p>',
+        '../escape.html': 'x',
+        '.env': 'SECRET',
+        'run.exe': 'MZ',
+        'ok.css': 'p{}',
+        '.well-known/agent-skills/index.json': '{}',
+        '.well-known/agent-skills/.env': 'x',
+        '.well-known/other.json': '{}',
+      }),
+    )
     const view = browser()
     expect((await view('/s/odd-site/ok.css')).status).toBe(200)
+    // A docs site's agent skill is served, nothing else under a dot
+    expect((await view('/s/odd-site/.well-known/agent-skills/index.json')).status).toBe(200)
+    expect((await view('/s/odd-site/.well-known/agent-skills/.env')).status).toBe(404)
+    expect((await view('/s/odd-site/.well-known/other.json')).status).toBe(404)
     expect((await view('/s/odd-site/.env')).status).toBe(404)
     expect((await view('/s/odd-site/run.exe')).status).toBe(404)
   })

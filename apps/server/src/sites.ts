@@ -191,8 +191,9 @@ export function createSitesStore(db: Database.Database, blobs: BlobStore, limits
       for (const e of entries) {
         const p = e.name.replace(/^\/+/, '')
         const ext = p.split('.').pop()!.toLowerCase()
-        // Only plain web files at sane paths: no dot files, no climbing out
-        if (!p || p.split('/').some((s) => !s || s === '..' || s.startsWith('.')) || !TYPES[ext] || p.length > 300) continue
+        // Only plain web files at sane paths: no dot files, no climbing out. A docs site's agent skill is the one dot folder (.well-known/agent-skills/)
+        const parts = p.startsWith('.well-known/agent-skills/') ? p.split('/').slice(2) : p.split('/')
+        if (!p || parts.some((s) => !s || s === '..' || s.startsWith('.')) || !TYPES[ext] || p.length > 300) continue
         if (files.size >= 20_000) throw new LimitError('The site has too many files')
         let data: Uint8Array
         try {

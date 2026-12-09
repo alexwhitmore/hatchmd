@@ -1,6 +1,7 @@
 import { blockDef, type PageNode, parseBlock } from '@hatch/blocks'
 import { mapOutsideCode } from '@hatch/vault'
 import type { DocsNav } from './docs.ts'
+import { SKILL_INDEX, type SkillConfig, writeSkill } from './agentSkill.ts'
 import { llmsTxt } from './seo.ts'
 import type { Page } from './templates.ts'
 
@@ -130,15 +131,17 @@ export const mdPath = (url: string) => (url ? `${url.replace(/\/$/, '')}.md` : '
  * on the end, all of them in llms-full.txt, each top-level folder's in its own
  * (guides/llms-full.txt) so an agent can read one part of a big site, and
  * llms.txt listing them by folder in sidebar order. Section files follow Fumadocs.
+ * With the site's address known, also an agent skill that reads those pages (agentSkill.ts).
  */
-export function docsMarkdown(
+export async function docsMarkdown(
   site: { title: string; description: string; url?: string },
   nav: Pick<DocsNav, 'all' | 'groups'>,
   source: (p: Page) => string | undefined,
   markdownOf: (p: Page, source: string, from: string) => string,
   files: ReadonlyMap<string, unknown>,
   put: (path: string, text: string) => void,
-): void {
+  skill?: SkillConfig | boolean,
+): Promise<void> {
   const all = [...new Set(nav.all)]
   const texts = new Map<Page, string>()
   for (const p of all) {
@@ -158,7 +161,8 @@ export function docsMarkdown(
     if (at) put(at, joined(listed))
     return { label: g.label, pages: g.pages, full: at }
   })
-  put('llms.txt', llmsTxt(site, all, (p) => (p.deck ? p.url : mdPath(p.url)), { groups, full: 'llms-full.txt' }))
+  const skilled = await writeSkill(site, all.filter((p) => p.deck || texts.has(p)), (p) => mdPath(p.url), skill, put)
+  put('llms.txt', llmsTxt(site, all, (p) => (p.deck ? p.url : mdPath(p.url)), { groups, full: 'llms-full.txt', ...(skilled ? { skill: SKILL_INDEX } : {}) }))
 }
 
 /** A ```pages block as the Markdown list it shows, or null when it can't be read */

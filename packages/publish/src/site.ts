@@ -714,7 +714,7 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
   }
 
   // Docs: each page as Markdown at its address with .md on the end, the llms-full.txt files and llms.txt
-  if (docNav) docsMarkdown(site, docNav, (p) => sources.get(p.path), markdownOf, files, put)
+  if (docNav) await docsMarkdown(site, docNav, (p) => sources.get(p.path), markdownOf, files, put, config.skill)
   // A link to a section the page doesn't have lands at the top of the page, which reads as broken. Block links (#^id) aren't checked
   const byPath = new Map(pages.map((p) => [p.path, p]))
   for (const { from, to, hash } of sections) {

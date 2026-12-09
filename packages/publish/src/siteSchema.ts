@@ -133,6 +133,20 @@ const PROPS: Record<keyof SiteConfig, Schema> = {
     description: 'Old addresses that send readers to new ones, like { "from": "start/", "to": "guides/start/" }',
   },
   api: bool('Every published page as JSON under api/, with its properties, Markdown and HTML'),
+  skill: {
+    oneOf: [
+      { type: 'boolean' },
+      {
+        type: 'object',
+        properties: {
+          name: str('The skill’s name: lowercase letters, numbers and single hyphens, up to 64. Default: from the site’s title', { pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 64 }),
+          description: str('When an agent should use the skill, up to 1024 characters. Default: the site’s description and its title', { maxLength: 1024 }),
+        },
+        additionalProperties: false,
+      },
+    ],
+    description: 'Docs sites: an agent skill at .well-known/agent-skills/ that reads the docs’ Markdown pages, so `npx skills add docs.example.com` installs it. Needs url. On unless false',
+  },
   openapi: {
     oneOf: [OPENAPI, { type: 'array', items: OPENAPI, maxItems: 10 }],
     description:

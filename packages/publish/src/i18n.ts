@@ -139,7 +139,8 @@ export async function buildLanguages(vault: Vault, config: SiteConfig, build: (v
   for (const [i, code] of codes.entries()) {
     // One language: nothing to hide or swap, only the site's words to put in it
     const lv = codes.length > 1 ? languageVault(vault, codes, folders, i ? code : null) : { vault, missing: new Set<string>() }
-    const site = await build(lv.vault, { ...config, ...(url ? { url: i ? `${url}${code}/` : url } : {}) })
+    // The agent skill is the site's, at its root: other languages' builds leave it out (their pages are in llms.txt there)
+    const site = await build(lv.vault, { ...config, ...(url ? { url: i ? `${url}${code}/` : url } : {}), ...(i ? { skill: false } : {}) })
     builds.push({ code, site, missing: lv.missing })
   }
   const def = builds[0]!

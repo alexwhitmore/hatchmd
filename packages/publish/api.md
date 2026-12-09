@@ -211,6 +211,7 @@ interface SiteConfig
   footer?: { links?: { label: string; url: string; }[]; credit?: boolean; copyright?: boolean; } | undefined
   redirects?: { from: string; to: string; }[] | undefined
   api?: boolean | undefined
+  skill?: boolean | publish/agentSkill:SkillConfig | undefined
   openapi?: publish/apiReference:ApiReferenceConfig | publish/apiReference:ApiReferenceConfig[] | undefined
   template?: (string & {}) | "index" | "hatch" | "quiet" | "essay" | "compact" | undefined
   style?: Partial<publish/siteStyle:SiteStyle> | undefined
