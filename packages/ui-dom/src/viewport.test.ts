@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { installKeyboardWatch, keyboardState, visibleViewport } from './viewport.ts'
+import { installKeyboardWatch, keyboardState, reportKeyboard, visibleViewport } from './viewport.ts'
 
 const noop = () => {}
 
@@ -24,6 +24,7 @@ function fakeRoot() {
 }
 
 afterEach(() => {
+  reportKeyboard(null)
   vi.unstubAllGlobals()
 })
 
@@ -83,6 +84,27 @@ describe('keyboardState', () => {
   it('is open in a text field', () => {
     phone(800, 340, { focus: { tagName: 'INPUT', type: 'search' } })
     expect(keyboardState().open).toBe(true)
+  })
+  it('uses a shell keyboard when the visual viewport does not move', () => {
+    phone(800, 0)
+    reportKeyboard(340)
+    expect(keyboardState()).toEqual({ open: true, cover: 340 })
+    expect(visibleViewport()).toMatchObject({ top: 0, bottom: 460 - 28 })
+  })
+  it('ignores the shell height when the visual viewport already shows the gap', () => {
+    phone(800, 300)
+    reportKeyboard(340)
+    expect(keyboardState()).toEqual({ open: true, cover: 300 })
+  })
+  it('ignores the shell height when the window already shrank', () => {
+    phone(800, 340, { resizes: true })
+    reportKeyboard(340)
+    expect(keyboardState()).toEqual({ open: true, cover: 0 })
+  })
+  it('stays closed for a mouse even when the shell reports a keyboard', () => {
+    phone(800, 0, { touch: false })
+    reportKeyboard(340)
+    expect(keyboardState()).toEqual({ open: false, cover: 0 })
   })
   it('marks the root for the styles, and cleans up', () => {
     phone(800, 340)
