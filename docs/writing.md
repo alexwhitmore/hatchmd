@@ -73,9 +73,10 @@ A heading is a label people scan for, and agents use it to know what a section h
 
 ## Before you open a pull request
 
-Read the page once more as someone who has never used Hatch, then check three things:
+Read the page once more as someone who has never used Hatch, then check four things:
 
 - `pnpm lint` passes.
+- Any user-facing copy (sites, docs, posts, tweets) gets a prose review before it ships.
 - Every panel, menu and setting name matches [ui-map.md](ui-map.md).
 - A new guide has a line in [README.md](README.md) and a place in `docs/site/nav.json`.
 
@@ -90,4 +91,5 @@ Steve Losh's [Teach, Don't Tell](https://stevelosh.com/blog/2013/09/teach-dont-t
 - `docs/wall`: a paragraph or list item over 500 characters. Code blocks, front matter, tables, folded callouts, link addresses and the In the code section don't count. Text inside `steps`, `tabs`, `columns` and `preview` blocks does.
 - `docs/heading`: a section heading that's a question, or a bare "Overview" or "Introduction".
 - `docs/position`: `see above`, `described below` and the like.
+- Prose review: `scripts/peer-review.py --prose diff` (or `KIND=prose`, `PROSE_MODEL`, default `gemini-4-carbon-high`) reviews changed Markdown, docs, UI strings and site copy. `scripts/ask.py prose` checks standalone text from stdin or files.
 - Tests: `scripts/docs-site/writing.test.ts`.

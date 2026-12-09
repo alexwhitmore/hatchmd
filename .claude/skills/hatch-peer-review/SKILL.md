@@ -9,7 +9,25 @@ Nobody reads Hatch pull requests by hand, so this review is the quality gate for
 
 ## 1. Decide if it needs one
 
-Review when the work touches anything under "Review" in AGENTS.md, Peer review. Skip it for copy, styles, a single component, tests or docs only, dependency bumps and small fixes. A Neon run is heavy, so don't run it out of habit. For mid-size work, `REVIEW_MODEL=gemini-4-neon-medium` is lighter.
+Review when the work touches anything under "Review" in AGENTS.md, Peer review. Skip code review for copy, styles, a single component, tests or docs only, dependency bumps and small fixes. A Neon run is heavy, so don't run it out of habit. For mid-size work, `REVIEW_MODEL=gemini-4-neon-medium` is lighter.
+
+Any user-facing copy (sites, docs, UI strings, posts, tweets) gets a prose review instead.
+
+## Prose review
+
+Run a prose review on any branch that changes user-facing copy, docs, UI strings or site pages. It reviews only changed Markdown, docs, UI strings and site copy with `agy` (`PROSE_MODEL`, default `gemini-4-carbon-high`) and flags AI-sounding phrasing, hype, filler, vague claims, wrong tone, unclear instructions and grammar:
+
+```bash
+python3 scripts/peer-review.py --prose diff
+# or: KIND=prose python3 scripts/peer-review.py diff
+```
+
+For standalone copy that isn't in a branch diff (posts, tweets, site drafts), pipe it to `scripts/ask.py`:
+
+```bash
+pbpaste | python3 scripts/ask.py prose -
+python3 scripts/ask.py prose draft.md
+```
 
 ## Where it runs
 
