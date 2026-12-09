@@ -5,7 +5,7 @@ import { bubblePlugin } from './bubble.ts'
 import { blockHandlesPlugin, blockIdsPlugin } from './blockHandles.ts'
 import { deleteCaretBlock, duplicateCaretBlock, moveCaretBlock } from './blockMoves.ts'
 import { foldAll, foldPlugin, foldSection, unfoldAll, unfoldSection } from './fold.ts'
-import { calloutFoldPlugin, foldCallout } from './calloutFold.ts'
+import { audienceOf, calloutFoldPlugin, foldCallout } from './calloutFold.ts'
 import { commentsPlugin } from './comments.ts'
 import { chainCommands, exitCode, setBlockType, toggleMark, wrapIn, lift } from 'prosemirror-commands'
 import { InputRule, textblockTypeInputRule, wrappingInputRule } from 'prosemirror-inputrules'
@@ -116,10 +116,14 @@ export const Blockquote = defineExtension({
       toDOM: (node) => {
         const c = node.attrs.callout as { kind: string; title: string } | null
         if (!c) return ['blockquote', 0]
+        // Who sees it on a published site (calloutFold.ts draws the same in the editor)
+        const only = audienceOf(c.kind)
+        const title = c.title || only?.label || c.kind[0]!.toUpperCase() + c.kind.slice(1)
+        const pill = only && c.title ? [['span', { class: 'h-callout-only', 'data-tip': only.about }, only.label]] : []
         return [
           'blockquote',
           { class: 'h-callout', 'data-callout': c.kind },
-          ['div', { class: 'h-callout-title', contenteditable: 'false' }, c.title || c.kind[0]!.toUpperCase() + c.kind.slice(1)],
+          ['div', { class: 'h-callout-title', contenteditable: 'false' }, ['span', only && !c.title ? { 'data-tip': only.about } : {}, title], ...pill],
           ['div', { class: 'h-callout-body' }, 0],
         ]
       },

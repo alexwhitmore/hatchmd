@@ -54,6 +54,42 @@ function dropPrivateBlocks(text: string): string {
   return out.join('\n')
 }
 
+/**
+ * The Markdown copy is for agents: a `> [!agents]` callout becomes plain text (its title line dropped), a
+ * `> [!humans]` one is left out. The page does the reverse (`readers` in @hatch/text). Also inside lists, quotes
+ * and the Markdown of tabs, steps and columns. Code keeps them as written
+ */
+function forAgents(text: string): string {
+  const out: string[] = []
+  const stack: { fence: string; code: boolean }[] = []
+  let mode: { kind: string; at: string } | null = null
+  for (const line of text.split('\n')) {
+    if (mode) {
+      const rest = line.startsWith(mode.at) ? /^[ \t]*>[ \t]?(.*)$/.exec(line.slice(mode.at.length)) : null
+      if (rest) {
+        if (mode.kind === 'agents') out.push(mode.at + rest[1]!)
+        continue
+      }
+      mode = null
+    }
+    const top = stack[stack.length - 1]
+    const m = /^(?:[ \t]*>)*[ \t]*(`{3,}|~{3,})\s*([\w-]*)/.exec(line)
+    if (m) {
+      if (top && m[1]![0] === top.fence[0] && m[1]!.length >= top.fence.length && !m[2]) stack.pop()
+      else if (!top?.code) stack.push({ fence: m[1]!, code: !MARKDOWN_INSIDE.has(m[2]!.toLowerCase()) })
+      out.push(line)
+      continue
+    }
+    const open = top?.code ? null : /^((?:[ \t]*>)*[ \t]*)>[ \t]*\[!(agents|humans)\][-+]?/i.exec(line)
+    if (open) {
+      mode = { kind: open[2]!.toLowerCase(), at: open[1]! }
+      continue
+    }
+    out.push(line)
+  }
+  return out.join('\n')
+}
+
 const name = (target: string) => {
   const [file = '', head = ''] = target.split('#')
   return file ? file.split('/').pop()!.replace(/\.md$/i, '') : head
@@ -88,7 +124,7 @@ function outsideCode(text: string, fn: (s: string) => string, inComponent: (s: s
 export function pageMarkdown(source: string, page: { title: string; lead?: string }, links: MdLinks): string {
   // The same front matter the page leaves out, whatever the line endings
   let body = source.replace(/\r\n?/g, '\n').replace(/^---[ \t]*\n(?:[\s\S]*?\n)?---[ \t]*(?:\n|$)/, '')
-  body = dropPrivateBlocks(body)
+  body = dropPrivateBlocks(forAgents(body))
   // A page tree becomes the list of links it shows
   if (links.pages) body = body.replace(/^```pages[ \t]*\n([\s\S]*?)^```[ \t]*$/gm, (all, src: string) => treeMarkdown(src, links) ?? all)
   // HTML comments never show on the page, so they stay out of its Markdown too (code keeps them)

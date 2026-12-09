@@ -400,6 +400,50 @@ describe('docs sites', () => {
     expect((await build({})).files.has('.well-known/agent-skills/index.json')).toBe(false)
   })
 
+  it('keeps [!agents] callouts to the Markdown copy and [!humans] ones to the page', async () => {
+    const note =
+      '# Writing\n\nIntro.\n\n> [!humans] For people\n> Click **Deploy** in the dashboard.\n\n> [!agents]\n> Run `hatch deploy`.\n> ```sh\n> hatch deploy --prod\n> ```\n\n```md\n> [!agents]\n> kept as code\n```\n\nOutro.\n'
+    const { files } = await build({ url: 'https://docs.acme.dev/' }, { ...DOCS, 'Docs/2 Guides/Writing.md': note })
+    const page = text(files, 'guides/writing/index.html')
+    expect(page).toContain('Click <strong>Deploy</strong> in the dashboard.')
+    expect(page).not.toContain('For people')
+    expect(page).not.toContain('callout-humans')
+    expect(page).not.toContain('hatch deploy --prod')
+    const md = text(files, 'guides/writing.md')
+    expect(md).not.toContain('Click **Deploy**')
+    expect(md).toContain('\n\nRun `hatch deploy`.\n```sh\nhatch deploy --prod\n```\n\n')
+    expect(md).not.toContain('[!agents]\nRun')
+    expect(md).toContain('```md\n> [!agents]\n> kept as code\n```')
+    expect(md).toContain('Outro.')
+  })
+
+  it('leaves [!agents] callouts out of the page entirely, wherever they sit, and keeps nested ones in the Markdown', async () => {
+    const note =
+      '# Writing\n\n> [!agents]\n> ## Agent setup\n> See [[Quickstart]].\n\n- Step one\n  > [!humans]\n  > Press the button.\n\n  > [!agents]\n  > Run the script.\n\n````steps\nstep: Go\n> [!agents]\n> Inside a step.\n````\n'
+    const { files } = await build({ url: 'https://docs.acme.dev/' }, { ...DOCS, 'Docs/2 Guides/Writing.md': note })
+    const page = text(files, 'guides/writing/index.html')
+    expect(page).not.toContain('Agent setup')
+    expect(page).not.toContain('agent-setup')
+    expect(page).not.toContain('Run the script')
+    expect(page).not.toContain('Inside a step')
+    expect(page).toContain('Press the button.')
+    const md = text(files, 'guides/writing.md')
+    expect(md).toContain('## Agent setup')
+    expect(md).toContain('- Step one\n\n  Run the script.')
+    expect(md).not.toContain('Press the button')
+    expect(md).toContain('step: Go\nInside a step.')
+  })
+
+  it('builds the skill only where its settings make sense', async () => {
+    for (const skill of [null, { description: 5 }, { name: 'Not A Name' }] as unknown as SiteConfig['skill'][]) {
+      const { files } = await build({ url: 'https://docs.acme.dev/', title: 'Acme Docs', skill })
+      expect(files.has('.well-known/agent-skills/acme-docs/SKILL.md')).toBe(true)
+    }
+    // One skill for the site, at its root, whatever its languages
+    const { files } = await build({ url: 'https://docs.acme.dev/', languages: ['en', 'ja'] })
+    expect([...files.keys()].filter((k) => k.includes('agent-skills/index.json'))).toEqual(['.well-known/agent-skills/index.json'])
+  })
+
   it('warns about links that go nowhere on the site', async () => {
     const { warnings } = await build({}, { ...DOCS, 'Docs/2 Guides/Writing.md': '# Writing\n\n[[Gone]] and [[Secret]] and [[Gone]].\n', 'Notes/Secret.md': '# Secret\n' })
     expect(warnings).toEqual(['Writing links to "Gone", which isn\'t in the vault.', 'Writing links to "Secret", which isn\'t published.'])

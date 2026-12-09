@@ -77,6 +77,8 @@
   "s-task": "square-check",
   "s-quote": "quote",
   "s-callout": "info",
+  "s-agents": "bot",
+  "s-humans": "user",
   "s-code": "code",
   "s-math": "sigma",
   "s-diagram": "workflow",

@@ -177,6 +177,8 @@ export interface RenderHooks {
   pages?: RenderContext['pages']
   /** Docs: an npm or npx command shows in tabs for pnpm, npm, yarn and bun */
   packageTabs?: boolean
+  /** A published page: `> [!agents]` callouts are left out and `> [!humans]` ones show as plain text (their Markdown copy does the reverse) */
+  readers?: boolean
 }
 
 /** A picture's words, width and alignment ("Alt|center|300"). Centered and right pictures get a class the site's CSS places */
@@ -585,10 +587,13 @@ function renderBlockList(blocks: Block[], h: RenderHooks, headings: Heading[], i
         case 'math':
           return `<div class="math">${h.math(b.text, true)}</div>`
         case 'quote': {
+          // A published page is for people: [!agents] is only in its Markdown copy (its headings, links and pictures never reach the page), [!humans] is plain text here and left out of that copy
+          if (h.readers && b.callout?.kind.toLowerCase() === 'agents') return ''
           const inner = renderBlockList(b.children, h, headings, ids)
           if (!b.callout) return `<blockquote>${inner}</blockquote>`
-          const title = b.callout.title || b.callout.kind[0]!.toUpperCase() + b.callout.kind.slice(1)
           const kind = esc(b.callout.kind.toLowerCase())
+          if (h.readers && kind === 'humans') return inner
+          const title = b.callout.title || b.callout.kind[0]!.toUpperCase() + b.callout.kind.slice(1)
           if (b.callout.fold) return `<details class="callout callout-${kind}"${b.callout.fold === '+' ? ' open' : ''}><summary>${esc(title)}</summary>${inner}</details>`
           // Untitled, the type names it (Obsidian's way). A docs site can show just the icon (callout-title-auto)
           return `<aside class="callout callout-${kind}"><p class="callout-title${b.callout.title ? '' : ' callout-title-auto'}">${esc(title)}</p>${inner}</aside>`
