@@ -1,0 +1,40 @@
+{
+  "about": "Checks that guard a kind of mistake the person kept catching in handed-over work. scripts/caught.ts reads this to say whether each check made that kind rarer. Add a line when you ship a check for a kind (kinds: CAUGHT_KINDS in packages/sessions/src/caught.ts). since is the day it started running.",
+  "guards": [
+    {
+      "kind": "flicker",
+      "check": "scripts/e2e-steady.py",
+      "since": "2026-12-02"
+    },
+    {
+      "kind": "clipped",
+      "check": "scripts/fit-check.py",
+      "since": "2026-12-01"
+    },
+    {
+      "kind": "flicker",
+      "check": "scripts/layout-shift.py",
+      "since": "2026-12-02"
+    },
+    {
+      "kind": "clipped",
+      "check": "scripts/device-check.py",
+      "since": "2026-12-02"
+    },
+    {
+      "kind": "copy",
+      "check": "scripts/lint/copy.mjs",
+      "since": "2026-12-04"
+    },
+    {
+      "kind": "aligned",
+      "check": "scripts/e2e-block-layout.py",
+      "since": "2026-12-05"
+    },
+    {
+      "kind": "looks",
+      "check": "design review by a second model (docs/reviews/design-review-*.md)",
+      "since": "2026-12-05"
+    }
+  ]
+}

@@ -80,6 +80,22 @@ export { decisionsIn, buildRecall, recallScript, recallCommand, withRecallHook, 
 export { branchStory } from './story.ts'
 export { replayCases, replayArgs, replaySettings, readReplay, REPLAY_MARK, REPLAY_TOOLS, type ReplayCase, type ReplayOutcome } from './replay.ts'
 export { buildBrief, type BriefLine } from './brief.ts'
+export {
+  caughtIn,
+  findCaught,
+  saidIn,
+  caughtReport,
+  caughtNext,
+  CAUGHT_KINDS,
+  CAUGHT_SETTLE_PROMPTS,
+  type Caught,
+  type CaughtKind,
+  type CaughtGuard,
+  type CaughtLine,
+  type CaughtRate,
+  type CaughtVerdict,
+  type Said,
+} from './caught.ts'
 export { liveEntries, type LiveEntry } from './live.ts'
 export { reviewerScores, type ReviewerScore } from './scorecard.ts'
 export type { KnownError } from './errors.ts'
