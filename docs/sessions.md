@@ -49,6 +49,17 @@ When you tell agents the same thing three times in at least two sessions in the 
 > - Edit a rule, choose whether it applies in that repo or everywhere, and add it to the note "Agent rules".
 > - "Update agents" shows how each agent's personal instructions file would change, then copies the rules in.
 
+### Mistakes you caught
+
+Counts the mistakes you found in work agents handed over, by kind, and says whether the check for each kind made it rarer.
+
+> [!details]- Details
+> - A prompt counts when it reports something wrong with work already done: cut off or overlapping, out of line, flicker or jumps, does nothing, an old build, built again instead of the shared component, wording that reads wrong, or just "looks bad". Questions, ideas, quotes and pastes don't count.
+> - A repo lists the checks that guard each kind in `scripts/guards.json`, with the day each started running.
+> - For each kind, the rate you caught it per 100 prompts before its first check and since. A check is working when the rate since is at most half. With fewer than 50 prompts on either side it's too soon to say.
+> - A kind you caught twice with no check is the next check to build. A kind still caught after its check means the check misses it or agents don't run it.
+> - `npx tsx scripts/caught.ts --claude ~/.claude/projects --cwd <repo>` reads Claude Code sessions. Prompts from anywhere else, such as cloud threads, go in as JSONL files (`{"at", "text", "where"}` per line). It only reads.
+
 ### Blocked commands
 
 On the **Corrections** tab, when a suggestion bans a command (like "use pnpm, not npm"), click **Block npm** to stop Claude Code and Codex from running it in that repo or everywhere. Confirm the system dialog that opens. Hatch then adds the command to your guards list and tracks how often it fired this week.

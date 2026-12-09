@@ -8,6 +8,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- `@hatchmd/sessions`: mistakes the person caught in handed-over work, by kind, and whether each kind's check made it rarer: `caughtIn()`, `findCaught()`, `saidIn()`, `caughtReport()`, `caughtNext()`, `CAUGHT_KINDS`. A repo lists its checks per kind in `scripts/guards.json`; `scripts/caught.ts` prints the report.
 - `> [!agents]` and `> [!humans]` callouts: on a published site the first is left off the page and kept in its Markdown copy, the second shows on the page and is left out of the Markdown. `@hatchmd/text`: `RenderHooks.readers`. `@hatchmd/icons`: `s-agents`, `s-humans`.
 - `@hatchmd/publish`: docs sites with `url` set publish an agent skill at `.well-known/agent-skills/` (Agent Skills discovery 0.2.0), so `npx skills add <site>` installs it. site.json `skill`: `false`, or `{ name, description }`. Hosted sites accept that one dot folder.
 - `@hatchmd/blocks`: chart axis labels read dates short (Dec 1, with the year where a new one starts) and never run together: dates show every few labels where all won't fit, names are cut with … to fit. Shared with the collection chart view: `dateLabels()`, `axisTexts()`, `cutToFit()`, `labelWidth()`, `labelSteps()`, `CHART_BUCKETS`, `BASES_CHART_BUCKETS`, `ChartBucket`.

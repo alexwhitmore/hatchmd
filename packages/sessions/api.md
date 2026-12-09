@@ -33,6 +33,35 @@ interface Card
   column: sessions/board:Column
   reason: string
   waiting?: number | undefined
+interface Caught
+  kind: sessions/caught:CaughtKind
+  said: string
+  at: number
+  where: string
+const CAUGHT_KINDS: Record<sessions/caught:CaughtKind, string>
+const CAUGHT_SETTLE_PROMPTS: 50
+interface CaughtGuard
+  kind: sessions/caught:CaughtKind
+  check: string
+  since: string
+function caughtIn: (prompt: string) => { kind: sessions/caught:CaughtKind; said: string; } | null
+type CaughtKind = sessions/caught:CaughtKind
+interface CaughtLine
+  kind: sessions/caught:CaughtKind
+  name: string
+  caught: number
+  guards: sessions/caught:CaughtGuard[]
+  before?: sessions/caught:CaughtRate | undefined
+  after?: sessions/caught:CaughtRate | undefined
+  verdict: sessions/caught:CaughtVerdict
+  evidence: sessions/caught:Caught[]
+function caughtNext: (line: sessions/caught:CaughtLine) => string | null
+interface CaughtRate
+  caught: number
+  prompts: number
+  per100: number
+function caughtReport: (said: sessions/caught:Said[], guards: sessions/caught:CaughtGuard[], opts?: { evidence?: number; }) => sessions/caught:CaughtLine[]
+type CaughtVerdict = sessions/caught:CaughtVerdict
 const CHECK_MAX: 15
 function checkHarness: (files: sessions/doctor:DoctorFile[], o: { home: string; exists: (path: string) => Promise<boolean>; }) => Promise<sessions/doctor:DoctorFinding[]>
 function checkPrompt: (list: sessions/corrections:Correction[]) => string
@@ -135,6 +164,7 @@ interface FileChangePreview
   file: string
   before: string
   after: string
+function findCaught: (said: sessions/caught:Said[]) => sessions/caught:Caught[]
 function findCorrections: (sessions: sessions/types:Session[], opts: sessions/corrections:CorrectionOptions) => sessions/corrections:Correction[]
 function followUp: (sessions: sessions/types:Session[], rules: sessions/corrections:TrackedRule[], repoOf?: (s: sessions/types:Session) => string | undefined) => sessions/corrections:FollowUp[]
 interface FollowUp
@@ -414,6 +444,11 @@ const RULES_START: string
 interface RuleSection
   folder?: string | undefined
   rules: string[]
+interface Said
+  at: number
+  text: string
+  where: string
+function saidIn: (sessions: sessions/types:Session[]) => sessions/caught:Said[]
 function sameRule: (a: string, b: string) => boolean
 class SearchIndex
   new() => sessions/search:SearchIndex

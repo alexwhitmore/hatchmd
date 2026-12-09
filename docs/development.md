@@ -108,6 +108,8 @@ Past reviews and their fixes are in [reviews/](reviews/).
 
 ## Test standards
 
+When the person reports a mistake in work already handed over (cut off, flicker, does nothing), the fix also makes a check find that kind of mistake, or makes the check in `scripts/guards.json` that missed it find it. `npx tsx scripts/caught.ts` shows which kinds still get through.
+
 Proving a fix and keeping a test are different things. Every fix needs proof in its pull request: a failing test that now passes, a repro command, or before and after screenshots. Keep a new test only when both are true:
 
 1. It catches a mistake that types, lint and the tests we already have would miss.

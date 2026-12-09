@@ -1,0 +1,89 @@
+/**
+ * Mistakes you caught in work agents handed over, by kind, and whether the
+ * check for each kind made it rarer (packages/sessions/src/caught.ts).
+ *
+ *   npx tsx scripts/caught.ts --claude ~/.claude/projects --cwd hatch
+ *   npx tsx scripts/caught.ts prompts.jsonl [more.jsonl] [--json]
+ *
+ * --claude reads Claude Code transcripts in a folder (every account's
+ * `projects` folder works); --cwd keeps sessions whose folder contains the
+ * text. A JSONL file holds prompts from anywhere else, such as cloud threads:
+ * one {"at"|"created_at", "text"|"body", "where"|"thread_id"} per line.
+ * --guards names the guards file (default scripts/guards.json).
+ *
+ * It only reads. The report says which kind needs a check next and which
+ * check still lets its kind through.
+ */
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { caughtNext, caughtReport, readClaude, saidIn, type CaughtGuard, type Said } from '../packages/sessions/src/index.ts'
+
+const root = resolve(import.meta.dirname, '..')
+const args = process.argv.slice(2)
+const flag = (name: string) => {
+  const i = args.indexOf(name)
+  if (i < 0) return undefined
+  const v = args[i + 1]
+  args.splice(i, 2)
+  return v
+}
+const json = args.includes('--json') ? (args.splice(args.indexOf('--json'), 1), true) : false
+const claudeDir = flag('--claude')
+const cwd = flag('--cwd')
+const guardsFile = flag('--guards') ?? join(root, 'scripts/guards.json')
+
+const said: Said[] = []
+
+function* jsonl(dir: string): Generator<string> {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name)
+    const st = statSync(p, { throwIfNoEntry: false })
+    if (!st) continue
+    if (st.isDirectory()) {
+      if (name !== 'subagents') yield* jsonl(p)
+    } else if (name.endsWith('.jsonl') && st.size < 64 * 1024 * 1024) yield p
+  }
+}
+
+if (claudeDir) {
+  for (const file of jsonl(claudeDir)) {
+    const s = readClaude(readFileSync(file, 'utf8'), {
+      nativeId: file
+        .split('/')
+        .pop()!
+        .replace(/\.jsonl$/, ''),
+    })
+    if (cwd && !s.cwd?.includes(cwd)) continue
+    said.push(...saidIn([s]))
+  }
+}
+
+for (const file of args) {
+  for (const line of readFileSync(file, 'utf8').split('\n')) {
+    if (!line.trim()) continue
+    const o = JSON.parse(line) as Record<string, unknown>
+    const at = typeof o.at === 'number' ? o.at : Date.parse(String(o.at ?? o.created_at))
+    const str = (...vs: unknown[]) => vs.find((v): v is string => typeof v === 'string')
+    const text = str(o.text, o.body)
+    if (Number.isFinite(at) && text) said.push({ at, text, where: str(o.where, o.thread_id) ?? file })
+  }
+}
+
+const guards = existsSync(guardsFile) ? (JSON.parse(readFileSync(guardsFile, 'utf8')) as { guards: CaughtGuard[] }).guards : []
+const lines = caughtReport(said, guards)
+
+if (json) {
+  console.log(JSON.stringify({ prompts: said.length, lines }, null, 2))
+} else {
+  const total = lines.reduce((n, l) => n + l.caught, 0)
+  console.log(`${said.length} prompts, ${total} mistakes you caught (${said.length ? ((total / said.length) * 100).toFixed(1) : 0} per 100 prompts)\n`)
+  for (const l of lines) {
+    const r = (x?: { per100: number; caught: number; prompts: number }) => (x ? `${x.per100} per 100 (${x.caught} in ${x.prompts})` : '')
+    console.log(`${l.name}: ${l.caught}, ${l.verdict}`)
+    if (l.guards.length) console.log(`  checks: ${l.guards.map((g) => `${g.check} since ${g.since}`).join('; ')}`)
+    if (l.before) console.log(`  before ${r(l.before)}, after ${r(l.after)}`)
+    const next = caughtNext(l)
+    if (next) console.log(`  next: ${next}`)
+    for (const e of l.evidence) console.log(`  - ${new Date(e.at).toISOString().slice(0, 10)} "${e.said}"`)
+  }
+}
