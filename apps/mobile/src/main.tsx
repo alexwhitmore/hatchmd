@@ -33,6 +33,10 @@ if (native) {
   installNativeKeyboard()
 }
 
+const { installEdgeSwipe, installAndroidBack } = await import('./backGesture.ts')
+installEdgeSwipe()
+if (native) installAndroidBack()
+
 if (native) {
   const { StatusBar, Style } = await import('@capacitor/status-bar')
   const { SystemBars, SystemBarsStyle } = await import('@capacitor/core')
