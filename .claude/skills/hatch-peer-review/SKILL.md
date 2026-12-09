@@ -5,7 +5,7 @@ description: Use when a Hatch plan or branch is complex or risky (vault writes, 
 
 # Peer review before merge
 
-Nobody reads Hatch pull requests by hand, so this review is the quality gate for complex work. You wrote the code or the plan. A different model (Gemini 4 Neon through the Antigravity CLI `agy` by default, or Codex) reviews it with fresh eyes. You fix what holds up.
+Nobody reads Hatch pull requests by hand, so this review is the quality gate for complex work. You wrote the code or the plan. A different model (Gemini 4 Neon through the Antigravity CLI `agy` by default, Codex, or Grok) reviews it with fresh eyes. You fix what holds up.
 
 ## 1. Decide if it needs one
 
@@ -14,6 +14,8 @@ Review when the work touches anything under "Review" in AGENTS.md, Peer review. 
 ## Where it runs
 
 `agy` must be installed and signed in where the script runs. On Alex's Mac it is installed with `brew install --cask antigravity-cli` and signed in once with his Google AI Pro account, so from a cloud thread run the review on the Mac through Remote Control. A cloud container has no sign-in: there it works only when the environment sets `GEMINI_API_KEY` (pay as you go) and `~/.gemini/antigravity-cli/settings.json` has `"modelProvider": "gemini"`. Never ask for, copy or print a key or sign-in token. If `agy` is missing or its quota is spent, say so and use `REVIEWER=codex` if that is installed, else a Fable subagent review, rather than waiting.
+
+`REVIEWER=grok` uses xAI's Grok Build CLI (`grok`, installed with `curl -fsSL https://x.ai/cli/install.sh | bash` into `~/.grok/bin`, signed in once with `grok login` on a SuperGrok or X Premium+ plan). It runs read-only: only the read tools, no shell, no subagents, no web, the read-only sandbox. Use it as a third opinion on risky work, or when Neon's quota is spent.
 
 ## 2. Review the plan (for big or hard-to-reverse work)
 
