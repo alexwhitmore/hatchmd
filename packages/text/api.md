@@ -40,6 +40,7 @@ interface RenderHooks
   collection?: ((target: string, o: { view: string | null; x: string | null; y: string | null; aggregate: string | null; }) => { labels: string[]; series: { title: string; data: number[]; }[]; } | string) | undefined
   pages?: ((folder: string, depth: number) => blocks/pageTree:PageNode[] | string) | undefined
   packageTabs?: boolean | undefined
+  readers?: boolean | undefined
 function renderInline: (all: markdown/ast:Inline[], h: RenderHooks) => string
 function safeUrl: (u: string) => boolean
 function sanitizeHtml: (html: string, o?: { remoteImages?: "show" | "link"; asset?: (src: string) => string | null; layout?: boolean; root?: string; }) => string

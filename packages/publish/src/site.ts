@@ -274,7 +274,7 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
       return path && ASSET.test(path) ? root + assetUrl(path) : null
     }
     const hooks: RenderHooks = {
-      packageTabs: config.kind === 'docs',
+      packageTabs: config.kind === 'docs', readers: true,
       link: linkFrom(n.path),
       asset: assetFrom(n.path),
       data: live.get, liveMarks: true, // The Pages worker and Hatch's server draw marked blocks again once their values are old

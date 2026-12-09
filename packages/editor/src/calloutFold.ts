@@ -144,6 +144,13 @@ function next(tr: Transaction, prev: CalloutFoldState, state: EditorState): Call
   return { flipped: out, decos: build(state.doc, out) }
 }
 
+/** Who sees an audience callout on a published site, said beside its title: [!agents] only in the page's Markdown copy, [!humans] only on the page */
+const AUDIENCE: Record<string, { label: string; about: string }> = {
+  agents: { label: 'For AI tools', about: 'Hidden on the published page, served only to AI tools' },
+  humans: { label: 'For web readers', about: 'Shown on the published page, hidden from AI tools' },
+}
+export const audienceOf = (kind: string): { label: string; about: string } | undefined => AUDIENCE[kind.toLowerCase()]
+
 /** The callout's title row, with a chevron when it can fold. The body is the editable part */
 class CalloutView implements NodeView {
   dom: HTMLElement
@@ -174,20 +181,25 @@ class CalloutView implements NodeView {
     const c = calloutOf(node)!
     this.dom.className = 'h-callout'
     this.dom.dataset.callout = c.kind
-    const label = c.title || c.kind[0]!.toUpperCase() + c.kind.slice(1)
+    const only = audienceOf(c.kind)
+    // An untitled audience callout is named by who it's for. A titled one keeps its title and says who in a pill
+    const label = c.title || only?.label || c.kind[0]!.toUpperCase() + c.kind.slice(1)
     const shut = decos.some((d) => (d.spec as { shut?: boolean }).shut)
     this.title.classList.toggle('h-callout-foldable', !!c.fold)
-    if (!c.fold) {
-      this.toggle = null
-      this.title.replaceChildren(label)
-      return
-    }
     const text = document.createElement('span')
     text.textContent = label
+    if (only && !c.title) text.dataset.tip = only.about
+    const hint = only && c.title ? [Object.assign(document.createElement('span'), { className: 'h-callout-only', textContent: only.label })] : []
+    for (const h of hint) h.dataset.tip = only!.about
+    if (!c.fold) {
+      this.toggle = null
+      this.title.replaceChildren(text, ...hint)
+      return
+    }
     this.toggle ??= this.makeToggle()
     this.toggle.setAttribute('aria-label', `${shut ? 'Unfold' : 'Fold'} ${label}`)
     this.toggle.setAttribute('aria-expanded', String(!shut))
-    this.title.replaceChildren(text, this.toggle)
+    this.title.replaceChildren(text, ...hint, this.toggle)
   }
 
   private makeToggle() {

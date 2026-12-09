@@ -379,6 +379,33 @@
   --c-bg: var(--h-success-bg);
   --c-bd: var(--h-success-border);
 }
+.h-editor .h-callout:is([data-callout='agents' i], [data-callout='humans' i]) {
+  --c-fg: var(--h-text);
+  --c-bg: transparent;
+  --c-bd: color-mix(in srgb, var(--h-text) 24%, transparent);
+}
+/* Dashed: left off the published page. Text for web readers is on it, so its outline stays solid */
+.h-editor .h-callout[data-callout='agents' i] {
+  border-style: dashed;
+}
+.h-editor .h-callout:is([data-callout='agents' i], [data-callout='humans' i]) .h-callout-title {
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 6px;
+}
+/* Who sees it, as a pill at the end of the title row. On a phone it drops under the title whole */
+.h-editor .h-callout-only {
+  flex: none;
+  margin-left: auto;
+  padding: 0 8px;
+  border: 1px solid var(--h-border);
+  border-radius: 999px;
+  font-size: var(--h-text-xs);
+  font-weight: var(--h-weight-medium);
+  line-height: 20px;
+  white-space: nowrap;
+  color: var(--h-text-muted);
+}
 .h-editor .h-callout-title {
   display: flex;
   align-items: center;
@@ -480,6 +507,12 @@
 }
 .h-editor .h-callout:is([data-callout='success'], [data-callout='check'], [data-callout='done']) .h-callout-title::before {
   --h-callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m16 9-5.5 5.5L8 12'/%3E%3C/svg%3E");
+}
+.h-editor .h-callout[data-callout='agents' i] .h-callout-title::before {
+  --h-callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8V4H8'/%3E%3Crect width='16' height='12' x='4' y='8' rx='2'/%3E%3Cpath d='M2 14h2'/%3E%3Cpath d='M20 14h2'/%3E%3Cpath d='M15 13v2'/%3E%3Cpath d='M9 13v2'/%3E%3C/svg%3E");
+}
+.h-editor .h-callout[data-callout='humans' i] .h-callout-title::before {
+  --h-callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E");
 }
 .h-editor .h-callout-body > * + * {
   margin-top: 0.5em;

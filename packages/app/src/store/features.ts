@@ -3,7 +3,7 @@ import { FEATURES_KEY, type FeatureId, type Features, featuresOff, heldPlugins }
 import type { Store } from '../store.ts'
 
 /** The `/` menu items of features turned off */
-const slashHidden = (f: Features) => (f.collections ? [] : ['collection'])
+const slashHidden = (f: Features) => [...(f.collections ? [] : ['collection']), ...(f.publish ? [] : ['agents', 'humans'])]
 
 /** Feature switches (Settings, Features): whole areas turned on or off. See features.ts and docs/features.md */
 export class FeatureSwitches {

@@ -187,6 +187,16 @@
   color: var(--h-callout-icon, var(--h-accent));
   font-weight: var(--h-weight-medium);
 }
+.h-slash-s-audience {
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--h-text) 24%, transparent);
+}
+.h-slash-s-audience.is-agents {
+  border-style: dashed;
+}
+.h-slash-s-audience .h-slash-s-callout-title {
+  color: var(--h-text);
+}
 .h-slash-sample pre {
   padding: 8px 10px;
   background: var(--h-code-bg);

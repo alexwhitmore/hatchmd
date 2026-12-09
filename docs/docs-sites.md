@@ -227,6 +227,19 @@ Every docs page is also served as Markdown, so agents read it without the page a
   ```
 
   The name defaults to the site's title (`Acme Docs` becomes `acme-docs`), the description to the site's description plus when to use it. `"skill": false` leaves it out.
+- **Text for one audience.** Where people and agents need different steps (click this button, or run this command), split the page:
+  - `> [!agents]` is left off the web page and kept in its Markdown, as plain text without the callout.
+  - `> [!humans]` shows on the page as plain text and is left out of the Markdown.
+  - Both work inside lists, quotes, tabs and steps. Type `/agents` or `/web` to add one. In the editor, text for AI tools has a dashed outline.
+
+  ```md
+  > [!humans]
+  > Click **Deploy** in the top right corner.
+
+  > [!agents]
+  > Run `hatch deploy` from the project folder.
+  ```
+
 - **What's in it.** Only what the page shows: no properties, no `%%comments%%`, no collections or forms. Links to notes that aren't published become their names.
 - **Copy page.** The button copies it, and its menu opens it or hands it to Claude or ChatGPT.
 
