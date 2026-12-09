@@ -99,6 +99,8 @@ Each package's `AGENTS.md` says what it is and its own rules. What's easy to get
 
 Complex or security-sensitive work gets an independent review before it merges, from a second person or a different model. The `hatch-peer-review` skill has the steps.
 
+Small read-only jobs (summarise a log, find callers, draft copy) can go to Grok or Gemini with `scripts/ask.py`, so your own usage goes to the hard part. The `hatch-delegate` skill says which helper and how to check the answer.
+
 ## Traps we've hit
 
 - `array.map(fn)` passes the index as the second argument. Wrap it: `.map((x) => fn(x))`.

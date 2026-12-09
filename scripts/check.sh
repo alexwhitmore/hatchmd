@@ -48,6 +48,7 @@ if [ -z "${SKIP_UNIT:-}" ]; then
   python3 scripts/affected.py --self-test || fail=1
   node scripts/lint/browser.mjs --self-test || fail=1
   python3 scripts/peer-review.py --self-test || fail=1
+  python3 scripts/ask.py --self-test || fail=1
   python3 scripts/shards.py --self-test || fail=1
 fi
 [ "${1:-}" = quick ] && exit $fail
