@@ -12,7 +12,7 @@ before a merge: this is for the loop while building.
 import json, subprocess, sys
 from pathlib import Path
 
-LOCAL = ['e2e', 'e2e-ai', 'e2e-site-kits', 'e2e-welcome', 'e2e-safety', 'a11y-check', 'e2e-tree', 'e2e-plugins', 'e2e-import', 'e2e-docs', 'e2e-images', 'e2e-video', 'e2e-theme-studio', 'e2e-bigvault', 'e2e-canvas', 'e2e-git-backup', 'e2e-history', 'e2e-instant', 'e2e-steady', 'perf-budget', 'e2e-bases', 'e2e-templates', 'e2e-blocks', 'e2e-block-layout', 'e2e-comments', 'e2e-export', 'e2e-routes', 'e2e-tooltips', 'e2e-slides', 'e2e-page-menu', 'e2e-page-outline', 'e2e-link-preview', 'e2e-resize', 'e2e-properties', 'e2e-peek', 'e2e-calendar', 'responsive-check', 'e2e-sidebar-cards', 'e2e-sessions', 'fit-check', 'e2e-privacy', 'e2e-select', 'e2e-site-page', 'e2e-keyboard', 'e2e-editor-package', 'e2e-editor-docs', 'device-check', 'e2e-features', 'e2e-site-look', 'e2e-ask-ai', 'e2e-scroll-fade', 'e2e-plugin-apps', 'e2e-data-sources', 'e2e-finance', 'e2e-hotkeys', 'e2e-team', 'e2e-shadcn', 'e2e-webmcp', 'e2e-wiki', 'e2e-send-to', 'e2e-focus-ring', 'e2e-chart-labels']
+LOCAL = ['e2e', 'e2e-ai', 'e2e-site-kits', 'e2e-welcome', 'e2e-safety', 'a11y-check', 'e2e-tree', 'e2e-plugins', 'e2e-import', 'e2e-docs', 'e2e-images', 'e2e-video', 'e2e-theme-studio', 'e2e-bigvault', 'e2e-canvas', 'e2e-git-backup', 'e2e-history', 'e2e-instant', 'e2e-steady', 'perf-budget', 'e2e-bases', 'e2e-templates', 'e2e-blocks', 'e2e-block-layout', 'e2e-comments', 'e2e-export', 'e2e-routes', 'e2e-tooltips', 'e2e-slides', 'e2e-page-menu', 'e2e-page-outline', 'e2e-link-preview', 'e2e-resize', 'e2e-properties', 'e2e-peek', 'e2e-calendar', 'responsive-check', 'e2e-sidebar-cards', 'e2e-sessions', 'fit-check', 'e2e-privacy', 'e2e-select', 'e2e-site-page', 'e2e-keyboard', 'e2e-editor-package', 'e2e-editor-docs', 'device-check', 'e2e-features', 'e2e-site-look', 'e2e-ask-ai', 'e2e-scroll-fade', 'e2e-plugin-apps', 'e2e-data-sources', 'e2e-finance', 'e2e-hotkeys', 'e2e-team', 'e2e-shadcn', 'e2e-webmcp', 'e2e-wiki', 'e2e-send-to', 'e2e-focus-ring', 'e2e-chart-labels', 'e2e-dead-clicks']
 SERVER = ['e2e-sync', 'e2e-sharing', 'e2e-publish', 'e2e-domains', 'e2e-analytics', 'e2e-careers', 'e2e-roadmap', 'e2e-live', 'e2e-billing', 'e2e-security', 'e2e-workspaces', 'e2e-team-sync', 'e2e-wiki-team']
 # Builds the desktop app and opens it: run on its own after the browser suites, so its timings aren't crowded
 DESKTOP = ['desktop-budget']
@@ -33,7 +33,7 @@ OWN = {
     '@hatch/markdown': ['e2e', 'e2e-blocks', 'e2e-import', 'e2e-publish', 'e2e-export'],
     '@hatch/bases': ['e2e-bases', 'e2e-blocks', 'e2e-publish'],
     '@hatch/canvas': ['e2e-canvas'],
-    '@hatch/plugins': ['e2e-plugins', 'e2e-blocks', 'e2e-templates', 'a11y-check', 'responsive-check', 'fit-check'],
+    '@hatch/plugins': ['e2e-plugins', 'e2e-blocks', 'e2e-templates', 'a11y-check', 'responsive-check', 'fit-check', 'e2e-dead-clicks'],
     '@hatch/plugin-api': ['e2e-plugins', 'e2e-safety', 'e2e-plugin-apps', 'e2e-data-sources', 'e2e-finance'],
     '@hatch/import': ['e2e-import', 'e2e-docs', 'e2e'],
     '@hatch/git-backup': ['e2e-git-backup', 'e2e-history'],
@@ -244,6 +244,7 @@ DOC_RULES = [
     ('scripts/responsive-check.py', ['responsive-check', 'device-check']),
     ('scripts/device-check.py', ['device-check']),
     ('scripts/fit-check.py', ['fit-check']),
+    ('scripts/e2e-dead-clicks.py', ['e2e-dead-clicks']),
     ('scripts/fit_detect.py', ['fit-check', 'responsive-check', 'device-check']),
     ('scripts/desktop-budget', DESKTOP),
     # Nothing on screen
