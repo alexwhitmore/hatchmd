@@ -29,6 +29,7 @@ python3 scripts/ask.py grok --web "What changed in Vite 8's plugin API? Cite the
 
 - Check what comes back. A helper can be wrong or shallow. Confirm any path, line or claim before you act on it, and never paste an answer into code or a reply unread.
 - Never send secrets, keys or anything from outside this repo, and never run it in a work repo.
+- Helpers can read files but not run git or commands. Pipe in what they need (`git log ... | ask.py grok "..." -`).
 - Files and stdin are capped at 400 KB. For more, name the paths in the job and let the helper read them.
 - Exit 4 means the tool is missing, signed out or out of quota: do the job yourself, don't wait. Exit 5 means the helper changed the repo: look at `git status` before going on.
 - `python3 scripts/ask.py --log` shows how much went out in the last 30 days.
