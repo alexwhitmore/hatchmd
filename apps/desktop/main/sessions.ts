@@ -403,7 +403,7 @@ export function registerSessions(handle: Handle, vaults: () => string[] = () => 
 
   let redeliver: () => Promise<void> = async () => {}
   const workReg = registerWorkNotes({ handle, from, dir, home, readOr, writeAtomic, changed: () => void redeliver().then(changed, () => {}), vaults, library, sealer: makeSealer, window: () => (asking && !asking.isDestroyed() ? asking : null), confirm, folders: { get: () => workFolders, set: (f) => (workFolders = f) }, exclude: excludeWork, recall: async () => {
-      if (await recallInUse()) await writeRecall()
+      if ((await recallHooked()).any) await writeRecall()
     } })
   const work = workReg.work
   const notesReg = registerNotes({ handle, dir, home, library, recallOn: async () => (await recallHooked()).any, readOr, writeAtomic, changed, extra: () => work.delivered() })
@@ -471,6 +471,10 @@ export function registerSessions(handle: Handle, vaults: () => string[] = () => 
       if (await recallInUse()) await writeRecall()
     })().catch(() => {})
   }, 30 * 60_000).unref()
+  // At launch, while the hook is on: a script written by an older Hatch is replaced now, not at the first refresh (it may not know work notes)
+  void (async () => {
+    if ((await recallHooked()).any) await writeRecall()
+  })().catch(() => {})
   // The sessions working now, for the same hook: recent files read again every half minute while it's on.
   // The cheap check first, so the library never starts for this with the switch off
   let liveBusy = false
