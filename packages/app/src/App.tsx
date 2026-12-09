@@ -7,6 +7,7 @@ import { type CSSProperties, Suspense, useEffect, useState } from 'react'
 import { appCommands } from './commands.ts'
 import { withHotkeys } from './hotkeys.ts'
 import { useResetOn } from './hooks.ts'
+import { runBack } from './back.ts'
 import { watchNarrow } from './narrow.ts'
 import { TemplatePicker } from './components/TemplatePicker.tsx'
 import { SendToMenu } from './components/SendToMenu.tsx'
@@ -165,6 +166,15 @@ function Shell() {
   useEffect(() => installInputModality(), [])
   // A phone's on-screen keyboard: menus stay above it, the status bar steps aside (see ui-dom viewport.ts)
   useEffect(() => installKeyboardWatch(), [])
+  // Android back and the left-edge swipe close the open sheet before they leave the page
+  useEffect(() => {
+    if (store.platform.kind !== 'mobile') return
+    const onBack = (e: Event) => {
+      if (runBack(store, document)) e.preventDefault()
+    }
+    window.addEventListener('hatch:back', onBack)
+    return () => window.removeEventListener('hatch:back', onBack)
+  }, [store])
   // A window made narrow: the sidebar and side panel stop covering the note
   useEffect(() => watchNarrow(store), [store])
   // Hosted sites: bring form responses and job applications into the vault now and then
