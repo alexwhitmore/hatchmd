@@ -4,7 +4,7 @@
 // page. The last commit that touched a file is the time its words last changed.
 import { execFile } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
-import { isAbsolute, join, relative, sep } from 'node:path'
+import { isAbsolute, join } from 'node:path'
 import { promisify } from 'node:util'
 
 const exec = promisify(execFile)
@@ -25,16 +25,16 @@ const run = async (dir: string, args: string[]) =>
  * null when `dir` isn't in a Git repository or Git isn't installed.
  */
 export async function gitTimes(dir: string): Promise<Map<string, number> | null> {
-  let top: string
+  // Git prints paths from the repository's top; the vault may be a folder inside it.
+  // Git works the prefix out itself, so a symlinked path (macOS /var is /private/var) still matches.
+  let prefix: string
   try {
-    top = (await run(dir, ['rev-parse', '--show-toplevel'])).trim()
+    const [top = '', inside = ''] = (await run(dir, ['rev-parse', '--show-toplevel', '--show-prefix'])).split('\n')
+    if (!top) return null
+    prefix = inside
   } catch {
     return null
   }
-  if (!top) return null
-  // Git prints paths from the repository's top; the vault may be a folder inside it
-  const inside = relative(top, dir).split(sep).join('/')
-  const prefix = inside && inside !== '.' ? `${inside}/` : ''
   // A shallow clone's oldest commit lists every file as new: its dates say nothing
   const cut = new Set<string>()
   try {

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
@@ -47,6 +47,13 @@ describe('gitTimes', () => {
     expect(times?.get('Docs/Guide é.md')).toBe(Date.parse('2026-03-04T10:00:00Z'))
     expect(times?.get('Docs/New.md')).toBe(Date.parse('2026-05-06T10:00:00Z'))
     expect(times?.has('README.md')).toBe(false)
+  })
+
+  it('finds the vault through a symlinked path, as macOS gives /var for /private/var', async () => {
+    const link = join(root, 'linked')
+    symlinkSync(repo, link)
+    const times = await gitTimes(join(link, vault.slice(repo.length + 1)))
+    expect(times?.get('Docs/New.md')).toBe(Date.parse('2026-05-06T10:00:00Z'))
   })
 
   it('leaves out a file edited since its last commit, so its own time stands', async () => {
