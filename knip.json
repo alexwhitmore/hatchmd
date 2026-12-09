@@ -95,7 +95,7 @@
   "ignore": [
     "scripts/build-video-js.d.mts",
     "scripts/build-site-search.d.mts",
-    "scripts/lint/docs.d.mts",
+    "scripts/lint/*.d.mts",
     "fixtures/**",
     "examples/**",
     "bench/agent-eval/tasks/**",

@@ -30,7 +30,7 @@
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
-  padding: 2px 4px;
+  padding: 2px var(--h-space-1);
   border-radius: var(--h-radius-xs);
   white-space: nowrap;
 }
@@ -144,7 +144,7 @@
 }
 .h-inline-icon {
   vertical-align: -1px;
-  margin-right: 4px;
+  margin-right: var(--h-space-1);
 }
 .h-rightpanel-head .h-rightpanel-title {
   flex: 1;

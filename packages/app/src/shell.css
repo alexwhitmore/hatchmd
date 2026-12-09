@@ -203,7 +203,7 @@
   }
   .t-head h1 {
     font-size: var(--h-text-xl);
-    font-weight: 500;
+    font-weight: var(--h-weight-medium);
   }
   .t-head-actions {
     display: flex;
@@ -271,7 +271,7 @@
   }
   .t-related h2 {
     font-size: var(--h-text-base);
-    font-weight: 500;
+    font-weight: var(--h-weight-medium);
     margin-bottom: var(--h-space-2);
   }
   .t-related-head {
@@ -374,7 +374,7 @@
       position: fixed;
       inset: 0 auto 0 0;
       width: min(300px, 85vw);
-      z-index: 20;
+      z-index: var(--h-z-sidebar);
       transform: translateX(-100%);
       /* Closed, it's out of the tab order and hidden from screen readers too */
       visibility: hidden;
@@ -391,14 +391,14 @@
       display: block;
       position: fixed;
       inset: 0;
-      z-index: 19;
+      z-index: calc(var(--h-z-sidebar) - 1);
       background: var(--h-overlay);
     }
     .t-phone-only {
       display: contents;
     }
     .t-phone-name {
-      font-weight: 500;
+      font-weight: var(--h-weight-medium);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

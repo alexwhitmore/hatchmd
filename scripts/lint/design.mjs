@@ -1,17 +1,125 @@
 // Design rules from docs/design-rules.md that a machine can check in CSS.
 // Each problem names the rule and the token to use instead.
 //
-// Token definitions (custom properties, and everything in packages/theme) are
-// where raw values belong, so they're skipped.
+// Token definitions (packages/theme) and the external shadcn demo theme
+// (apps/shadcn-demo) are where raw values belong, so they're skipped.
+
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 
 const SIZE_TOKENS = ['xs', 'sm', 'ui', 'base', 'md', 'lg', 'xl']
 const COLOR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(|(?<![-\w])(?:white|black)(?![-\w])/i
 // A shadow from a token, or a ring (no offset, no blur) in a token color
 const SHADOW_OK = /^(none|inherit|var\(--h-[\w-]+\)|(inset\s+)?0 0 0 [\d.]+px var\(--h-[\w-]+\))$/
 const BEZIER = /cubic-bezier\(([^)]*)\)/g
+const COLOR_PROP =
+  /^(?:color|[\w-]+-color|background|background-image|border|border-(?:top|right|bottom|left|inline|block|inline-start|inline-end|block-start|block-end)|outline|fill|stroke|text-decoration|column-rule|box-shadow|text-shadow)$/
+const SPACING_PROP =
+  /^(?:gap|row-gap|column-gap|padding(?:-(?:top|right|bottom|left|inline|block|inline-start|inline-end|block-start|block-end))?|margin(?:-(?:top|right|bottom|left|inline|block|inline-start|inline-end|block-start|block-end))?)$/
+const DATA_COLOR_PROP = /^--(?:h-peer-\d+|h-canvas-[a-z]+|hb-c[1-8])$/
+// Documented non-catalog internal color/paint custom properties (also listed in packages/theme/src/catalog.test.ts)
+const INTERNAL_COLOR_TOKENS = new Set([
+  '--h-on-image',
+  '--h-border-field',
+  '--h-callout-icon',
+  '--h-select-chevron',
+  '--h-segmented-edge',
+  '--h-range-fill',
+  '--h-range-ring',
+  '--h-peer',
+  '--h-peer-fg',
+])
+const SPACE_BY_PX = new Map([
+  [4, '--h-space-1'],
+  [8, '--h-space-2'],
+  [12, '--h-space-3'],
+  [16, '--h-space-4'],
+  [20, '--h-space-5'],
+  [24, '--h-space-6'],
+  [32, '--h-space-8'],
+  [40, '--h-space-10'],
+  [48, '--h-space-12'],
+])
+const Z_TOKEN_RE = /var\(--h-z-(?:sidebar|topbar|popover|modal|toast)(?:\s*,\s*\d+)?\)/
 
-/** Skip token definitions: the theme package defines the tokens everything else reads */
-export const designApplies = (/** @type {string} */ file) => file.endsWith('.css') && !file.startsWith('packages/theme/')
+/** @type {Set<string> | null} */
+let catalogTokens = null
+/** Every `--h-*` token name defined in `packages/theme/src/catalog.ts` (`TOKENS`) */
+function knownTokens() {
+  if (catalogTokens) return catalogTokens
+  const cat = readFileSync(resolve(import.meta.dirname, '../../packages/theme/src/catalog.ts'), 'utf8')
+  const names = new Set()
+  const colorsBlock = /const COLORS:[\s\S]*?^\}/m.exec(cat)?.[0] ?? ''
+  for (const m of colorsBlock.matchAll(/^ {2}([a-zA-Z0-9]+):/gm)) {
+    names.add(`--h-${m[1].replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`)
+  }
+  for (const m of cat.matchAll(/t\(\s*['"](--h-[a-z0-9-]+)['"]/g)) names.add(m[1])
+  for (const s of SIZE_TOKENS) names.add(`--h-text-${s}`)
+  for (const n of [1, 2, 3, 4, 5, 6, 8, 10, 12]) names.add(`--h-space-${n}`)
+  catalogTokens = names
+  return names
+}
+
+/** Skip token definitions and the external shadcn demo theme */
+export const designApplies = (/** @type {string} */ file) => file.endsWith('.css') && !file.startsWith('packages/theme/') && !file.startsWith('apps/shadcn-demo/')
+
+/**
+ * Strip fallback values inside `var(--name, fallback)` so a token fallback isn't mistaken for a raw value
+ * @param {string} value
+ */
+function stripVarFallbacks(value) {
+  let out = ''
+  for (let i = 0; i < value.length; i++) {
+    if (value.startsWith('var(', i)) {
+      let depth = 1
+      let k = i + 4
+      let comma = -1
+      while (depth > 0 && k < value.length) {
+        const c = value[k]
+        if (c === '(') depth++
+        else if (c === ')') depth--
+        else if (c === ',' && depth === 1 && comma === -1) comma = k
+        k++
+      }
+      if (comma !== -1) out += `${value.slice(i, comma)})`
+      else out += value.slice(i, k)
+      i = k - 1
+      continue
+    }
+    out += value[i]
+  }
+  return out
+}
+
+/**
+ * Split a CSS value on whitespace or `/` only outside parentheses
+ * @param {string} value
+ */
+function splitParts(value) {
+  /** @type {string[]} */
+  const parts = []
+  let depth = 0
+  let cur = ''
+  for (let i = 0; i < value.length; i++) {
+    const c = value[i]
+    if (c === '(') {
+      depth++
+      cur += c
+    } else if (c === ')') {
+      depth = Math.max(0, depth - 1)
+      cur += c
+    } else if (depth === 0 && /[\s/]/.test(c)) {
+      if (cur) {
+        parts.push(cur)
+        cur = ''
+      }
+    } else {
+      cur += c
+    }
+  }
+  if (cur) parts.push(cur)
+  return parts
+}
 
 /**
  * Turn a byte offset into a 1-based line and column
@@ -51,76 +159,147 @@ function declarations(text) {
 /**
  * @param {string} prop
  * @param {string} value
+ * @returns {[string, string][]}
  */
 function check(prop, value) {
+  /** @type {[string, string][]} */
+  const hits = []
   const v = value.toLowerCase()
-  if (prop.startsWith('--')) return null
+  const tokens = knownTokens()
+
+  if (prop.startsWith('--')) {
+    const noUrl = value.replace(/url\((?:"[^"]*"|'[^']*'|[^)]*)\)/gi, '')
+    if (COLOR.test(noUrl) && !DATA_COLOR_PROP.test(prop)) {
+      if (tokens.has(prop)) {
+        hits.push([
+          'design/unknown-color-token',
+          `Custom property \`${prop}\` sets a raw color outside packages/theme (docs/design-rules.md, Color tokens). Theme colors belong in packages/theme/src/core.ts.`,
+        ])
+      } else {
+        hits.push([
+          'design/unknown-color-token',
+          `Custom property \`${prop}\` defines a raw color without a TOKENS entry (docs/design-rules.md, Color tokens). Use an existing var(--h-*) token, or add it to TOKENS in packages/theme/src/catalog.ts.`,
+        ])
+      }
+    }
+    return hits
+  }
 
   if (/(^|-)color$|^background|^border|^outline|^fill$|^stroke$|^caret|^accent|^text-decoration|^column-rule|shadow$/.test(prop)) {
     if (COLOR.test(value)) {
-      return ['design/no-raw-color', `Raw color in \`${prop}\`. Use a theme token such as var(--h-text) or var(--h-border). Missing one? Add it in packages/theme.`]
+      hits.push([
+        'design/no-raw-color',
+        `Raw color in \`${prop}\` (docs/design-rules.md, Never: Raw hex colors). Use a theme token such as var(--h-text) or var(--h-border). Missing one? Add it to TOKENS in packages/theme/src/catalog.ts.`,
+      ])
+    }
+  }
+  if (COLOR_PROP.test(prop)) {
+    for (const m of value.matchAll(/var\((--h-[\w-]+)/g)) {
+      const tok = m[1]
+      if (!tokens.has(tok) && !INTERNAL_COLOR_TOKENS.has(tok) && !DATA_COLOR_PROP.test(tok)) {
+        hits.push([
+          'design/unknown-color-token',
+          `Color token \`${tok}\` in \`${prop}\` has no TOKENS entry (docs/design-rules.md, Color tokens). Use a token from packages/theme/src/catalog.ts, or add it there.`,
+        ])
+        break
+      }
     }
   }
   if (prop === 'font-weight') {
-    if (!/^(var\(--h-weight-(regular|medium|note-[a-z0-9]+)(, ?\d{3})?\)|400|500|normal|inherit)$/.test(v)) {
-      return [
+    if (!/^(var\(--h-weight-(regular|medium|note-[a-z0-9]+)(, ?\d{3})?\)|normal|inherit)$/.test(v)) {
+      hits.push([
         'design/font-weight',
-        `Font weight \`${value}\` is off the scale. The interface uses 400 and 500 only: var(--h-weight-regular) or var(--h-weight-medium). Text written in a note uses var(--h-weight-note-*).`,
-      ]
+        `Font weight \`${value}\` is hardcoded or off the scale (docs/design-rules.md, Type scale). Use var(--h-weight-regular) (400) or var(--h-weight-medium) (500). Text written in a note uses var(--h-weight-note-*).`,
+      ])
     }
   }
   if (prop === 'font-size') {
     const token = v.match(/^var\(--h-text-([a-z0-9]+)/)
     const relative = /^(inherit|smaller|larger|[\d.]+(em|%)|calc\(.*em.*\))$/.test(v) || v.startsWith('var(--h-editor-size')
     if (token ? !SIZE_TOKENS.includes(token[1]) : !relative) {
-      return ['design/font-size', `Font size \`${value}\` is off the type scale. Use var(--h-text-xs|sm|ui|base|md|lg|xl).`]
+      hits.push(['design/font-size', `Font size \`${value}\` is off the type scale (docs/design-rules.md, Type scale). Use var(--h-text-xs|sm|ui|base|md|lg|xl).`])
     }
   }
-  if (prop === 'font' && /\d(px|rem|pt)/.test(v)) {
-    return ['design/font-size', `The \`font\` shorthand sets a raw size. Set font-size with a var(--h-text-*) token instead.`]
+  if (prop === 'font') {
+    if (/\d(px|rem|pt)/.test(v)) {
+      hits.push(['design/font-size', 'The `font` shorthand sets a raw size (docs/design-rules.md, Type scale). Set font-size with a var(--h-text-*) token instead.'])
+    }
+    if (/\b(bold|bolder|lighter|[1-9]00)\b/.test(v)) {
+      hits.push(['design/font-weight', 'The `font` shorthand sets a raw weight (docs/design-rules.md, Type scale). Set font-weight with var(--h-weight-regular) or var(--h-weight-medium) instead.'])
+    }
+  }
+  if (SPACING_PROP.test(prop)) {
+    const bare = stripVarFallbacks(v)
+    for (const m of bare.matchAll(/(?<![\w.-])(-?\d+(?:\.\d+)?)px\b/g)) {
+      const n = Number(m[1])
+      const abs = Math.abs(n)
+      if (abs <= 2) continue
+      const exact = SPACE_BY_PX.get(abs)
+      const fix = exact
+        ? n < 0
+          ? `Use calc(var(${exact}) * -1) (-${abs}px).`
+          : `Use var(${exact}) (${abs}px).`
+        : 'Use a spacing token on the 4px grid: var(--h-space-1|2|3|4|5|6|8|10|12) (4px to 48px), or 0 / 1px / 2px for hairlines.'
+      hits.push(['design/spacing', `Raw spacing \`${m[0]}\` in \`${prop}\` (packages/theme/src/tokens.css, 4px grid). ${fix}`])
+      break
+    }
+  }
+  if (prop === 'z-index') {
+    const ok = /^(auto|inherit|initial|unset|-1|0|1)$/.test(v) || Z_TOKEN_RE.test(v)
+    if (!ok) {
+      hits.push(['design/z-index', `Raw z-index \`${value}\` (packages/theme/src/tokens.css). Use a z-index token: var(--h-z-sidebar|topbar|popover|modal|toast), or -1 / 0 / 1 for local stacking.`])
+    }
   }
   if (prop.endsWith('radius')) {
-    const parts = v.split(/[\s/]+/).filter(Boolean)
-    const ok = parts.every((p) => /^(0|0px|50%|100%|999px|9999px|inherit|var\(--h-radius[\w-]*\)|var\(--h-radius[\w-]*,.*\))$/.test(p))
+    const parts = splitParts(v)
+    const ok = parts.every((p) => /^(0|0px|50%|100%|999px|9999px|inherit|var\(--h-radius(?:-(?:xs|sm|lg|xl))?(?:,[^)]+)?\))$/.test(p))
     if (!ok) {
-      return ['design/radius', `Corner \`${value}\` is off the scale. Use var(--h-radius-xs|sm), var(--h-radius), var(--h-radius-lg|xl), or 50% for round things.`]
+      hits.push(['design/radius', `Corner \`${value}\` is off the scale (docs/design-rules.md, Corners). Use var(--h-radius-xs|sm), var(--h-radius), var(--h-radius-lg|xl), or 50% for round things.`])
     }
   }
   // Activity indicators (a spinner, the sync dot) loop, so their cycle can be long
   if (/^(transition|animation)/.test(prop) && !v.includes('infinite')) {
     // Each transition or animation in the list: its first time is how long it runs,
     // and that comes from a token. A later time is a delay, which may be raw
+    let motionHit = false
     for (const part of v.split(/,(?![^(]*\))/)) {
       const first = /(?<![\w-])(\d*\.?\d+)(ms|s)\b|var\(--h-dur/.exec(part)
       if (!first?.[1]) continue
       const ms = Number(first[1]) * (first[2] === 's' ? 1000 : 1)
       if (ms >= 300) {
-        return ['design/motion', `\`${first[0]}\` is too slow. Interface motion stays under 300ms: var(--h-dur-1|2|3).`]
+        hits.push(['design/motion', `\`${first[0]}\` is too slow (docs/design-rules.md, Motion). Interface motion stays under 300ms: var(--h-dur-1|2|3).`])
+        motionHit = true
+        break
       }
       if (ms > 0) {
-        return ['design/motion', `\`${first[0]}\` is a raw duration. Use var(--h-dur-1) (100ms), var(--h-dur-2) (160ms) or var(--h-dur-3) (220ms).`]
+        hits.push(['design/motion', `\`${first[0]}\` is a raw duration (docs/design-rules.md, Motion). Use var(--h-dur-1) (100ms), var(--h-dur-2) (160ms) or var(--h-dur-3) (220ms).`])
+        motionHit = true
+        break
       }
     }
-    for (const b of v.matchAll(BEZIER)) {
-      const [, y1, , y2] = b[1].split(',').map(Number)
-      if (y1 < 0 || y1 > 1 || y2 < 0 || y2 > 1) {
-        return ['design/motion', `\`${b[0]}\` overshoots. No bounce: use var(--h-ease) or var(--h-ease-exit).`]
+    if (!motionHit) {
+      for (const b of v.matchAll(BEZIER)) {
+        const [, y1, , y2] = b[1].split(',').map(Number)
+        if (y1 < 0 || y1 > 1 || y2 < 0 || y2 > 1) {
+          hits.push(['design/motion', `\`${b[0]}\` overshoots (docs/design-rules.md, Motion). No bounce: use var(--h-ease) or var(--h-ease-exit).`])
+          break
+        }
       }
     }
   }
   if ((prop === 'text-transform' && /uppercase|capitalize/.test(v)) || (prop === 'font-variant' && v.includes('small-caps'))) {
-    return ['design/no-caps', 'No caps or small caps. Sentence case everywhere.']
+    hits.push(['design/no-caps', 'No caps or small caps (docs/design-rules.md, Never). Sentence case everywhere.'])
   }
   if (/gradient\(/.test(v) && !/^(-webkit-)?mask/.test(prop)) {
-    return ['design/no-gradient', 'No decorative gradients. A fade that says "there is more" goes in mask-image.']
+    hits.push(['design/no-gradient', 'No decorative gradients (docs/design-rules.md, Never). A fade that says "there is more" goes in mask-image.'])
   }
   if ((prop === 'box-shadow' || prop === 'text-shadow') && !v.split(/,(?![^(]*\))/).every((p) => SHADOW_OK.test(p.trim()))) {
-    return ['design/shadow', `Hand-made \`${prop}\`. Only floating things get shadows, and only from tokens: var(--h-shadow-md|lg|button), var(--h-focus-ring).`]
+    hits.push(['design/shadow', `Hand-made \`${prop}\` (docs/design-rules.md, Shadows). Only floating things get shadows, and only from tokens: var(--h-shadow-md|lg|button), var(--h-focus-ring).`])
   }
   if (prop === 'filter' && v.includes('drop-shadow')) {
-    return ['design/shadow', 'No glows or drop shadows. Use a var(--h-shadow-*) token on something that floats.']
+    hits.push(['design/shadow', 'No glows or drop shadows (docs/design-rules.md, Shadows). Use a var(--h-shadow-*) token on something that floats.'])
   }
-  return null
+  return hits
 }
 
 /**
@@ -213,8 +392,9 @@ const HOVER = ['design/hover-gate', 'Hover styles go inside @media (hover: hover
 export function designDiagnostics(file, text) {
   const hits = hoverProblems(text).map((index) => ({ index, hit: HOVER }))
   for (const d of declarations(text)) {
-    const hit = check(d.prop, d.value)
-    if (hit) hits.push({ index: Number(d.index), hit })
+    for (const hit of check(d.prop, d.value)) {
+      hits.push({ index: Number(d.index), hit })
+    }
   }
   const out = []
   for (const { index, hit } of hits) {

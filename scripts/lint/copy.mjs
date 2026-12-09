@@ -8,7 +8,7 @@ import ts from 'typescript'
 /** @typedef {{ code: string, message: string, severity: string, filename: string, line: number, column: number }} Diagnostic */
 
 /** Code that draws Hatch's own interface. Published pages and server pages carry the person's words, and prompts are for models */
-const FILES = /^(packages\/(app|ui-dom|plugins|editor)\/src|apps\/team\/src)\/.*(?<!\.test)\.(tsx?|mjs)$/
+const FILES = /^(packages\/(app|ui-dom|plugins|editor)\/src|apps\/(team|wiki)\/src)\/.*(?<!\.test)\.(tsx?|mjs)$/
 
 const HYPE =
   /\b(seamless(ly)?|supercharge[ds]?|effortless(ly)?|powerful|magic(al)?|robust|blazing(ly)?|revolutioni[sz]e[ds]?|game-changing|cutting-edge|next-generation|world-class|best-in-class|unleash(es)?)\b/i
@@ -36,6 +36,12 @@ const RULES = [
     // Sentences only (they start with a capital), so search keywords like "sparkles new magic" pass
     test: (t) => (/^\s*\p{Lu}/u.test(t) ? HYPE.exec(t) : null),
     message: 'No vague marketing words in the interface. Say what it literally does, with a verb and its object.',
+  },
+  {
+    code: 'design/copy-emoji',
+    // Emojis mixed with words in interface copy (standalone emoji picker values have no letters)
+    test: (t) => (/\p{L}/u.test(t) ? /(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)/u.exec(t) : null),
+    message: 'No emojis in interface copy (docs/design-rules.md, Never). Use plain words, or a Lucide icon via <Icon>.',
   },
 ]
 
@@ -92,6 +98,8 @@ if (process.argv.includes('--self-test')) {
     `<p>Saved!</p>`,
     `<h2>A powerful way to write</h2>`,
     `label: 'Seamless sync'`,
+    `<button>🚀 Launch site</button>`,
+    `toast('Saved 🎉')`,
   ]
   const good = [
     `const cut = q.slice(0, 140) + '…'`,
@@ -104,6 +112,7 @@ if (process.argv.includes('--self-test')) {
     `<p>Search notes</p>`,
     `type T = 'Wow!'`,
     `import x from './magic-powerful.js'`,
+    `const picker = ['📝', '🚀']`,
   ]
   let failed = 0
   for (const [i, code] of bad.entries()) {

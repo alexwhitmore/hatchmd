@@ -135,3 +135,51 @@ Weights: `--h-weight-regular` (400) and `--h-weight-medium` (500). Nothing else 
 - `scripts/fit-check.py` must pass. It opens every panel (and its empty state), settings tab, menu and dialog on desktop with the sidebar and panel at their narrowest, in light and dark, and fails on a label that wraps, text cut off with no ellipsis, a control squashed narrower than its label, or an icon button that fills its row.
 - Anything that loads late or changes after a click (a count, a status, an error, a panel's data): run `python3 scripts/layout-shift.py run <url> <label> --only <screen or flow>` and fix what moves. It loads cold on a slow connection at phone and desktop width, which `e2e-steady` doesn't.
 - `scripts/responsive-check.py` must pass. It opens every screen at 320, 375 and 390 wide and in landscape, and fails on anything that sticks out of the screen, a touch target under 44px, a text field under 16px, or any of the fit-check problems above.
+
+## Rule checks
+
+Every rule in this document maps to an automated check or is marked manual with the reason a machine can't decide it reliably.
+
+| Rule | Check |
+| --- | --- |
+| Raw hex or rgb colors outside token definitions | `design/no-raw-color` in `scripts/lint/design.mjs` |
+| New CSS colors or `var(--h-*)` colors without a `TOKENS` entry | `design/unknown-color-token` in `scripts/lint/design.mjs`, plus `packages/theme/src/catalog.test.ts` and `packages/theme/src/theme.test.ts` |
+| Gradients for decoration | `design/no-gradient` in `scripts/lint/design.mjs` |
+| Glows, drop shadows and hand-made shadows | `design/shadow` in `scripts/lint/design.mjs` (whether the element actually floats is manual: layout context) |
+| Cards inside cards | Manual (visual nesting depends on rendered layout and surface roles, not one class name) |
+| All caps, small caps or eyebrow labels | `design/no-caps` in `scripts/lint/design.mjs` (CSS transforms and small-caps). Literal all-caps strings and eyebrow copy are manual (acronyms like SSO, SCIM and PDF would false-positive) |
+| Title Case instead of sentence case | Manual (proper nouns, product names and acronyms make static detection noisy) |
+| Font weights other than 400 and 500, or raw numeric weights | `design/font-weight` in `scripts/lint/design.mjs` |
+| Font sizes off the type scale, or raw sizes in `font` shorthand | `design/font-size` in `scripts/lint/design.mjs` |
+| Raw px spacing off the 4px spacing tokens (`--h-space-1` to `--h-space-12`) | `design/spacing` in `scripts/lint/design.mjs` |
+| Raw `z-index` literals instead of `--h-z-*` tokens | `design/z-index` in `scripts/lint/design.mjs` |
+| Corners off the radius scale or undefined `--h-radius-*` tokens | `design/radius` in `scripts/lint/design.mjs` |
+| Icons from Lucide via `<Icon>` / `@hatch/icons` only | `hatch/use-icon` in `scripts/lint/conventions.mjs` (blocks external icon libs, inline `<svg>` and unknown `<Icon name>`) |
+| Icons inside rounded boxes or circles | Manual (depends on computed ancestor box styles around the icon) |
+| Emojis in interface copy | `design/copy-emoji` in `scripts/lint/copy.mjs` |
+| Numbered list styling (`01`, `02`, `03`) outside note lists | Manual (can't tell decorative numbering from real numbers or dates statically) |
+| Check in a circle as a status | Manual (depends on whether the icon stands for a status vs a category or callout) |
+| Avatars that fan out on hover | Manual (visual hover transform pattern) |
+| Colored bars on the edge of selected rows | Manual (can't distinguish a selection bar from a blockquote, callout or outline rail border statically) |
+| Letter in a rounded square as a logo | Manual (visual composition) |
+| Accent color only on active, selected, focused or link states | Manual (semantic state of an element can't be decided from CSS alone) |
+| Animations 300ms or more, raw durations, overshoot easing | `design/motion` in `scripts/lint/design.mjs`, plus `browser/transition-all` and `browser/animate-layout` in `scripts/lint/browser.mjs` (staggered entrances are manual) |
+| Transitions on keyboard highlights, ungated `:hover` on touch | `design/hover-gate` in `scripts/lint/design.mjs` (keyboard-vs-pointer class semantics are manual) |
+| Vague marketing words in interface copy | `design/copy-hype` in `scripts/lint/copy.mjs` |
+| Em dashes and exclamation marks in interface text | `design/copy-em-dash` and `design/copy-exclamation` in `scripts/lint/copy.mjs` |
+| Subtitle that restates its heading | Manual (semantic comparison of two strings) |
+| Ellipses (`…`) in interface text and hand-written loading labels | `design/copy-ellipsis` in `scripts/lint/copy.mjs` (swapping a button label without an ellipsis is manual) |
+| Skeletons and loading screens | Manual (visual pattern), guarded for shift by `e2e-steady` and `scripts/layout-shift.py` |
+| One-off controls and external UI libraries (Radix, raw shadcn UI) | `hatch/no-external-ui` in `scripts/lint/conventions.mjs` and `packages/app/src/controls.test.ts` (checks shared classes, DOM/React parity, control ARIA roles and demo CSS) |
+| Native `<select>` dropdowns in app code | `hatch/use-select` in `scripts/lint/conventions.mjs` and `e2e-select` |
+| Native `<input type="date">` / time inputs in app code | `hatch/use-date-picker` in `scripts/lint/conventions.mjs` |
+| Browser `title` tooltips instead of Hatch tooltips | `hatch/no-title-tooltip` in `scripts/lint/conventions.mjs`, `packages/app/src/controls.test.ts` and `e2e-tooltips` |
+| Control labels stay on one line | `packages/app/src/controlLabels.test.ts`, `scripts/fit-check.py` and `scripts/responsive-check.py` |
+| Menu rows keep 2px gap, open menus lock scroll | `scripts/e2e-select.py` and `scripts/e2e-keyboard.py` (new floating surfaces are also reviewed manually for `useFloating` / `lockScroll`) |
+| Touch targets 44px+, text fields 16px+, no horizontal page scroll | `scripts/responsive-check.py` and `scripts/device-check.py` |
+| Keyboard focus rings and screen reader behavior | `scripts/a11y-check.py` and `e2e-focus-ring` |
+| Floating placement clears notch, home bar and keyboard | `hatch/visible-viewport` in `scripts/lint/conventions.mjs`, `scripts/device-check.py` and `e2e-keyboard` |
+| Redundant toasts and Undo toast policy | Manual (depends on whether the screen already shows the state change) |
+| `prefers-reduced-motion` turns movement off | Global rule in `packages/theme/src/base.css` (custom JS animations are manual) |
+| Visual match in light, dark and phone width | Manual review of `scripts/tour.py` screenshots |
+
