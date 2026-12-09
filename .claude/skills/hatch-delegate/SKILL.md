@@ -11,6 +11,8 @@ You stay the one who decides and edits. `scripts/ask.py` gives a small read-only
 python3 scripts/ask.py grok "Which files call buildSite, and with what options?"
 python3 scripts/ask.py gemini "Summarise what fails and why, in five lines" /tmp/e2e.log
 pnpm -s test 2>&1 | python3 scripts/ask.py grok "Which tests failed, and the first error of each?" -
+python3 scripts/ask.py prose docs/quickstart.md
+pbpaste | python3 scripts/ask.py prose "Check this post for tone and clarity" -
 ```
 
 ## Which one
@@ -19,10 +21,11 @@ pnpm -s test 2>&1 | python3 scripts/ask.py grok "Which tests failed, and the fir
 |---|---|
 | Quick lookups in the code, test output, short drafts, anything you want back in seconds | `grok` (grok-4.7-build-fast) |
 | Long files or logs, a whole folder, a second opinion on a plan | `gemini` (gemini-4-neon-low) |
+| Checking copy, docs, UI strings, posts or tweets for AI phrasing, hype, filler, tone or clarity | `prose` (gemini-4-carbon-high) |
 | Something on the web: release notes, docs, prices | yourself for now: `grok --web` in grok 1.0.106 stops or cancels before it answers (it exits 4, never a wrong answer) |
 | Edits, decisions, security, anything you will ship without reading | nobody: do it yourself |
 
-`ASK_MODEL` picks a stronger model for one run (`grok-4.7`, `gemini-4-neon-medium`).
+`ASK_MODEL` picks a stronger model for one run (`grok-4.7`, `gemini-4-neon-medium`). `PROSE_MODEL` overrides the model for `prose` (`gemini-4-carbon-medium`).
 
 ## Rules
 
