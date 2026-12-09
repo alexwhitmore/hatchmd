@@ -5,6 +5,9 @@ import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { gitTimes } from './gitTimes.ts'
 
+// A git hook (pre-push) sets GIT_DIR and friends: without this, the test repos would be the real one
+for (const key of Object.keys(process.env)) if (key.startsWith('GIT_')) delete process.env[key]
+
 const root = mkdtempSync(join(tmpdir(), 'hatch-git-times-'))
 afterAll(() => rmSync(root, { recursive: true, force: true }))
 
