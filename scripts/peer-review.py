@@ -12,8 +12,10 @@ callers, and returns at most 10 findings as JSON. Results are saved under
 lands in the working tree. When and how to use it: AGENTS.md, "Peer review".
 
 Env:
-  REVIEWER            neon (default, Gemini 4 Neon through the Antigravity CLI `agy`) or codex (Codex CLI)
-  REVIEW_MODEL        overrides the reviewer's model (neon: an `agy models` slug, default gemini-4-neon-high)
+  REVIEWER            neon (default, Gemini 4 Neon through the Antigravity CLI `agy`), codex (Codex CLI) or
+                      grok (xAI's Grok Build CLI `grok`, signed in with SuperGrok or X Premium+, or XAI_API_KEY)
+  REVIEW_MODEL        overrides the reviewer's model (neon: an `agy models` slug, default gemini-4-neon-high;
+                      grok: a `grok` model name, default the CLI's own)
   REVIEW_AGY_MODE     neon only: pins agy's --mode for the run (unset: agy's own default)
   REVIEW_AGY_SCHEMA   neon only: 0 leaves out --json-schema (the answer is then read from the text)
   REVIEW_EXTRA_ROUND  1 allows a third round for the same branch or plan on the same day
@@ -65,7 +67,7 @@ Output: one JSON object and nothing else, no code fence, no prose. Shape: {{"fin
 
 
 # Files that agent CLIs load as instructions, rules, hooks or MCP servers
-AGENT_CONFIG = ('AGENTS.md', 'CLAUDE.md', '.claude', '.cursor', '.cursorrules', '.codex', '.mcp.json', '.gemini', 'GEMINI.md', '.agents')
+AGENT_CONFIG = ('AGENTS.md', 'CLAUDE.md', '.claude', '.cursor', '.cursorrules', '.codex', '.mcp.json', '.gemini', 'GEMINI.md', '.agents', '.grok')
 
 
 class Stop(Exception):
@@ -144,6 +146,20 @@ def parse(raw: str, reviewer: str) -> tuple[dict, dict]:
             else:
                 why = f"no valid findings object in the answer; first 300 chars: {env['response'][:300]}"
             raise Stop(4, why + (f'; denied actions: {json.dumps(denied)[:300]}' if denied else ''))
+        return answer, usage
+    if reviewer == 'grok':
+        # grok -p --output-format json: {text, stopReason, sessionId, usage, num_turns, total_cost_usd, structured_output (with --json-schema)}
+        if not isinstance(env, dict) or not isinstance(env.get('text', ''), str):
+            raise Stop(4, f'grok gave no answer object: {str(env)[:300]}')
+        usage = {k: env[k] for k in ('usage', 'num_turns', 'total_cost_usd') if k in env}
+        structured = env.get('structured_output')
+        answer = structured if valid(structured) else answer_object(env.get('text') or '')
+        if answer is None:
+            stop = env.get('stopReason')
+            why = ('structured_output does not match the findings shape' if structured is not None
+                   else 'grok returned an empty answer' if not (env.get('text') or '').strip()
+                   else f"no valid findings object in the answer; first 300 chars: {env['text'][:300]}")
+            raise Stop(4, why + (f' (stopped: {stop})' if stop and stop != 'end_turn' else ''))
         return answer, usage
     if not valid(env):
         raise Stop(4, 'the answer does not match the findings shape')
@@ -230,8 +246,10 @@ def review(argv: list[str]) -> int:
         model, tool = os.environ.get('REVIEW_MODEL') or 'gemini-4-neon-high', 'agy'
     elif reviewer == 'codex':
         model, tool = os.environ.get('REVIEW_MODEL') or '', 'codex'
+    elif reviewer == 'grok':
+        model, tool = os.environ.get('REVIEW_MODEL') or '', 'grok'
     else:
-        raise Stop(2, 'REVIEWER must be neon or codex')
+        raise Stop(2, 'REVIEWER must be neon, codex or grok')
     try:
         timeout = float(os.environ.get('REVIEW_TIMEOUT') or 40) * 60
     except ValueError:
@@ -318,6 +336,17 @@ def review(argv: list[str]) -> int:
                        '--sandbox', '--disable-slash-commands', '--print-timeout', f'{int(timeout)}s',
                        *(['--mode', agy_mode] if agy_mode else [])]
                 out = raw
+            elif reviewer == 'grok':
+                # The prompt file sits outside the worktree, so it isn't counted as the reviewer's change.
+                # Read-only on three levels: only the read tools, dontAsk denies anything else, and the
+                # read-only sandbox lets it write nowhere but ~/.grok and temp. No subagents, web or memory,
+                # so the review rests on the code alone.
+                cmd = [tool, '--prompt-file', str(tmp / 'prompt'), '--cwd', str(wt), '--output-format', 'json',
+                       '--json-schema', json.dumps(SCHEMA), '--tools', 'read_file,grep,list_dir',
+                       '--disallowed-tools', 'Agent', '--permission-mode', 'dontAsk', '--sandbox', 'read-only',
+                       '--no-subagents', '--disable-web-search', '--no-auto-update', '--max-turns', '80',
+                       *(['-m', model] if model else [])]
+                out = raw
             else:
                 # project_doc_max_bytes=0: Codex must not load the branch's AGENTS.md as its own instructions
                 cmd = [tool, 'exec', '--sandbox', 'read-only', '--ephemeral', '--skip-git-repo-check', '-C', str(wt),
@@ -325,6 +354,8 @@ def review(argv: list[str]) -> int:
                        *(['-m', model] if model else []), '--output-schema', str(tmp / 'schema.json'), '-o', str(raw), '-']
                 out = tmp / 'stdout'
             start = time.time()
+            if reviewer == 'grok':
+                os.environ.update(GROK_MEMORY='0', GROK_DISABLE_AUTOUPDATER='1')
             rc = run_reviewer(cmd, wt, tmp / 'prompt', out, log, timeout)
             secs = int(time.time() - start)
             if snapshot() != before:
@@ -381,8 +412,14 @@ import json, os, sys, time
 mode = os.environ.get('STUB_MODE', 'good')
 args = sys.argv[1:]
 codex = os.path.basename(sys.argv[0]) == 'codex'
+grok = os.path.basename(sys.argv[0]) == 'grok'
 if codex:
     prompt = sys.stdin.read()
+elif grok:
+    prompt = open(args[args.index('--prompt-file') + 1]).read()
+    if os.environ.get('GROK_MEMORY') != '0' or 'wt' != os.path.basename(args[args.index('--cwd') + 1]):
+        sys.exit(9)
+    json.loads(args[args.index('--json-schema') + 1])
 else:
     # agy: the prompt is the argument, or points at a brief at the workspace root
     prompt = args[args.index('-p') + 1]
@@ -393,14 +430,16 @@ else:
         prompt = open('.peer-review-brief.md').read()
 # The real review needs these: the content, the rules from the base, and the read-only flags
 head = prompt.split('----- CONTENT -----')[0]
-flags = ['--sandbox', 'read-only', 'project_doc_max_bytes=0'] if codex else ['--sandbox', '--output-format', 'json']
+flags = (['--sandbox', 'read-only', 'project_doc_max_bytes=0'] if codex
+         else ['read-only', 'dontAsk', 'read_file,grep,list_dir', '--no-subagents', '--disable-web-search'] if grok
+         else ['--sandbox', '--output-format', 'json'])
 if '----- AGENTS.md (from the base) -----' not in head or not all(f in args for f in flags):
     sys.exit(9)
 if 'branch diff' in head and ('base rules' not in head or 'branch rules' in head or 'a.txt' not in prompt):
     sys.exit(9)
 if mode == 'sleep':
     time.sleep(60)
-ws = os.getcwd() if not codex else args[args.index('-C') + 1]
+ws = args[args.index('-C') + 1] if codex else args[args.index('--cwd') + 1] if grok else os.getcwd()
 good = {"findings": [{"severity": "low", "file": "a.txt", "line": 1, "finding": "f", "why": "w"},
                      {"severity": "high", "file": "a.txt", "line": 0, "finding": "f2", "why": "w2"}], "searched": "s"}
 if any(os.path.exists(os.path.join(ws, n)) for n in ('AGENTS.md', '.agents')) or os.path.realpath(os.getcwd()) != os.path.realpath(ws):
@@ -415,6 +454,13 @@ if mode == 'fail':
     sys.exit(7)
 if codex:
     open(args[args.index('-o') + 1], 'w').write(json.dumps(good))
+elif grok:
+    env = {"text": "Done. " + json.dumps(good), "stopReason": "end_turn", "sessionId": "s", "usage": {"t": 1}, "num_turns": 3}
+    if mode == 'structured':
+        env = {"text": "", "stopReason": "end_turn", "structured_output": good}
+    if mode == 'empty':
+        env = {"text": "", "stopReason": "max_turns"}
+    print(json.dumps(env))
 else:
     decoy = json.dumps({"findings": [], "searched": "an example quoted from the code"})
     answer = json.dumps(good)[:40] if mode == 'truncated' else json.dumps(good)
@@ -448,7 +494,7 @@ def self_test() -> None:
         root = Path(d)
         bins, repo = root / 'bin', root / 'repo'
         bins.mkdir()
-        for name in ('agy', 'codex'):
+        for name in ('agy', 'codex', 'grok'):
             (bins / name).write_text(STUB)
             (bins / name).chmod(0o755)
         repo.mkdir()
@@ -533,6 +579,15 @@ def self_test() -> None:
         check('codex bad answer exits 4', r.returncode == 4, r.stderr)
         check('codex failure exits 4', run('diff', 'base', REVIEWER='codex', STUB_MODE='fail', PEER_REVIEW_TODAY='2030-01-03').returncode == 4)
         check('codex worktree change exits 5', run('diff', 'base', REVIEWER='codex', STUB_MODE='mutate', PEER_REVIEW_TODAY='2030-01-03').returncode == 5)
+        r = run('diff', 'base', REVIEWER='grok')
+        check('grok saves', r.returncode == 0 and len(stamps('grok')) == 1 and '[high]' in r.stdout, r.stdout + r.stderr)
+        r = run('diff', 'base', REVIEWER='grok', STUB_MODE='structured', PEER_REVIEW_TODAY='2030-01-06')
+        check('grok structured output saves', r.returncode == 0, r.stderr)
+        r = run('diff', 'base', REVIEWER='grok', STUB_MODE='empty', PEER_REVIEW_TODAY='2030-01-03')
+        check('grok empty answer exits 4 with why', r.returncode == 4 and 'empty answer' in r.stderr and 'max_turns' in r.stderr, r.stderr)
+        check('grok bad answer exits 4', run('diff', 'base', REVIEWER='grok', STUB_MODE='bad', PEER_REVIEW_TODAY='2030-01-03').returncode == 4)
+        check('grok failure exits 4', run('diff', 'base', REVIEWER='grok', STUB_MODE='fail', PEER_REVIEW_TODAY='2030-01-03').returncode == 4)
+        check('grok worktree change exits 5', run('diff', 'base', REVIEWER='grok', STUB_MODE='mutate', PEER_REVIEW_TODAY='2030-01-03').returncode == 5)
         plan = root / 'plan.md'
         plan.write_text('Do the thing.\n')
         r = run('plan', str(plan), PEER_REVIEW_TODAY='2030-01-04')
