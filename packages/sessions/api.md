@@ -550,7 +550,7 @@ interface SessionsStatus
   encrypted: boolean
   locked: boolean
   keepDays: number
-  correctionsEvery: 1 | 7 | 14
+  correctionsEvery: 1 | 14 | 7
   checkWithClaude: boolean
   claudeFound: boolean
   accounts: sessions/bridge:ClaudeAccount[]
@@ -672,7 +672,7 @@ interface LibraryOptions
 interface LibrarySettings
   folders: Record<string, sessions/node/library:FolderRule>
   keepDays: number
-  correctionsEvery: 1 | 7 | 14
+  correctionsEvery: 1 | 14 | 7
   checkWithClaude: boolean
   claudeDirs: string[]
 function listSources: (r: sessions/node/sources:Roots) => Promise<sessions/node/sources:SourceFile[]>

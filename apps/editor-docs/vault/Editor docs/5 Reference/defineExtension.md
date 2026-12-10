@@ -34,6 +34,7 @@ Returns the extension as it is, keeping its command types, so `editor.commands` 
 | `Blocks`, `RichRender` | See [[Components, math and diagrams]] |
 | `slashExtension(items?)`, `defaultSlashItems()`, `hideSlashItems(ids)` | See [[Slash menu]] |
 | `coreExtensions` | The core set, for `replaceCore` |
+| `KeyboardBar` | The format bar on top of a phone's keyboard. In the core set, shows only on touch screens |
 | `markdownToPM`, `pmToMarkdown` | Markdown to a ProseMirror document and back, without an editor |
 | `installEditorStyles()` | Put the stylesheet in the page from JavaScript |
 | `countWords(doc)` | Words in a document |

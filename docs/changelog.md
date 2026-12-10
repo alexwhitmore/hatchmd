@@ -8,6 +8,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- `@hatchmd/editor`: a format bar on top of a phone's keyboard (heading, bold, italic, bullets, task, indent, the `/` menu, undo, redo, Hide keyboard), in the core set as `KeyboardBar`. It shows only on a touch screen while the editor has the focus. `@hatchmd/ui-dom`: `reportKeyboardBar(height)` keeps menus and the caret clear of such a bar. `@hatchmd/icons`: `heading`, `indent`, `outdent`, `keyboardOff`.
 - `@hatchmd/publish`: a docs page can be an HTML file too. A `layout: blank` note with `html: file.html` is drawn from that file the way `landing.html` draws the home page (cleaned, its `<style>` kept inside the page). `Page.htmlFile`.
 - Every `@hatchmd/*` package ships its docs as an Agent Skill in `skills/<name>/SKILL.md`, so `npx @tanstack/intent list` (and other tools that read skills from `node_modules`) finds it for the version installed.
 - `@hatchmd/ui-dom`: `reportKeyboard(cover)` tells the editor how much of the screen the on-screen keyboard covers, so the toolbar sits above it.

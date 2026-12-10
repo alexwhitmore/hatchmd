@@ -45,7 +45,8 @@ export function visibleViewport(): ViewportBox {
   // A phone keyboard often brings a strip above it (the address bar, autofill, a Done button) that some browsers
   // count as visible. Keep a menu clear of it, with room to spare
   const k = keyboardState()
-  const strip = k.open ? KEYBOARD_STRIP : 0
+  // The editor's format bar sits on top of the keyboard, so nothing floats under it
+  const strip = k.open ? Math.max(KEYBOARD_STRIP, barHeight) : 0
   const limit = innerHeight - k.cover
   if (!vv || vv.scale > 1.01) return { ...box, bottom: Math.min(box.bottom, limit) - strip }
   return {
@@ -54,6 +55,17 @@ export function visibleViewport(): ViewportBox {
     left: Math.max(box.left, vv.offsetLeft),
     right: Math.min(box.right, vv.offsetLeft + vv.width),
   }
+}
+
+/** Height of a bar the app keeps on top of the keyboard (the editor's format bar). 0 when there is none */
+let barHeight = 0
+
+/** A bar now sits on top of the keyboard, this tall (0 when it goes). Menus and the caret stay clear of it */
+export function reportKeyboardBar(height: number): void {
+  const next = Math.max(0, Math.round(height))
+  if (next === barHeight) return
+  barHeight = next
+  listeners.forEach((fn) => fn())
 }
 
 /** Kept clear above an open phone keyboard, for the strip some browsers put on top of it (iOS Chrome's address bar is about 20px) */

@@ -158,10 +158,12 @@
   }
 
   /* Rows that scroll sideways: a collection's wide table, a row of view tabs, the gallery's categories. They fade at
-     the left and right instead, and the soft shadow a wide table drew before (34-touch.css) goes */
+     the left and right instead, and the soft shadow a wide table drew before (34-touch.css) goes. The format bar on a
+     phone's keyboard too, so tools past the edge read as "there's more" */
   .h-base-scroll,
   .h-base-tabs,
-  .h-gallery-cats {
+  .h-gallery-cats,
+  .h-kbbar-tools {
     background: none;
     mask-image: linear-gradient(to right, transparent, #000 calc(var(--h-fade-start) * var(--h-fade-edge)), #000 calc(100% - var(--h-fade-end) * var(--h-fade-edge)), transparent);
     animation-name: h-fade-start, h-fade-end;

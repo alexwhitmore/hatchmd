@@ -9,13 +9,15 @@ import { audienceOf, calloutFoldPlugin, foldCallout } from './calloutFold.ts'
 import { commentsPlugin } from './comments.ts'
 import { chainCommands, exitCode, setBlockType, toggleMark, wrapIn, lift } from 'prosemirror-commands'
 import { InputRule, textblockTypeInputRule, wrappingInputRule } from 'prosemirror-inputrules'
-import type { MarkType, Node, NodeSpec, NodeType } from 'prosemirror-model'
+import type { MarkType, Node, NodeSpec } from 'prosemirror-model'
 import { liftListItem, sinkListItem, splitListItem } from 'prosemirror-schema-list'
 import { type Command, NodeSelection, Plugin, PluginKey, TextSelection } from 'prosemirror-state'
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view'
 import { defineExtension, type EditorOptions } from './extension.ts'
 import { icon } from '@hatch/ui-dom'
 import { linkSuggestPlugin } from './linkSuggest.ts'
+import { toggleList, toggleTask } from './listCommands.ts'
+import { keyboardBarPlugin } from './keyboardBar.ts'
 import { Image, imageView } from './media.ts'
 import { Table } from './tableNodes.ts'
 
@@ -364,42 +366,6 @@ export const Lists = defineExtension({
   }),
 })
 
-function toggleTask(item: NodeType): Command {
-  return (state, dispatch) => {
-    const { $from } = state.selection
-    for (let d = $from.depth; d > 0; d--) {
-      const node = $from.node(d)
-      if (node.type === item) {
-        const next = node.attrs.checked === null ? false : node.attrs.checked ? null : true
-        dispatch?.(state.tr.setNodeMarkup($from.before(d), undefined, { checked: next }))
-        return true
-      }
-    }
-    return false
-  }
-}
-
-function toggleList(list: NodeType, item: NodeType, ordered: boolean): Command {
-  return (state, dispatch) => {
-    const { $from } = state.selection
-    for (let d = $from.depth; d > 0; d--) {
-      const node = $from.node(d)
-      if (node.type === list) {
-        if (node.attrs.ordered === ordered) return liftListItem(item)(state, dispatch)
-        dispatch?.(state.tr.setNodeMarkup($from.before(d), undefined, { ...node.attrs, ordered, marker: ordered ? '.' : '-', src: '' }))
-        return true
-      }
-    }
-    const range = $from.blockRange()
-    if (!range) return false
-    if (dispatch) {
-      const tr = state.tr.wrap(range, [{ type: list, attrs: { ordered, marker: ordered ? '.' : '-' } }, { type: item }])
-      dispatch(tr)
-    }
-    return true
-  }
-}
-
 // -- Inline nodes ---------------------------------------------------------------
 
 /** Hard line breaks inside a paragraph. */
@@ -730,5 +696,11 @@ export const BlockHandles = defineExtension({
   }),
 })
 
+/** The format bar on top of a phone's keyboard (heading, bold, lists, the / menu, undo). Shows only on touch screens. See keyboardBar.ts */
+export const KeyboardBar = defineExtension({
+  name: 'keyboardBar',
+  plugins: () => [keyboardBarPlugin()],
+})
+
 /** The extensions every editor starts with, unless `replaceCore` is set. */
-export const coreExtensions = [Document, Heading, Blockquote, CodeBlock, HorizontalRule, Lists, Table, Breaks, Image, WikiLink, Marks, Decorations, BlockHandles] as const
+export const coreExtensions = [Document, Heading, Blockquote, CodeBlock, HorizontalRule, Lists, Table, Breaks, Image, WikiLink, Marks, Decorations, BlockHandles, KeyboardBar] as const

@@ -1844,3 +1844,44 @@
 .h-inline-title::placeholder {
   color: var(--h-text-faint);
 }
+
+/* The format bar on top of a phone's keyboard (keyboardBar.ts). Full width, flush with the keyboard,
+   its tools scroll sideways when they don't fit and Hide keyboard stays at the end */
+.h-kbbar {
+  align-items: center;
+  position: fixed;
+  left: 0;
+  right: 0;
+  /* Never under the home bar, where a browser keeps the window's bottom edge */
+  bottom: max(var(--h-keyboard, 0px), var(--h-safe-bottom, 0px));
+  z-index: var(--h-z-popover, 60);
+  display: flex;
+  gap: 0;
+  padding: 2px max(var(--h-space-1), var(--h-safe-right, 0px)) 2px max(var(--h-space-1), var(--h-safe-left, 0px));
+  background: var(--h-surface-elevated);
+  border-top: 1px solid var(--h-border);
+}
+.h-kbbar[hidden] {
+  display: none;
+}
+.h-kbbar-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.h-kbbar-tools::-webkit-scrollbar {
+  display: none;
+}
+.h-kbbar .h-icon-btn {
+  flex: none;
+  width: var(--h-tap, 44px);
+  height: 40px;
+}
+/* Hide keyboard stays put at the end while the tools scroll */
+.h-kbbar > .h-toolbar-sep {
+  align-self: center;
+}
