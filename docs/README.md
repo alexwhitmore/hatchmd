@@ -61,6 +61,7 @@ The guides are also published as a docs site, built with Hatch from this folder:
 |---|---|
 | [../AGENTS.md](../AGENTS.md) | Start here: commands, where code lives, rules |
 | [development.md](development.md) | Running it, server settings, packages, checks |
+| [oracles.md](oracles.md) | Oracle tests (laws checked over generated inputs), the gap check, and what's next |
 | [architecture.md](architecture.md) | How the pieces fit together |
 | [writing.md](writing.md) | How to write a guide people can skim and agents can follow |
 | [design-rules.md](design-rules.md) | Binding rules for every interface change |

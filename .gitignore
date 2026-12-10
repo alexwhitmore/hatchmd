@@ -16,3 +16,6 @@ __pycache__/
 /docs-site
 /apps/editor-docs/site
 .tournament/
+
+# The oracle gap check's scratch folder, while it runs
+.oracle-gaps-*/

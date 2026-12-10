@@ -10,4 +10,4 @@ Vault access and indexing: notes, links, backlinks, search, attachments. Obsidia
 
 ## Check it
 
-- The move log has an oracle (`src/moveLog.oracle.test.ts`, TanStack Oracles, on trial). Before changing `followMoves`, read `node_modules/@tanstack/oracles/skills/oracles-design/SKILL.md`, and after it run the gap check: `pnpm exec oracle-gaps --package packages/vault --source src/moveLog.ts --config vitest.oracle.config.ts --seed 20261203`
+- The move log (`src/moveLog.oracle.test.ts`) and link fixes on a move (`src/moves.oracle.test.ts`) have oracles (TanStack Oracles, see docs/oracles.md). Before changing them, read `node_modules/@tanstack/oracles/skills/oracles-design/SKILL.md`, and after it run the gap check: `node scripts/oracle-gaps.mjs moveLog` (or `moves`)

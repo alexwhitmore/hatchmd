@@ -2,7 +2,7 @@
 # Run every check: typecheck, lint, unit tests, then the browser suites against
 # fresh builds. Starts and stops its own servers.
 #
-#   scripts/check.sh            everything
+#   scripts/check.sh            everything, with the oracle gap check for changed code (scripts/oracle-gaps.mjs)
 #   scripts/check.sh quick      typecheck and unit tests only
 #   scripts/check.sh e2e-canvas just that browser suite (plus builds); several names work too
 #   scripts/check.sh affected   only the suites the changed files touch (see scripts/affected.py)
@@ -52,6 +52,13 @@ if [ -z "${SKIP_UNIT:-}" ]; then
   python3 scripts/shards.py --self-test || fail=1
 fi
 [ "${1:-}" = quick ] && exit $fail
+
+# The gap check for the oracles whose code changed (scripts/oracles.json): fails when a law stops
+# noticing changes it used to notice. Earlier runs' evidence is reused, so unchanged files take seconds
+if [ -z "${SKIP_UNIT:-}" ] && [ -z "${1:-}" ]; then
+  step "oracle gap check"
+  node scripts/oracle-gaps.mjs || fail=1
+fi
 
 # The suite lists live in scripts/affected.py (pnpm make suite adds to them)
 LOCAL=($(python3 scripts/affected.py --suites local))
