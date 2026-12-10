@@ -55,11 +55,14 @@ export function EditorSettings() {
         }
       />
       <Row label="Spellcheck" description="Underline misspelled words." control={<Switch label="Spellcheck" checked={prefs.spellcheck} onChange={(spellcheck) => set({ spellcheck })} />} />
-      <Row
-        label="Status bar"
-        description="Word count, backlinks and sync state at the bottom."
-        control={<Switch label="Status bar" checked={prefs.statusBar} onChange={(statusBar) => set({ statusBar })} />}
-      />
+      {/* The phone app has no status bar: what it shows is under the note's menu there */}
+      {store.platform.kind !== 'mobile' && (
+        <Row
+          label="Status bar"
+          description="Word count, backlinks and sync state at the bottom."
+          control={<Switch label="Status bar" checked={prefs.statusBar} onChange={(statusBar) => set({ statusBar })} />}
+        />
+      )}
       <Row
         label="Recent notes"
         description="The notes you opened last, at the top of the sidebar."

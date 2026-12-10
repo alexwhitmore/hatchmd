@@ -1,3 +1,4 @@
+import { fingerPress, touchLinksPlugin } from './touchLinks.ts'
 import { isImage, isVideo } from '@hatch/markdown'
 import { autoTagColor } from '@hatch/theme'
 import { copyPlugin } from './highlight.ts'
@@ -538,19 +539,17 @@ export const WikiLink = defineExtension({
       el.textContent = label
       el.dataset.target = target
       if (options.linkExists && !options.linkExists(target)) el.classList.add('unresolved')
-      // A mouse acts on the way down. A finger acts on the click that ends its tap, so a note it opens isn't under
-      // the finger when that click lands (e2e-touch-taps)
-      let touched = false
-      el.addEventListener('pointerdown', (e) => {
-        touched = e.pointerType === 'touch'
-      })
-      el.addEventListener('mousedown', (e) => {
-        if (e.button !== 0) return
-        if (touched) e.preventDefault()
-        else pressLink(view, getPos(), target, e, options)
-      })
-      el.addEventListener('click', (e) => {
-        if (touched && e.button === 0) pressLink(view, getPos(), target, e, options)
+      // A mouse acts on the way down, as before. A finger's tap opens the note, and a long-press picks the link to
+      // edit, once the finger lifts (e2e-touch-taps)
+      fingerPress(el, () => el, {
+        mouse: (_, e) => pressLink(view, getPos(), target, e, options),
+        tap: () => options.onOpenLink?.(target, { newPane: false }),
+        hold: () => {
+          const pos = getPos()
+          if (!view.editable || pos === undefined) return
+          view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)))
+          view.focus()
+        },
       })
       return { dom: el, ignoreMutation: () => true }
     },
@@ -589,7 +588,7 @@ export const Marks = defineExtension({
       markRule(/(^|[^=])==([^=\s](?:[^=]*[^=\s])?)==$/, m.highlight!),
     ]
   },
-  plugins: ({ options }) => [bubblePlugin(options), commentsPlugin(options)],
+  plugins: ({ options }) => [bubblePlugin(options), commentsPlugin(options), touchLinksPlugin()],
   keymap: ({ schema }) => ({
     'Mod-b': toggleMark(schema.marks.strong!),
     'Mod-i': toggleMark(schema.marks.em!),
