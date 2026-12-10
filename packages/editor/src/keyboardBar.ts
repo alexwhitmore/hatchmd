@@ -52,19 +52,44 @@ function toggleHeading(state: EditorState, dispatch?: EditorView['dispatch']): b
   return setBlockType(heading, { level: 2 })(state, dispatch)
 }
 
+/** Where the bar put a "/" to open the menu, so it can come out again if the menu closes unused */
+const tapped = new WeakMap<EditorView, { at: number; space: boolean }>()
+
+/** The editor has the `/` menu (the kit's slash extension). A core-only editor has nothing to insert with */
+const hasSlashMenu = (state: EditorState) => state.plugins.some((p) => (p as unknown as { key?: string }).key === 'slash$')
+
 /** Open the `/` menu at the caret, as if `/` was typed */
 function openSlash(view: EditorView): void {
   const { from, to } = view.state.selection
   // At the start of a line or after a space the menu opens, so start with a space when the caret is mid-word
   const before = view.state.doc.textBetween(Math.max(0, from - 1), from, '\n', '\n')
   let at = from
-  if (before && !/\s/.test(before)) {
+  const space = !!before && !/\s/.test(before)
+  if (space) {
     view.dispatch(view.state.tr.insertText(' ', from, to))
     at = from + 1
   }
   const end = at === from ? to : at
   const handled = view.someProp('handleTextInput', (f) => f(view, at, end, '/', () => view.state.tr.insertText('/', at, end)))
   if (!handled) view.dispatch(view.state.tr.insertText('/', at, end))
+  tapped.set(view, { at, space })
+}
+
+/**
+ * The menu the bar opened has closed. Picked from, its "/" is gone already. Closed unused
+ * (Escape, a tap outside, Hide keyboard), the "/" and any space the bar added come out again
+ */
+function tidySlash(view: EditorView): void {
+  const t = tapped.get(view)
+  if (!t || document.querySelector('.h-slash:not([hidden])')) return
+  tapped.delete(view)
+  const { state } = view
+  const { selection, doc } = state
+  if (t.at + 1 > doc.content.size || doc.textBetween(t.at, t.at + 1) !== '/') return
+  // Typed on past the slash: that's the person's text now
+  if (!selection.empty || selection.from !== t.at + 1) return
+  const from = t.space && doc.textBetween(t.at - 1, t.at) === ' ' ? t.at - 1 : t.at
+  view.dispatch(state.tr.delete(from, t.at + 1))
 }
 
 interface Item {
@@ -84,7 +109,7 @@ function items(state: EditorState): (Item | 'sep')[] {
   const item = nodes.list_item
   const list = nodes.list
   // The / menu first: it reaches every block (tables, callouts, components) in one tap
-  const out: (Item | 'sep')[] = [{ icon: 'plus', label: 'Insert', run: openSlash }]
+  const out: (Item | 'sep')[] = hasSlashMenu(state) ? [{ icon: 'plus', label: 'Insert', run: openSlash }] : []
   if (nodes.heading) out.push({ icon: 'heading', label: 'Heading', run: command(toggleHeading), can: (s) => toggleHeading(s), on: (s) => s.selection.$from.parent.type === nodes.heading })
   if (marks.strong) out.push({ icon: 'bold', label: 'Bold', run: command(toggleMark(marks.strong)), can: (s) => toggleMark(marks.strong!)(s), on: (s) => markActive(s, marks.strong!) })
   if (marks.em) out.push({ icon: 'italic', label: 'Italic', run: command(toggleMark(marks.em)), can: (s) => toggleMark(marks.em!)(s), on: (s) => markActive(s, marks.em!) })
@@ -179,6 +204,8 @@ export function keyboardBarPlugin(): Plugin {
         update() {
           if (!bar.hidden) refresh()
           soon()
+          // After the menu's own update, which hides it
+          if (tapped.has(view)) requestAnimationFrame(() => tidySlash(view))
         },
         destroy() {
           off()
