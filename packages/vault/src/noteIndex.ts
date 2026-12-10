@@ -7,22 +7,31 @@ import { basename, dirname, extname, joinPath, stripExt } from './fs.ts'
  * points at. The Vault class in vault.ts keeps these up to date.
  */
 
+/** One note as the vault index knows it, without reading the file again. */
 export interface NoteMeta {
+  /** From the top of the vault, with `.md`, no leading slash: "People/Maya Chen.md" */
   path: string
   /** File name without extension */
   name: string
   /** First H1, or the file name */
   title: string
+  /** The folder it's in, "" at the top: "People" */
   folder: string
+  /** Its properties, already read: `{ stage: 'lead', value: 12000, tags: ['crm'] }`. Dates and times stay text ("2026-12-01", "2026-12-09T08:14"). Empty when it has none */
   frontmatter: Frontmatter
+  /** Tags from properties and the text, without `#` */
   tags: string[]
+  /** Its headings in order */
   headings: { level: number; text: string }[]
   /** Raw link targets as written, e.g. "Projects/Cabin" or "site.png" */
   links: string[]
+  /** Raw targets of `![[embeds]]` */
   embeds: string[]
-  /** Plain text for search */
+  /** Plain text for search, without properties or Markdown. Not sent to community plugins: use `read(path)` */
   text: string
+  /** Last change, in milliseconds since 1970 */
   mtime: number
+  /** Size in bytes */
   size: number
 }
 

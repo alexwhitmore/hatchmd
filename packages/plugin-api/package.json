@@ -8,6 +8,7 @@
   "dependencies": {
     "@hatch/blocks": "workspace:*",
     "@hatch/editor": "workspace:*",
+    "@hatch/markdown": "workspace:*",
     "@hatch/theme": "workspace:*",
     "@hatch/vault": "workspace:*"
   },

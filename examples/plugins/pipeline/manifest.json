@@ -1,0 +1,10 @@
+{
+  "id": "pipeline",
+  "name": "Pipeline",
+  "version": "1.0.0",
+  "description": "Notes in a folder as columns of cards by one property: a small CRM.",
+  "author": "Hatch",
+  "icon": "📇",
+  "api": 1,
+  "permissions": ["ui", "vault:write"]
+}

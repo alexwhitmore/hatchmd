@@ -20,7 +20,8 @@ Read the one closest to what you're making, all of it. Both are short and commen
 | You're making | Copy |
 |---|---|
 | A screen with live updates and messages (chat, comments, a feed) | `examples/plugins/chat/` |
-| A board or list of notes with properties (tasks, a CRM, a reading list) | `examples/plugins/tasks/` |
+| A board of notes by one property (a CRM, a reading list, hiring) | `examples/plugins/pipeline/` (the guide's complete plugin) |
+| A board with live moves and AI chat tools (tasks) | `examples/plugins/tasks/` |
 | A status bar item or a command on the open note | `fixtures/demo-vault/.hatch/plugins/word-goal/` |
 | Live data in notes from an API, a command or a key (a dashboard) | `examples/fleet/.hatch/plugins/fleet/` |
 
@@ -30,7 +31,7 @@ Read the one closest to what you're making, all of it. Both are short and commen
 - `id` in `manifest.json` is lowercase with dashes and matches the folder name.
 - List only the permissions you use. `ctx.vault`, `ctx.ui` and the rest exist only when their permission is listed.
 - Keep data in notes, as Markdown with frontmatter properties. Never invent a database file. Obsidian must still open everything you write.
-- Change notes with `ctx.vaultWrite.append` (add to the end) or `ctx.vaultWrite.update` (change from the current text). Use `write` only for a note you just made. Never write files whose name starts with a dot.
+- Read properties from `ctx.vault.notes()` / `get(path)`: each note has `frontmatter` already parsed (community plugins get no `text`; use `await ctx.vault.read(path)`). Change properties with `ctx.vaultWrite.setProperties(path, { key: value })`, never by editing the YAML yourself. Change text with `ctx.vaultWrite.append` (add to the end) or `ctx.vaultWrite.update` (change from the current text). Use `write` only for a note you just made. Never write files whose name starts with a dot.
 - Draw user text with `textContent`, never `innerHTML`. `innerHTML` is only for your own fixed markup.
 - Use theme colors in CSS: `var(--h-text)`, `var(--h-text-muted)`, `var(--h-border)`, `var(--h-surface)`, `var(--h-surface-hover)`, `var(--h-bg-subtle)`, `var(--h-accent-soft)`, `var(--h-focus)`. Never a raw color. Then light and dark both work.
 - Never use `<form>` or a submit button: forms don't submit inside the sandbox. Handle the button's `click` and the field's Enter key yourself.
@@ -43,7 +44,7 @@ Read the one closest to what you're making, all of it. Both are short and commen
 |---|---|
 | `ui` | `ctx.ui`: `addCommand`, `addPanel`, `addView`, `openView`, `addStatusItem`, `addSettingsTab`, `addTheme` |
 | `vault:read` | `ctx.vault`: `notes()`, `get(path)`, `read(path)`, `search`, `backlinks`, `on(fn)` |
-| `vault:write` | `ctx.vaultWrite`: everything in `vault`, plus `create`, `append`, `update`, `write` |
+| `vault:write` | `ctx.vaultWrite`: everything in `vault`, plus `create`, `append`, `update`, `setProperties`, `write` |
 | `live` | `ctx.live.channel(name)`: `send(json)`, `on(fn)`, `peers()`, `onPeers(fn)` |
 | `agent` | `ctx.agent`: `addTool`, `addInstructions` for Hatch's AI chat |
 | `editor` | `ctx.editor.active()`: the open note's text and properties |
@@ -93,4 +94,4 @@ A source is private to the plugin's own components unless `public: true` (charts
 3. Open its screen in light and dark, and at phone width.
 4. Inside the Hatch repo, a plugin in `examples/plugins/` also gets a test in `packages/plugin-api/src/examples.test.ts`: load it and call its agent tools against a `MemoryFileSystem` vault. Run `npx vitest run packages/plugin-api`.
 
-The full API with every type is `packages/plugin-api/src/types.ts`. The guide for people is `docs/plugins.md`.
+The full API with every type is `docs/plugin-api.md` (made from `packages/plugin-api/src/types.ts` by `scripts/build-plugin-reference.ts`: change the TSDoc, then run it). The guide for people is `docs/plugins.md`.

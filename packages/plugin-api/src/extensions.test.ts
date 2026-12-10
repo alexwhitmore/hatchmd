@@ -229,6 +229,25 @@ describe('safe writes', () => {
     expect(await vault.read('Log.md')).toMatch(/^zero/)
   })
 
+  it('changes properties line by line, keeping everything else as written', async () => {
+    const { vault, run } = await setup()
+    let w: NonNullable<PluginContext['vaultWrite']> | null = null
+    await run('crm', ['vault:write'], (ctx) => {
+      w = ctx.vaultWrite!
+    })
+    const note = '---\ncompany: "[[Northwind]]"  # a comment\nstage: lead\nnext_step: Send pricing\ntags: [crm]\n---\nMet at the meetup.\n'
+    await vault.write('People/Maya.md', note)
+    const after = await w!.setProperties('People/Maya.md', { stage: 'won', next_step: undefined, value: 12000 })
+    expect(after).toBe('---\ncompany: "[[Northwind]]"  # a comment\nstage: won\ntags: [crm]\nvalue: 12000\n---\nMet at the meetup.\n')
+    expect(vault.get('People/Maya.md')?.frontmatter).toMatchObject({ stage: 'won', value: 12000 })
+    // A note without properties gets a block, and its text stays below it
+    await vault.write('Plain.md', '# Plain\n')
+    expect(await w!.setProperties('Plain.md', { status: 'new' })).toBe('---\nstatus: new\n---\n# Plain\n')
+    await expect(w!.setProperties('Missing.md', { a: 1 })).rejects.toThrow(/no note/)
+    await expect(w!.setProperties('pic.png', { a: 1 })).rejects.toThrow(/Only notes/)
+    await expect(w!.setProperties('Plain.md', { 'a:b': 1 })).rejects.toThrow(/property name/)
+  })
+
   it('goes through the app’s own edit when it has one', async () => {
     const edit = vi.fn(async (_p: string, change: (t: string | null) => string | null) => change('before'))
     const { run } = await setup({ edit })

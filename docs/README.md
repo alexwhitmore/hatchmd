@@ -42,6 +42,7 @@ The guides are also published as a docs site, built with Hatch from this folder:
 | [stability.md](stability.md) | Versions and stability: what's public, what a patch or a minor may change, deprecation |
 | [changelog.md](changelog.md) | Changes to the packages, the vault format, the HTTP API and the plugin API, release by release |
 | [plugins.md](plugins.md) | Writing a plugin, and building apps on Hatch (views, live channels, agent tools). Examples in `examples/plugins` |
+| [plugin-api.md](plugin-api.md) | Plugin API reference: every part of `ctx`, made from the TSDoc by `scripts/build-plugin-reference.ts` |
 
 ## Publishing
 

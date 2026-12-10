@@ -57,4 +57,17 @@ describe('public API docs', () => {
   it('documents every export of the public entry points', () => {
     expect(undocumentedExports(), 'exports without a TSDoc comment').toEqual([])
   })
+
+  it('has the plugin API reference on the docs site up to date', async () => {
+    const { pluginReference, REFERENCE } = await import('../../../scripts/build-plugin-reference.ts')
+    expect(readFileSync(REFERENCE, 'utf8'), 'docs/plugin-api.md is out of date. Run: npx tsx scripts/build-plugin-reference.ts').toBe(pluginReference())
+  })
+
+  it('shows the complete plugin in the guide exactly as it is in examples/plugins/pipeline', () => {
+    const guide = readFileSync(resolve(root, 'docs/plugins.md'), 'utf8')
+    for (const f of ['main.js', 'manifest.json']) {
+      const file = readFileSync(resolve(root, 'examples/plugins/pipeline', f), 'utf8').trim()
+      expect(guide.includes(`\n${file}\n\`\`\``), `docs/plugins.md, "A complete plugin": paste examples/plugins/pipeline/${f} again`).toBe(true)
+    }
+  })
 })

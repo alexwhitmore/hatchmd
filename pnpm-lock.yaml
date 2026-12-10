@@ -894,6 +894,9 @@ importers:
       '@hatch/editor':
         specifier: workspace:*
         version: link:../editor
+      '@hatch/markdown':
+        specifier: workspace:*
+        version: link:../markdown
       '@hatch/theme':
         specifier: workspace:*
         version: link:../theme
