@@ -5,7 +5,9 @@
   "url": "https://hatch-docs.pages.dev/editor/",
   "folders": ["Editor docs"],
   "home": "Editor docs/index.md",
+  "landing": { "align": "center" },
   "links": [
+    { "label": "Hatch docs", "url": "../" },
     { "label": "npm", "url": "https://www.npmjs.com/package/@hatchmd/editor" },
     { "label": "GitHub", "url": "https://github.com/alexwhitmore/hatchmd/tree/main/packages/editor" }
   ],
