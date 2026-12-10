@@ -30,6 +30,7 @@ You don't need the official name. Find the words you'd use in the left column: e
 | chart, graph of numbers | Two different things | The `chart` component in notes, the chart view of a collection (both can chart a collection) | `packages/blocks` (`chart`), `components/bases/Chart.tsx`, `chartData` in `packages/bases`. Both share the axis labels code (short dates, labels that step aside when they would collide) in `packages/blocks/src/axisLabels.ts` |
 | board, kanban, columns of cards | Two different things | A Board over a folder, the board view of a collection | `components/BoardView.tsx`, `components/bases/Board.tsx` |
 | graph, network, connections | The Graph view (links between notes) | Graph panel | `packages/plugins/src/graph.ts` |
+| where my time went, focus, neglected areas, what agents worked on | The Attention map | Attention panel | `attention/plugin.tsx`, `attention/map.ts` |
 | properties, fields, frontmatter, metadata | Properties | Properties above a note, collection columns, Peek | `components/Properties.tsx`, `packages/content` (typed reads), `packages/yaml` |
 | tags, labels, #hashtags, tag colors | Tags | Tags panel, tag pills in notes and properties, tag menu | `tagsPanel.tsx`, `tagColorPicker.tsx`, `packages/vault` (indexing) |
 | links, backlinks, mentions, `[[` | Links between notes | Link suggestions, Link preview, Backlinks panel, renames that fix links | `packages/vault` (`resolveLink`, `planLinkFixes`), `packages/editor/src/linkSuggest.ts` |
@@ -104,6 +105,7 @@ You don't need the official name. Find the words you'd use in the left column: e
 | Backlinks panel | linked mentions | `backlinks` plugin in `packages/plugins/src/core-plugins.ts` | e2e-plugins |
 | Tags panel | tag list, tag counts | `tagsPanel.tsx`, `tags` plugin in `packages/plugins/src/core-plugins.ts` | e2e-plugins |
 | Graph view | graph, local graph | `packages/plugins/src/graph.ts`, `packages/plugins/src/graphView.ts` | e2e-plugins |
+| Attention panel | attention map, where the week went, focus map | `attention/plugin.tsx`, `attention/AttentionView.tsx` (the panel), `attention/map.ts` (areas, who, the summary), `attention/ownEdits.ts` (the person's saves on this device), `styles/41-attention.css` with `styles/views/attention.css`. Agent writes come from `.hatch/agent-writes.jsonl` (`packages/vault/src/agentLog.ts`) | e2e-attention |
 | History panel | version history, versions | `historyPanel.tsx`, `historyView.tsx` (the panel), `history.ts`, `historyDb.ts`, `components/DiffView.tsx`, `styles/32-history.css` | e2e-history |
 | Slides panel | slide thumbnails | `slidesPanel.tsx`, `components/SlideThumbs.tsx` | e2e-slides |
 | Chat panel | AI chat, assistant, proposed edits | `ai/ChatPanel.tsx`, `ai/chat.ts`, `styles/35-ai.css` | e2e-ai |

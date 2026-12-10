@@ -97,5 +97,6 @@
   "heading": "heading",
   "indent": "list-indent-increase",
   "outdent": "list-indent-decrease",
-  "keyboardOff": "keyboard-off"
+  "keyboardOff": "keyboard-off",
+  "attention": "chart-scatter"
 }

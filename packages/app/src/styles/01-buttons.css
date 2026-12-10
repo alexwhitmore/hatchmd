@@ -186,7 +186,7 @@
 }
 .h-btn.sm {
   height: var(--h-control-sm);
-  padding: 0 8px;
+  padding: 0 var(--h-space-2);
   gap: 4px;
   border-radius: var(--h-radius-xs);
   font-size: var(--h-text-ui);
@@ -440,6 +440,10 @@
   background-size: 12px 12px;
   background-repeat: no-repeat;
   background-position: calc(100% - 10px) 50%;
+}
+/* Room for the chevron in every size: a small field's padding would otherwise run the text under it */
+.h-input.h-select {
+  padding-right: 28px;
 }
 .h-select:disabled {
   opacity: 0.5;

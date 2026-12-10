@@ -57,6 +57,8 @@ export const chatCode = deferred(() => import('./ai/ChatPanel.tsx'))
 export const historyCode = deferred(() => import('./historyView.tsx'))
 /** The Comments panel's screen */
 export const commentsCode = deferred(() => import('./commentsView.tsx'))
+/** The Attention panel's screen */
+export const attentionCode = deferred(() => withStyles(import('./attention/AttentionView.tsx'), import('./styles/views/attention.css')))
 /** Git backup's settings tab and its list of a note's backups */
 export const gitBackupCode = deferred(() => import('./gitBackupView.tsx'))
 
@@ -70,7 +72,7 @@ type Deferred<T> = ReturnType<typeof deferred<T>>
 export function panelCodeAtStart(panel: string | null): Promise<unknown> | null {
   const id = panel && !panel.includes(':') ? `${panel}:${panel}` : panel
   // The History panel shows Git backup's list of the note's backups too
-  const codes = id === 'comments:comments' ? [commentsCode] : id === 'history:history' ? [historyCode, gitBackupCode] : []
+  const codes = id === 'comments:comments' ? [commentsCode] : id === 'attention:attention' ? [attentionCode] : id === 'history:history' ? [historyCode, gitBackupCode] : []
   const loads = codes.filter((c) => !c.now()).map((c) => c.get())
   return loads.length ? Promise.all(loads) : null
 }
@@ -135,6 +137,7 @@ export function warmDeferred(features: Features = ALL_ON) {
     void historyCode.get()
     void gitBackupCode.get()
     void commentsCode.get()
+    void attentionCode.get()
     if (features.slides) void presentCode.get()
     void galleryCode.get()
     void warmGraph()

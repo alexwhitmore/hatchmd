@@ -5,7 +5,13 @@ Written by `npx tsx scripts/api-report.ts`. Don't edit by hand: a change here is
 ## @hatchmd/vault
 
 ```ts
+const AGENT_LOG_FILE: ".hatch/agent-writes.jsonl"
+const AGENT_LOG_MAX: 4000
 const AGENTS_KEY: "agents"
+interface AgentWrite
+  at: string
+  path: string
+  agent: string
 const basename: (p: string) => string
 function confirmedDate: (note: { mtime?: number; frontmatter?: markdown/frontmatter:Frontmatter | null; }) => string | undefined
 const dirname: (p: string) => string
@@ -57,7 +63,9 @@ class MemoryFileSystem
   remove: (path: string) => Promise<void>
   removeDir: (path: string) => Promise<void>
   rename: (from: string, to: string) => Promise<void>
-function mergeMoveLogs: (ours: string, theirs: string) => string
+const mergeAgentLogs: (ours: string, theirs: string) => string
+function mergeLogLines: (ours: string, theirs: string, max: number) => string
+const mergeMoveLogs: (ours: string, theirs: string) => string
 const MOVE_LOG_FILE: ".hatch/moves.jsonl"
 const MOVE_LOG_MAX: 2000
 interface MoveContext
@@ -105,7 +113,10 @@ interface NoteMeta
   size: number
 function oneAtATime: (fn: () => Promise<unknown>) => () => Promise<unknown>
 const pagesOf: (note: string) => string
+function parseAgentLog: (text: string) => vault/agentLog:AgentWrite[]
 function parseMoveLog: (text: string) => vault/moveLog:MoveRecord[]
+function readAgentLog: (fs: vault/fs:FileSystem) => Promise<vault/agentLog:AgentWrite[]>
+function recordAgentWrites: (fs: vault/fs:FileSystem, paths: readonly string[], agent: string, at?: Date) => Promise<void>
 function sanitizeName: (name: string) => string
 interface SearchHit
   path: string

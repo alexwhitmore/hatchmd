@@ -136,7 +136,8 @@ describe('objectStoreFileSystem', () => {
       stopWhen: stepCountIs(3),
       prompt: 'x',
     })
-    expect(store.keys()).toEqual(['v/Journal/2026-12-04.md'])
+    // The note, and the line saying an agent wrote it (the attention map reads it)
+    expect(store.keys().sort()).toEqual(['v/.hatch/agent-writes.jsonl', 'v/Journal/2026-12-04.md'])
     await hatch.close()
   })
 })

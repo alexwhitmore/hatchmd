@@ -29,6 +29,7 @@ The guides are also published as a docs site, built with Hatch from this folder:
 | [components.md](components.md) | Charts, tabs, forms and other blocks in notes |
 | [comments.md](comments.md) | Comments on text in a note |
 | [history.md](history.md) | Version history |
+| [attention.md](attention.md) | The attention map: where your and your agents' work went |
 | [live.md](live.md) | Editing a note together on two devices |
 | [slides.md](slides.md) | Presenting a note as slides |
 | [spreadsheets.md](spreadsheets.md) | Importing Excel, CSV and Google Sheets |

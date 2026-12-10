@@ -1,7 +1,7 @@
 import { checkProposal } from '@hatch/ai'
 import { folderRefsRewriter, parseBase } from '@hatch/bases'
 import { componentFile } from '@hatch/blocks'
-import { pagesOf } from '@hatch/vault'
+import { pagesOf, recordAgentWrites } from '@hatch/vault'
 import { favoritePaths, moved, readBookmarks, writeBookmarks } from '../favorites.ts'
 import { type DeletedFolder, deleteFolderKeeping, describeCounts, isFolder, type MoveOutcome, movedPath, moveTarget, moveWithLinks, pathMapper, remapKeys, restoreDeletedFolder } from '../fileMoves.ts'
 import type { Store } from '../store.ts'
@@ -75,6 +75,8 @@ export class FileActions {
       if (!md && !TEXT_FILES.test(path)) throw new Error('the chat can only change notes, boards, collections and plain text files')
       if (!md) unparseable(path, after)
       if (current !== null) await this.store.history.snapshot(path, current)
+      // Logged first, so the save the editor makes of it next isn't taken for the person's typing
+      if (md) await recordAgentWrites(v.fs, [path], 'Hatch chat')
       const ed = this.store.editor
       // Properties live outside the editor's undo, so a change to them goes in through the file
       if (current !== null && ed && this.store.sync?.holds(path) && frontmatter(current) === frontmatter(after)) {
@@ -234,6 +236,7 @@ export class FileActions {
     }
     void this.store.comments.movedMany(done.moves, folderMove ? { from, to } : undefined)
     void this.store.history.renamedMany(done.moves)
+    for (const [a, b] of done.moves) this.store.ownEdits.moved(a, b)
     const where = pathMapper(done.moves, folderMove ? [[from, to]] : [])
     this.store.router.moved(where)
     const settings = this.store.platform.settings

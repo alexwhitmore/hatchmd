@@ -30,6 +30,7 @@ import {
   isHiddenPath,
   joinPath,
   moveWithLinks,
+  recordAgentWrites,
   sanitizeName,
   staleNote,
   stripExt,
@@ -102,6 +103,9 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
       instructions: `Notes in the "${name}" vault. Paths are vault-relative, like "Projects/Cabin.md". Before filing anything, call vault_guide once to learn where things go (folders, tags, properties, templates, daily notes, and the owner's own rules). Search before creating to avoid duplicates. Link notes with [[Note Name]]. To give a person a link that opens a note in the Hatch app, write hatch://open/ and its path without .md, spaces as dashes ("Projects/Lake cabin.md" is hatch://open/Projects/Lake-cabin). Paths and links keep working after a note is renamed or moved in Hatch. For slides or a presentation, call the slides tool first. Prefer appending or editing a section over rewriting a note. If the vault slows you down, call report_friction.`,
     },
   )
+
+  // Which notes an agent wrote, so the attention map can tell its work from the person's. Named the way the client names itself
+  const wrote = (...paths: string[]) => recordAgentWrites(fs, paths, server.server.getClientVersion()?.name ?? '')
 
   const FM = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/
   const splitFm = (text: string) => {
@@ -548,6 +552,7 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
         if (!body.startsWith('# ')) body = `# ${title}${body ? '\n\n' + body : ''}`
         const meta = await v.create(folder, title, (fm ?? '') + body + '\n')
         indexedAt = Date.now()
+        await wrote(meta.path)
         return json({ path: meta.path, title: meta.title })
       },
     )
@@ -569,6 +574,7 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
         const sep = current === '' ? '' : current.endsWith('\n\n') ? '' : current.endsWith('\n') ? '\n' : '\n\n'
         await v.write(path, current + sep + content.replace(/\n*$/, '\n'))
         indexedAt = Date.now()
+        await wrote(path)
         return json({ path, appended: content.length })
       },
     )
@@ -594,6 +600,7 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
           text.replace(needle, () => replace),
         )
         indexedAt = Date.now()
+        await wrote(path)
         return json({ path, replaced: true })
       },
     )
@@ -614,6 +621,7 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
         const done = addToSection(await v.read(path), heading, content)
         await v.write(path, done.text)
         indexedAt = Date.now()
+        await wrote(path)
         return json({ path, section: heading, created: done.created })
       },
     )
@@ -727,6 +735,7 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
         const sep = current.endsWith('\n\n') ? '' : current.endsWith('\n') ? '\n' : '\n\n'
         await v.write(path, current + sep + content.replace(/\n*$/, '\n'))
         indexedAt = Date.now()
+        await wrote(path)
         return json({ path })
       },
     )

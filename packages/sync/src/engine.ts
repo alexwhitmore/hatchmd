@@ -1,4 +1,4 @@
-import { basename, dirname, extname, type FileSystem, joinPath, mergeMoveLogs, MOVE_LOG_FILE, stripExt } from '@hatch/vault'
+import { AGENT_LOG_FILE, basename, dirname, extname, type FileSystem, joinPath, mergeAgentLogs, mergeMoveLogs, MOVE_LOG_FILE, stripExt } from '@hatch/vault'
 import { type SyncApi, SyncError } from './http.ts'
 
 // ---------------------------------------------------------------------------
@@ -321,7 +321,7 @@ export class SyncEngine {
    */
   /** The merged note, null when the two can't be merged, or 'again' when the app saved it while merging (the next run merges that) */
   private async merged(path: string, base: string | undefined, mine: string, theirs: { data: Uint8Array }): Promise<Uint8Array | null | 'again'> {
-    if (path === MOVE_LOG_FILE) return this.unioned(path, mine, theirs)
+    if (path === MOVE_LOG_FILE || path === AGENT_LOG_FILE) return this.unioned(path, mine, theirs)
     const m = this.o.merge
     if (!m || !base || !this.mergeable(path) || theirs.data.length > MERGE_MAX) return null
     const was = await m.bases.get(base).catch(() => null)
@@ -347,14 +347,15 @@ export class SyncEngine {
     return out
   }
 
-  /** The move log only ever gains lines: both sides' lines, each once, need no base and never conflict */
+  /** The move and agent logs only ever gain lines: both sides' lines, each once, need no base and never conflict */
   private async unioned(path: string, mine: string, theirs: { data: Uint8Array }): Promise<Uint8Array | null | 'again'> {
     if (theirs.data.length > MERGE_MAX) return null
     try {
       const data = await this.o.fs.readBinary(path)
       if (data.length > MERGE_MAX || (await this.hashOf(data)) !== mine) return null
       const dec = new TextDecoder('utf-8', { fatal: true })
-      const out = new TextEncoder().encode(mergeMoveLogs(dec.decode(data), dec.decode(theirs.data)))
+      const merge = path === AGENT_LOG_FILE ? mergeAgentLogs : mergeMoveLogs
+      const out = new TextEncoder().encode(merge(dec.decode(data), dec.decode(theirs.data)))
       if (!sameBytes(data, await this.bytes(path))) return 'again'
       await this.o.fs.writeBinary(path, out)
       return out

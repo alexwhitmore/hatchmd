@@ -2,6 +2,7 @@
 // (an address, a deep link, a bookmark, an agent's saved path, a published
 // page) still finds its note. Kept beside the notes, never in them.
 
+import { mergeLogLines } from './agentLog.ts'
 import type { FileSystem } from './fs.ts'
 
 /** One line per move, oldest first: `{"at":"2026-12-02T20:52:06.000Z","from":"Projects/Cabin.md","to":"Projects/Lake cabin.md"}` */
@@ -39,17 +40,7 @@ export const serializeMoveLog = (records: readonly MoveRecord[]) => records.map(
  * Two devices' logs as one: every move from both, oldest first, each once.
  * Sync uses it instead of a conflict copy.
  */
-export function mergeMoveLogs(ours: string, theirs: string): string {
-  // Every line kept as it is (a newer Hatch's fields too), in date order. Same dates keep the order they were written in
-  const lines = [...new Set(`${ours}\n${theirs}`.split('\n').filter((l) => l.trim()))]
-  const at = (l: string) => /"at":"([^"]*)"/.exec(l)?.[1] ?? ''
-  return lines
-    .map((l, i) => ({ l, i, at: at(l) }))
-    .sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : x.i - y.i))
-    .slice(-MOVE_LOG_MAX)
-    .map((x) => `${x.l}\n`)
-    .join('')
-}
+export const mergeMoveLogs = (ours: string, theirs: string): string => mergeLogLines(ours, theirs, MOVE_LOG_MAX)
 
 /** A path part as addresses compare it: any case, dashes for spaces, the last part without `.md` */
 const key = (part: string, last: boolean) => {
