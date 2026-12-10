@@ -545,9 +545,16 @@ export class Vault {
           let next = b.how === 'relative' ? relativePath(dirname(sourceTo), b.dest) : b.how === 'exact' || shared(b.dest) ? b.dest : basename(b.dest)
           if (b.how === 'relative' && decoded.startsWith('./') && !next.startsWith('../')) next = `./${next}`
           if (/\.md$/i.test(next) && extname(decoded) === '') next = next.slice(0, -3)
+          // A relative path that is also a path from the vault's top means that other file: say ./ then, or the whole path
+          if (b.how === 'relative' && resolveIn(after, next, sourceTo)?.path !== b.dest) {
+            const here = `./${next}`
+            next = !next.startsWith('../') && resolveIn(after, here, sourceTo)?.path === b.dest ? here : extname(decoded) === '' ? b.dest.replace(/\.md$/i, '') : b.dest
+          }
           // Written the way the link was: encoded if it was, and always safe inside ( )
           if (!angle) next = decoded !== href ? encodeURI(next).replace(/[()]/g, escapeChar) : next.replace(/[\s()<>%]/g, escapeChar)
-          return `${open}${angle ? `<${next}>` : next}${cut === -1 ? '' : raw.slice(cut)}${rest}`
+          // The heading stays where it was written: inside the angle brackets when the link had them
+          const anchor = cut === -1 ? '' : raw.slice(cut)
+          return `${open}${angle ? `<${next}${anchor}>` : next + anchor}${rest}`
         })
       return mapOutsideCode(text, (s) => md(wiki(s)))
     }
