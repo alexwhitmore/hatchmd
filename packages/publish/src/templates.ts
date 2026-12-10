@@ -70,6 +70,8 @@ export interface Page {
   landing?: { label: string; url: string }[]
   /** Docs: `layout: blank` makes a landing that is only the note's own text, laid out by its blocks */
   blank?: boolean
+  /** Docs: a blank page's `html` property, an HTML file drawn as the page the way `landing.html` draws the home page */
+  htmlFile?: string
   /** Docs: parts of the page this note leaves out, from its `hide` property */
   hide?: string[]
   /** Docs: published and found by search, but not listed in the sidebar or previous and next (`unlisted: true`) */

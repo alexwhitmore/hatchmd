@@ -2,6 +2,13 @@
   "folder": "Hatch docs",
   "home": "site/home.md",
   "homeHtml": "site/home.html",
+  "htmlPages": [
+    {
+      "title": "Examples",
+      "description": "Sites built with Hatch from a folder of Markdown, each one live.",
+      "html": "site/examples.html"
+    }
+  ],
   "image": "images/site/og.png",
   "site": {
     "title": "Hatch",
@@ -13,7 +20,7 @@
       },
       {
         "label": "Examples",
-        "url": "https://hatch-example-quiet.pages.dev/"
+        "url": "/examples/"
       }
     ],
     "landing": {

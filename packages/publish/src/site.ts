@@ -388,7 +388,7 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
       headings,
       kind: isProject ? 'project' : date ? 'post' : 'page',
       ...(deck ? { deck } : {}),
-      ...(landing ? { landing: landingActions(fm.actions, hooks.link), ...(str(fm.layout) === 'blank' ? { blank: true } : {}) } : {}),
+      ...(landing ? { landing: landingActions(fm.actions, hooks.link), ...(str(fm.layout) === 'blank' ? { blank: true, ...(str(fm.html) ? { htmlFile: str(fm.html) } : {}) } : {}) } : {}),
       ...(fm.unlisted === true || fm.unlisted === 'true' ? { unlisted: true } : {}),
       ...(typeof fm.method === 'string' && /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/i.test(fm.method) ? { method: fm.method.toUpperCase() } : {}),
       ...(typeof fm.sidebar_title === 'string' && fm.sidebar_title.trim() ? { navLabel: fm.sidebar_title.trim() } : {}), ...(config.kind === 'docs' && fm.icon !== undefined ? ((i) => (i ? { navIcon: i } : {}))(navIconOf(fm.icon, n.path, vault, assetUrl, warnOnce)) : {}),
@@ -407,8 +407,8 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
   const blocks = pageBlocks(config, style, warnings)
   put('mode.js', announcement || popup || config.kind === 'docs' ? modeJs((announcement || popup ? DISMISSED_JS : '') + (config.kind === 'docs' ? SIDE_HIDDEN_JS + KEYS_JS : '')) : MODE_JS)
   if ((announcement && (announcement.dismissible !== false || announcement.until)) || popup) put('announce.js', ANNOUNCE_JS)
-  // A docs home page written in HTML can hold pictures, and they open like any other
-  if (!usesPictures && config.kind === 'docs' && config.landing?.html && /<img\b/i.test(await vault.fs.readText(config.landing.html.replace(/^\/+/, '')).catch(() => ''))) usesPictures = true
+  // A docs home page or blank page written in HTML can hold pictures, and they open like any other
+  if (!usesPictures && config.kind === 'docs' && (pages.some((p) => p.htmlFile) || (config.landing?.html && /<img\b/i.test(await vault.fs.readText(config.landing.html.replace(/^\/+/, '')).catch(() => ''))))) usesPictures = true
   put('site.css', (config.transitions ? siteCss(light, dark) : siteCss(light, dark).replace(PAGE_FADE, '')) + accentCss(config.accent) + FORMS_CSS + BLOCKS_CSS + (usesPictures ? PICTURES_CSS : '') + customBlocksCss() + (config.kind === 'docs' ? DOCS_CSS : '') + (config.kind === 'careers' ? CAREERS_CSS : '') + (config.kind === 'roadmap' ? ROADMAP_CSS : '') + (pages.some((p) => p.deck) ? SLIDES_CSS + DECK_SITE_CSS : '') + (siteLanguages(config).length ? LANG_CSS : '') + look.css + blocks.css)
 
   const kind = config.kind
@@ -468,7 +468,7 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
   // Parts around a docs page: as built in, left out (false), or a component of the vault's own (its name)
   const partOf = (p: Page, part: DocsPart): boolean | string => (p.hide?.includes(part) ? false : (config.parts?.[part] ?? true))
   if (kind === 'docs' && typeof config.parts?.toc === 'string') warnings.push('On this page can be left out (false) but not swapped for a component, so the built-in one shows.')
-  const landings = await makeLandings(config, vault, { sections: docNav?.sections ?? [], search, draw: (name, data) => blocks.draw(name, 'landing', data), warn: warnOnce, asset: (path) => (vault.entries().some((e) => e.path === path) ? assetUrl(path) : path) }) // Settings, parts, a blank note or an HTML file
+  const landings = await makeLandings(config, vault, { pages: pages.filter((p) => p.htmlFile), sections: docNav?.sections ?? [], search, draw: (name, data) => blocks.draw(name, 'landing', data), warn: warnOnce, asset: (path) => (vault.entries().some((e) => e.path === path) ? assetUrl(path) : path) }) // Settings, parts, a blank note or an HTML file
   const docParts = (p: Page, root: string) => {
     const { prev, next } = docNav!.neighbours(p)
     const data = { prevTitle: prev?.title ?? '', prevLink: prev ? root + (prev.url || './') : '', nextTitle: next?.title ?? '', nextLink: next ? root + (next.url || './') : '', title: p.title, markdown: root + mdPath(p.url) }

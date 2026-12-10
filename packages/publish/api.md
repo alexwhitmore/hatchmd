@@ -136,6 +136,7 @@ interface Page
   lead?: string | undefined
   landing?: { label: string; url: string; }[] | undefined
   blank?: boolean | undefined
+  htmlFile?: string | undefined
   hide?: string[] | undefined
   unlisted?: boolean | undefined
   navLabel?: string | undefined
