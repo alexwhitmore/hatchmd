@@ -8,7 +8,6 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@hatch/editor": "workspace:*",
     "@hatch/vault": "workspace:*"
   },
   "license": "MIT"
