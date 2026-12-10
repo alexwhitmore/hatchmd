@@ -110,6 +110,7 @@
   "ignore": [
     "scripts/build-video-js.d.mts",
     "scripts/build-site-search.d.mts",
+    "apps/mobile/scripts/ios-permissions.d.mts",
     "scripts/lint/*.d.mts",
     "fixtures/**",
     "examples/**",
