@@ -1,4 +1,4 @@
-import { fold } from './tokens.ts'
+import { fold, isCjk } from './tokens.ts'
 
 const escape = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const BULLET = /^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/
@@ -17,7 +17,8 @@ export function snippet(text: string, words: string[], size = 140): string {
   const same = low.length === text.length
   const list = [...new Set(words.filter(Boolean))].toSorted((a, b) => a.length - b.length)
   const roots = list.filter((w, i) => !list.slice(0, i).some((r) => w.startsWith(r)))
-  const res = roots.map((w) => ({ w, re: new RegExp(`(?:^|[^\\p{L}\\p{N}])${escape(w)}`, 'u') }))
+  // Chinese and Japanese words can start anywhere: there are no spaces to start them
+  const res = roots.map((w) => ({ w, re: new RegExp(`${isCjk(w) ? '' : '(?:^|[^\\p{L}\\p{N}])'}${escape(w)}`, 'u') }))
   // Most different words first, then most matches: "kept" once loses to "post" twice
   let best = { from: 0, to: low.length, count: 0 }
   let from = 0

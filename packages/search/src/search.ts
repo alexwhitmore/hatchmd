@@ -1,4 +1,4 @@
-import { fold, stem, STOPWORDS, tokenize } from './tokens.ts'
+import { fold, stem, STOPWORDS, tokenGroups, tokenize } from './tokens.ts'
 
 /** One thing to find: a note, a page of a site */
 export interface SearchDoc {
@@ -117,15 +117,15 @@ export class SearchIndex {
 
   private add(doc: SearchDoc): void {
     this.remove(doc.id)
-    const words = tokenize(doc.body)
+    const words = tokenize(doc.body, true)
     const body = new Map<string, number>()
     for (const w of words) body.set(w, (body.get(w) ?? 0) + 1)
     const e: Entry = {
       id: doc.id,
       title: fold(doc.title).trim(),
-      titleWords: new Set(tokenize(doc.title)),
-      pathWords: new Set(tokenize(doc.path ?? '')),
-      tagWords: new Set((doc.tags ?? []).flatMap((t) => tokenize(t))),
+      titleWords: new Set(tokenize(doc.title, true)),
+      pathWords: new Set(tokenize(doc.path ?? '', true)),
+      tagWords: new Set((doc.tags ?? []).flatMap((t) => tokenize(t, true))),
       body,
       length: words.length,
     }
@@ -201,11 +201,13 @@ export class SearchIndex {
    */
   search(query: string, opts: SearchOptions = {}): SearchHit[] {
     this.flush()
-    const words = tokenize(query)
-    if (!words.length) return []
-    const meaningful = words.filter((w) => !STOPWORDS.has(w))
-    const terms = [...new Set(meaningful.length ? meaningful : words)]
-    const strict = terms.length <= STRICT_WORDS
+    const groups = tokenGroups(query)
+    if (!groups.length) return []
+    const meaningful = groups.filter((g) => g.length > 1 || !STOPWORDS.has(g[0]!))
+    const kept = meaningful.length ? meaningful : groups
+    const terms = [...new Set(kept.flat())]
+    // A Chinese or Japanese word is several character pairs, but counts as one word here
+    const strict = kept.length <= STRICT_WORDS
     const live = this.numbers.size || 1
     const avg = this.totalLength / live || 1
     const idfMax = Math.log(1 + (live + 0.5) / 1.5)
