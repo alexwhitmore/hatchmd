@@ -16,8 +16,8 @@ importers:
   .:
     devDependencies:
       '@tanstack/oracles':
-        specifier: 0.0.1
-        version: 0.0.1(fast-check@4.11.0)(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        specifier: 0.0.4
+        version: 0.0.4(fast-check@4.11.0)(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: ^22.10.0
         version: 22.20.7
@@ -63,6 +63,9 @@ importers:
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
 
   apps/desktop:
     devDependencies:
@@ -806,7 +809,11 @@ importers:
         specifier: workspace:*
         version: link:../sync
 
-  packages/markdown: {}
+  packages/markdown:
+    dependencies:
+      '@hatch/yaml':
+        specifier: workspace:*
+        version: link:../yaml
 
   packages/mcp:
     dependencies:
@@ -2611,8 +2618,8 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
-  '@tanstack/oracles@0.0.1':
-    resolution: {integrity: sha512-oXfwt6sh9jbdlacoOJQ0lEyvwuIGXparZ9YBwwvIjsAIu9eNpBImGb4TI/kO7MwEJaFrqwHgHuKiPtqRCNFXCw==}
+  '@tanstack/oracles@0.0.4':
+    resolution: {integrity: sha512-H7j2Fs2AVZ7ehMa1EfPm+HBTMh5ILPpHtUzm/bupvcADrEwPgY8LwO/IrDW5ujk03Xo03u0R3jmmPR4jBbk+8w==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -7023,7 +7030,7 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
 
-  '@tanstack/oracles@0.0.1(fast-check@4.11.0)(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))':
+  '@tanstack/oracles@0.0.4(fast-check@4.11.0)(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))':
     dependencies:
       fast-check: 4.11.0
       typescript-for-tanstack-oracles: typescript@5.9.3

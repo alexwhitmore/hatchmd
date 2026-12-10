@@ -141,3 +141,21 @@ describe('writing quoted keys', () => {
     expect(setFrontmatterField(raw, 'due date', undefined)).toBe('---\nother: x\n---\n')
   })
 })
+
+describe('properties YAML cannot read', () => {
+  it('reads every other entry, and keeps what it can of the broken one', () => {
+    expect(parseFrontmatter('tags:\n  - a\n - b\nx: 1')).toEqual({ tags: ['a', 'b'], x: 1 })
+    expect(parseFrontmatter('tags:\n\t- a\n\t- b')).toEqual({ tags: ['a', 'b'] })
+    expect(parseFrontmatter('path: "C:\\Users\\me"\nx: !t y')).toEqual({ path: 'C:\\Users\\me', x: '!t y' })
+    expect(parseFrontmatter("b: 'it's'")).toEqual({ b: "it's" })
+    expect(parseFrontmatter('tags: [#foo, #bar]')).toEqual({ tags: ['#foo', '#bar'] })
+  })
+
+  it('keeps a map written on its key line as text, like a template placeholder', () => {
+    expect(parseFrontmatter('title: {{title}}\ndate: {{date}}')).toEqual({ title: '{{title}}', date: '{{date}}' })
+  })
+
+  it('changes a key without touching a key that only starts with its name', () => {
+    expect(parseFrontmatter(setFrontmatterField('a:b: 2\na: 1', 'a', 5))).toEqual({ 'a:b': 2, a: 5 })
+  })
+})

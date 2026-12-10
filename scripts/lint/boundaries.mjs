@@ -21,7 +21,7 @@ import { dirname, join, normalize, relative } from 'node:path'
 const CODE = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/
 // Tests and test helpers. Build configs run in Node before anything is bundled,
 // so they load a package's plugin file by path.
-const EXEMPT = /\.test\.(ts|tsx|mts|js|mjs)$|(^|\/)testing\.ts$|(^|\/)vite\.config\.ts$/
+const EXEMPT = /\.test\.(ts|tsx|mts|js|mjs)$|(^|\/)testing\.ts$|(^|\/)vite\.config\.ts$|(^|\/)vitest\.oracle\.config\.ts$/
 
 /** Packages that must stay free of UI, so they run in a server, a worker or the CLI */
 const HEADLESS = new Set(['account', 'ai', 'bases', 'errors', 'git-backup', 'import', 'markdown', 'mcp', 'net', 'publish', 'routines', 'runner', 'sync', 'vault', 'yaml', 'server'])

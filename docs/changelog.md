@@ -45,6 +45,10 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Fixed
 
+- `@hatchmd/markdown`: note properties read the way Obsidian and every YAML 1.2 reader read them: a `#` after a space starts a comment (`title: Issue #5` is `Issue`), `True`, `NULL`, `0x1F` and `1e3` are values, and a title wrapped onto the next line is one title. A block that isn't valid YAML is read one entry at a time, so one broken line no longer changes the others.
+- `@hatchmd/markdown`: `stringifyFrontmatter` quotes text with a trailing space and keys like `True` or `1e3`, which YAML would read back as something else. `setFrontmatterField` can change a list with blank lines or empty items, and an inline list with a comment after it.
+- `@hatchmd/yaml`: a blank line in a wrapped value is a line break, `|+` keeps exactly the trailing lines it had, `>` keeps blank lines before its first line and the breaks around more-indented lines, and a plain key may hold a quote (`it's: yes`).
+
 - `@hatchmd/editor`: sorting a table column of numbers orders them by value, so 2,140 comes after 1,000 and $-amounts sort as amounts.
 - `@hatchmd/search`: snippets come from the line that holds the most query words, and query words also match other forms through their stem ("deploying" finds "deploy"). `stem()` is exported from the tokens module.
 - `@hatchmd/blocks`: on a phone, a chart with many labels keeps the newest one (every other label is dropped counting from the end). Show more's count reads "Showing 50 of 500".

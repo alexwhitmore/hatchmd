@@ -90,6 +90,11 @@
         "src/*.{ts,tsx}",
         "src/pages/*.js"
       ]
+    },
+    "packages/markdown": {
+      "entry": [
+        "vitest.oracle.config.ts"
+      ]
     }
   },
   "ignore": [

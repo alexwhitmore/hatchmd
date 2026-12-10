@@ -31,6 +31,8 @@ interface Line {
 
 export function parseYaml(src: string): YamlValue {
   const raw = src.replace(/^﻿/, '').replace(/\r\n?/g, '\n').split('\n')
+  // A final line break ends the last line: it doesn't start an empty one, which block text (|+) would keep
+  if (raw.length > 1 && raw.at(-1) === '') raw.pop()
   const p = new Parser(raw)
   try {
     return p.document()
@@ -72,7 +74,7 @@ function splitKey(text: string): { key: string; rest: string } | null {
   if (c0 === undefined || /[\s#:,[\]{}&*!|>'"%@`?]/.test(c0) || (c0 === '-' && (text.length === 1 || /\s/.test(text[1]!)))) return null
   for (let i = 1; i < text.length; i++) {
     const c = text[i]!
-    if (c === '"' || c === "'") return null
+    // A quote inside a plain key is part of it: only a quote at the start opens one
     if (c === '#' && /\s/.test(text[i - 1]!)) return null
     if (c === ':' && (i + 1 === text.length || text[i + 1] === ' ' || text[i + 1] === '\t')) {
       const key = text.slice(0, i).trimEnd()
@@ -316,10 +318,15 @@ class Parser {
     // A plain value can also continue on more-indented lines
     let k = j
     let acc = text
+    let last = i
     while (k < this.lines.length) {
       const m = this.lines[k]
       if (!m || m.indent <= indent || splitKey(m.text)) break
-      acc += ' ' + stripComment(m.text)
+      // Lines fold into one with spaces, and each blank line between them is a line break
+      let blanks = 0
+      for (let r = last + 1; r < k; r++) if (!this.raw[r]!.trim()) blanks++
+      acc += (blanks ? '\n'.repeat(blanks) : ' ') + stripComment(m.text)
+      last = k
       k = this.next(k + 1)
     }
     return [this.scalar(acc, l.no), k === j ? i + 1 : k]
@@ -377,12 +384,24 @@ class Parser {
 }
 
 function foldLines(lines: string[]): string {
-  let out = ''
-  for (let i = 0; i < lines.length; i++) {
+  // Blank lines before the first line of text are line breaks of their own
+  let lead = 0
+  while (lead < lines.length && lines[lead] === '') lead++
+  let out = '\n'.repeat(lead) + (lines[lead] ?? '')
+  let prev = lines[lead] ?? ''
+  let blanks = 0
+  for (let i = lead + 1; i < lines.length; i++) {
     const l = lines[i]!
-    if (i === 0) out = l
-    else if (l === '' || /^\s/.test(l) || /^\s/.test(lines[i - 1]!)) out += '\n' + l
-    else out += (lines[i - 1] === '' ? '' : ' ') + l
+    if (l === '') {
+      blanks++
+      continue
+    }
+    // Lines fold into one with a space; around a more-indented line the break stays, and each blank line is a break
+    const kept = /^\s/.test(l) || /^\s/.test(prev)
+    out += blanks ? '\n'.repeat(blanks + (kept ? 1 : 0)) : kept ? '\n' : ' '
+    out += l
+    prev = l
+    blanks = 0
   }
   return out
 }
