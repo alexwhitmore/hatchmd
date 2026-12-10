@@ -538,8 +538,19 @@ export const WikiLink = defineExtension({
       el.textContent = label
       el.dataset.target = target
       if (options.linkExists && !options.linkExists(target)) el.classList.add('unresolved')
+      // A mouse acts on the way down. A finger acts on the click that ends its tap, so a note it opens isn't under
+      // the finger when that click lands (e2e-touch-taps)
+      let touched = false
+      el.addEventListener('pointerdown', (e) => {
+        touched = e.pointerType === 'touch'
+      })
       el.addEventListener('mousedown', (e) => {
-        if (e.button === 0) pressLink(view, getPos(), target, e, options)
+        if (e.button !== 0) return
+        if (touched) e.preventDefault()
+        else pressLink(view, getPos(), target, e, options)
+      })
+      el.addEventListener('click', (e) => {
+        if (touched && e.button === 0) pressLink(view, getPos(), target, e, options)
       })
       return { dom: el, ignoreMutation: () => true }
     },

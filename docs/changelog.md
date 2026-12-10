@@ -51,6 +51,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Fixed
 
+- On a phone, a tap in the `/` menu or the `[[` suggestions picks the row it lands on. The list used to jump back to its top under the finger, so Table could insert a diagram. Picks and links act on the tap's end, so what they open isn't under the finger when it lifts.
 - `@hatchmd/search`: Chinese and Japanese notes can be found by any word in them, not only the first characters of a sentence. A run of text with no spaces is indexed as every pair of characters plus each character, the way search engines read these languages, so `住んで` finds `東京都に住んでいる` and snippets show the matching line. `tokenize(text, forIndex)` takes the second argument for what's indexed. Published sites' search does the same.
 - `@hatchmd/mcp` installs without the editor, Mermaid or tsx: `npx @hatchmd/mcp` now fetches 124 packages (43 MB) on first run, not 258 (268 MB). `@hatchmd/comments` keeps its own `TextAnchor` type, the same shape as the editor's.
 - `@hatchmd/markdown`: note properties read the way Obsidian and every YAML 1.2 reader read them: a `#` after a space starts a comment (`title: Issue #5` is `Issue`), `True`, `NULL`, `0x1F` and `1e3` are values, and a title wrapped onto the next line is one title. A block that isn't valid YAML is read one entry at a time, so one broken line no longer changes the others.
