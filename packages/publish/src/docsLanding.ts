@@ -15,7 +15,8 @@ import type { Page } from './templates.ts'
  * 3. Blocks: a note with `layout: blank` is only its own text, at the landing's width, so columns, cards, tabs
  *    and the vault's own components lay the page out.
  * 4. HTML: `landing.html` names an HTML file in the vault that is the home page. `<!-- hatch:sections -->` (and
- *    hero, text, ai, search) put Hatch's own parts in it.
+ *    hero, text, ai, search) put Hatch's own parts in it. A `layout: blank` note with `html: file.html` is drawn
+ *    from that file the same way, for other pages that need their own layout (a gallery, a pricing page).
  *
  * Starlight needs a component override for this, and some teams run a second site for their home page. Here it is
  * one site: the landing and the docs share the theme, search, addresses and build.
@@ -25,6 +26,8 @@ import type { Page } from './templates.ts'
 type DrawPart = (name: string, data: Record<string, string | number | Record<string, string | number>[]>) => string | undefined
 
 interface LandingContext {
+  /** Blank notes that name an HTML file (`html`), read once when the landings are made */
+  pages?: Pick<Page, 'path' | 'htmlFile'>[]
   sections: Section[]
   /** Whether the site has search */
   search: boolean
@@ -72,17 +75,42 @@ async function readLandingHtml(vault: Vault, s: DocsLanding, warn: (w: string) =
   return source === null ? null : { path, source }
 }
 
+/** A blank note's HTML files, by the note's path: `html` is beside the note, or a path from the vault's top */
+async function readPageHtml(vault: Vault, pages: Pick<Page, 'path' | 'htmlFile'>[], warn: (w: string) => void): Promise<Map<string, { path: string; source: string }>> {
+  const out = new Map<string, { path: string; source: string }>()
+  for (const p of pages) {
+    const name = p.htmlFile?.trim().replace(/^\/+/, '')
+    if (!name) continue
+    const dir = dirname(p.path)
+    const tries = [...new Set([dir ? inVault(`${dir}/${name}`) : undefined, inVault(name)].filter((x): x is string => !!x && !isHiddenPath(x) && /\.html?$/i.test(x)))]
+    let found = false
+    for (const path of tries) {
+      const source = await vault.fs.readText(path).catch(() => null)
+      if (source !== null) {
+        out.set(p.path, { path, source })
+        found = true
+        break
+      }
+    }
+    if (!found) warn(`${p.path} names the HTML file "${p.htmlFile}", which isn’t an .html file in the vault, so the page shows its own text.`)
+  }
+  return out
+}
+
 /** The body of a landing page: its parts in order, a blank note's own text, or the HTML file */
 function landingBody(
-  p: Pick<Page, 'title' | 'html' | 'lead' | 'landing' | 'cover' | 'hide' | 'blank' | 'url'>,
+  p: Pick<Page, 'title' | 'html' | 'lead' | 'landing' | 'cover' | 'hide' | 'blank' | 'url'> & Partial<Pick<Page, 'path'>>,
   root: string,
   s: DocsLanding,
   ctx: LandingContext,
   html: { path: string; source: string } | null,
+  pageHtml: Map<string, { path: string; source: string }>,
 ): string {
   const built = homeParts(p, { root, sections: ctx.sections, search: ctx.search && s.search !== false, look: s.sections })
   const width = (s.width ? ` style="--home-w:${s.width}px"` : '') + (s.align === 'center' ? ' data-align="center"' : '')
   if (html && p.url === '') return `<div class="docs-home is-html"${width}>\n${landingHtml(html.source, html.path, root, built, ctx)}\n</div>`
+  const own = p.blank && p.path ? pageHtml.get(p.path) : undefined
+  if (own) return `<div class="docs-home is-html"${width}>\n${landingHtml(own.source, own.path, root, built, ctx)}\n</div>`
   // A blank page is all its own text, its # title too
   if (p.blank) return `<div class="docs-home is-blank"${width}>\n${p.html.trim() ? `<div class="prose">${p.html}</div>` : ''}\n</div>`
   const data = {
@@ -164,5 +192,6 @@ function landingHtml(source: string, path: string, root: string, parts: Record<s
 export async function makeLandings(config: SiteConfig, vault: Vault, ctx: LandingContext) {
   const s = landingSettings(config, ctx.warn)
   const file = await readLandingHtml(vault, s, ctx.warn)
-  return { body: (p: Parameters<typeof landingBody>[0], root: string) => landingBody(p, root, s, ctx, file), chrome: (p: Pick<Page, 'hide'>) => landingChrome(s, p) }
+  const pageHtml = await readPageHtml(vault, ctx.pages ?? [], ctx.warn)
+  return { body: (p: Parameters<typeof landingBody>[0], root: string) => landingBody(p, root, s, ctx, file, pageHtml), chrome: (p: Pick<Page, 'hide'>) => landingChrome(s, p) }
 }

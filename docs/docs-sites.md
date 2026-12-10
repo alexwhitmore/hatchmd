@@ -85,6 +85,7 @@ The home page is part of the docs site, not a second project. It shares the them
    - Addresses that start with `/` point to pages on your site, and pictures beside the file publish with it. They open in the picture viewer like any other, and a light and a dark copy of one picture count once.
    - Its `<style>` blocks are nested under the landing, so they style only what's inside it and can't paint over the header or footer. A block with `<`, unbalanced braces, an escape outside a string or `@import` is left out, with a warning.
    - It's cleaned like HTML in a note, so nothing in it runs: scripts and `on…` handlers are taken out, with a warning. Layout tags (`section`, `nav`, `header`, `footer`, `article`, `aside`) and `class`, `id` and `aria-*` stay for your CSS.
+   - Other pages can be HTML too, like a gallery or a pricing page: a `layout: blank` note with `html: gallery.html` is drawn from that file the same way. The file sits beside the note, or give a path from the vault's top. Add `unlisted: true` to keep the page out of the sidebar.
 
 Some teams run a separate site for their home page to get full control. With these steps the landing and the docs stay one site.
 

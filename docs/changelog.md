@@ -8,6 +8,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- `@hatchmd/publish`: a docs page can be an HTML file too. A `layout: blank` note with `html: file.html` is drawn from that file the way `landing.html` draws the home page (cleaned, its `<style>` kept inside the page). `Page.htmlFile`.
 - `@hatchmd/ui-dom`: `reportKeyboard(cover)` tells the editor how much of the screen the on-screen keyboard covers, so the toolbar sits above it.
 - `@hatchmd/sessions`: mistakes the person caught in handed-over work, by kind, and whether each kind's check made it rarer: `caughtIn()`, `findCaught()`, `saidIn()`, `caughtReport()`, `caughtNext()`, `CAUGHT_KINDS`. A repo lists its checks per kind in `scripts/guards.json`; `scripts/caught.ts` prints the report.
 - `> [!agents]` and `> [!humans]` callouts: on a published site the first is left off the page and kept in its Markdown copy, the second shows on the page and is left out of the Markdown. `@hatchmd/text`: `RenderHooks.readers`. `@hatchmd/icons`: `s-agents`, `s-humans`.

@@ -763,6 +763,30 @@ describe('docs landings', () => {
     expect(text(files, 'guides/writing/index.html')).toContain('<header class="top docs-top">')
   })
 
+  it('draws a blank page from its HTML file, cleaned, beside the note or from the vault’s top', async () => {
+    const html = '<style>.g{gap:8px}</style><section class="g"><a href="https://example.com/"><img src="shot.png" alt=""></a><script>x()</script></section>'
+    const note = (file: string) => `---\ntitle: Gallery\nlayout: blank\nhtml: ${file}\nunlisted: true\n---\n`
+    const { files, warnings } = await build({}, { ...DOCS, 'Docs/Gallery.md': note('gallery.html'), 'Docs/gallery.html': html, 'Docs/shot.png': 'png' })
+    const page = text(files, 'gallery/index.html')
+    expect(page).toContain('<div class="docs-home is-html">')
+    expect(page).toContain('<style>.docs-home.is-html{.g{gap:8px}}</style>')
+    expect(page).toMatch(/<section class="g"><a href="https:\/\/example\.com\/"[^>]*><img src="\.\.\/assets\/shot[^"]*\.png"/)
+    expect(page).not.toContain('x()')
+    expect(page).toMatch(/<script src="\.\.\/pictures[^"]*\.js" defer>/)
+    expect(warnings.join(' ')).toContain('Scripts in the landing’s HTML')
+    // Not in the sidebar, and the home page is still the home page
+    expect(text(files, 'guides/writing/index.html')).not.toContain('gallery/')
+    expect(text(files, 'index.html')).not.toContain('class="g"')
+    // A path from the vault's top works too, and a missing file leaves the note's own text with a warning
+    const top = await build({}, { ...DOCS, 'Docs/Gallery.md': note('Site/gallery.html'), 'Site/gallery.html': '<p class="x">Hi</p>' })
+    expect(text(top.files, 'gallery/index.html')).toContain('<p class="x">Hi</p>')
+    const gone = await build({}, { ...DOCS, 'Docs/Gallery.md': `${note('nope.html')}Own text.\n` })
+    expect(text(gone.files, 'gallery/index.html')).toContain('Own text.')
+    expect(gone.warnings.join(' ')).toContain('names the HTML file "nope.html"')
+    const out = await build({}, { ...DOCS, 'Docs/Gallery.md': note('../../x.html') })
+    expect(out.warnings.join(' ')).toContain('names the HTML file')
+  })
+
   it('shows the site’s preview picture in link previews for pages without their own', async () => {
     const { files } = await build({ url: 'https://docs.example.com/', image: 'Site/card.png' }, { ...DOCS, 'Site/card.png': 'png' })
     for (const page of ['index.html', 'guides/writing/index.html']) {

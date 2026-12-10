@@ -14,6 +14,11 @@ type Nav = {
   home: string
   /** An HTML file in docs/ drawn as the home page in place of the note's own layout. The note still gives the title and description */
   homeHtml?: string
+  /**
+   * Pages drawn from an HTML file in docs/, outside the sidebar, like the examples gallery. Each becomes a blank note
+   * at the top of the site folder (its address is its title, made lowercase), that names the file as its `html`
+   */
+  htmlPages?: { title: string; description?: string; html: string }[]
   /** The link preview picture (X, Slack) for every page, a file in docs/. 1200 by 630 */
   image?: string
   /** Sidebar groups in order. Each page is a file in docs/ */
@@ -161,22 +166,36 @@ export function buildDocsVault(root: string): DocsVault {
     files.set(page.note, `---\norder: ${page.order}\n---\n${convert(body, file)}`)
   }
   files.set(`${nav.folder}/index.md`, convert(read(nav.home), nav.home))
-  // The HTML home page goes beside the pages, and its pictures with theirs
   let landing = nav.site.landing as Record<string, unknown> | undefined
-  if (nav.homeHtml) {
-    const from = dirname(nav.homeHtml)
-    const html = read(nav.homeHtml).replace(/(<img\b[^>]*\ssrc=")([^"]+)"/g, (all, head: string, src: string) => {
+  // HTML files go beside the pages, and their pictures with theirs
+  const htmlFile = (file: string) =>
+    read(file).replace(/(<img\b[^>]*\ssrc=")([^"]+)"/g, (all, head: string, src: string) => {
       if (/^([a-z]+:|\/)/i.test(src)) return all
-      const at = posix.normalize(posix.join(from, src))
+      const at = posix.normalize(posix.join(dirname(file), src))
       if (!existsSync(join(docs, at))) {
-        problems.push(`${nav.homeHtml} shows ${src}, which isn't in docs/.`)
+        problems.push(`${file} shows ${src}, which isn't in docs/.`)
         return all
       }
       images.add(at)
       return `${head}${at}"`
     })
-    files.set(`${nav.folder}/home.html`, html)
+  if (nav.homeHtml) {
+    files.set(`${nav.folder}/home.html`, htmlFile(nav.homeHtml))
     landing = { ...landing, html: `${nav.folder}/home.html` }
+  }
+  for (const page of nav.htmlPages ?? []) {
+    if (!existsSync(join(docs, page.html))) {
+      problems.push(`docs/site/nav.json names the page ${page.html}, which isn't in docs/.`)
+      continue
+    }
+    const name = basename(page.html)
+    if (name === 'home.html' || /[/\\]/.test(page.title) || files.has(`${nav.folder}/${name}`) || files.has(`${nav.folder}/${page.title}.md`)) {
+      problems.push(`docs/site/nav.json's page ${page.html} ("${page.title}") would replace another page. Give it its own file name and a title without slashes.`)
+      continue
+    }
+    files.set(`${nav.folder}/${name}`, htmlFile(page.html))
+    const fm = [`title: ${JSON.stringify(page.title)}`, ...(page.description ? [`description: ${JSON.stringify(page.description)}`] : []), 'layout: blank', `html: ${name}`, 'unlisted: true']
+    files.set(`${nav.folder}/${page.title}.md`, `---\n${fm.join('\n')}\n---\n`)
   }
   // The link preview picture goes with the other pictures
   let image: string | undefined

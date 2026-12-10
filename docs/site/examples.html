@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Examples</title>
+<style>
+/* The examples gallery. Nested under the page by the site builder, so these rules reach nothing else.
+   Hatch's own tokens only, so it follows the site's light and dark themes. Each card is one live site. */
+padding: 0 24px;
+
+.only-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) & .only-light { display: none; }
+  :root:not([data-theme=light]) & .only-dark { display: block; }
+}
+:root[data-theme=dark] & .only-light { display: none; }
+:root[data-theme=dark] & .only-dark { display: block; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 96px 0 112px; }
+.ex-head { text-align: center; }
+.ex-head h1 { margin: 0; font-size: clamp(36px, 5vw, 56px); line-height: 1.05; letter-spacing: -0.04em; font-weight: var(--h-weight-medium); }
+.ex-head p { max-width: 34rem; margin: 18px auto 0; color: var(--h-text-muted); font-size: 18px; line-height: 1.55; text-wrap: balance; }
+.ex-group { margin-top: 72px; }
+.ex-group > h2 { margin: 0 0 20px; font-size: var(--h-text-md); font-weight: var(--h-weight-medium); letter-spacing: 0; }
+.ex-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 20px; margin: 0; padding: 0; list-style: none; }
+.ex-list li { margin: 0; }
+.ex { display: block; color: inherit; text-decoration: none; border-radius: 12px; }
+.ex-shot { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 12px; box-shadow: 0 0 0 1px var(--h-border); background: var(--h-bg-subtle); }
+.ex-shot img { vertical-align: top; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.ex-name { display: block; margin-top: 14px; font-size: var(--h-text-base); font-weight: var(--h-weight-medium); }
+.ex-what { display: block; margin-top: 4px; color: var(--h-text-muted); font-size: var(--h-text-base); line-height: 1.5; }
+.ex-host { display: block; margin-top: 6px; color: var(--h-text-faint); font-size: var(--h-text-sm); }
+@media (hover: hover) and (pointer: fine) {
+  .ex-shot { transition: box-shadow 150ms ease; }
+  .ex:hover .ex-shot { box-shadow: 0 0 0 1px var(--h-border-strong); }
+  .ex:hover .ex-name { text-decoration: underline; text-underline-offset: 3px; }
+}
+.ex-foot { margin-top: 72px; text-align: center; color: var(--h-text-muted); font-size: var(--h-text-base); }
+.ex-foot a { color: var(--h-text); font-weight: var(--h-weight-medium); }
+@media (max-width: 900px) { .ex-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { padding: 0 16px; .wrap { padding: 56px 0 72px; } .ex-list { grid-template-columns: minmax(0, 1fr); } .ex-group { margin-top: 56px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="ex-head">
+  <h1>Examples</h1>
+  <p>Real sites, each built by Hatch from a folder of Markdown. Open one to look around.</p>
+</header>
+
+<section class="ex-group" aria-labelledby="g-sites">
+  <h2 id="g-sites">Blogs and personal sites</h2>
+  <ul class="ex-list">
+    <li><a class="ex" href="https://hatch-example-quiet.pages.dev/"><span class="ex-shot"><img class="only-light" src="../images/site/examples/quiet-light.webp" alt="" width="800" height="500"><img class="only-dark" src="../images/site/examples/quiet-dark.webp" alt="" width="800" height="500"></span><span class="ex-name">Quiet</span><span class="ex-what">A designer's site: a short intro, projects and writing, in small type.</span><span class="ex-host">hatch-example-quiet.pages.dev</span></a></li>
+    <li><a class="ex" href="https://hatch-example-paper.pages.dev/"><span class="ex-shot"><img class="only-light" src="../images/site/examples/paper-light.webp" alt="" width="800" height="500"><img class="only-dark" src="../images/site/examples/paper-dark.webp" alt="" width="800" height="500"></span><span class="ex-name">Paper</span><span class="ex-what">A monospaced blog with recent posts and search.</span><span class="ex-host">hatch-example-paper.pages.dev</span></a></li>
+    <li><a class="ex" href="https://hatch-example-portfolio.pages.dev/"><span class="ex-shot"><img class="only-light" src="../images/site/examples/portfolio-light.webp" alt="" width="800" height="500"><img class="only-dark" src="../images/site/examples/portfolio-dark.webp" alt="" width="800" height="500"></span><span class="ex-name">Portfolio</span><span class="ex-what">A developer's notes, with posts listed as a table.</span><span class="ex-host">hatch-example-portfolio.pages.dev</span></a></li>
+    <li><a class="ex" href="https://hatch-example-mono.pages.dev/"><span class="ex-shot"><img src="../images/site/examples/mono.webp" alt="" width="800" height="500"></span><span class="ex-name">Mono</span><span class="ex-what">A dark, lowercase home page with a year of activity.</span><span class="ex-host">hatch-example-mono.pages.dev</span></a></li>
+    <li><a class="ex" href="https://hatch-example-script.pages.dev/"><span class="ex-shot"><img src="../images/site/examples/script.webp" alt="" width="800" height="500"></span><span class="ex-name">Script</span><span class="ex-what">A notebook on warm paper, with a handwritten title.</span><span class="ex-host">hatch-example-script.pages.dev</span></a></li>
+    <li><a class="ex" href="https://hatch-example-serif.pages.dev/"><span class="ex-shot"><img src="../images/site/examples/serif.webp" alt="" width="800" height="500"></span><span class="ex-name">Serif</span><span class="ex-what">A one-name portfolio in a large serif.</span><span class="ex-host">hatch-example-serif.pages.dev</span></a></li>
+    <li><a class="ex" href="https://hatch-example-lab.pages.dev/"><span class="ex-shot"><img src="../images/site/examples/lab.webp" alt="" width="800" height="500"></span><span class="ex-name">Lab</span><span class="ex-what">A product engineer's site with a slider of experiments.</span><span class="ex-host">hatch-example-lab.pages.dev</span></a></li>
+    <li><a class="ex" href="https://hatch-example-ledger.pages.dev/"><span class="ex-shot"><img src="../images/site/examples/ledger.webp" alt="" width="800" height="500"></span><span class="ex-name">Ledger</span><span class="ex-what">A résumé as a home page: work, software and writing in rows.</span><span class="ex-host">hatch-example-ledger.pages.dev</span></a></li>
+  </ul>
+</section>
+
+<section class="ex-group" aria-labelledby="g-docs">
+  <h2 id="g-docs">Docs</h2>
+  <ul class="ex-list">
+    <li><a class="ex" href="https://hatch-example-agent-docs.pages.dev/"><span class="ex-shot"><img class="only-light" src="../images/site/examples/agent-docs-light.webp" alt="" width="800" height="500"><img class="only-dark" src="../images/site/examples/agent-docs-dark.webp" alt="" width="800" height="500"></span><span class="ex-name">Ridge</span><span class="ex-what">Docs for a made-up coding agent, with a home page written in HTML.</span><span class="ex-host">hatch-example-agent-docs.pages.dev</span></a></li>
+    <li><a class="ex" href="/editor/"><span class="ex-shot"><img class="only-light" src="../images/site/examples/editor-light.webp" alt="" width="800" height="500"><img class="only-dark" src="../images/site/examples/editor-dark.webp" alt="" width="800" height="500"></span><span class="ex-name">Hatch Editor</span><span class="ex-what">The editor package's docs, with live demos on the page.</span><span class="ex-host">hatch-docs.pages.dev/editor</span></a></li>
+  </ul>
+</section>
+
+<p class="ex-foot">Want your own? <a href="/publishing/site-templates-and-style/">Start from a template</a></p>
+</div>
+</body>
+</html>
