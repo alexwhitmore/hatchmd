@@ -8,6 +8,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- The phone app: Add icon, Add cover and Add a property are in the note's ⋯ menu instead of above the note, so the text starts higher. The sidebar has no lines across it.
 - The phone app: the note's buttons float on cards over the text, which scrolls on under them, and a bar along the bottom holds back, forward, search and a new note (it slides away while you scroll down or type). Settings groups its sections on cards. Switches and tasks give a light tap. The editor's format bar floats as a card, with Hide keyboard on a card of its own (`.h-kbbar-card`).
 - Vault format: `.hatch/agent-writes.jsonl`, one line each time an agent tool (the MCP server's write tools, the in-app chat) changes a note: `{"at", "path", "agent"}`. Sync merges it like the move log. `@hatchmd/vault`: `AGENT_LOG_FILE`, `recordAgentWrites()`, `readAgentLog()`, `parseAgentLog()`, `mergeAgentLogs()`, `mergeLogLines()`. `@hatchmd/icons`: `attention`.
 - `@hatchmd/editor`: a format bar on top of a phone's keyboard (heading, bold, italic, bullets, task, indent, the `/` menu, undo, redo, Hide keyboard), in the core set as `KeyboardBar`. It shows only on a touch screen while the editor has the focus. `@hatchmd/ui-dom`: `reportKeyboardBar(height)` keeps menus and the caret clear of such a bar. `@hatchmd/icons`: `heading`, `indent`, `outdent`, `keyboardOff`.

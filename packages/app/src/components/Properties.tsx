@@ -1,6 +1,6 @@
 import { coerceProperty, type FrontmatterValue, PROPERTY_TYPES_PATH, type PropertyType, type PropertyTypes } from '@hatch/markdown'
 import { isImeKey } from '@hatch/ui-dom'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AGENTS_KEY, hiddenFromAgents } from '@hatch/vault'
 import { useAppState, useStore } from '../store.ts'
 import { tagAttrs, tagKey } from '../tagColors.ts'
@@ -90,6 +90,16 @@ export function Properties({ path, props, locked }: { path: string; props: [stri
   const vault = useAppState((s) => s.vault)
   // A new object only when types.json changes, so this re-renders then
   const types = useAppState((s) => s.vault?.propertyTypes()) ?? NO_TYPES
+  // The phone app's note menu asks for a new property (Chrome.tsx): it opens by that menu's button
+  useEffect(() => {
+    if (locked) return
+    const ask = (e: Event) => {
+      const at = document.querySelector<HTMLElement>('.h-topbar [aria-label="Note actions"]')
+      if ((e as CustomEvent<string>).detail === 'property' && at) setAdding(at)
+    }
+    addEventListener('hatch:page-header', ask)
+    return () => removeEventListener('hatch:page-header', ask)
+  }, [locked])
 
   if (!props.length && locked) return null
   return (

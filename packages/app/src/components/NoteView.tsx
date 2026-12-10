@@ -477,10 +477,25 @@ function PageIcon({ icon, path }: { icon: string; path: string }) {
   )
 }
 
+/** The note's ... button in the top bar, where a picker asked for from its menu opens */
+const noteActionsButton = () => document.querySelector<HTMLElement>('.h-topbar [aria-label="Note actions"]')
+
 function HeaderControls({ path, hasIcon, hasCover }: { path: string; hasIcon: boolean; hasCover: boolean }) {
   const store = useStore()
   const [iconAnchor, setIconAnchor] = useState<HTMLElement | null>(null)
   const [coverAnchor, setCoverAnchor] = useState<HTMLElement | null>(null)
+  // The phone app asks from the note's menu (Chrome.tsx), and the picker opens by that menu's button
+  useEffect(() => {
+    const ask = (e: Event) => {
+      const what = (e as CustomEvent<string>).detail
+      const at = noteActionsButton()
+      if (!at) return
+      if (what === 'icon' && !hasIcon) setIconAnchor(at)
+      if (what === 'cover' && !hasCover) setCoverAnchor(at)
+    }
+    addEventListener('hatch:page-header', ask)
+    return () => removeEventListener('hatch:page-header', ask)
+  }, [hasIcon, hasCover])
   if (hasIcon && hasCover) return null
   return (
     <div className="h-header-controls">

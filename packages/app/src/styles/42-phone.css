@@ -91,6 +91,21 @@
     display: none;
   }
 
+  /* The note starts at the top: Add icon, Add cover and Add a property wait in the note's menu instead */
+  .is-mobile .h-note :is(.h-header-controls, .h-prop-add) {
+    display: none;
+  }
+  .is-mobile .h-note .h-props-wrap.empty {
+    display: none;
+  }
+  .is-mobile .h-note .h-page-header:not(.has-icon, .has-cover) {
+    min-height: 0;
+    margin-bottom: 0;
+  }
+  .is-mobile .h-note .h-props-wrap {
+    margin-bottom: var(--h-space-5);
+  }
+
   /* The bottom: one card in the middle, just above the home bar */
   .h-phonebar {
     position: fixed;
@@ -126,6 +141,14 @@
   :root[data-keyboard] .h-phonebar-tools,
   .h-app:has(.ProseMirror:focus) .h-phonebar-tools {
     pointer-events: none;
+  }
+
+  /* The sidebar: a sheet from the left, one surface with no lines across it */
+  .is-mobile .h-sidebar-top {
+    border-bottom: 0;
+  }
+  .is-mobile .h-sidebar-foot {
+    border-top: 0;
   }
 
   /* Settings: rows grouped on cards, the way a phone's own settings are */

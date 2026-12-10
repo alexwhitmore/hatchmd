@@ -494,11 +494,18 @@ def app_states(r):
     def note_menu(p):
         note(p); p.click('button[aria-label="Note actions"]'); p.wait_for_selector('.h-menu:not([hidden])')
     r.state('menu: note actions', note_menu)
+    # The phone app keeps Add icon and Add cover in the note's menu, off the page
+    def header_action(p, label):
+        b = p.locator(f'.h-header-controls button:has-text("{label}")')
+        if b.count() and b.first.is_visible(): b.first.click()
+        else:
+            p.click('.h-topbar [aria-label="Note actions"]'); p.get_by_role('menuitem', name=label).click()
+        p.wait_for_timeout(400)
     def icon_picker(p):
-        note(p); p.locator('button:has-text("Add icon")').click(); p.wait_for_timeout(400)
+        note(p); header_action(p, 'Add icon')
     r.state('picker: icon', icon_picker)
     def cover_picker(p):
-        note(p); p.locator('button:has-text("Add cover")').click(); p.wait_for_timeout(400)
+        note(p); header_action(p, 'Add cover')
     r.state('picker: cover', cover_picker)
     def sites(p):
         note(p); p.click('.h-sites-btn'); p.wait_for_selector('.h-sites')

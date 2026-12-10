@@ -102,7 +102,20 @@ export function TopBar() {
     if (isSessions(path) || isPluginView(path)) return [...copyLink, ...(copyLink.length && panelItems().length ? ['separator' as const] : []), ...panelItems()]
     const md = path.endsWith('.md')
     const history = panels.some((p) => `${p.pluginId}:${p.id}` === HISTORY_PANEL)
+    // The phone app keeps Add icon, Add cover and Add a property off the page, so the note starts at the top: they're here
+    const fm = store.state.vault?.get(path)?.frontmatter ?? {}
+    const header = (what: 'icon' | 'cover' | 'property') => () => dispatchEvent(new CustomEvent('hatch:page-header', { detail: what }))
+    const pageItems: MenuEntry[] =
+      md && !locked && store.platform.kind === 'mobile'
+        ? [
+            ...(fm.icon ? [] : [{ label: 'Add icon', icon: 'smile' as const, keywords: 'emoji picture', onSelect: header('icon') }]),
+            ...(fm.cover || fm.banner ? [] : [{ label: 'Add cover', icon: 'image' as const, keywords: 'banner picture header', onSelect: header('cover') }]),
+            { label: 'Add a property', icon: 'plus', keywords: 'frontmatter field tag date', onSelect: header('property') },
+            'separator',
+          ]
+        : []
     return [
+      ...pageItems,
       // On the web the page's address, in the apps a hatch://open link that opens the note there
       ...copyLink,
       { label: 'Copy as Markdown', icon: 'copy', keywords: 'contents text', onSelect: () => void store.plugins.run('utilities:copy-markdown') },
