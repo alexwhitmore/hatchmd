@@ -524,9 +524,13 @@ select {
   }
 }
 
-/* Keyboard shortcuts mean nothing on a touch screen: menus leave them out */
+/* Keyboard shortcuts mean nothing on a touch screen: menus and key badges (Esc in search) leave them out.
+   Once a real keyboard is in use (data-input, see @hatch/ui-dom modality) the badges come back */
 @media (hover: none) and (pointer: coarse) {
   .h-menu-keys {
+    display: none;
+  }
+  :root:not([data-input='keyboard']) .h-keys {
     display: none;
   }
 }

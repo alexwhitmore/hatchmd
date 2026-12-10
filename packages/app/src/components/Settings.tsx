@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { touchFirst } from '@hatch/ui-dom'
 import { useAppState, useExternal, useStore } from '../store.ts'
 import { Icon, type IconName } from './Icon.tsx'
 import { useResetOn } from '../hooks.ts'
@@ -39,7 +40,8 @@ export function Settings() {
   const tabs: Tab[] = [
     { id: 'appearance', title: 'Appearance', icon: 'palette', group: 'App', render: () => <Appearance /> },
     { id: 'editor', title: 'Editor', icon: 'type', group: 'App', render: () => <EditorSettings /> },
-    { id: 'hotkeys', title: 'Hotkeys', icon: 'keyboard', group: 'App', render: () => <Hotkeys /> },
+    // A phone has no keys to set. Hotkeys comes back once a real keyboard is in use
+    ...(touchFirst() ? [] : [{ id: 'hotkeys', title: 'Hotkeys', icon: 'keyboard', group: 'App', render: () => <Hotkeys /> }]),
     ...(store.platform.vaults ? [{ id: 'vaults', title: 'Vaults', icon: 'folder', group: 'App', render: () => <VaultSettings /> }] : []),
     { id: 'features', title: 'Features', icon: 'checkCircle', group: 'App', render: () => <FeatureSettings /> },
     ...(features.ai ? [{ id: 'ai', title: 'AI', icon: 'chat', group: 'App', render: () => <AiSettings /> }] : []),
