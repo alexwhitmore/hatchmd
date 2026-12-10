@@ -10,7 +10,9 @@
     "ios": "vite build && cap sync ios && cap open ios",
     "android": "vite build && cap sync android && cap open android",
     "add:ios": "cap add ios",
-    "add:android": "cap add android"
+    "add:android": "cap add android",
+    "capacitor:sync:after": "node scripts/ios-permissions.mjs",
+    "check:ios": "node scripts/ios-permissions.mjs --check"
   },
   "dependencies": {
     "@capacitor/app": "^8.0.0",

@@ -51,6 +51,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Fixed
 
+- The iPhone app no longer closes when you add a picture or video (or take one). Its Info.plist now has the camera, microphone and photo library usage strings iOS requires, added after every `cap sync` by `apps/mobile/scripts/ios-permissions.mjs`. A test fails when the app gains a way to ask for a permission that has no string.
 - On a phone, a tap on a link opens it (a note link opens the note, a web link opens in the browser) and a long-press picks it to edit, with its toolbar. Settings leaves out the Status bar switch in the phone app, which has no status bar.
 - On a phone, a tap in the `/` menu or the `[[` suggestions picks the row it lands on. The list used to jump back to its top under the finger, so Table could insert a diagram. Picks and links act on the tap's end, so what they open isn't under the finger when it lifts.
 - `@hatchmd/search`: Chinese and Japanese notes can be found by any word in them, not only the first characters of a sentence. A run of text with no spaces is indexed as every pair of characters plus each character, the way search engines read these languages, so `住んで` finds `東京都に住んでいる` and snippets show the matching line. `tokenize(text, forIndex)` takes the second argument for what's indexed. Published sites' search does the same.
