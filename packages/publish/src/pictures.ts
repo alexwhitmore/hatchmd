@@ -1,8 +1,7 @@
 /*
  * The picture viewer on published sites: blogs, portfolios, pages and docs.
  *
- * A picture in a post or doc opens full screen when the viewer would show it clearly
- * bigger than the page does (never smaller, so a wide screenshot on a phone stays put). It grows out of
+ * Every picture in a post or doc opens full screen (all but icon-sized ones). It grows out of
  * the picture you clicked and shrinks back into the one you end on (View Transitions; a plain swap when the browser has none or the
  * reader asked for less motion). With more than one picture on the page, arrows,
  * the arrow keys or a swipe step through them, and a counter says where you are.
@@ -31,17 +30,16 @@ if(im.closest('a,button,.hb-cards,.hb-demo'))return;
 var set=function(){if(all.indexOf(im)<0)add(im)};
 if(im.complete)set();else im.addEventListener('load',set,{once:true})});
 /*
- * A picture opens only when the viewer would show it clearly bigger than the page does (1.2 times, wide or tall), never smaller.
- * A wide screenshot on a phone already fills the width, so there it stays a plain picture. Checked again when the window changes size or turns
+ * Every picture in the text opens, so readers never have to guess which ones do. Small ones
+ * (an icon or a badge, under 64px both ways on the page) stay plain. Checked again when the window changes size or turns, or the theme changes
  */
-function worth(im){var b=best(im),w=b.w,h=b.h,r=im.getBoundingClientRect();if(!w||!h||!r.width||!r.height)return false;
-/* The room inside the viewer's padding (CSS below: 56px top, 48px bottom, 24px each side) */
-var s=Math.min((innerWidth-48)/w,(innerHeight-104)/h,1);
-return w*s>=r.width*1.2||h*s>=r.height*1.2}
+function worth(im){var r=im.getBoundingClientRect();if(!im.naturalWidth||!r.width||!r.height)return false;return r.width>=64||r.height>=64}
 function mark(im){var on=worth(im);im.classList.toggle('zoomable',on);
 if(on){im.tabIndex=0;im.setAttribute('role','button');im.setAttribute('aria-label',(im.alt||'Picture')+', open full screen')}
 else if(im.getAttribute('role')==='button'){im.removeAttribute('tabindex');im.removeAttribute('role');im.removeAttribute('aria-label')}}
-var later=0;addEventListener('resize',function(){if(!later)later=requestAnimationFrame(function(){later=0;if(!dlg||!dlg.open)all.forEach(mark)})});
+var later=0,remark=function(){if(!later)later=requestAnimationFrame(function(){later=0;if(!dlg||!dlg.open)all.forEach(mark)})};addEventListener('resize',remark);
+/* A theme switch shows the other copy of a light or dark only picture, hidden (so not marked) until now */
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',remark);new MutationObserver(remark).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
 function add(im){all.push(im);mark(im);
 im.addEventListener('click',function(){if(im.classList.contains('zoomable'))open(im)});
 im.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&im.classList.contains('zoomable')){e.preventDefault();open(im)}})}
