@@ -143,9 +143,13 @@ export function keyboardBarPlugin(): Plugin {
       bar.setAttribute('role', 'toolbar')
       bar.setAttribute('aria-label', 'Format')
       bar.hidden = true
+      // A card that holds the tools: they scroll inside it, and fade at its edges, while it keeps its own border and shadow
+      const card = document.createElement('div')
+      card.className = 'h-kbbar-card'
       const scroll = document.createElement('div')
       scroll.className = 'h-kbbar-tools'
-      bar.append(scroll)
+      card.append(scroll)
+      bar.append(card)
       const buttons: { b: HTMLButtonElement; it: Item }[] = []
       for (const it of items(view.state)) {
         if (it === 'sep') {
@@ -163,7 +167,11 @@ export function keyboardBarPlugin(): Plugin {
       }
       const done = iconButton({ label: 'Hide keyboard', icon: 'keyboardOff', keepFocus: true, className: 'h-kbbar-done' })
       done.addEventListener('click', () => view.dom.blur())
-      bar.append(toolbarSeparator(), done)
+      // Hide keyboard floats on its own beside the tools, so it stays put while they scroll
+      const end = document.createElement('div')
+      end.className = 'h-kbbar-card h-kbbar-end'
+      end.append(done)
+      bar.append(end)
       document.body.append(bar)
 
       const root = document.documentElement

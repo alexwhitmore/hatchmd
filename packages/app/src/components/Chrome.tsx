@@ -296,6 +296,69 @@ function statusTicks(store: Store) {
   return t
 }
 
+/** Slide the bar away, out of reach of a tap and of VoiceOver too, or bring it back */
+function away(nav: HTMLElement, gone: boolean) {
+  if (gone === 'away' in nav.dataset) return
+  if (gone) nav.dataset.away = ''
+  else delete nav.dataset.away
+  nav.inert = gone
+}
+
+/**
+ * The phone app's bar along the bottom, in reach of a thumb: back, forward, search and a new note.
+ * It slides away while you scroll down through a note or type, and comes back as soon as you scroll up.
+ */
+export function PhoneBar() {
+  const store = useStore()
+  const canBack = useAppState((s) => s.back.length > 0)
+  const canForward = useAppState((s) => s.forward.length > 0)
+  const path = useAppState((s) => s.activePath)
+  const bar = useRef<HTMLElement>(null)
+  // Another note opens at its top, without a scroll: the bar comes back and the top bar drops the name
+  useEffect(() => {
+    const nav = bar.current
+    if (nav) away(nav, false)
+    const main = document.getElementById('h-main')
+    if (main) delete main.dataset.scrolled
+  }, [path])
+  useEffect(() => {
+    let last = new WeakMap<Element, number>()
+    const onScroll = (e: Event) => {
+      const el = e.target
+      const nav = bar.current
+      if (!nav || !(el instanceof HTMLElement) || !el.classList.contains('h-scroll')) return
+      // iOS bounces past either end: count those as the end, so the bar doesn't flicker
+      const y = Math.min(Math.max(el.scrollTop, 0), el.scrollHeight - el.clientHeight)
+      const was = last.get(el) ?? y
+      last.set(el, y)
+      // Past the note's own title, the top bar names the note
+      const main = el.closest<HTMLElement>('.h-main')
+      if (main && (y > 48) !== ('scrolled' in main.dataset)) {
+        if (y > 48) main.dataset.scrolled = ''
+        else delete main.dataset.scrolled
+      }
+      const atEnd = y + el.clientHeight >= el.scrollHeight - 4
+      if (y < 24 || atEnd || y < was - 6) away(nav, false)
+      else if (y > was + 6) away(nav, true)
+    }
+    addEventListener('scroll', onScroll, true)
+    return () => {
+      removeEventListener('scroll', onScroll, true)
+      last = new WeakMap()
+    }
+  }, [])
+  return (
+    <nav ref={bar} className="h-phonebar" aria-label="Go to">
+      <div className="h-toolbar h-phonebar-tools">
+        <IconButton icon="back" iconSize={20} disabled={!canBack} onClick={() => store.goBack()} label="Back" />
+        <IconButton icon="forward" iconSize={20} disabled={!canForward} onClick={() => store.goForward()} label="Forward" />
+        <IconButton icon="search" iconSize={20} className="h-phonebar-search" onClick={() => store.openPalette()} label="Search" />
+        <IconButton icon="plus" iconSize={20} onClick={() => void store.newNote()} label="New note" />
+      </div>
+    </nav>
+  )
+}
+
 export function StatusBar() {
   const store = useStore()
   const items = useExternal(store.plugins.statusItems, store.plugins.statusItems.all)

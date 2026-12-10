@@ -1856,13 +1856,28 @@
   bottom: max(var(--h-keyboard, 0px), var(--h-safe-bottom, 0px));
   z-index: var(--h-z-popover, 60);
   display: flex;
-  gap: 0;
-  padding: 2px max(var(--h-space-1), var(--h-safe-right, 0px)) 2px max(var(--h-space-1), var(--h-safe-left, 0px));
-  background: var(--h-surface-elevated);
-  border-top: 1px solid var(--h-border);
+  gap: var(--h-space-2, 8px);
+  /* Two floating cards over the note, clear of the keyboard and the screen's edges */
+  padding: var(--h-space-1, 4px) max(var(--h-space-2, 8px), var(--h-safe-right, 0px)) var(--h-space-2, 8px) max(var(--h-space-2, 8px), var(--h-safe-left, 0px));
+  pointer-events: none;
 }
 .h-kbbar[hidden] {
   display: none;
+}
+.h-kbbar-card {
+  display: flex;
+  min-width: 0;
+  padding: 2px;
+  pointer-events: auto;
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius-xl, 12px);
+  background: color-mix(in srgb, var(--h-surface-elevated) 88%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: var(--h-shadow-md);
+}
+.h-kbbar-card:not(.h-kbbar-end) {
+  flex: 1;
 }
 .h-kbbar-tools {
   display: flex;
@@ -1872,6 +1887,10 @@
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
+  border-radius: var(--h-radius, 8px);
+}
+.h-kbbar-end {
+  flex: none;
 }
 .h-kbbar-tools::-webkit-scrollbar {
   display: none;
@@ -1879,9 +1898,10 @@
 .h-kbbar .h-icon-btn {
   flex: none;
   width: var(--h-tap, 44px);
-  height: 40px;
+  height: var(--h-tap, 44px);
+  border-radius: var(--h-radius, 8px);
 }
-/* Hide keyboard stays put at the end while the tools scroll */
-.h-kbbar > .h-toolbar-sep {
-  align-self: center;
+.h-kbbar .h-icon-btn svg {
+  width: 20px;
+  height: 20px;
 }

@@ -1,0 +1,203 @@
+/* The phone app ----------------------------------------------------------------- */
+/* On a phone the note has the whole screen. The few buttons around it float on cards over the text, which
+   scrolls on under them, and the ones a thumb reaches for most (back, search, a new note) sit at the bottom
+   (PhoneBar in Chrome.tsx). Only the installed app (is-mobile): a phone browser has its own bars at both edges. */
+
+@media (max-width: 759px) {
+  /* A card of buttons over the note: the page shows through it, softened */
+  .is-mobile .h-main:has(> .h-note) > .h-topbar :is(.h-topbar-left, .h-topbar-right),
+  .h-phonebar-tools {
+    pointer-events: auto;
+    padding: 2px;
+    gap: 2px;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-xl);
+    background: color-mix(in srgb, var(--h-surface-elevated) 88%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: var(--h-shadow-md);
+  }
+  .is-mobile .h-topbar .h-icon-btn svg,
+  .h-phonebar .h-icon-btn svg {
+    width: 22px;
+    height: 22px;
+  }
+  .is-mobile .h-topbar .h-icon-btn,
+  .h-phonebar .h-icon-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--h-radius);
+  }
+
+  /* The top: the note runs under the status bar and the buttons, and fades out beneath them */
+  .is-mobile .h-main:has(> .h-note) {
+    padding-top: 0;
+  }
+  /* Three columns, so the name sits in the middle of the screen whatever the cards beside it hold */
+  .is-mobile .h-main:has(> .h-note) > .h-topbar {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, auto) 1fr;
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(env(safe-area-inset-top) + 60px);
+    padding: env(safe-area-inset-top) max(var(--h-space-3), env(safe-area-inset-right)) 0 max(var(--h-space-3), env(safe-area-inset-left));
+    background: none;
+    border-bottom: 0;
+    pointer-events: none;
+  }
+  .is-mobile .h-main:has(> .h-note) > .h-topbar::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -20px;
+    z-index: -1;
+    background: color-mix(in srgb, var(--h-bg) 90%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    /* Solid down to the cards' lower edge, so text passing under them never shows through, then a short fade */
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+    pointer-events: none;
+  }
+  .is-mobile .h-main:has(> .h-note) > .h-topbar .h-topbar-left {
+    justify-self: start;
+  }
+  .is-mobile .h-main:has(> .h-note) > .h-topbar .h-topbar-right {
+    justify-self: end;
+    margin-left: 0;
+  }
+  /* At the top of a note its own title says where you are. The name comes in once you scroll past it */
+  .is-mobile .h-main:has(> .h-note) > .h-topbar .h-topbar-title {
+    justify-content: center;
+    margin: 0 var(--h-space-2);
+    opacity: 0;
+    transition: opacity var(--h-dur-2) var(--h-ease);
+  }
+  .is-mobile .h-main[data-scrolled]:has(> .h-note) > .h-topbar .h-topbar-title {
+    opacity: 1;
+  }
+  /* Search lays its own card over the top: the buttons behind it step aside */
+  :root:has(.h-palette[open]) .is-mobile .h-topbar > * {
+    visibility: hidden;
+  }
+  .is-mobile .h-note .h-scroll {
+    padding-top: calc(env(safe-area-inset-top) + var(--h-space-12) + var(--h-space-5));
+    scroll-padding-top: calc(env(safe-area-inset-top) + 76px);
+    /* The last line clears the bar at the bottom */
+    padding-bottom: calc(max(env(safe-area-inset-bottom), var(--h-space-3)) + var(--h-space-12) + var(--h-space-8));
+  }
+  /* Search moved to the bottom bar. "Saved" says nothing a phone needs: only a failed save shows */
+  .is-mobile .h-topbar .h-mobile-search,
+  .is-mobile .h-topbar .h-save:not(.error) {
+    display: none;
+  }
+
+  /* The bottom: one card in the middle, just above the home bar */
+  .h-phonebar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--h-z-topbar);
+    display: flex;
+    justify-content: center;
+    padding: 0 var(--h-space-4) max(env(safe-area-inset-bottom), var(--h-space-3));
+    pointer-events: none;
+    transition:
+      transform var(--h-dur-3) var(--h-ease),
+      opacity var(--h-dur-3) var(--h-ease);
+  }
+  .h-phonebar-tools {
+    gap: var(--h-space-1);
+    padding: 2px var(--h-space-1);
+  }
+  .h-phonebar .h-icon-btn {
+    width: 56px;
+    height: 46px;
+  }
+  /* Away while scrolling down through a note, and while typing (the format bar takes its place) */
+  .h-phonebar[data-away],
+  :root[data-keyboard] .h-phonebar,
+  .h-app:has(.ProseMirror:focus) .h-phonebar {
+    transform: translateY(calc(100% + 8px));
+    opacity: 0;
+    pointer-events: none;
+    transition-timing-function: var(--h-ease-exit);
+    transition-duration: var(--h-dur-2);
+  }
+  .h-phonebar[data-away] .h-phonebar-tools,
+  :root[data-keyboard] .h-phonebar-tools,
+  .h-app:has(.ProseMirror:focus) .h-phonebar-tools {
+    pointer-events: none;
+  }
+
+  /* Settings: rows grouped on cards, the way a phone's own settings are */
+  .is-mobile .h-settings,
+  .is-mobile .h-settings-nav,
+  .is-mobile .h-settings-page {
+    background: var(--h-bg);
+  }
+  .is-mobile .h-settings-nav {
+    padding: 0 var(--h-space-4) calc(env(safe-area-inset-bottom) + var(--h-space-6));
+  }
+  .is-mobile .h-settings-nav-head {
+    padding: 0;
+    margin-bottom: var(--h-space-3);
+  }
+  .is-mobile .h-settings-group + .h-settings-group {
+    margin-top: var(--h-space-6);
+  }
+  .is-mobile .h-settings-group-title {
+    padding: 0 var(--h-space-4) var(--h-space-2);
+    font-size: var(--h-text-base);
+  }
+  .is-mobile .h-settings-tab {
+    height: 50px;
+    margin: 0;
+    padding: 0 var(--h-space-3) 0 var(--h-space-4);
+    gap: var(--h-space-4);
+    border-radius: 0;
+    color: var(--h-text);
+    font-weight: var(--h-weight-regular);
+    background: var(--h-surface);
+  }
+  .is-mobile .h-settings-tab svg:first-child {
+    width: 20px;
+    height: 20px;
+    color: var(--h-text-muted);
+  }
+  /* A hairline between rows, from the text on: the icons stand in an unbroken column */
+  .is-mobile .h-settings-tab {
+    position: relative;
+  }
+  .is-mobile .h-settings-tab + .h-settings-tab::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 52px;
+    height: 1px;
+    background: var(--h-border);
+  }
+  .is-mobile .h-settings-group-title + .h-settings-tab {
+    border-radius: var(--h-radius-xl) var(--h-radius-xl) 0 0;
+  }
+  .is-mobile .h-settings-tab:last-child {
+    border-bottom-left-radius: var(--h-radius-xl);
+    border-bottom-right-radius: var(--h-radius-xl);
+  }
+  .is-mobile .h-settings-tab:active {
+    background: var(--h-surface-active);
+  }
+  .is-mobile .h-settings-layout:not(.page-open) .h-settings-tab[aria-selected='true'] {
+    background: var(--h-surface);
+  }
+}
+
+/* Wider than a phone, or a phone on its side: the top bar and the status bar are back, so this goes */
+@media (min-width: 760px) {
+  .h-phonebar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-phonebar {
+    transition: none;
+  }
+}
