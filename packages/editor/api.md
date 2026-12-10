@@ -126,7 +126,7 @@ interface Editor
   hasUnsavedChanges: () => boolean
   markSaved: () => void
   isActive: (markOrNode: string, attrs?: Record<string, unknown>) => boolean
-  focus: (where?: "start" | "end") => void
+  focus: (where?: "start" | "end" | "below") => void
   destroy: () => void
 interface EditorOptions
   resolveAsset?: ((src: string, kind: "path" | "wikilink") => Promise<string | null> | string | null) | undefined
@@ -671,7 +671,7 @@ interface Editor
   hasUnsavedChanges: () => boolean
   markSaved: () => void
   isActive: (markOrNode: string, attrs?: Record<string, unknown>) => boolean
-  focus: (where?: "start" | "end") => void
+  focus: (where?: "start" | "end" | "below") => void
   destroy: () => void
 function editorStatus: (editor: Editor) => EditorStatus
 interface EditorStatus

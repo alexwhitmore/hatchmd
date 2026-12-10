@@ -130,7 +130,7 @@ onFiles: async (files) =>
 | `isActive(name, attrs?)` | Whether a mark or block is active at the caret, for your own toolbar |
 | `subscribe(fn)` | Call `fn` after any change: text, caret, focus, editable, frontmatter. Returns the function that stops it |
 | `hasUnsavedChanges()` / `markSaved()` | Whether the text differs from the last save. Undoing back to it counts as saved. `setMarkdown` counts as a save |
-| `focus('start' \| 'end')` | Move focus into the editor |
+| `focus('start' \| 'end' \| 'below')` | Move focus into the editor. `below` puts the caret on an empty line after the last block, adding one if needed |
 | `destroy()` | Remove it and free its listeners |
 | `view`, `schema` | The ProseMirror view and schema, for anything else |
 

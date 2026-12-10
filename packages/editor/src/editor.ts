@@ -17,6 +17,7 @@ import { focusVideo } from './videoFocus.ts'
 import { collab, cursorsPlugin, getVersion, receiveTransaction, type RemoteCursor, sendableSteps, setCursorsMeta, stepsFromJSON } from './collab.ts'
 import type { CommandFactory, CommandsOf, EditorOptions, Extension, ExtensionContext } from './extension.ts'
 import { cleanPastedHtml, pastedHtmlHasText } from './pasteClean.ts'
+import { lineBelow } from './lineBelow.ts'
 
 /** Options for `createEditor`: where to mount, the starting Markdown, extensions and callbacks. Also takes every `EditorOptions` host callback. */
 export interface CreateEditorConfig<E extends readonly Extension[]> extends EditorOptions {
@@ -96,8 +97,8 @@ export interface Editor<C = unknown> {
   markSaved(): void
   /** Is this mark or node active at the caret? Optionally match attributes too. */
   isActive(markOrNode: string, attrs?: Record<string, unknown>): boolean
-  /** Move focus into the editor, optionally to the start or end */
-  focus(where?: 'start' | 'end'): void
+  /** Move focus into the editor, optionally to the start or end. `below` puts the caret on an empty line after the last block, adding one if needed */
+  focus(where?: 'start' | 'end' | 'below'): void
   /** Remove the editor from the page and free its listeners */
   destroy(): void
 }
@@ -486,6 +487,7 @@ export function createEditor<const E extends readonly Extension[] = []>(config: 
       return false
     },
     focus(where) {
+      if (where === 'below') return lineBelow(view)
       if (where) {
         const sel = where === 'start' ? TextSelection.atStart(view.state.doc) : TextSelection.atEnd(view.state.doc)
         view.dispatch(view.state.tr.setSelection(sel))
