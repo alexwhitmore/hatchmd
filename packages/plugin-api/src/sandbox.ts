@@ -1,4 +1,5 @@
 import { parseThemeObject } from '@hatch/theme'
+import type { FrontmatterValue } from '@hatch/markdown'
 import type { NoteMeta } from '@hatch/vault'
 import { localVault } from './host.ts'
 import type { Channel, Disposable, HatchPlugin, Json, PluginContext, PluginManifest } from './types.ts'
@@ -44,6 +45,19 @@ interface Item {
   priority: number
   clickable: boolean
   hotkey: string | undefined
+}
+
+/** Properties sent by a frame: plain YAML values only (text, numbers, true or false, null, lists of them). Undefined removes one */
+const property = (v: unknown, depth = 0): FrontmatterValue => {
+  if (v === null || typeof v === 'string' || typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v))) return v
+  if (Array.isArray(v) && depth < 4 && v.length <= 1000) return v.map((x) => property(x, depth + 1))
+  throw new Error('A property is text, a number, true or false, null, or a list of those')
+}
+const properties = (raw: unknown): Record<string, FrontmatterValue | undefined> => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('setProperties takes an object, like { status: "done" }')
+  const entries = Object.entries(raw as Record<string, unknown>)
+  if (entries.length > 100) throw new Error('setProperties changes 100 properties at most')
+  return Object.fromEntries(entries.map(([k, v]) => [k, v === undefined ? undefined : property(v)]))
 }
 
 const strip = (n: NoteMeta) => ({
@@ -198,6 +212,7 @@ export function createSandboxedPlugin(manifest: PluginManifest, code: string, ba
             })
             return { ok, text: after }
           },
+          'vault.setProperties': (p: unknown, props: unknown) => need(ctx.vaultWrite).setProperties(String(p), properties(props)),
           'vault.read': (p: unknown) => need(ctx.vault).read(String(p)),
           'vault.readBinary': (p: unknown) => need(ctx.vault).readBinary(String(p)),
           'vault.search': (q: unknown, l?: unknown) =>
@@ -348,6 +363,13 @@ export function createSandboxedPlugin(manifest: PluginManifest, code: string, ba
             '*',
             [channel.port2],
           )
+          // A view is a screen the person just opened: its keys go to it, like a note's go to the editor,
+          // unless they're already typing in a field somewhere else
+          if (info.mode.startsWith('view:') && info.frame.isConnected) {
+            const a = document.activeElement as HTMLElement | null
+            const typing = !!a && a.isConnected && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))
+            if (!typing) info.frame.focus({ preventScroll: true })
+          }
         }
 
         // Live channels belong to the frame that opened them, and close with it

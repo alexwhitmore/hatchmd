@@ -1,5 +1,6 @@
 import type { Editor, Extension } from '@hatch/editor'
 import type { Theme } from '@hatch/theme'
+import { setFrontmatterField, type FrontmatterValue } from '@hatch/markdown'
 import { normalizePath, type Vault } from '@hatch/vault'
 import { Registry } from './registry.ts'
 import { DataHub, type DataBindings } from './data.ts'
@@ -554,6 +555,14 @@ export class PluginHost {
         need('vault:write')
         return this.edit(normalizePath(String(p)), change)
       },
+      setProperties: async (p: string, properties: Record<string, FrontmatterValue | undefined>) => {
+        need('vault:write')
+        const path = normalizePath(String(p))
+        if (!/\.md$/i.test(path)) throw new Error(`Only notes have properties, and "${path}" isn't one`)
+        const after = await this.edit(path, (cur) => (cur === null ? null : withProperties(cur, properties)))
+        if (after === null) throw new Error(`There's no note at "${path}"`)
+        return after
+      },
       removeAttachment: async (p: string) => {
         need('vault:write')
         const v = vault()
@@ -638,4 +647,16 @@ export class PluginHost {
     }
     return ctx
   }
+}
+
+/** A note's text with these properties set (undefined removes one), every other line kept as written */
+function withProperties(text: string, properties: Record<string, FrontmatterValue | undefined>): string {
+  const m = /^---[ \t]*\r?\n(?:[\s\S]*?\r?\n)?---[ \t]*(?:\r?\n|$)/.exec(text)
+  let fm: string | null = m ? m[0] : null
+  for (const [key, value] of Object.entries(properties ?? {})) {
+    if (!key.trim() || /[\r\n:]/.test(key)) throw new Error(`"${key}" can't be a property name`)
+    fm = setFrontmatterField(fm, key, value)
+  }
+  const body = m ? text.slice(m[0].length) : text
+  return fm === null ? body : fm.endsWith('\n') ? fm + body : `${fm}\n${body}`
 }

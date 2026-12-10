@@ -4,7 +4,7 @@
 // with a `status` property, so tasks are searchable, linkable and open in Obsidian.
 // It uses the app-building hooks:
 //   ctx.ui.addView        the board, one per folder
-//   ctx.vaultWrite.update moving a task changes one property, safely
+//   ctx.vaultWrite.setProperties  moving a task changes one property, safely
 //   ctx.live.channel      a move shows on everyone's board before sync catches up
 //   ctx.agent             the AI chat can list, create and move tasks
 //
@@ -29,17 +29,6 @@ const DEFAULT_STATUSES = ['todo', 'doing', 'done']
 
 /** The folder's own note (Tasks/Tasks.md), which holds the board's settings */
 const homePath = (folder) => `${folder}/${folder.split('/').pop()}.md`
-
-/** Set one frontmatter property in a note's text, keeping everything else as it was */
-function setProperty(text, key, value) {
-  const line = `${key}: ${value}`
-  const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)
-  if (!fm) return `---\n${line}\n---\n${text}`
-  const re = new RegExp(`^${key}:.*$`, 'm')
-  // A function, so a "$" in the value is kept as it is
-  const inner = re.test(fm[1]) ? fm[1].replace(re, () => line) : `${fm[1]}\n${line}`
-  return `---\n${inner}\n---${text.slice(fm[0].length)}`
-}
 
 export default {
   activate(ctx) {
@@ -93,7 +82,7 @@ export default {
       if (!settings(folder).statuses.includes(status)) throw new Error(`"${status}" is not a column on this board`)
       // Only this board's own tasks: a dropped link or a typo never touches another note
       if (!tasks(folder).some((t) => t.path === path)) throw new Error(`"${path}" is not a task on this board`)
-      await ctx.vaultWrite.update(path, (text) => (text === null ? null : setProperty(text, 'status', status)))
+      await ctx.vaultWrite.setProperties(path, { status })
       live(folder).send({ type: 'moved', path, status })
     }
 

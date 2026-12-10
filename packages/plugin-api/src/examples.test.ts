@@ -67,4 +67,10 @@ describe('reference plugins', () => {
       for (const f of ['README.md', 'AGENTS.md']) expect(readFileSync(new URL(`${id}/${f}`, dir), 'utf8').length).toBeGreaterThan(200)
     }
   })
+  it('pipeline: the guide’s complete plugin adds its board and the command that opens it', async () => {
+    const { host, manifest } = await load('pipeline', { 'People/Maya Chen.md': '---\nstage: lead\n---\n' })
+    expect(manifest.permissions).toEqual(['ui', 'vault:write'])
+    expect(host.views.all().map((v) => v.id)).toEqual(['board'])
+    expect(host.commands.all().map((c) => c.id)).toEqual(['open'])
+  })
 })

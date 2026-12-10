@@ -84,6 +84,7 @@
       "title": "Building on Hatch",
       "pages": [
         "plugins.md",
+        "plugin-api.md",
         "react.md",
         "shadcn.md",
         "npm.md",

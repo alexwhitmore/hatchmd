@@ -149,6 +149,8 @@ function makeContext(manifest: Msg) {
       create: (folder: string, title: string, body?: string) => call<string>('vault.create', folder, title, body),
       removeAttachment: (p: string) => call('vault.removeAttachment', p),
       append: (p: string, t: string) => call('vault.append', p, String(t)),
+      // Messages are structured clones, so an undefined value (remove the property) arrives as one
+      setProperties: (p: string, props: Record<string, unknown>) => call<string>('vault.setProperties', p, props),
       // Read, change, and write only if nobody wrote in between. Try again if someone did
       update: async (p: string, change: (text: string | null) => string | null) => {
         for (let i = 0; i < 5; i++) {
@@ -352,6 +354,12 @@ async function handle(m: HostMsg) {
           if (mode.startsWith('view:')) document.documentElement.classList.add('is-view')
           if (render) render(root, { arg: m.arg ?? '' })
           else root.textContent = 'This plugin has nothing to show here.'
+          // The app gives an opened view the keyboard. If the plugin didn't focus something of its
+          // own, its root takes the keys, so a keydown listener on the element render got works
+          if (mode.startsWith('view:') && (!document.activeElement || document.activeElement === document.body)) {
+            root.tabIndex = -1
+            root.focus({ preventScroll: true })
+          }
           if (!mode.startsWith('view:')) {
             // The frame grows with its content, so the panel scrolls, not the frame
             const report = () => send({ event: 'height', h: document.documentElement.scrollHeight })

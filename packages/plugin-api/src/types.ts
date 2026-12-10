@@ -1,5 +1,6 @@
 import type { Editor, Extension } from '@hatch/editor'
 import type { Theme } from '@hatch/theme'
+import type { FrontmatterValue } from '@hatch/markdown'
 import type { NoteMeta, SearchHit, TreeNode, VaultEvent } from '@hatch/vault'
 
 /** What a plugin may touch. Anything not granted is missing from its context. */
@@ -204,11 +205,21 @@ export type Awaitable<T> = T | Promise<T>
 export interface VaultReader {
   /** Name of the open vault */
   name: string
-  /** Every note in the vault */
+  /**
+   * Every note in the vault, with its properties already read: `path`, `name` (file name without
+   * `.md`), `title`, `folder`, `frontmatter` (the properties, such as `{ status: 'done', value: 12000 }`),
+   * `tags`, `headings`, `links`, `embeds`, `mtime` and `size`. In a community plugin `text` is left
+   * out: read the Markdown with `read(path)`.
+   *
+   * @example
+   * ```ts
+   * const open = ctx.vault.notes().filter((n) => n.folder === 'Tasks' && n.frontmatter.status !== 'done')
+   * ```
+   */
   notes(): NoteMeta[]
-  /** Details of one note, or undefined if the path is not a note */
+  /** One note, the same shape as in `notes()`, or undefined if the path is not a note */
   get(path: string): NoteMeta | undefined
-  /** The Markdown text of a note */
+  /** The Markdown text of a note, properties included */
   read(path: string): Promise<string>
   /** Full text search over notes, best matches first */
   search(query: string, limit?: number): Awaitable<SearchHit[]>
@@ -226,7 +237,16 @@ export interface VaultReader {
   tags(): Awaitable<Map<string, number>>
   /** The folder tree, for building pickers */
   tree(): Awaitable<TreeNode[]>
-  /** Listen for notes being created, changed, renamed or deleted */
+  /**
+   * Listen for notes being created, changed, renamed or deleted, by anyone: the person, sync,
+   * an agent or your own writes. `notes()` is already up to date when `fn` runs, so a view can
+   * just draw again.
+   *
+   * @example
+   * ```ts
+   * ctx.subscriptions.push(ctx.vault.on((e) => { if ('path' in e && e.path.startsWith('People/')) draw() }))
+   * ```
+   */
   on(fn: (e: VaultEvent) => void): Disposable
 }
 
@@ -274,6 +294,18 @@ export interface VaultWriter extends VaultReader {
    * ```
    */
   update(path: string, change: (text: string | null) => string | null): Promise<string | null>
+  /**
+   * Change a note's properties, safely: only the lines of the properties you name change, and
+   * every other property, comment and line of text stays exactly as written. `undefined` removes
+   * one. Throws when the note doesn't exist, or when a property is written in a way that can't be
+   * changed line by line (the error says which). Resolves to the note's text after.
+   *
+   * @example
+   * ```ts
+   * await ctx.vaultWrite.setProperties('People/Maya Chen.md', { stage: 'won', next_step: undefined })
+   * ```
+   */
+  setProperties(path: string, properties: Record<string, FrontmatterValue | undefined>): Promise<string>
 }
 
 /** Things every plugin can do with the app window, no permission needed. */

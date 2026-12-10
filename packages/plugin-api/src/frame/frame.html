@@ -26,6 +26,10 @@
       html.is-view body {
         padding: 0;
       }
+      /* The root takes the keys when a view opens: no ring around the whole screen */
+      #root:focus {
+        outline: none;
+      }
       button {
         font: inherit;
         color: var(--h-text);

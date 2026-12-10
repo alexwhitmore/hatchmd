@@ -105,6 +105,8 @@ with sync_playwright() as pw:
     a.wait_for_function("location.pathname === '/view/tasks/board/Tasks'")
     board = a.frame_locator('.h-plugin-view iframe')
     board.locator('.board-card').first.wait_for()
+    # An opened view has the keyboard: keys go into its frame, not to Hatch's shortcuts
+    check('an opened view gets the keyboard', wait_for(lambda: a.evaluate("document.activeElement?.matches('.h-plugin-view iframe')") and board.locator(':focus').count() > 0), a.evaluate("document.activeElement?.className"))
     cols = board.locator('.board-col h2').all_inner_texts()
     check('the board has a column per status with counts', [c.lower() for c in cols] == ['todo · 1', 'doing · 1', 'done · 0'], cols)
     board.get_by_role('button', name='Move Order lumber to doing').click()
