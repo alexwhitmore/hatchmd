@@ -392,6 +392,15 @@ describe('publish', () => {
     expect(parseForm('title: Empty', 'x')).toBeNull()
   })
 
+  it('reads form fields that YAML would read as something else', () => {
+    const f = parseForm('title: T\nfields:\n  - Question: your idea\n  - *Name\n  - [Optional] Note (long)\nbutton: Go', 'f')!
+    expect(f.fields.map((x) => [x.label, x.type, x.required])).toEqual([
+      ['Question: your idea', 'text', false],
+      ['*Name', 'text', false],
+      ['[Optional] Note', 'long', false],
+    ])
+  })
+
   it('aligned pictures still hide in the other color mode', async () => {
     const { siteCss } = await import('./templates.ts')
     const { hatchLight, hatchDark } = await import('@hatch/theme')

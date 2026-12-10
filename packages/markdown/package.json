@@ -4,6 +4,9 @@
   "description": "Markdown parser and serializer with lossless round-trip for unchanged blocks.",
   "type": "module",
   "sideEffects": false,
+  "dependencies": {
+    "@hatch/yaml": "workspace:*"
+  },
   "exports": {
     ".": "./src/index.ts"
   },

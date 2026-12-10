@@ -73,12 +73,32 @@ export function parseField(spec: string): FormField | null {
   return options.length > 1 ? { ...base, type: 'choice', options } : { ...base, type: 'text' }
 }
 
+/**
+ * The `fields:` list as written. Field specs aren't YAML: `- Question: your idea`
+ * or `- *Name` must stay text, so each item line is read as it is. Null when
+ * the fields are written another way, like an inline [a, b] list.
+ */
+function fieldLines(src: string): string[] | null {
+  const lines = src.split(/\r?\n/)
+  const at = lines.findIndex((l) => /^fields\s*:\s*$/.test(l))
+  if (at === -1) return null
+  const out: string[] = []
+  for (const l of lines.slice(at + 1)) {
+    if (!l.trim() || /^\s*#/.test(l)) continue
+    const item = /^\s*-\s+(.*?)\s*$/.exec(l)
+    if (!item) break
+    const t = item[1]!
+    out.push(t.length > 1 && (t[0] === '"' || t[0] === "'") && t.at(-1) === t[0] ? t.slice(1, -1) : t)
+  }
+  return out
+}
+
 /** Read a ```form block. Returns null when it doesn't describe a usable form. */
 export function parseForm(src: string, fallbackId: string): FormSpec | null {
   const fm = parseFrontmatter(`---\n${src}\n---`)
   const fields: FormField[] = []
   const seen = new Set<string>()
-  for (const raw of Array.isArray(fm.fields) ? fm.fields : []) {
+  for (const raw of fieldLines(src) ?? (Array.isArray(fm.fields) ? fm.fields : [])) {
     const f = parseField(str(raw))
     if (!f || !f.name) continue
     let name = f.name
