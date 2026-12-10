@@ -61,7 +61,7 @@ You don't need the official name. Find the words you'd use in the left column: e
 | Welcome screen | first run, ways to start, site kits | `components/Welcome.tsx` | e2e-welcome |
 | Sign in | sign-in gate, create account, forgot password | `components/SignIn.tsx`, `styles/12-sign-in.css` | e2e-security |
 | Kit page | `?kit`, component gallery | `components/Kit.tsx`, `styles/29-kit.css` | responsive-check |
-| Phone layout | mobile, narrow screens | `styles/14-responsive-medium.css`, `styles/15-responsive-phone.css`, `styles/34-touch.css` | responsive-check |
+| Phone layout | mobile, narrow screens | `styles/14-responsive-medium.css`, `styles/15-responsive-phone.css`, `styles/34-touch.css`, `styles/42-phone.css` (the phone app: floating buttons, the bottom bar, grouped settings) | responsive-check |
 | Scroll fades | fade at the edge, more to scroll | `styles/39-scroll-fade.css` | e2e-scroll-fade |
 | Dev tools | source overlay (Option+Shift) | `styles/36-dev.css`, `hatchSourceBabel` in `packages/app/vite.ts` | unit only |
 
