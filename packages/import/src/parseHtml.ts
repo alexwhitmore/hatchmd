@@ -13,7 +13,8 @@ export interface HNode {
 }
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'])
-const RAW = new Set(['script', 'style', 'title', 'textarea'])
+// What's inside these is text to a browser, never tags (<plaintext> runs to the end)
+const RAW = new Set(['script', 'style', 'title', 'textarea', 'xmp', 'iframe', 'noembed', 'noframes', 'noscript', 'plaintext'])
 // Opening one of these closes an open element of the same kind (or a <p>)
 const AUTO_CLOSE: Record<string, string[]> = {
   li: ['li'],
@@ -97,21 +98,32 @@ export function parseHtml(html: string): HNode {
     }
     const close = html[i + 1] === '/'
     const m = /^<\/?([a-zA-Z][\w:-]*)/.exec(html.slice(i, i + 64))
+    if (!m && close && i + 2 < n) {
+      // </ and no name: a browser skips it to the next > (</> and </3 x> show nothing)
+      const e = html.indexOf('>', i + 2)
+      i = e === -1 ? n : e + 1
+      continue
+    }
     if (!m) {
       top().children.push({ tag: '#text', attrs: {}, children: [], text: '<' })
       i++
       continue
     }
     const tag = m[1]!.toLowerCase()
-    // find the end of the tag, respecting quoted attribute values
+    // find the end of the tag, respecting quoted attribute values. A quote
+    // starts a value only right after = (as a browser reads it): in
+    // <a x="1"y"> the second " is part of a name, so the > ends the tag
     let j = i + m[0].length
     let quote: string | null = null
+    let afterEq = false
     for (; j < n; j++) {
-      const c = html[j]
+      const c = html[j]!
       if (quote) {
         if (c === quote) quote = null
-      } else if (c === '"' || c === "'") quote = c
-      else if (c === '>') break
+      } else if (c === '>') break
+      else if (afterEq && (c === '"' || c === "'")) quote = c
+      if (c === '=') afterEq = !quote
+      else if (c !== ' ' && c !== '\t' && c !== '\n' && c !== '\r' && c !== '\f') afterEq = false
     }
     const inner = html.slice(i + m[0].length, j)
     i = j + 1
@@ -140,7 +152,7 @@ export function parseHtml(html: string): HNode {
     const node: HNode = { tag, attrs, children: [] }
     top().children.push(node)
     if (RAW.has(tag)) {
-      const e = html.toLowerCase().indexOf(`</${tag}`, i)
+      const e = tag === 'plaintext' ? -1 : html.toLowerCase().indexOf(`</${tag}`, i)
       const end = e === -1 ? n : e
       node.children.push({ tag: '#text', attrs: {}, children: [], text: tag === 'textarea' || tag === 'title' ? decodeEntities(html.slice(i, end)) : html.slice(i, end) })
       const gt = e === -1 ? n : html.indexOf('>', e)
