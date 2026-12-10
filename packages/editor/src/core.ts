@@ -1,4 +1,5 @@
 import { fingerPress, touchLinksPlugin } from './touchLinks.ts'
+import { lineBelowPlugin } from './lineBelow.ts'
 import { isImage, isVideo } from '@hatch/markdown'
 import { autoTagColor } from '@hatch/theme'
 import { copyPlugin } from './highlight.ts'
@@ -588,7 +589,7 @@ export const Marks = defineExtension({
       markRule(/(^|[^=])==([^=\s](?:[^=]*[^=\s])?)==$/, m.highlight!),
     ]
   },
-  plugins: ({ options }) => [bubblePlugin(options), commentsPlugin(options), touchLinksPlugin()],
+  plugins: ({ options }) => [bubblePlugin(options), commentsPlugin(options), touchLinksPlugin(), lineBelowPlugin()],
   keymap: ({ schema }) => ({
     'Mod-b': toggleMark(schema.marks.strong!),
     'Mod-i': toggleMark(schema.marks.em!),

@@ -329,6 +329,26 @@ export function NoteView() {
     editorRef.current?.view.dom.setAttribute('spellcheck', String(prefs.spellcheck))
   }, [prefs.spellcheck, extensionsVersion])
 
+  // A press in the page's empty space under the text (around the editor, above the linked mentions) starts a
+  // new line after the last block, as a click below the text does in any notes app. The editor's own space
+  // under its last block does the same (lineBelowPlugin)
+  useEffect(() => {
+    const page = host.current?.closest<HTMLElement>('.h-page')
+    if (!page) return
+    const down = (e: MouseEvent) => {
+      const ed = editorRef.current
+      if (!ed || e.button !== 0 || e.shiftKey || !ed.view.editable) return
+      if (e.target !== host.current && e.target !== page) return
+      const r = ed.view.dom.getBoundingClientRect()
+      const mentions = page.querySelector('.h-backlinks')
+      if (e.clientY <= r.bottom || (mentions && e.clientY >= mentions.getBoundingClientRect().top)) return
+      e.preventDefault()
+      ed.focus('below')
+    }
+    page.addEventListener('mousedown', down)
+    return () => page.removeEventListener('mousedown', down)
+  }, [path])
+
   // Top bar shows the title once the header scrolls away
   useEffect(() => {
     const el = headerRef.current

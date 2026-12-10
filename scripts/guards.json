@@ -45,6 +45,11 @@
       "kind": "broken",
       "check": "scripts/e2e-touch-taps.py",
       "since": "2026-12-10"
+    },
+    {
+      "kind": "broken",
+      "check": "scripts/e2e-line-below.py",
+      "since": "2026-12-10"
     }
   ]
 }

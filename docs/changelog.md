@@ -51,6 +51,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Fixed
 
+- A click or a tap below a note's last block puts the caret on a new line after it, whatever the block is. Below a table, code, a diagram or a picture it used to go into that block, and on a phone there was no way to write after it. `@hatchmd/editor`: `editor.focus('below')`.
 - The iPhone app no longer closes when you add a picture or video (or take one). Its Info.plist now has the camera, microphone and photo library usage strings iOS requires, added after every `cap sync` by `apps/mobile/scripts/ios-permissions.mjs`. A test fails when the app gains a way to ask for a permission that has no string.
 - On a phone, a tap on a link opens it (a note link opens the note, a web link opens in the browser) and a long-press picks it to edit, with its toolbar. Settings leaves out the Status bar switch in the phone app, which has no status bar.
 - On a phone, a tap in the `/` menu or the `[[` suggestions picks the row it lands on. The list used to jump back to its top under the finger, so Table could insert a diagram. Picks and links act on the tap's end, so what they open isn't under the finger when it lifts.

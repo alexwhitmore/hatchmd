@@ -36,6 +36,7 @@ import { codeBlockView, drawsMermaid, editingKey, type EditingState } from './co
 import { colorComponentsAs } from './highlight.ts'
 import type { SlashItem } from './slash.ts'
 import { accept, diagKey, diagnostics, isBlock, newLine, type SuggestState, suggestAt, suggestKey, typedHere, typingLine } from './blockAssist.ts'
+import { isBelowLastBlock } from './lineBelow.ts'
 
 /**
  * Markdown components: ```chart, ```progress, ```tabs and friends.
@@ -615,6 +616,8 @@ export const Blocks = defineExtension({
           // Menus that belong to the editing (suggestions, the selection toolbar, any open menu)
           if (t.closest('.h-slash, .h-bubble, .h-menu, .h-popover, dialog')) return
           if (t === view.dom) {
+            // Under the last block: lineBelowPlugin moves the caret to a new line there, which closes the source
+            if (isBelowLastBlock(view, e.clientY)) return
             // The note's own empty space: ProseMirror would put the caret back in the nearest block, this one
             e.preventDefault()
             leaveBlock(view, st.pos)
