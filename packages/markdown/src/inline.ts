@@ -175,7 +175,7 @@ export function parseInline(src: string, marks: Mark[] = []): Inline[] {
       if (close !== -1) {
         flush()
         const inner = src.slice(i + delim.token.length, close)
-        out.push(...parseInline(inner, [...marks, ...delim.marks]))
+        out.push(...parseInline(inner, [...marks, ...delim.marks.filter((d) => !marks.some((m) => markEq(m, d)))]))
         i = close + delim.token.length
         continue
       }
@@ -251,6 +251,11 @@ function balanced(src: string, start: number, scan?: Scan): number {
       j++
       continue
     }
+    // A code span binds tighter than brackets: a ] inside one doesn't close the link
+    if (ch === '`') {
+      j = codeSpanEnd(src, j, scan) - 1
+      continue
+    }
     if (ch === '\n') break
     if (ch === '[') depth++
     else if (ch === ']') {
@@ -299,12 +304,12 @@ function pushText(out: Inline[], text: string, marks: Mark[]) {
   }
 }
 
-function sameMarks(a: Mark[], b: Mark[]): boolean {
+export function sameMarks(a: Mark[], b: Mark[]): boolean {
   if (a.length !== b.length) return false
   return a.every((m) => b.some((n) => markEq(m, n)))
 }
 
-function markEq(a: Mark, b: Mark): boolean {
+export function markEq(a: Mark, b: Mark): boolean {
   if (a.type !== b.type) return false
   if (a.type === 'link' && b.type === 'link') return a.href === b.href && a.title === b.title
   return true
@@ -321,6 +326,13 @@ function findCodeClose(src: string, from: number, len: number, scan?: Scan): num
     i = j + run
   }
   return -1
+}
+
+/** Where a run of backticks at `i` stops: past its closing run when it opens a code span, else past the run itself */
+function codeSpanEnd(src: string, i: number, scan?: Scan): number {
+  const len = runAt(src, i, '`')
+  const close = findCodeClose(src, i + len, len, scan)
+  return close === -1 ? i + len : close + len
 }
 
 interface LinkMatch {
@@ -345,6 +357,10 @@ function parseLinkAt(src: string, start: number, scan?: Scan): LinkMatch | null 
     const c = src[i]
     if (c === '\\') {
       i++
+      continue
+    }
+    if (c === '`') {
+      i = codeSpanEnd(src, i, scan) - 1
       continue
     }
     if (c === '[') depth++
@@ -440,160 +456,4 @@ function findDelimiterClose(src: string, from: number, token: string, scan?: Sca
   }
   if (scan && !nested && scan.left >= 0) scan.failed.set(token, Math.min(scan.failed.get(token) ?? Infinity, from))
   return -1
-}
-
-// ---------------------------------------------------------------------------
-// Serialization
-
-const MARK_ORDER: Mark['type'][] = ['link', 'strong', 'em', 'strike', 'highlight', 'code', 'raw']
-
-function openToken(m: Mark): string {
-  switch (m.type) {
-    case 'strong':
-      return '**'
-    case 'em':
-      return '*'
-    case 'strike':
-      return '~~'
-    case 'highlight':
-      return '=='
-    case 'code':
-      return '`'
-    case 'link':
-      return '['
-    case 'raw':
-      return ''
-  }
-}
-
-function closeToken(m: Mark): string {
-  if (m.type === 'link') {
-    const title = m.title !== undefined ? ` "${m.title}"` : ''
-    const href = /[\s()]/.test(m.href) ? `<${m.href}>` : m.href
-    return `](${href}${title})`
-  }
-  return openToken(m)
-}
-
-export function escapeText(text: string, atLineStart: boolean): string {
-  let out = ''
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i]!
-    const prev = text[i - 1]
-    const next = text[i + 1]
-    if (c === '\\' || c === '*' || c === '`' || c === '[' || c === ']') {
-      out += '\\' + c
-    } else if (c === '_') {
-      const inWord = prev !== undefined && next !== undefined && ALNUM.test(prev) && ALNUM.test(next)
-      out += inWord ? c : '\\' + c
-    } else if ((c === '~' || c === '=') && next === c) {
-      out += '\\' + c
-    } else if (c === '$' && next !== undefined && /\S/.test(next) && text.indexOf('$', i + 1) !== -1) {
-      out += '\\' + c
-    } else if (c === '<' && next !== undefined && /[a-zA-Z/!]/.test(next)) {
-      out += '\\' + c
-    } else {
-      out += c
-    }
-  }
-  if (atLineStart) {
-    out = out
-      // Up to three spaces of indent still start a heading, list or quote
-      .replace(/^( {0,3})(#{1,6})(\s|$)/, '$1\\$2$3')
-      .replace(/^( {0,3})([-+])(\s|$)/, '$1\\$2$3')
-      .replace(/^( {0,3})>/, '$1\\>')
-      .replace(/^( {0,3})(\d+)([.)])(\s|$)/, '$1$2\\$3$4')
-      // A line of only = or - under text is a heading underline, and --- alone is a rule
-      .replace(/^( {0,3})([=-])(?=[=-]*[ \t]*$)/, '$1\\$2')
-  }
-  return out
-}
-
-function codeSpan(text: string): string {
-  let ticks = '`'
-  while (text.includes(ticks)) ticks += '`'
-  const pad = text.startsWith('`') || text.endsWith('`') ? ' ' : ''
-  return ticks + pad + text + pad + ticks
-}
-
-/** Serialize flat inline runs back to Markdown. */
-export function serializeInline(nodes: Inline[]): string {
-  let out = ''
-  let active: Mark[] = []
-  /** For each open mark, where the text before its run of open tokens ended: marks opened together share one */
-  const openedAt: number[] = []
-  let lineStart = true
-
-  const sorted = (ms: Mark[]) => [...ms].sort((a, b) => MARK_ORDER.indexOf(a.type) - MARK_ORDER.indexOf(b.type))
-
-  const setMarks = (target: Mark[]) => {
-    const marks = target.filter((m) => m.type !== 'code' && m.type !== 'raw')
-    // Marks already open stay open and outside, so bold around a link is **a [x](u) b**,
-    // not **a **[**x**](u)** b**, where the space before a closing ** keeps it from closing
-    const still = active.filter((a) => marks.some((m) => markEq(a, m)))
-    let want = [...still, ...sorted(marks.filter((m) => !still.some((a) => markEq(a, m))))]
-    // keep the longest common prefix of active marks
-    let keep = 0
-    while (keep < active.length && keep < want.length && markEq(active[keep]!, want[keep]!)) keep++
-    // Closing a mark that opened in the same run as one that stays (the * of ***x) reads back
-    // wrong, so then everything closes and reopens in the usual order
-    if (keep > 0 && keep < active.length && openedAt[keep] === openedAt[keep - 1]) {
-      want = sorted(marks)
-      keep = 0
-      while (keep < active.length && keep < want.length && markEq(active[keep]!, want[keep]!)) keep++
-    }
-    for (let k = active.length - 1; k >= keep; k--) out += closeToken(active[k]!)
-    openedAt.length = keep
-    const at = out.length
-    for (let k = keep; k < want.length; k++) {
-      openedAt.push(at)
-      out += openToken(want[k]!)
-    }
-    active = want
-  }
-
-  for (let i = 0; i < nodes.length; i++) {
-    const node = nodes[i]!
-    switch (node.type) {
-      case 'text': {
-        setMarks(node.marks)
-        if (node.marks.some((m) => m.type === 'code')) out += codeSpan(node.text)
-        else if (node.marks.some((m) => m.type === 'raw')) out += node.text
-        else out += escapeText(node.text, lineStart)
-        lineStart = false
-        break
-      }
-      case 'wikilink': {
-        setMarks(node.marks)
-        out += `${node.embed ? '!' : ''}[[${node.target}${node.alias !== undefined ? '|' + node.alias : ''}]]`
-        lineStart = false
-        break
-      }
-      case 'image': {
-        setMarks(node.marks)
-        const title = node.title !== undefined ? ` "${node.title}"` : ''
-        const src = /[\s()]/.test(node.src) ? `<${node.src}>` : node.src
-        out += `![${escapeText(node.alt, false)}](${src}${title})`
-        lineStart = false
-        break
-      }
-      case 'hardBreak':
-        setMarks([])
-        out += node.style === 'spaces' ? '  \n' : '\\\n'
-        lineStart = true
-        break
-      case 'softBreak': {
-        // Marks the next run carries stay open over a soft break: closing them would turn
-        // one link that wraps onto the next line into two links
-        const after = nodes[i + 1]
-        const carried = after && after.type !== 'hardBreak' && after.type !== 'softBreak' ? after.marks : []
-        setMarks(active.filter((a) => carried.some((m) => markEq(a, m))))
-        out += '\n'
-        lineStart = true
-        break
-      }
-    }
-  }
-  setMarks([])
-  return out
 }

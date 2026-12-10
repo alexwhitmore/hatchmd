@@ -18,8 +18,10 @@ from hatch_browser import launch
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / 'packages/editor/dist'
-# gzip bytes for what a page loads first. About 3% over 2026-12-06; lower them when the package gets smaller
-BUDGET = {'core': 183_000, 'full': 222_000}
+# gzip bytes for what a page loads first. About 3% over 2026-12-06; lower them when the package gets smaller.
+# Both grew 1.8 KB on 2026-12-10 for bold, italic and links that write the way every Markdown reader reads
+# them, and the phone format bar's growth the same day
+BUDGET = {'core': 186_500, 'full': 225_500}
 
 failures = []
 def check(name, ok, detail=''):
