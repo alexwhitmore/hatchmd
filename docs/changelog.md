@@ -47,6 +47,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Fixed
 
+- `@hatchmd/mcp` installs without the editor, Mermaid or tsx: `npx @hatchmd/mcp` now fetches 124 packages (43 MB) on first run, not 258 (268 MB). `@hatchmd/comments` keeps its own `TextAnchor` type, the same shape as the editor's.
 - `@hatchmd/markdown`: note properties read the way Obsidian and every YAML 1.2 reader read them: a `#` after a space starts a comment (`title: Issue #5` is `Issue`), `True`, `NULL`, `0x1F` and `1e3` are values, and a title wrapped onto the next line is one title. A block that isn't valid YAML is read one entry at a time, so one broken line no longer changes the others.
 - `@hatchmd/markdown`: `stringifyFrontmatter` quotes text with a trailing space and keys like `True` or `1e3`, which YAML would read back as something else. `setFrontmatterField` can change a list with blank lines or empty items, and an inline list with a comment after it.
 - `@hatchmd/yaml`: a blank line in a wrapped value is a line break, `|+` keeps exactly the trailing lines it had, `>` keeps blank lines before its first line and the breaks around more-indented lines, and a plain key may hold a quote (`it's: yes`).

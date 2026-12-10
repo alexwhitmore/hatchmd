@@ -1,5 +1,15 @@
-import type { TextAnchor } from '@hatch/editor'
 import { dirname, type FileSystem, normalizePath } from '@hatch/vault'
+
+/**
+ * A piece of text, with enough around it to tell it from the same words elsewhere.
+ * The same shape as @hatch/editor's TextAnchor, kept here so the comment store
+ * (and the MCP server that reads it) doesn't need the editor installed.
+ */
+export interface TextAnchor {
+  quote: string
+  prefix: string
+  suffix: string
+}
 
 /**
  * Comments on notes, kept beside the vault's notes and never in them. Each

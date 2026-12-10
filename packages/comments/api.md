@@ -6,7 +6,7 @@ Written by `npx tsx scripts/api-report.ts`. Don't edit by hand: a change here is
 
 ```ts
 const addReply: (file: comments/store:CommentFile, id: string, author: string, text: string, now?: Date) => comments/store:CommentFile
-function addThread: (file: comments/store:CommentFile, anchor: editor/comments:TextAnchor, author: string, text: string, now?: Date) => { file: comments/store:CommentFile; id: string; }
+function addThread: (file: comments/store:CommentFile, anchor: comments/store:TextAnchor, author: string, text: string, now?: Date) => { file: comments/store:CommentFile; id: string; }
 class CommentBook
   new(fs: vault/fs:FileSystem) => comments/book:CommentBook
   readonly fs: vault/fs:FileSystem
@@ -26,7 +26,7 @@ interface CommentMessage
 const commentsPath: (notePath: string) => string
 interface CommentThread
   id: string
-  anchor: editor/comments:TextAnchor
+  anchor: comments/store:TextAnchor
   resolved: boolean
   messages: comments/store:CommentMessage[]
 const DELETED_COMMENTS_DIR: ".hatch/comments/.deleted"
@@ -53,4 +53,8 @@ const sameComments: (a: comments/store:CommentFile, b: comments/store:CommentFil
 function saveComments: (fs: vault/fs:FileSystem, notePath: string, file: comments/store:CommentFile) => Promise<void>
 const serializeComments: (file: comments/store:CommentFile) => string
 const setResolved: (file: comments/store:CommentFile, id: string, resolved: boolean) => comments/store:CommentFile
+interface TextAnchor
+  quote: string
+  prefix: string
+  suffix: string
 ```
