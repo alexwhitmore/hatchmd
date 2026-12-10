@@ -40,23 +40,31 @@ a.more::after { content: " \2192"; }
 /* Code in a tile is a docs code block (.prose pre: the same font, colors and sideways scroll), set flush into the tile's corner */
 .tile > .prose { flex: 1; display: flex; flex-direction: column; margin: 24px 0 0 24px; }
 .tile > .prose > pre, .tile > .prose > .hb-pre { flex: 1; margin: 0; }
-.tile > .prose pre { margin: 0; border-right: 0; border-bottom: 0; border-radius: 10px 0 0 0; }
+.tile > .prose pre, .tile > .prose .hb-pre { margin: 0; border-right: 0; border-bottom: 0; border-radius: 10px 0 0 0; }
+.tile > .prose .hb-pre > pre { border: 0; border-radius: 0; }
 /* Samples in tiles are there to look at, so their Copy button stays out. The start steps keep theirs */
 .tile .hb-pre { display: flex; flex-direction: column; }
 .tile .hb-pre > pre { flex: 1; }
 .tile .hb-copy { display: none; }
 
 .start { padding: 120px 0 0; }
-.start > h2, .browse > h2 { margin: 0; font-size: clamp(28px, 3.4vw, 38px); line-height: 1.1; letter-spacing: -0.03em; font-weight: var(--h-weight-medium); }
+.start > h2, .browse > h2 { margin: 0; text-align: center; font-size: clamp(28px, 3.4vw, 38px); line-height: 1.1; letter-spacing: -0.03em; font-weight: var(--h-weight-medium); }
 .start ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 36px 0 0; padding: 0; list-style: none; }
 .start li { margin: 0; padding-top: 18px; border-top: 1px solid var(--h-border-strong); }
+/* The steps share rows, so titles, lines and commands start at the same height and the commands end together */
+.start ol { grid-template-rows: auto auto 1fr; }
+.start li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
+.start li .prose, .start li .prose > .hb-pre, .start li .prose > pre { display: flex; flex-direction: column; }
+.start li .prose > .hb-pre, .start li .prose pre { flex: 1; }
 .start h3 { margin: 0; font-size: var(--h-text-md); font-weight: var(--h-weight-medium); }
 .start li p { margin: 6px 0 14px; color: var(--h-text-muted); font-size: var(--h-text-base); line-height: 1.55; }
 .start li .prose > * { margin: 0; }
-.start > p { margin: 28px 0 0; }
+/* On wide screens a step's command wraps rather than hiding its end behind a sideways scroll. Phones scroll it, so words stay whole */
+@media (min-width: 901px) { .start li pre, .start li pre code { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; } }
+.start > p { margin: 36px 0 0; text-align: center; }
 .browse { padding: 120px 0 112px; }
 .browse > h2 { margin-bottom: 40px; }
-@media (max-width: 900px) { .grid, .start ol { grid-template-columns: minmax(0, 1fr); } .tile.w4, .tile.w2, .tile.w3 { grid-column: auto; } }
+@media (max-width: 900px) { .grid, .start ol { grid-template-columns: minmax(0, 1fr); } .start ol { grid-template-rows: none; } .start li { grid-row: auto; grid-template-rows: none; display: block; } .tile.w4, .tile.w2, .tile.w3 { grid-column: auto; } }
 @media (max-width: 640px) { padding: 0 16px; .hero { padding-top: 56px; } .grid { margin-top: 48px; } .tile h2 { margin: 20px 20px 0; } .tile p { margin: 6px 20px 0; } .tile .see, .tile > .prose { margin: 20px 0 0 20px; } .tile .see { min-height: 0; aspect-ratio: 4 / 3; } .start, .browse { padding-top: 88px; } .browse { padding-bottom: 72px; } }
 </style>
 </head>
