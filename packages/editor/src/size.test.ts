@@ -12,9 +12,11 @@ import { describe, expect, it } from 'vitest'
  * every Markdown reader reads them back (markdown's inlineWrite.ts).
  * core, lean and full grew 0.3 KB on 2026-12-10 for links a finger taps open and long-presses to edit (touchLinks.ts).
  * core and lean grew 0.4 KB on 2026-12-10 for a press below the last block starting a new line (lineBelow.ts).
+ * core, lean and full grew 0.4 KB on 2026-12-10 for page rows a finger taps open, Enter after a picked link and
+ * leaving a code block from a phone (lineBelow.ts, core.ts).
  * The bench in bench/editors compares the built package with Tiptap and Lexical.
  */
-const BUDGET = { core: 147_900, lean: 155_400, full: 209_400 }
+const BUDGET = { core: 148_300, lean: 155_800, full: 209_800 }
 const ENTRIES = {
   core: `import { createEditor } from './index.ts'\ncreateEditor({ mount: document.body, content: '' })`,
   lean: `import { createEditor, RichRender, slashExtension } from './index.ts'\ncreateEditor({ mount: document.body, content: '', extensions: [RichRender, slashExtension()] })`,

@@ -429,12 +429,15 @@ function InlineTitle({ path, locked, editor }: { path: string; locked: boolean; 
   const store = useStore()
   const name = noteName(path)
   const [value, setValue] = useState(name)
-  // Another note, or this one renamed: show its name
-  const [shownName, setShownName] = useState(name)
-  if (shownName !== name) {
-    setShownName(name)
+  // Another note, or this one renamed: show its name. By path, not name: a subpage is often "Untitled" like its parent
+  const [shown, setShown] = useState({ path, name })
+  if (shown.path !== path || shown.name !== name) {
+    setShown({ path, name })
     setValue(name)
   }
+  // The title being typed, and the note it belongs to. The note can change before the field loses the focus
+  // (a swipe back), and the new title must go to the note it was typed for, never the one open then
+  const typed = useRef<{ path: string; value: string } | null>(null)
   const ref = useRef<HTMLTextAreaElement>(null)
   useAutosize(ref, value)
   // Up from the note's first line lands here
@@ -447,10 +450,17 @@ function InlineTitle({ path, locked, editor }: { path: string; locked: boolean; 
   /** On to the note's first line */
   const toNote = () => editor()?.focus('start')
   const commit = () => {
-    const next = value.replace(/\s+/g, ' ').trim()
-    if (!next || next === name) return setValue(name)
-    void store.renameNote(path, next, { undo: true })
+    const t = typed.current
+    typed.current = null
+    if (!t) return
+    const next = t.value.replace(/\s+/g, ' ').trim()
+    if (!next || next === noteName(t.path)) return t.path === path ? setValue(name) : undefined
+    void store.renameNote(t.path, next, { undo: true })
   }
+  // Left for another note while typing its title: rename the note it was typed for
+  const commitRef = useRef(commit)
+  commitRef.current = commit
+  useEffect(() => () => commitRef.current(), [path])
   return (
     <div className="h-inline-title-box">
       <h1>
@@ -463,11 +473,16 @@ function InlineTitle({ path, locked, editor }: { path: string; locked: boolean; 
           readOnly={locked}
           value={value}
           placeholder="Untitled"
-          onChange={(e) => setValue(e.target.value.replace(/\n/g, ''))}
+          onChange={(e) => {
+            const v = e.target.value.replace(/\n/g, '')
+            setValue(v)
+            typed.current = { path, value: v }
+          }}
           onBlur={commit}
           onKeyDown={(e) => {
             if (isImeKey(e)) return
             if (e.key === 'Escape') {
+              typed.current = null
               setValue(name)
               requestAnimationFrame(() => editor()?.view.focus())
             } else if (e.key === 'Enter' || (e.key === 'ArrowDown' && e.currentTarget.selectionStart === e.currentTarget.value.length)) {
