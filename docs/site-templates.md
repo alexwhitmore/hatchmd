@@ -224,9 +224,9 @@ Find me on [GitHub](https://example.com/).
 
 ## Pictures
 
-Every published site (blog, portfolio, pages and docs) opens a picture full screen when the viewer would show it clearly bigger than the page does: 1.2 times or more, wide or tall, using the biggest file in its `srcset`.
+Every published site (blog, portfolio, pages and docs) opens any picture in its text full screen, using the biggest file in its `srcset`. Readers never have to guess which pictures open.
 
-Click it or press Enter. A picture that wouldn't get bigger, like a wide screenshot on a phone, stays a plain picture, and this is checked again when the window changes size or the phone turns.
+Click it or press Enter. Pictures inside a link or a button keep doing what the link does, and icon-sized ones (under 64px both ways) stay plain.
 
 - The picture grows out of the page and shrinks back into place, using the browser's View Transitions. Browsers without them, and readers who turned on reduced motion, get a plain fade or none.
 - With more than one picture on the page, the arrows, the arrow keys (Home and End for the first and last) or a swipe step through them, and "2 of 5" says where you are. Closing lands on the picture you ended on, scrolled into view.

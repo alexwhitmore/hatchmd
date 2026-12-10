@@ -38,6 +38,10 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 - `@hatchmd/editor`: a table whose last row starts with **Total** keeps that row's sums current as numbers change (numbers written like the column, a Total cell holding words or the caret left alone). The row menu's Add total row, and the `addTotalRow` command, add one. Sorting keeps the Total row at the bottom.
 - `@hatchmd/theme`: `deriveTheme()` keeps info, warning, danger and success words readable (4.5:1) on the page, cards and their own tinted backgrounds, and `checkTheme()` checks those pairs.
 
+### Changed
+
+- `@hatchmd/publish`: every picture in a page's text opens in the picture viewer, not only ones the viewer would show bigger, so readers don't have to guess which do. Icon-sized pictures (under 64px) and pictures in links stay as they are.
+
 ### Fixed
 
 - `@hatchmd/editor`: sorting a table column of numbers orders them by value, so 2,140 comes after 1,000 and $-amounts sort as amounts.
