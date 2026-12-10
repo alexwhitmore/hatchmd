@@ -177,7 +177,7 @@ Every rule in this document maps to an automated check or is marked manual with 
 | Control labels stay on one line | `packages/app/src/controlLabels.test.ts`, `scripts/fit-check.py` and `scripts/responsive-check.py` |
 | Menu rows keep 2px gap, open menus lock scroll | `scripts/e2e-select.py` and `scripts/e2e-keyboard.py` (new floating surfaces are also reviewed manually for `useFloating` / `lockScroll`) |
 | Touch targets 44px+, text fields 16px+, no horizontal page scroll | `scripts/responsive-check.py` and `scripts/device-check.py` |
-| Keyboard focus rings and screen reader behavior | `scripts/a11y-check.py` and `e2e-focus-ring` |
+| Keyboard focus rings and screen reader behavior | `scripts/a11y-check.py`, `e2e-focus-ring` and `e2e-ring-clip` (no ring cut off by a scrolling or clipping box) |
 | Floating placement clears notch, home bar and keyboard | `hatch/visible-viewport` in `scripts/lint/conventions.mjs`, `scripts/device-check.py` and `e2e-keyboard` |
 | Redundant toasts and Undo toast policy | Manual (depends on whether the screen already shows the state change) |
 | `prefers-reduced-motion` turns movement off | Global rule in `packages/theme/src/base.css` (custom JS animations are manual) |

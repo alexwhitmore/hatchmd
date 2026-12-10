@@ -226,13 +226,20 @@ select {
     font-size: var(--h-text-base);
     color: var(--h-text);
   }
+  /* A scrolling strip clips whatever sticks out of it, so it gets room for
+     the 6px focus ring on every side and gives that room back with a
+     negative margin: the tabs stay where they were. Only the ring's 6px
+     at the sides, or the strip would poke out past a phone's edge */
   .h-rightpanel-tabs {
+    --ring-room: calc(var(--h-space-1) + 2px);
     gap: 0;
     grid-row: 2;
     grid-column: 1 / -1;
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
+    padding: var(--h-space-2) var(--ring-room);
+    margin: calc(var(--h-space-2) * -1) calc(var(--ring-room) * -1);
   }
   .h-rightpanel-tabs .h-icon-btn {
     flex: 1 0 var(--h-tap);
@@ -517,10 +524,13 @@ select {
     min-width: 0;
   }
   .h-rightpanel-tabs {
+    --ring-room: calc(var(--h-space-1) + 2px);
     flex: 1;
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
+    padding: var(--h-space-2) var(--ring-room);
+    margin: calc(var(--h-space-2) * -1) calc(var(--ring-room) * -1);
   }
 }
 

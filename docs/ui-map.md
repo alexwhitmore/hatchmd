@@ -54,7 +54,7 @@ You don't need the official name. Find the words you'd use in the left column: e
 | Top bar | title bar, back and forward | `TopBar` in `components/Chrome.tsx`, `styles/04-page-header.css` | e2e-routes |
 | Note actions menu | page menu, the ⋯ menu | `noteMenu` in `components/Chrome.tsx`, `styles/08-menus.css` | e2e-page-menu |
 | Status bar | word count, sync dot | `StatusBar` in `components/Chrome.tsx`, `styles/06-status-bar.css` | e2e |
-| Right panel | side panel | `RightPanel` in `components/Chrome.tsx`, `styles/07-right-panel.css` | e2e-plugins |
+| Right panel | side panel | `RightPanel` in `components/Chrome.tsx`, `styles/07-right-panel.css` | e2e-plugins, e2e-ring-clip |
 | Toasts | notices, "Saved" messages | `Toasts` in `components/Chrome.tsx`, `styles/13-toasts.css` | e2e |
 | Resize handle | drag edge | `components/ResizeHandle.tsx` | e2e-resize |
 | Command palette | Ctrl+K, quick switcher, search | `components/CommandPalette.tsx`, `styles/09-palette.css` | e2e |
