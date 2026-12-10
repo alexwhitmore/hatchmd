@@ -36,6 +36,8 @@ Each package ships `docs/llms.txt`: its name, description and version, the impor
 
 The guides are copied beside it: `docs/<name>.md` when there is one, plus any listed for the package under `docs` in `scripts/publish.json` (React ships the WebMCP and live editing guides too).
 
+The same text ships as an Agent Skill, `skills/<name>/SKILL.md`, with its links pointed at `docs/`. The `tanstack-intent` keyword lets [TanStack Intent](https://tanstack.com/intent/latest) find it: `npx @tanstack/intent list` in an app shows every installed Hatch package's skill, and `intent load @hatchmd/vault#vault` prints one.
+
 An agent reads them from `node_modules`, so it works from docs for the version installed rather than the website's newest. Links to a shipped guide stay relative. Every other relative link points to the repository, so none leads nowhere. [agents.md](agents.md) tells agents to read it.
 
 `@hatch/editor` keeps its own build (`scripts/build-editor-package.ts`): one bundle with Hatch's packages inside, plus its stylesheets. See `packages/editor/README.md`.

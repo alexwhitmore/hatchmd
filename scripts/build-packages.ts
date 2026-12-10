@@ -151,6 +151,8 @@ const common = (p: Pkg) => ({
   type: 'module',
   repository: { type: 'git', url: `git+${config.repository}.git` },
   homepage: config.repository,
+  // TanStack Intent finds the agent skill in skills/ by this keyword (agentDocs writes it)
+  keywords: ['hatch', 'markdown', 'tanstack-intent'],
 })
 
 /** Headings one level down, so they sit under "## README". Code blocks stay as they are */
@@ -223,6 +225,22 @@ function agentDocs(dir: string, p: Pkg, dist: string) {
     lines.push('## README', '', demote(linksForPackage(body, `packages/${dir}`, shipped)).trimEnd(), '')
   }
   writeFileSync(join(out, 'llms.txt'), lines.join('\n'))
+  agentSkill(dir, p, dist, lines.slice(1).join('\n'))
+}
+
+/**
+ * skills/<name>/SKILL.md: the same docs as an Agent Skill, so TanStack Intent
+ * (`npx @tanstack/intent list`) and agents that read skills from installed
+ * packages find it. It is llms.txt with links pointed at docs/
+ */
+function agentSkill(dir: string, p: Pkg, dist: string, body: string) {
+  const out = join(dist, 'skills', dir)
+  rmSync(join(dist, 'skills'), { recursive: true, force: true })
+  mkdirSync(out, { recursive: true })
+  const name = scoped(p.name)
+  const description = `Use when writing code that imports ${name}: ${(p.description ?? '').replace(/\s+/g, ' ').trim()}`.slice(0, 1024)
+  const text = body.replace(/\]\(\.\/(?!\.)/g, '](../../docs/')
+  writeFileSync(join(out, 'SKILL.md'), `---\nname: ${dir}\ndescription: ${JSON.stringify(description)}\nlicense: MIT\n---\n\n# ${name}\n${text}`)
 }
 
 // 2. JavaScript and package.json for each
