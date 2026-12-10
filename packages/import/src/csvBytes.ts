@@ -1,6 +1,8 @@
 /**
  * Cells straight from a CSV's bytes, for rows found with `csvRowStarts`. A cell
- * becomes a string only when someone looks at it. Reads the same as `parseCsv`.
+ * becomes a string only when someone looks at it. Reads the same as `parseCsv`,
+ * except that a row of nothing but blank cells is kept (the grid edits rows in
+ * place by number), where `parseCsv` skips it.
  */
 export interface CsvRows {
   data: Uint8Array
