@@ -55,7 +55,7 @@ type ShareRole = sync/http:ShareRole
 interface StateStore
   load: () => sync/engine:SyncState | null
   save: (state: sync/engine:SyncState) => void
-const SYNC_OFF: sync/client:SyncStatus
+const SYNC_OFF: sync/status:SyncStatus
 const SYNC_PROTOCOL: 2
 interface SyncApi
   changes: (since: number) => Promise<{ rev: number; more: boolean; changes: sync/http:Change[]; epoch?: number; }>
@@ -66,8 +66,8 @@ interface SyncApi
   version?: ((path: string, version: Pick<sync/http:FileVersion, "id" | "hash">) => Promise<Uint8Array | null>) | undefined
 class SyncClient
   new(o: sync/client:SyncClientOptions) => sync/client:SyncClient
-  status: () => sync/client:SyncStatus
-  subscribe: (fn: (s: sync/client:SyncStatus) => void) => () => undefined
+  status: () => sync/status:SyncStatus
+  subscribe: (fn: (s: sync/status:SyncStatus) => void) => () => undefined
   account: { vaults(): Promise<sync/http:RemoteVault[]>; create(name: string, encryption?: sync/crypto:EncryptionInfo): Promise<sync/http:RemoteVault>; rename(id: string, name: string): Promise<void>; remove(id: string): Promise<void>; people: (id: string) => Promise<{ members: { id: string; name: string; email: string; role: "owner" | "manager" | "editor" | "viewer" | "gueststringmanager" | "editor" | "viewer" | "gueststringowner" | "manager" | "editor" | "viewer" | "gueststringeditor" | "viewer" | "none"; at: number; by: string | null; }[]; epoch: number; }>; setRule(id: string, rule: { folder: string; who: string; role: sync/http:RuleRole | null; }): Promise<void>; moveRules(id: string, from: string, to: string): Promise<number>; cancelInvite(id: string, invite: string): Promise<void>; removePerson(id: string, user: string): Promise<void>; invites: () => Promise<{ invites: { id: string; vault: { id: string; name: string; encrypted: boolean; }; from: { name: string; email: string; }; createdAt: number; expiresAt: number; }[]; confirmed: boolean; canConfirm: boolean; }>; resendConfirmation(email: string): Promise<void>; answerInvite(invite: string, accept: boolean, code?: string): Promise<string>; }
   linked: () => Link | null
   resume: () => Promise<void>
@@ -102,7 +102,7 @@ interface SyncClientOptions
   keys?: sync/client:SyncKeyStore | undefined
   merge?: ((base: string, ours: string, theirs: string) => string | null) | undefined
   bases?: ((vaultId: string) => sync/engine:BaseStore) | undefined
-  onStatus?: ((s: Partial<sync/client:SyncStatus>) => void) | undefined
+  onStatus?: ((s: Partial<sync/status:SyncStatus>) => void) | undefined
   onPulled?: ((report: sync/engine:SyncReport) => void | Promise<void>) | undefined
 class SyncEngine
   new(o: sync/engine:SyncEngineOptions) => sync/engine:SyncEngine
@@ -157,7 +157,7 @@ interface SyncState
   recheck?: Record<string, { local: string; server: string; }> | undefined
   epoch?: number | undefined
 interface SyncStatus
-  status: sync/client:SyncStatusKind
+  status: sync/status:SyncStatusKind
   remote: { id: string; name: string; encrypted?: boolean; owner?: string; readOnly?: boolean; } | null
   lastSync: number | null
   error: string | null
@@ -165,7 +165,7 @@ interface SyncStatus
   refused?: string[] | undefined
   untrusted?: string[] | undefined
   unconfirmedDeletes?: string[] | undefined
-type SyncStatusKind = sync/client:SyncStatusKind
+type SyncStatusKind = sync/status:SyncStatusKind
 interface TeamSnapshot
   members: { id: string; name: string; email: string; role: "owner" | "manager" | "editor" | "viewer" | "guest"; addedAt: number; }[]
   me: { id: string; name: string; email: string; role: "owner" | "manager" | "editor" | "viewer" | "guest"; addedAt: number; } | null

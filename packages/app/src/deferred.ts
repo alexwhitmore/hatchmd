@@ -18,11 +18,18 @@ export function deferred<T>(load: () => Promise<T>) {
   return {
     /** Load it, once */
     get: () =>
-      (loading ??= load().then((m) => {
-        mod = m
-        for (const fn of listeners) fn()
-        return m
-      })),
+      (loading ??= load().then(
+        (m) => {
+          mod = m
+          for (const fn of listeners) fn()
+          return m
+        },
+        (e: unknown) => {
+          // Offline before it was ever fetched: the next get tries again
+          loading = undefined
+          throw e
+        },
+      )),
     /** Already loaded, or undefined */
     now: () => mod,
     subscribe: (fn: () => void) => {
@@ -32,6 +39,8 @@ export function deferred<T>(load: () => Promise<T>) {
   }
 }
 
+/** The sync client, only for a vault that syncs with an account */
+export const cloudCode = deferred(() => import('./cloudClient.ts'))
 /** Word and PDF export, with KaTeX and the docx writer behind it */
 const exportCode = deferred(() => import('./export/index.ts'))
 /** Publishing settings, with the site builder behind them */

@@ -1,7 +1,7 @@
 {
   "about": "Limits for scripts/perf-budget.py, measured on a production build. Sizes have about 4% headroom over 2026-12-02, times about 2.5x (CI machines are slower). Lower one when the app gets faster; raise one only with a reason in the commit.",
   "budgets": {
-    "startup JS (kB, gzip)": 455,
+    "startup JS (kB, gzip)": 450,
     "startup CSS (kB, gzip)": 39.5,
     "boot.js (kB, gzip)": 3,
     "first visit: note text (ms)": 1200,

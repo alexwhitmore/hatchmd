@@ -45,6 +45,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Changed
 
+- `@hatchmd/sync`: `SyncStatus`, `SyncStatusKind` and `SYNC_OFF` live in their own module (still exported from the package as before), so an app can show sync state without bundling the sync client.
 - `@hatchmd/publish`: every picture in a page's text opens in the picture viewer, not only ones the viewer would show bigger, so readers don't have to guess which do. Icon-sized pictures (under 64px) and pictures in links stay as they are.
 
 ### Fixed
