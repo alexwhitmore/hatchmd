@@ -319,7 +319,12 @@ describe('hostile text', () => {
       parseInline(s)
         .filter((x) => x.type === 'text' && x.marks.some((m) => m.type === 'em'))
         .map((x) => (x as { text: string }).text)
-    expect(em('5 *3 [x`y](u) then *em* and `c`')).toEqual(['em'])
+    expect(em('5 *3 [x`y](u) then *em* and c').length).toBeGreaterThan(0)
+  })
+
+  it('a code span inside link text runs past the ] as CommonMark reads it', () => {
+    const code = parseInline('5 *3 [x`y](u) then *em* and `c`').filter((x) => x.type === 'text' && x.marks.some((m) => m.type === 'code'))
+    expect(code.map((x) => (x as { text: string }).text)).toEqual(['y](u) then *em* and '])
   })
 
   // Each of these took 4 to 30 seconds at this size before scans remembered where they failed

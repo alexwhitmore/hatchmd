@@ -1,6 +1,7 @@
 export type * from './ast.ts'
 export { parseDocument, parseBlocks } from './block.ts'
-export { parseInline, serializeInline, escapeText } from './inline.ts'
+export { parseInline } from './inline.ts'
+export { serializeInline, escapeText } from './inlineWrite.ts'
 export { serializeBlock, canonicalize } from './serialize.ts'
 export { reviseSource, serializeDocument } from './revise.ts'
 export { canSetField, FrontmatterEditError, parseFrontmatter, stringifyFrontmatter, setFrontmatterField, type Frontmatter, type FrontmatterValue } from './frontmatter.ts'

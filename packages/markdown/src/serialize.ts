@@ -1,6 +1,6 @@
 import type { Block, Inline } from './ast.ts'
 import { linedUp, parseBlocks } from './block.ts'
-import { serializeInline } from './inline.ts'
+import { serializeInline } from './inlineWrite.ts'
 
 const indentLines = (text: string, first: string, rest: string) =>
   text
