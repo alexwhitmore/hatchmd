@@ -149,13 +149,18 @@ with sync_playwright() as pw:
     p.evaluate("__hatch.setPrefs({ hotkeys: {} })")
     check('no page errors', not errors, errors)
 
-    # A phone: rows fit, nothing hides
-    ph = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+    # A narrow window with a keyboard: rows fit, nothing hides
+    ph = b.new_page(viewport={'width': 390, 'height': 844})
     ph.goto(URL); ph.wait_for_selector('.h-sidebar', state='attached')
     open_hotkeys(ph)
     wide = ph.evaluate("document.documentElement.scrollWidth > innerWidth + 1")
-    check('nothing scrolls sideways on a phone', not wide)
+    check('nothing scrolls sideways at phone width', not wide)
     if SHOTS: ph.screenshot(path=f'{SHOTS}/hotkeys-phone.png')
+    # A touch phone has no keys to set, so Settings leaves Hotkeys out
+    tp = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+    tp.goto(URL); tp.wait_for_selector('.h-sidebar', state='attached')
+    tp.evaluate("__hatch.openSettings('hotkeys')"); tp.wait_for_timeout(400)
+    check('a touch phone has no Hotkeys page', tp.locator('.h-hotkey-row').count() == 0 and tp.get_by_text('Hotkeys', exact=True).count() == 0)
     b.close()
 print(f'\n{len(failures)} failed' if failures else '\nall passed')
 sys.exit(1 if failures else 0)
