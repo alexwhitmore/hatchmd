@@ -14,7 +14,7 @@ import { SendToMenu } from './components/SendToMenu.tsx'
 import { Peek } from './components/Peek.tsx'
 import { Welcome } from './components/Welcome.tsx'
 import { TagColorMenu } from './tagColorPicker.tsx'
-import { RightPanel, StatusBar, Toasts, TopBar } from './components/Chrome.tsx'
+import { PhoneBar, RightPanel, StatusBar, Toasts, TopBar } from './components/Chrome.tsx'
 import { CommandPalette } from './components/CommandPalette.tsx'
 import { NoteView } from './components/NoteView.tsx'
 import { PluginActionConfirm } from './components/PluginAction.tsx'
@@ -318,6 +318,7 @@ function Shell() {
               ) : (
                 <NoteView key={vaultId} />
               ))}
+            {ready && vault && kind === 'mobile' && <PhoneBar />}
             {ready && vault && kind !== 'mobile' && !notFound && !/\.(canvas|base)$/.test(activePath ?? '') && !isView(activePath) && !isFilePath(activePath) && <StatusBar />}
           </main>
           {ready && vault && <RightPanel />}
