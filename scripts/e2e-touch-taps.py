@@ -1,0 +1,142 @@
+"""A finger's tap does what it was aimed at, on a phone.
+
+A tap is a touch, then a mousemove, mousedown, mouseup and click at the same spot. Two ways it goes wrong:
+- The thing under the finger moves between those events (a list scrolls back to its top, a menu is placed
+  again), so the press lands on another row: tap Table in the / menu, get a diagram.
+- An action runs on mousedown and puts something new under the finger (a picker, a new block, another
+  note), and the click that ends the same tap lands on that.
+
+Every tap here is checked both ways: what it made is what was tapped, and the click that ended the tap
+landed on the element the finger went down on.
+
+Usage: python3 scripts/e2e-touch-taps.py <url>
+"""
+import sys
+from playwright.sync_api import sync_playwright
+from hatch_browser import launch
+
+URL = sys.argv[1].rstrip('/') + '/?e2e'
+failures = []
+
+def check(name, ok, detail=''):
+    print(('PASS ' if ok else 'FAIL ') + name + ('' if ok else f'  [{detail}]'))
+    if not ok: failures.append(name)
+
+# The keyboard laid over the page, as on an iPhone: visualViewport gets shorter, the window doesn't
+FAKE_KEYBOARD = '''(() => {
+  const real = window.visualViewport
+  const fake = new EventTarget()
+  let kb = 0
+  for (const k of ['offsetLeft', 'offsetTop', 'width', 'scale', 'pageLeft', 'pageTop']) Object.defineProperty(fake, k, { get: () => real[k] })
+  Object.defineProperty(fake, 'height', { get: () => real.height - kb })
+  window.__keyboard = (n) => { kb = n; fake.dispatchEvent(new Event('resize')) }
+  Object.defineProperty(window, 'visualViewport', { get: () => fake, configurable: true })
+})()'''
+
+# A click that ends a tap somewhere other than where the finger went down
+STRAY_CLICKS = '''(() => {
+  window.__stray = []
+  let down = null
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') down = e.target }, true)
+  addEventListener('click', (e) => {
+    if (!down) return
+    const t = e.target
+    const same = down === t || (down.isConnected && down.contains(t)) || (t instanceof Node && t.contains(down))
+    if (!same) window.__stray.push({ down: (down.textContent || down.className || '').trim().slice(0, 40), click: (t.textContent || t.className || '').trim().slice(0, 40) })
+    down = null
+  }, true)
+})()'''
+
+# Put the caret at the end of the first paragraph with text
+CARET = '''() => {
+  const p = [...document.querySelectorAll('.ProseMirror.h-editor > p')].find((x) => x.textContent.trim())
+  // Focus first: the editor puts back its own selection when it takes the focus
+  p.closest('.ProseMirror').focus()
+  const r = document.createRange(); r.selectNodeContents(p); r.collapse(false)
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r)
+}'''
+
+# What the caret sits in after a pick
+AT_CARET = '''() => {
+  const n = getSelection().anchorNode
+  const el = n && (n.nodeType === 1 ? n : n.parentElement)
+  return {
+    table: !!el?.closest('table'),
+    callout: !!el?.closest('blockquote[data-callout], .h-callout, blockquote.callout'),
+    quote: !!el?.closest('blockquote'),
+    h2: !!el?.closest('h2'),
+    h3: !!el?.closest('h3'),
+    ul: !!el?.closest('ul'),
+    ol: !!el?.closest('ol'),
+    code: !!el?.closest('pre'),
+    hr: document.querySelectorAll('.ProseMirror.h-editor hr').length,
+  }
+}'''
+
+# Each / menu item, and what the caret should be in once it's tapped. Later ones need the list scrolled first
+ITEMS = [
+    ('Heading 2', lambda a, b: a['h2']),
+    ('Heading 3', lambda a, b: a['h3']),
+    ('Bulleted list', lambda a, b: a['ul'] and not a['ol']),
+    ('Numbered list', lambda a, b: a['ol']),
+    ('Quote', lambda a, b: a['quote']),
+    ('Code block', lambda a, b: a['code']),
+    ('Divider', lambda a, b: a['hr'] == b['hr'] + 1),
+    ('Table', lambda a, b: a['table']),
+]
+
+def phone(b):
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=1)
+    ctx.add_init_script(FAKE_KEYBOARD)
+    ctx.add_init_script(STRAY_CLICKS)
+    p = ctx.new_page()
+    errors = []
+    p.on('pageerror', lambda e: errors.append(str(e)))
+    p.goto(URL); p.wait_for_selector('.h-editor'); p.wait_for_timeout(500)
+    return ctx, p, errors
+
+with sync_playwright() as pw:
+    b = launch(pw, args=['--no-sandbox'])
+
+    # 1. The / menu: each item, tapped with the list scrolled to it, makes that block and nothing else
+    for name, made in ITEMS:
+        ctx, p, errors = phone(b)
+        p.evaluate(CARET); p.evaluate('__keyboard(336)'); p.wait_for_timeout(200)
+        before = p.evaluate(AT_CARET)
+        p.keyboard.press('Enter'); p.keyboard.type('/'); p.wait_for_selector('.h-slash:not([hidden])'); p.wait_for_timeout(150)
+        row = p.locator('.h-slash:not([hidden]) .h-slash-item', has_text=name).first
+        row.scroll_into_view_if_needed(); p.wait_for_timeout(150)
+        row.tap(); p.wait_for_timeout(400)
+        after = p.evaluate(AT_CARET)
+        check(f'/ menu: tapping {name} makes {name}', made(after, before), after)
+        check(f'/ menu: the tap on {name} ends where it started', p.evaluate('window.__stray') == [], p.evaluate('window.__stray'))
+        check(f'/ menu: closed after {name}', p.locator('.h-slash:not([hidden])').count() == 0)
+        check(f'/ menu: no page errors with {name}', not errors, errors)
+        ctx.close()
+
+    # 2. A highlight that moves while the finger is down doesn't move the list: a tap's mousemove leaves it be
+    ctx, p, errors = phone(b)
+    p.evaluate(CARET); p.evaluate('__keyboard(336)'); p.wait_for_timeout(200)
+    p.keyboard.press('Enter'); p.keyboard.type('/'); p.wait_for_selector('.h-slash:not([hidden])'); p.wait_for_timeout(150)
+    p.evaluate("document.querySelector('.h-slash:not([hidden])').scrollTop = 400"); p.wait_for_timeout(100)
+    p.evaluate('__keyboard(330)'); p.wait_for_timeout(150)
+    check('/ menu: the list keeps its place when the keyboard moves', p.evaluate("document.querySelector('.h-slash:not([hidden])').scrollTop") > 300)
+    ctx.close()
+
+    # 3. [[ suggestions: a tapped note is the one linked
+    ctx, p, errors = phone(b)
+    p.evaluate(CARET); p.evaluate('__keyboard(336)'); p.wait_for_timeout(200)
+    p.keyboard.type(' [['); p.wait_for_selector('.h-slash:not([hidden]) .h-slash-item'); p.wait_for_timeout(150)
+    rows = p.locator('.h-slash:not([hidden]) .h-slash-item')
+    target = rows.nth(min(2, rows.count() - 1))
+    want = target.inner_text().split('\n')[0].strip()
+    target.tap(); p.wait_for_timeout(400)
+    got = p.evaluate("(() => { const n = getSelection().anchorNode; const el = n && (n.nodeType === 1 ? n : n.parentElement); const p = el?.closest('p'); const ls = p ? [...p.querySelectorAll('[data-target]')] : []; return ls.length ? ls[ls.length - 1].textContent : null })()")
+    check('[[ suggestions: the tapped note is linked', got is not None and want.startswith(got or '\0'), (want, got))
+    check('[[ suggestions: the tap ends where it started', p.evaluate('window.__stray') == [], p.evaluate('window.__stray'))
+    ctx.close()
+
+    b.close()
+
+print('\nall passed' if not failures else f'\n{len(failures)} failed')
+sys.exit(1 if failures else 0)

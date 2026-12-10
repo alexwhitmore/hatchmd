@@ -60,6 +60,8 @@ export function caretPopup(view: EditorView, o: { label: string; className?: str
   let shownOpt: PopupOption | undefined
   let bounds: ReturnType<typeof visibleBounds> | null = null
   let shownAt = 0
+  /** The last press on a row was a finger's */
+  let touched = false
   let stopFollow: (() => void) | undefined
   let stopOutside: (() => void) | undefined
 
@@ -116,8 +118,9 @@ export function caretPopup(view: EditorView, o: { label: string; className?: str
     if (phone()) {
       // On a phone the keyboard leaves little room: the menu takes all of it, from under the top bar to just above
       // the keyboard, whenever its list is longer than fits beside the caret's line. Shorter lists sit beside the line
-      menu.style.maxHeight = 'none'
-      const want = menu.offsetHeight
+      // Its full height, measured without lifting the cap: lifting it would scroll the list back to its top, under
+      // a finger that is about to land on a row
+      const want = menu.scrollHeight + menu.offsetHeight - menu.clientHeight
       const below = b.bottom - (c.bottom + GAP)
       const above = c.top - GAP - b.top
       const h = Math.min(want, room)
@@ -191,11 +194,22 @@ export function caretPopup(view: EditorView, o: { label: string; className?: str
                 el.id = `${id}-${i}`
                 el.setAttribute('role', 'option')
                 opt.render(el)
+                // A mouse picks on the way down. A finger picks on the click that ends its tap: picked on the way down,
+                // whatever the pick opens (a picker, a new block) would be under the finger when that click lands
+                el.addEventListener('pointerdown', (e) => {
+                  touched = e.pointerType === 'touch'
+                })
                 el.addEventListener('mousedown', (e) => {
+                  e.preventDefault()
+                  if (!touched) on.pick(i)
+                })
+                el.addEventListener('click', (e) => {
+                  if (!touched) return
                   e.preventDefault()
                   on.pick(i)
                 })
-                el.addEventListener('mousemove', () => on.hover(i))
+                // A tap sends a mousemove too: only a real pointer moves the highlight
+                el.addEventListener('mousemove', () => !touched && on.hover(i))
                 return [...head, el]
               })
             : [Object.assign(document.createElement('div'), { className: 'h-slash-empty', textContent: empty ?? 'No matches' })]),
