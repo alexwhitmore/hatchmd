@@ -189,6 +189,7 @@ const OTHER_SURFACES: [RegExp, string][] = [
 const ROWS_AND_CONTENT: Record<string, string> = {
   'apps/editor-docs/src/toolbar.ts | createElement | button':
     "The editor docs' example of a toolbar of your own: the shared .h-btn from the editor's style.css, made by hand so readers can copy it (@hatch/ui-dom isn't published)",
+  'packages/app/src/attention/AttentionView.tsx | button | h-attn-dot': 'A note on the attention map, a dot sized by the work on it, like a point on a chart',
   'packages/app/src/components/Sessions.tsx | button | h-board-card h-sessions-card': 'A session on the board, a card like the folder board’s',
   'packages/app/src/components/Sessions.tsx | button | h-sessions-row': 'A session in the list, a two-line row',
   'packages/app/src/components/SessionsCorrections.tsx | button | h-correction-quote': 'A quote of what was said, a row that opens its session',

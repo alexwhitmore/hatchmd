@@ -1,0 +1,2 @@
+/* Loads with the Attention panel's code (deferred.ts), into the layer app.css set aside for it */
+@import '../41-attention.css' layer(hatch.app.attention);

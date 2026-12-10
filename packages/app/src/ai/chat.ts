@@ -1,7 +1,7 @@
 import { pluginAgent } from './pluginTools.ts'
 import { type AgentStatus, type ChatError, type ChatMessage, type ChatProvider, type NoteSource, ProposalBook, type StreamEvent } from '@hatch/ai'
 import { COMPONENTS_DIR } from '@hatch/blocks'
-import { confirmedDate, hiddenFromAgents, isHiddenPath, isImagePath, staleNote } from '@hatch/vault'
+import { confirmedDate, hiddenFromAgents, isHiddenPath, isImagePath, recordAgentWrites, staleNote } from '@hatch/vault'
 import type { Store } from '../store.ts'
 import { askView } from '../sheets/asked.ts'
 import { sheetText } from '../sheets/sheetText.ts'
@@ -525,6 +525,7 @@ export class ChatController {
     if (!v || this.store.state.vault !== v) return
     await v.syncFromDisk().catch(() => {})
     this.store.leaveMissingNote()
+    await recordAgentWrites(v.fs, paths, 'Hatch chat')
     for (const p of paths) {
       if (!/\.md$/i.test(p) || !v.has(p)) continue
       // What the agent wrote, read before the open editor takes it in: with unsaved typing the file then holds the person's text

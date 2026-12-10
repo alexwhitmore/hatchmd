@@ -5,14 +5,12 @@ import { offerExamplePlugins } from './examplePlugins.ts'
 import { createPluginHost } from './pluginHost.ts'
 import type { Platform } from '@hatch/platform'
 import { builtinPlugins } from '@hatch/plugins'
-import { gitBackupPlugin } from './gitBackup.tsx'
-import { CommentsController, commentsPlugin } from './comments.tsx'
+import { CommentsController } from './comments.tsx'
+import { appPlugins } from './appPlugins.ts'
+import { OwnEdits } from './attention/ownEdits.ts'
 import { loadComments } from '@hatch/comments'
 import { VersionHistory } from './history.ts'
 import { DeviceVersionStore } from './historyDb.ts'
-import { historyPlugin } from './historyPanel.tsx'
-import { slidesPlugin } from './slidesPanel.tsx'
-import { sitePagePlugin } from './sitePagePanel.tsx'
 import { loadSnapshot, saveSnapshot } from '@hatch/platform/snapshots'
 import { saveLastFrame } from './lastFrame.ts'
 import { Actions } from './actions.ts'
@@ -82,6 +80,8 @@ export class Store {
   readonly tagColors: TagColors = new TagColors(this)
   /** Older versions of notes, kept on this device */
   readonly history = new VersionHistory(new DeviceVersionStore(), () => this.state.vaultLocation || this.state.vaultName)
+  /** When the person saved each note on this device, for the attention map */
+  readonly ownEdits = new OwnEdits(() => this.platform.settings, () => this.state.vaultLocation || this.state.vaultName)
   /** The chat: its conversation, the changes it proposed, and its settings. All kept on this device, never in the vault */
   readonly ai: ChatHandle = new ChatHandle(this)
   /** How the open note saves (NoteView registers it). The slices in store/ use it too */
@@ -182,7 +182,7 @@ export class Store {
 
     this.plugins = createPluginHost(this)
     this.features = new FeatureSwitches(this)
-    for (const p of [...builtinPlugins, historyPlugin(this), gitBackupPlugin(this), commentsPlugin(this), slidesPlugin(this), sitePagePlugin(this)]) this.plugins.register(p)
+    for (const p of [...builtinPlugins, ...appPlugins(this)]) this.plugins.register(p)
     // Same id as the plain built-in Tags panel, so it takes its place (and its spot in the list)
     this.plugins.register(tagsPanelPlugin(this))
     this.plugins.register(chatPlugin(this))

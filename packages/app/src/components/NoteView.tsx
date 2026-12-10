@@ -72,7 +72,10 @@ export function NoteView() {
         onState: (saveState, error) => store.set({ saveState, ...(error ? { error } : {}) }),
         onConflict: (copy) => store.notify('This note also changed somewhere else. Both versions are kept.', 'warning', { action: { label: 'Show copy', run: () => store.open(copy) } }),
         onExternalReload: () => editorRef.current && setFrontmatter(parseFrontmatter(editorRef.current.getFrontmatter())),
-        onSaved: (p, text, prev) => store.history.saved(p, text, prev),
+        onSaved: (p, text, prev) => {
+          store.history.saved(p, text, prev)
+          store.ownEdits.saved(p)
+        },
         onReplaced: (p, prev) => void store.history.snapshot(p, prev),
       }),
   )
