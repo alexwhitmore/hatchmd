@@ -4,30 +4,12 @@ import { createEncryption, encryptedApi, type EncryptedSyncApi, type EncryptionI
 import { type FileVersion, httpSyncAccount, httpSyncApi, type RemoteVault, type SyncApi, SyncError } from './http.ts'
 import { type BaseStore, memoryBaseStore, SyncEngine, type SyncReport, type SyncState } from './engine.ts'
 import { forgetKeys, loadKeys, saveKeys } from './keyStore.ts'
+import { SYNC_OFF, type SyncStatus } from './status.ts'
 
-export type SyncStatusKind = 'off' | 'idle' | 'syncing' | 'offline' | 'error' | 'held' | 'locked'
-
-export interface SyncStatus {
-  status: SyncStatusKind
-  /** `owner` is set when someone else's vault is shared with you */
-  remote: { id: string; name: string; encrypted?: boolean; owner?: string; readOnly?: boolean } | null
-  lastSync: number | null
-  error: string | null
-  /** Local deletions waiting for a yes */
-  held: string[]
-  /** Changes here the server won't take: their folder is view-only for this account, or hidden. They stay on this device. */
-  refused?: string[]
-  /** Encrypted vaults: files from the server that failed an integrity check and weren't used. Kept until dismissed. */
-  untrusted?: string[]
-  /** Encrypted vaults: deletes the server reported that no device with the key signed. The files stay here. Kept until dismissed. */
-  unconfirmedDeletes?: string[]
-}
+export { SYNC_OFF, type SyncStatus, type SyncStatusKind } from './status.ts'
 
 /** Each warning list keeps at most this many entries */
 const WARN_MAX = 200
-
-/** Not linked to a server vault */
-export const SYNC_OFF: SyncStatus = { status: 'off', remote: null, lastSync: null, error: null, held: [] }
 
 interface Link {
   id: string

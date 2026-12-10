@@ -143,7 +143,7 @@ function useLive: (key: string, listen: (h: react/live:Hint) => void) => (h: rea
 function useMembers: (team: sync/team:VaultTeam | null) => react/useSync:Members
 function useNoteText: (notes: team-model/notes:Notes, path: string, { delay, title }?: { delay?: number; title?: string; }) => react/useNoteText:NoteText
 function useRole: (team: sync/team:VaultTeam | null, path: string) => sync/http:VaultRole | null
-function useSyncStatus: (client: sync/client:SyncClient | null) => sync/client:SyncStatus | null
+function useSyncStatus: (client: sync/client:SyncClient | null) => sync/status:SyncStatus | null
 const useTeam: () => team-model/team:Team
 function useThread: (channel: string, id: string) => react/useChannel:Thread
 const useVault: () => vault/vault:Vault

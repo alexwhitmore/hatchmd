@@ -1,9 +1,12 @@
 import { createApi } from '@hatch/api'
 import type { Editor } from '@hatch/editor'
-import { LiveClient, type LiveNote, serverChannel, startLiveSession } from '@hatch/live'
+import type { LiveClient, LiveNote } from '@hatch/live'
 import { ChannelHub, localTransport, type ChannelTransport } from '@hatch/plugin-api'
 import type { RemoteVault } from '@hatch/sync'
-import { Cloud, CLOUD_OFF, deviceLabel } from '../cloud.ts'
+import type { Vault } from '@hatch/vault'
+import { CLOUD_OFF, deviceLabel } from '../cloud.ts'
+import type { Cloud } from '../cloudClient.ts'
+import { cloudCode } from '../deferred.ts'
 import type { Store } from '../store.ts'
 
 /**
@@ -23,20 +26,50 @@ export class CloudSync {
   /** The open vault's sync. Null unless signed in to a server with sync */
   cloud: Cloud | null = null
 
-  /** One sync controller per open vault, only when signed in to a server with sync. */
+  /** Counts calls to setupCloud, so a slower earlier one doesn't start a client the later one replaced */
+  private setups = 0
+  /** Settles once the latest setupCloud has its client (or has none). Sync calls wait for it */
+  private starting: Promise<void> = Promise.resolve()
+
+  /**
+   * One sync controller per open vault, only when signed in to a server with sync. The
+   * sync client loads then, so it stays out of the startup bundle for everyone else
+   */
   setupCloud() {
+    const run = ++this.setups
     this.liveClient?.stop()
     this.liveClient = null
     this.cloud?.stop()
     this.cloud = null
     const { vault, account, vaultLocation, vaultName } = this.store.state
     const request = this.store.accountClient?.request?.bind(this.store.accountClient)
-    if (!vault || !account.user || !request) return this.store.set({ cloud: CLOUD_OFF })
-    this.cloud = new Cloud(
+    this.store.set({ cloud: CLOUD_OFF })
+    if (!vault || !account.user || !request) {
+      this.waiting = []
+      return
+    }
+    this.starting = this.startCloud(run, vault, request, `${account.user.id}:${vaultLocation || vaultName}`)
+  }
+
+  private async startCloud(run: number, vault: Vault, request: ConstructorParameters<typeof Cloud>[1], key: string) {
+    let code: Awaited<ReturnType<typeof cloudCode.get>>
+    try {
+      code = await cloudCode.get()
+    } catch {
+      // Not fetched (offline the first time, or a deploy replaced it): try again when the network is back,
+      // or after a while, longer each time
+      const retry = () => run === this.setups && this.setupCloud()
+      addEventListener('online', retry, { once: true })
+      setTimeout(retry, Math.min(60_000, 5000 * 2 ** this.failedLoads++))
+      return
+    }
+    this.failedLoads = 0
+    if (run !== this.setups) return
+    this.cloud = new code.Cloud(
       this.store.platform,
       request,
       vault,
-      `${account.user.id}:${vaultLocation || vaultName}`,
+      key,
       (patch) => this.store.set({ cloud: { ...this.store.state.cloud, ...patch } }),
       async (report) => {
         if (this.store.state.vault !== vault) return
@@ -53,8 +86,26 @@ export class CloudSync {
         }
       },
     )
-    this.store.set({ cloud: CLOUD_OFF })
+    // A fresh object, so views that ask canSync or syncAccount draw again now that the client is here
+    this.store.set({ cloud: { ...CLOUD_OFF } })
+    // What changed while the client loaded, for this vault
+    for (const fn of this.waiting.splice(0)) if (fn.vault === vault) fn.run(this.cloud)
     void this.cloud.resume()
+  }
+
+  /** Failed loads of the sync client in a row, for how long to wait before the next try */
+  private failedLoads = 0
+  /** Calls for the client made while it was loading, each for the vault it was made in */
+  private waiting: { vault: Vault; run: (cloud: Cloud) => void }[] = []
+
+  /**
+   * Run `fn` with the sync client: now, or once it has loaded when sync is starting for this vault.
+   * For what must not be dropped, like a folder's rules following it when it moves
+   */
+  withCloud(fn: (cloud: Cloud) => void) {
+    if (this.cloud) return fn(this.cloud)
+    const vault = this.store.state.vault
+    if (vault && this.store.state.account.user) this.waiting.push({ vault, run: fn })
   }
 
   private liveClient: LiveClient | null = null
@@ -66,7 +117,8 @@ export class CloudSync {
     if (!this.liveClient) {
       const api = createApi(ac.request.bind(ac))
       const device = deviceLabel(this.store.platform)
-      this.liveClient = new LiveClient({
+      // Only with a syncing vault, so the sync client (and live editing with it) is loaded
+      this.liveClient = new (cloudCode.now()!.LiveClient)({
         url: `${ac.baseUrl.replace(/^http/, 'ws')}/api/live`,
         ticket: async () => (await api.liveTicket({ body: { device } })).ticket,
       })
@@ -116,7 +168,7 @@ export class CloudSync {
     if (entry.client === client && entry.vault === vault) return
     entry.client = client
     entry.vault = vault
-    entry.hub.setServer(client && target ? serverChannel({ client, vault: target.vault, cipher: target.cipher, key }) : null)
+    entry.hub.setServer(client && target ? cloudCode.now()!.serverChannel({ client, vault: target.vault, cipher: target.cipher, key }) : null)
   }
 
   /**
@@ -128,7 +180,7 @@ export class CloudSync {
     const target = this.cloud?.liveTarget()
     const client = target && path.endsWith('.md') ? this.ensureLiveClient() : null
     if (!target || !client) return null
-    return startLiveSession({
+    return cloudCode.now()!.startLiveSession({
       client,
       sync: this.cloud!,
       path,
@@ -155,14 +207,18 @@ export class CloudSync {
   get syncAccount() {
     return this.cloud?.account ?? null
   }
-  remoteVaults(): Promise<RemoteVault[]> {
-    return this.cloud ? this.cloud.account.vaults() : Promise.resolve([])
+  // Right after signing in, the sync client may still be loading: these wait for it
+  async remoteVaults(): Promise<RemoteVault[]> {
+    await this.starting
+    return this.cloud ? this.cloud.account.vaults() : []
   }
   async linkCloud(target: RemoteVault | { create: string; passphrase?: string }, passphrase?: string) {
     await this.store.flushActive()
+    await this.starting
     await this.cloud?.link(target, passphrase)
   }
   async unlockCloud(passphrase: string) {
+    await this.starting
     await this.cloud?.unlockWith(passphrase)
   }
   unlinkCloud() {
@@ -173,6 +229,7 @@ export class CloudSync {
   }
   async syncNow() {
     await this.store.flushActive()
+    await this.starting
     await this.cloud?.run()
   }
   confirmCloudDeletes() {

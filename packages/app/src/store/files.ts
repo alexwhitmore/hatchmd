@@ -207,7 +207,7 @@ export class FileActions {
     const sync = this.store.sync
     await sync?.hold?.()
     // A synced folder's access rules move with it, ahead of its files
-    if (folderMove) this.store.syncing.cloud?.moveRules(from, to)
+    if (folderMove) this.store.syncing.withCloud((c) => c.moveRules(from, to))
     const ed = this.store.editor
     let done: MoveOutcome
     try {
@@ -228,7 +228,7 @@ export class FileActions {
       })
     } catch (e) {
       // The folder stayed where it was: so do its rules
-      if (folderMove) this.store.syncing.cloud?.moveRules(to, from)
+      if (folderMove) this.store.syncing.withCloud((c) => c.moveRules(to, from))
       this.store.notify(e instanceof Error ? e.message : String(e), 'error')
       return null
     } finally {
@@ -318,7 +318,8 @@ export class FileActions {
         if (open?.startsWith(`${path}/`)) this.store.sync?.retarget(open, null)
         gone = await deleteFolderKeeping(v, path, { snapshot: (p, text) => this.store.history.snapshot(p, text), comments: (notes, root) => this.store.comments.deletedMany(notes, root) })
         // Already agreed to here: sync doesn't ask about the same files again
-        this.store.syncing.cloud?.allowDeletes([...gone.notes, ...gone.files])
+        const agreed = [...gone.notes, ...gone.files]
+        this.store.syncing.withCloud((c) => c.allowDeletes(agreed))
       }
       const folderIcons = drop(this.store.state.folderIcons)
       if (folderIcons !== this.store.state.folderIcons) await v.fs.writeText('.hatch/icons.json', JSON.stringify(folderIcons, null, 2) + '\n').catch(() => {})
@@ -348,7 +349,7 @@ export class FileActions {
     if (!v) return
     try {
       const { restored, missing } = await restoreDeletedFolder(v, gone)
-      this.store.syncing.cloud?.forgetDeletes(restored)
+      this.store.syncing.withCloud((c) => c.forgetDeletes(restored))
       this.store.comments.diskChanged()
       this.store.expandTo(`${gone.folder}/x`)
       if (missing.length) this.store.notify(`“${leaf(gone.folder)}” is back, but ${missing.length} ${missing.length === 1 ? 'file' : 'files'} could not be brought back`, 'warning')
@@ -394,7 +395,8 @@ export class FileActions {
       const open = this.store.activeFile()
       if (open?.startsWith(`${folder}/`)) this.store.sync?.retarget(open, null)
       pages = await deleteFolderKeeping(v, folder, { snapshot: (p, text) => this.store.history.snapshot(p, text), comments: (notes, root) => this.store.comments.deletedMany(notes, root) })
-      this.store.syncing.cloud?.allowDeletes([...pages.notes, ...pages.files])
+      const agreed = [...pages.notes, ...pages.files]
+      this.store.syncing.withCloud((c) => c.allowDeletes(agreed))
     }
     await v.remove(path)
     void this.store.comments.deleted(path)
@@ -451,7 +453,7 @@ export class FileActions {
       if (v.hasFolder(dir) && v.isEmptyFolder(dir)) await v.removeEmptyFolder(dir).catch(() => {})
     }
     // The person said yes already: sync passes the deletions on without asking again
-    this.store.syncing.cloud?.allowDeletes([...notes, ...files, ...removed])
+    this.store.syncing.withCloud((c) => c.allowDeletes([...notes, ...files, ...removed]))
     const active = this.store.state.activePath
     const next = active && purging.has(active) ? (v.recent(1)[0]?.path ?? null) : active
     this.store.set({ activePath: next, tree: v.tree(), indexVersion: this.store.state.indexVersion + 1 })
