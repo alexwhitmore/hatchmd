@@ -136,6 +136,44 @@ with sync_playwright() as pw:
     check('[[ suggestions: the tap ends where it started', p.evaluate('window.__stray') == [], p.evaluate('window.__stray'))
     ctx.close()
 
+    # 4. Links: a tap opens, a long-press picks the link to edit and opens nothing
+    def hold(p, box, ms=700):
+        cdp = p.context.new_cdp_session(p)
+        x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
+        cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+        p.wait_for_timeout(ms)
+        cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        p.wait_for_timeout(400)
+    NAME = "document.querySelector('.h-topbar-name')?.textContent"
+    ctx, p, errors = phone(b)
+    start = p.evaluate(NAME)
+    link = p.locator('.ProseMirror .h-wikilink:not(.unresolved)').first
+    to = link.get_attribute('data-target')
+    hold(p, link.bounding_box())
+    check('a long-pressed note link stays on this note', p.evaluate(NAME) == start, (start, p.evaluate(NAME)))
+    check('and picks the link, so its toolbar shows', p.locator('.h-bubble:not([hidden])').count() == 1)
+    p.evaluate("document.activeElement.blur()"); p.wait_for_timeout(300)
+    link.tap(); p.wait_for_timeout(600)
+    now = p.evaluate(NAME)
+    check('a tapped note link opens the note', now != start and to.split('/')[-1].replace('.md', '') in (now or ''), (to, now))
+    check('the tap on a note link ends where it started', p.evaluate('window.__stray') == [], p.evaluate('window.__stray'))
+    ctx.close()
+
+    # A web link: a tap opens it in the browser
+    ctx, p, errors = phone(b)
+    p.evaluate("() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null } }")
+    p.evaluate(CARET)
+    p.evaluate('''() => { const d = new DataTransfer(); d.setData('text/html', ' <a href="https://example.com/x">site</a>'); d.setData('text/plain', ' site')
+      document.querySelector('.ProseMirror.h-editor').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })) }''')
+    p.evaluate("document.activeElement.blur()"); p.wait_for_timeout(300)
+    a = p.locator('.ProseMirror a[href="https://example.com/x"]').first
+    hold(p, a.bounding_box())
+    check('a long-pressed web link opens nothing', p.evaluate('window.__opened') == [], p.evaluate('window.__opened'))
+    p.evaluate("document.activeElement.blur()"); p.wait_for_timeout(300)
+    a.tap(); p.wait_for_timeout(400)
+    check('a tapped web link opens in the browser', p.evaluate('window.__opened') == ['https://example.com/x'], p.evaluate('window.__opened'))
+    ctx.close()
+
     b.close()
 
 print('\nall passed' if not failures else f'\n{len(failures)} failed')

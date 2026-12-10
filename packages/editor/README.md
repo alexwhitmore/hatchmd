@@ -181,7 +181,7 @@ CommonMark and GitHub Flavored Markdown (tables, task lists, strikethrough), plu
 
 ## On a phone
 
-On a touch screen, a format bar sits on top of the on-screen keyboard while the editor has the focus: heading, bold, italic, bullets, task, indent, the `/` menu, undo, redo, then Hide keyboard on a card of its own, so it stays put while the tools scroll. It never shows with a mouse or a real keyboard. It is the `KeyboardBar` extension in the core set, so `replaceCore` without it leaves it out.
+On a touch screen, a format bar sits on top of the on-screen keyboard while the editor has the focus: heading, bold, italic, bullets, task, indent, the `/` menu, undo, redo, then Hide keyboard on a card of its own, so it stays put while the tools scroll. It never shows with a mouse or a real keyboard. On a touch screen a tap on a link opens it and a long-press picks it to edit. It is the `KeyboardBar` extension in the core set, so `replaceCore` without it leaves it out.
 
 ## Styling
 
