@@ -6,6 +6,11 @@
     <meta name="color-scheme" content="light dark" />
     <meta http-equiv="Content-Security-Policy" content="frame-src 'self' blob: https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com https://embed.figma.com https://www.figma.com https://maps.google.com https://www.google.com https://codepen.io https://open.spotify.com; script-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'" />
     <title>Hatch</title>
+    <!-- The theme's background from the very first frame, before any script runs (boot.js then paints the theme set in Hatch) -->
+    <style>
+      html { background: #ffffff; }
+      @media (prefers-color-scheme: dark) { html { background: #0e0e0e; } }
+    </style>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="icon" href="./favicon.svg" />
   </head>
