@@ -200,7 +200,7 @@ NOTES['Projects/A note with a very long name that goes on well past the width of
 # Boxes that may scroll sideways on their own: wide content with a visible cue
 ALLOWED_SCROLL = ', '.join([
     '.h-table-wrap', 'pre', '.h-code', '.h-code > code', '.hb-chart', '.h-rendered-out', '.prose .table', '.prose .math', '.prose .diagram', '.top nav',
-    '[role=tablist]', '.h-gallery-cats', '.h-base-table-wrap', '.h-base-board', '.h-board', '.h-board-cols', '.h-diff', '.h-base-scroll', '.h-canvas-node-scroll', '.h-base-source textarea',
+    '[role=tablist]', '.h-gallery-cats', '.h-base-table-wrap', '.h-base-board', '.h-board', '.h-board-cols', '.h-diff', '.h-base-scroll', '.h-canvas-node-scroll', '.h-base-source textarea', '.h-kbbar-tools',
 ])
 
 DETECT = r"""

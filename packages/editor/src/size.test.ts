@@ -7,9 +7,10 @@ import { describe, expect, it } from 'vitest'
  * would (ProseMirror included, lazy chunks like KaTeX and the video player left out).
  * About 3% over the size on 2026-12-06: lower these when the editor gets smaller.
  * full grew 1.4 KB on 2026-12-08 for chart axis labels that fit (blocks' axisLabels.ts).
+ * full grew 1.5 KB on 2026-12-10 for the format bar on a phone's keyboard (keyboardBar.ts).
  * The bench in bench/editors compares the built package with Tiptap and Lexical.
  */
-const BUDGET = { core: 145_000, lean: 152_500, full: 205_000 }
+const BUDGET = { core: 145_000, lean: 152_500, full: 206_500 }
 const ENTRIES = {
   core: `import { createEditor } from './index.ts'\ncreateEditor({ mount: document.body, content: '' })`,
   lean: `import { createEditor, RichRender, slashExtension } from './index.ts'\ncreateEditor({ mount: document.body, content: '', extensions: [RichRender, slashExtension()] })`,

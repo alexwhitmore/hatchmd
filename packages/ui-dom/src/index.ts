@@ -19,7 +19,7 @@ export { eventHotkey, eventKey, hotkeyKeys, hotkeyText, isMacDevice, isModifierK
 export { installInputModality, pressedControl } from './modality.ts'
 export { fitTextarea, needsAutosize } from './autosize.ts'
 export { isImeKey } from './ime.ts'
-export { installKeyboardWatch, keyboardState, onViewportChange, reportKeyboard, touchFirst, type ViewportBox, visibleViewport } from './viewport.ts'
+export { installKeyboardWatch, keyboardState, onViewportChange, reportKeyboard, reportKeyboardBar, touchFirst, type ViewportBox, visibleViewport } from './viewport.ts'
 
 /** What every builder takes besides its own options */
 export interface ControlOptions {

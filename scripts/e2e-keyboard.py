@@ -65,6 +65,15 @@ with sync_playwright() as pw:
     check('the root says a keyboard is open', p.evaluate("document.documentElement.dataset.keyboard") == 'open')
     check('--h-keyboard is its height', p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--h-keyboard').trim()") == '380px')
     check('status bar steps aside while writing', not p.evaluate(STATUS_SHOWN))
+    p.wait_for_timeout(450)
+    bar = p.evaluate(BOX, '.h-kbbar')
+    check('the format bar sits on top of the keyboard', bar and abs(bar['bottom'] - (844 - 380)) <= 1, bar)
+    check('the root knows how tall the format bar is', p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--h-kbbar').trim()") == f"{round(bar['h'])}px" if bar else False)
+    p.keyboard.type(' word'); p.keyboard.press('Shift+ArrowLeft'); p.keyboard.press('Shift+ArrowLeft')
+    p.tap('.h-kbbar [aria-label="Bold"]'); p.wait_for_timeout(80)
+    check('Bold on the bar bolds the selection and keeps the focus', p.evaluate("!!getSelection().anchorNode?.parentElement?.closest('strong') && document.activeElement.classList.contains('ProseMirror')"))
+    check('and shows as on', p.get_attribute('.h-kbbar [aria-label="Bold"]', 'aria-pressed') == 'true')
+    p.keyboard.press('ArrowRight')
     open_slash(p)
     top = p.evaluate(TOPBAR)
     m = p.evaluate(BOX, '.h-slash:not([hidden])')
@@ -94,7 +103,9 @@ with sync_playwright() as pw:
     top = p.evaluate(TOPBAR)
     m = p.evaluate(BOX, '.h-slash:not([hidden])')
     visible = 844 - 420
-    check('cramped: the slash menu fills from under the top bar to above the keyboard', m and m['top'] <= top + 12 and m['bottom'] >= visible - 48 and m['bottom'] <= visible - 28 - 7, (m, top, line))
+    # The format bar sits on the keyboard, so the menu ends above it
+    bar_h = (p.evaluate(BOX, '.h-kbbar') or {'h': 0})['h']
+    check('cramped: the slash menu fills from under the top bar to above the format bar', m and m['top'] <= top + 12 and m['bottom'] >= visible - bar_h - 48 and m['bottom'] <= visible - max(28, bar_h) - 7, (m, top, line, bar_h))
     p.keyboard.press('Escape'); p.keyboard.press('Backspace'); p.keyboard.press('Backspace')
     p.evaluate("document.activeElement.blur()"); p.evaluate('__keyboard(0)'); p.wait_for_timeout(150)
 

@@ -93,5 +93,9 @@
   "s-collection": "database",
   "s-template": "layout-template",
   "s-table": "table",
-  "send": "send"
+  "send": "send",
+  "heading": "heading",
+  "indent": "list-indent-increase",
+  "outdent": "list-indent-decrease",
+  "keyboardOff": "keyboard-off"
 }

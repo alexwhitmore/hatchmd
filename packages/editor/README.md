@@ -179,6 +179,10 @@ ai: {
 
 CommonMark and GitHub Flavored Markdown (tables, task lists, strikethrough), plus Obsidian's syntax: `[[links]]`, `![[embeds]]`, `> [!note]` callouts, `==highlights==`, `^block-ids`, `$math$` and `$$math$$`, ```` ```mermaid ```` diagrams and YAML frontmatter. Anything it doesn't know is kept as written.
 
+## On a phone
+
+On a touch screen, a format bar sits on top of the on-screen keyboard while the editor has the focus: heading, bold, italic, bullets, task, indent, the `/` menu, undo, redo and Hide keyboard. It never shows with a mouse or a real keyboard. It is the `KeyboardBar` extension in the core set, so `replaceCore` without it leaves it out.
+
 ## Styling
 
 Everything is drawn from CSS variables named `--h-*`. Every rule is scoped to the editor's own classes, so nothing else on your page changes, and a reset like Tailwind's preflight doesn't flatten the note. It's light by default. Put `class="dark"` or `data-theme="dark"` on an ancestor for dark, or `data-theme="system"` to follow the system setting. Restyle by overriding variables, or with rules that name `.h-editor`:
