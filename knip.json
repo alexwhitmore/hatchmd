@@ -95,6 +95,16 @@
       "entry": [
         "vitest.oracle.config.ts"
       ]
+    },
+    "packages/text": {
+      "entry": [
+        "vitest.oracle.config.ts"
+      ]
+    },
+    "packages/import": {
+      "entry": [
+        "vitest.oracle.config.ts"
+      ]
     }
   },
   "ignore": [
@@ -106,6 +116,7 @@
     "bench/agent-eval/tasks/**",
     "bench/editor-setup/template/**",
     "infra/**",
-    "bench/editors/**"
+    "bench/editors/**",
+    "**/.oracle-gaps-*/**"
   ]
 }

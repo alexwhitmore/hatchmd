@@ -1,0 +1,46 @@
+{
+  "about": "Every oracle (TanStack Oracles) and the most gaps its gap check may find. scripts/oracle-gaps.mjs runs them, docs/oracles.md lists what is covered and what is next.",
+  "seed": 20261210,
+  "checks": [
+    {
+      "oracle": "packages/vault/src/moveLog.oracle.test.ts",
+      "source": "src/moveLog.ts",
+      "gaps": 2
+    },
+    {
+      "oracle": "packages/markdown/src/frontmatter.oracle.test.ts",
+      "source": "src/frontmatter.ts",
+      "gaps": 202
+    },
+    {
+      "oracle": "packages/markdown/src/inline.oracle.test.ts",
+      "source": "src/inlineWrite.ts",
+      "gaps": 309
+    },
+    {
+      "oracle": "packages/vault/src/moves.oracle.test.ts",
+      "source": "src/moves.ts",
+      "gaps": 77
+    },
+    {
+      "oracle": "packages/text/src/merge.oracle.test.ts",
+      "source": "src/merge.ts",
+      "gaps": 209
+    },
+    {
+      "oracle": "packages/text/src/sanitize.oracle.test.ts",
+      "source": "src/html.ts",
+      "gaps": 119
+    },
+    {
+      "oracle": "packages/import/src/csv.oracle.test.ts",
+      "source": "src/csvBytes.ts",
+      "gaps": 25
+    },
+    {
+      "oracle": "packages/import/src/csv.oracle.test.ts",
+      "source": "src/sheets.ts",
+      "gaps": 40
+    }
+  ]
+}
