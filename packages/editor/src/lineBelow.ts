@@ -1,4 +1,4 @@
-import { Plugin, TextSelection } from 'prosemirror-state'
+import { NodeSelection, Plugin, TextSelection } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 
 /**
@@ -28,12 +28,22 @@ export function isBelowLastBlock(view: EditorView, y: number): boolean {
 }
 
 /**
- * A press in the editor's own space under the last block puts the caret on a new line there. Without it
+ * A press in the editor's own space under the last block puts the caret on a new line there, and Enter on a picked
+ * link adds a line after it. Without it
  * ProseMirror puts the caret in the nearest block, so a tap below a table or code block opened that block.
  */
 export function lineBelowPlugin(): Plugin {
   return new Plugin({
     props: {
+      // Enter with a link or another inline atom picked (a page row, a tapped link) starts a new line after it. Left
+      // to ProseMirror it replaced the pick, so the page link was gone
+      handleKeyDown(view, e) {
+        const sel = view.state.selection
+        if (e.key !== 'Enter' || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey || !(sel instanceof NodeSelection) || !sel.node.isInline) return false
+        view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, sel.to)))
+        // The other Enter handlers now split the line after it
+        return false
+      },
       handleDOMEvents: {
         mousedown(view, e) {
           if (e.button !== 0 || e.shiftKey || e.target !== view.dom || !view.editable || !isBelowLastBlock(view, e.clientY)) return false

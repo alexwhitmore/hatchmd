@@ -187,6 +187,22 @@ export const CodeBlock = defineExtension({
     'Mod-Alt-c': setBlockType(schema.nodes.code_block!),
     // Leave a code block with Mod-Enter or Shift-Enter
     'Mod-Enter': exitCode,
+    'Shift-Enter': exitCode,
+    // Or with Enter on two empty lines at its end, which a phone's keyboard can do: they go, a new line follows the block
+    Enter: (state, dispatch) => {
+      const { $from, empty } = state.selection
+      const code = $from.parent
+      if (!empty || !code.type.spec.code || $from.parentOffset !== code.content.size || !code.textContent.endsWith('\n\n')) return false
+      const para = schema.nodes.paragraph
+      if (!para) return false
+      if (dispatch) {
+        const tr = state.tr.delete($from.pos - 2, $from.pos)
+        const after = tr.mapping.map($from.after())
+        tr.insert(after, para.create())
+        dispatch(tr.setSelection(TextSelection.create(tr.doc, after + 1)).scrollIntoView())
+      }
+      return true
+    },
     Tab: (state, dispatch) => {
       if (!state.selection.$from.parent.type.spec.code) return false
       dispatch?.(state.tr.insertText('  '))
@@ -466,8 +482,28 @@ function pageBlocksPlugin(options: EditorOptions): Plugin<DecorationSet> {
     })
     return DecorationSet.create(doc, out)
   }
+  let finger = false
+  /** The page link of the row a press is on, outside the link's own text (which handles its own presses) */
+  const rowLink = (view: EditorView, t: EventTarget | null) => {
+    if (!(t instanceof Element) || t.closest('.h-wikilink')) return null
+    const row = t.closest('p.h-page-block')
+    if (!row || !view.dom.contains(row)) return null
+    const pos = view.posAtDOM(row, 0)
+    const link = view.state.doc.nodeAt(pos)
+    return link?.type.name === 'wikilink' ? { pos, target: link.attrs.target as string } : null
+  }
   return new Plugin<DecorationSet>({
     key,
+    view: (view) => ({
+      destroy: fingerPress(view.dom, (t) => rowLink(view, t), {
+        tap: (l) => options.onOpenLink?.(l.target, { newPane: false }),
+        hold: (l) => {
+          if (!view.editable) return
+          view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, l.pos)))
+          view.focus()
+        },
+      }),
+    }),
     state: {
       init: (_, state) => find(state.doc),
       apply: (tr, set) => (tr.docChanged ? find(tr.doc) : set),
@@ -479,9 +515,18 @@ function pageBlocksPlugin(options: EditorOptions): Plugin<DecorationSet> {
         // space after the title) acts on its link. Left to the browser it
         // would put a caret after the link, floating at the row's end.
         // Shift+click still extends a selection.
+        pointerdown(_, e) {
+          finger = e.pointerType === 'touch'
+          return false
+        },
         mousedown(view, e) {
           if (e.button !== 0 || e.shiftKey || e.defaultPrevented || !(e.target instanceof Element)) return false
           const row = e.target.closest('p.h-page-block')
+          // A finger's tap opens the page and a long-press picks it (below), once the finger lifts
+          if (finger && row) {
+            e.preventDefault()
+            return true
+          }
           if (!row || !view.dom.contains(row)) return false
           const pos = view.posAtDOM(row, 0)
           const link = view.state.doc.nodeAt(pos)

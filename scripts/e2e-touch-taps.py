@@ -11,6 +11,7 @@ landed on the element the finger went down on.
 
 Usage: python3 scripts/e2e-touch-taps.py <url>
 """
+import json
 import sys
 from playwright.sync_api import sync_playwright
 from hatch_browser import launch
@@ -172,6 +173,63 @@ with sync_playwright() as pw:
     p.evaluate("document.activeElement.blur()"); p.wait_for_timeout(300)
     a.tap(); p.wait_for_timeout(400)
     check('a tapped web link opens in the browser', p.evaluate('window.__opened') == ['https://example.com/x'], p.evaluate('window.__opened'))
+    ctx.close()
+
+    # 5. A page row (a note link alone on its line, what /page writes): a tap beside the title opens the page
+    ctx, p, errors = phone(b)
+    to = p.locator('.ProseMirror .h-wikilink:not(.unresolved)').first.get_attribute('data-target')
+    p.evaluate(f"__hatch.editor.setMarkdown({json.dumps(f'# Note{chr(10)}{chr(10)}First line.{chr(10)}{chr(10)}[[{to}]]{chr(10)}{chr(10)}After.{chr(10)}')})"); p.wait_for_timeout(300)
+    p.evaluate("document.activeElement?.blur()"); p.wait_for_timeout(200)
+    start = p.evaluate(NAME)
+    x, y = p.evaluate("(() => { const r = document.querySelector('p.h-page-block .h-wikilink').getBoundingClientRect(); return [r.right + 60, r.top + r.height / 2] })()")
+    p.touchscreen.tap(x, y); p.wait_for_timeout(600)
+    now = p.evaluate(NAME)
+    check('a tap on a page row beside its title opens the page', now != start and to.split('/')[-1].replace('.md', '') in (now or ''), (to, now))
+    ctx.close()
+
+    # 6. Enter with a page row picked (long-press) adds a line after it, the link stays
+    ctx, p, errors = phone(b)
+    p.evaluate(f"__hatch.editor.setMarkdown({json.dumps(f'# Note{chr(10)}{chr(10)}[[{to}]]{chr(10)}')})"); p.wait_for_timeout(300)
+    p.evaluate("document.activeElement?.blur()"); p.wait_for_timeout(200)
+    hold(p, p.locator('p.h-page-block .h-wikilink').bounding_box())
+    p.keyboard.press('Enter'); p.keyboard.type('next')
+    got = p.evaluate('__hatch.editor.getMarkdown()')
+    check('Enter on a picked page row keeps the link and starts a line after it', got == f'# Note\n\n[[{to}]]\n\nnext\n', got)
+    ctx.close()
+
+    # 7. A new subpage's title, typed and then left with a swipe back, renames the subpage and never its parent
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=1)
+    p = ctx.new_page(); p.goto(URL); p.wait_for_selector('.h-editor'); p.wait_for_timeout(500)
+    p.evaluate("(async () => { const n = await __hatch.state.vault.create('', 'Untitled', 'Parent.\\n'); __hatch.open(n.path) })()"); p.wait_for_timeout(600)
+    parent = p.evaluate('__hatch.activeFile()')
+    p.evaluate('__hatch.newSubpage()'); p.wait_for_timeout(800)
+    child = p.evaluate('__hatch.activeFile()')
+    p.locator('.h-inline-title').fill('Child page'); p.wait_for_timeout(100)
+    p.evaluate('__hatch.goBack()'); p.wait_for_timeout(300)
+    p.evaluate('document.activeElement?.blur()'); p.wait_for_timeout(800)
+    paths = p.evaluate("JSON.stringify(__hatch.state.tree)")
+    check('a subpage title typed before a swipe back keeps the parent\'s name', f'"{parent}"' in paths, parent)
+    check('and renames the subpage', f'"{child.rsplit("/", 1)[0]}/Child page.md"' in paths, child)
+    ctx.close()
+
+    # 8. A code block at the note's end: Enter on two empty lines leaves it (a phone has no Shift or Mod key)
+    ctx, p, errors = phone(b)
+    p.evaluate("__hatch.editor.setMarkdown('# Note\\n\\n```js\\nlet x = 1\\n```\\n')"); p.wait_for_timeout(300)
+    p.locator('.ProseMirror pre').tap(); p.wait_for_timeout(200)
+    p.evaluate("(() => { const v = __hatch.editor.view; const s = v.state.selection.$from; const end = s.end(); v.dispatch(v.state.tr.setSelection(v.state.selection.constructor.near(v.state.doc.resolve(end)))) })()")
+    for _ in range(3): p.keyboard.press('Enter')
+    p.keyboard.type('out')
+    got = p.evaluate('__hatch.editor.getMarkdown()')
+    check('Enter three times at the end of a code block starts a line after it', got == '# Note\n\n```js\nlet x = 1\n```\n\nout\n', got)
+    ctx.close()
+
+    # 9. The picture picker's input is in the page while it's open: iOS dropped a detached one, and the first pick was lost
+    ctx, p, errors = phone(b)
+    p.evaluate("() => { window.__picker = []; HTMLInputElement.prototype.click = function () { if (this.type === 'file') window.__picker.push(this.isConnected) } }")
+    p.evaluate(CARET); p.evaluate('__keyboard(336)'); p.wait_for_timeout(200)
+    p.keyboard.press('Enter'); p.keyboard.type('/image'); p.wait_for_selector('.h-slash:not([hidden]) .h-slash-item'); p.wait_for_timeout(150)
+    p.locator('.h-slash:not([hidden]) .h-slash-item', has_text='Image').first.tap(); p.wait_for_timeout(300)
+    check('the picture picker opens from a file input that is in the page', p.evaluate('window.__picker') == [True], p.evaluate('window.__picker'))
     ctx.close()
 
     b.close()

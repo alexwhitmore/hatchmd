@@ -125,9 +125,14 @@ function chooseFiles(accept: string, fn: (files: File[]) => void): void {
   input.type = 'file'
   input.accept = accept
   input.multiple = true
+  // In the page until a pick or a cancel: iOS let go of a detached input, so the first pick was lost
+  input.hidden = true
+  document.body.append(input)
   input.addEventListener('change', () => {
     if (input.files?.length) fn([...input.files])
+    input.remove()
   })
+  input.addEventListener('cancel', () => input.remove())
   input.click()
 }
 
