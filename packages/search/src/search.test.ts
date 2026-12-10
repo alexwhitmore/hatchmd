@@ -147,3 +147,43 @@ describe('snippet', () => {
     expect(snippet('Short note', ['zzz'])).toBe('Short note')
   })
 })
+
+describe('Chinese and Japanese', () => {
+  const cjk = () => {
+    const ix = new SearchIndex()
+    ix.set({ id: 'tokyo', title: '旅行メモ', body: '来月は東京都に住んでいる友達に会いに行きます。', path: 'Travel/旅行メモ' })
+    ix.set({ id: 'kyoto', title: '京都の寺', body: '清水寺と金閣寺を見に行った。', path: 'Travel/京都の寺' })
+    ix.set({ id: 'beijing', title: '北京出差', body: '下周去北京开会，住在朝阳区。', path: 'Work/北京出差' })
+    ix.set({ id: 'cabin', title: 'Cabin', body: 'Cedar shingles before winter.' })
+    return ix
+  }
+
+  it('reads a run with no spaces as every pair of characters, and indexes each character too', () => {
+    expect(tokenize('東京都')).toEqual(['東京', '京都'])
+    expect(tokenize('東京都', true)).toEqual(['東', '京', '都', '東京', '京都'])
+    expect(tokenize('iPhone用ケース')).toEqual(['iphone', '用ケ', 'ケー', 'ース'])
+    expect(tokenize('寺')).toEqual(['寺'])
+  })
+
+  it('finds a word in the middle of a sentence', () => {
+    expect(ids(cjk(), '住んで')).toEqual(['tokyo'])
+    expect(ids(cjk(), '金閣寺')).toEqual(['kyoto'])
+    expect(ids(cjk(), '开会')).toEqual(['beijing'])
+    expect(ids(cjk(), '朝阳区')).toEqual(['beijing'])
+  })
+
+  it('finds one character anywhere, and needs every pair of a longer word', () => {
+    expect(ids(cjk(), '都').toSorted()).toEqual(['kyoto', 'tokyo'])
+    expect(ids(cjk(), '東京タワー')).toEqual([])
+  })
+
+  it('mixes with English words', () => {
+    const ix = cjk()
+    ix.set({ id: 'mix', title: 'Notes', body: 'Hatch の検索は速い' })
+    expect(ids(ix, 'hatch 検索')).toEqual(['mix'])
+  })
+
+  it('shows the line with the match in a snippet', () => {
+    expect(snippet('はじめに\n来月は東京都に住んでいる友達に会いに行きます。', ['住ん', 'んで'])).toBe('来月は東京都に住んでいる友達に会いに行きます。')
+  })
+})

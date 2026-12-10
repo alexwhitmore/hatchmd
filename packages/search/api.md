@@ -30,5 +30,5 @@ interface SearchOptions
   limit?: number | undefined
 function snippet: (text: string, words: string[], size?: number) => string
 const STOPWORDS: Set<string>
-function tokenize: (text: string) => string[]
+function tokenize: (text: string, forIndex?: boolean) => string[]
 ```

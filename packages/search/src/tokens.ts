@@ -6,10 +6,58 @@ export function fold(s: string): string {
 }
 
 const WORD = /[\p{L}\p{N}]+/gu
+/** Chinese and Japanese, written without spaces between words */
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u30fc]/u
+const CJK_RUN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u30fc]+|[^\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u30fc]+/gu
 
-/** The words in a text, folded. "v0.1" gives "v0" and "1", "#cabin" gives "cabin" */
-export function tokenize(text: string): string[] {
-  return fold(text).match(WORD) ?? []
+/** Text is Chinese or Japanese here, so a word may start anywhere in it */
+export const isCjk = (w: string) => CJK.test(w)
+
+/**
+ * The words in a text, folded, in groups: one group for each run of letters
+ * and digits. "v0.1" gives [v0] and [1], "#cabin" gives [cabin].
+ *
+ * Chinese and Japanese have no spaces between words, so a run of them is
+ * read the way search engines read it, as every pair of characters: "東京都"
+ * gives [東京, 京都], and a search for "東京" or "京都" finds it. What's
+ * indexed (`forIndex`) also keeps each character on its own, so a search
+ * for one character finds it anywhere.
+ */
+export function tokenGroups(text: string, forIndex = false): string[][] {
+  const folded = fold(text)
+  const runs = folded.match(WORD) ?? []
+  // Most notes have no Chinese or Japanese: one check for the whole text, not one per word
+  if (!CJK.test(folded)) return runs.map((run) => [run])
+  const groups: string[][] = []
+  for (const run of runs) {
+    if (!CJK.test(run)) {
+      groups.push([run])
+      continue
+    }
+    const group: string[] = []
+    for (const part of run.match(CJK_RUN) ?? []) {
+      if (!CJK.test(part)) {
+        group.push(part)
+        continue
+      }
+      // By character, not UTF-16 unit: rare Han characters take two
+      const chars = Array.from(part)
+      if (forIndex || chars.length === 1) group.push(...chars)
+      for (let i = 0; i + 1 < chars.length; i++) group.push(chars[i]! + chars[i + 1]!)
+    }
+    groups.push(group)
+  }
+  return groups
+}
+
+/**
+ * The words in a text, folded. "v0.1" gives "v0" and "1", "#cabin" gives "cabin", "東京都" gives "東京" and "京都"
+ * (and, `forIndex`, each character too)
+ */
+export function tokenize(text: string, forIndex = false): string[] {
+  const folded = fold(text)
+  if (!CJK.test(folded)) return folded.match(WORD) ?? []
+  return tokenGroups(text, forIndex).flat()
 }
 
 /** Words that say nothing about which note is meant. Dropped from longer, question-like queries */
