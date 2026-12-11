@@ -7,7 +7,8 @@
  *
  * --claude reads Claude Code transcripts in a folder (every account's
  * `projects` folder works); --cwd keeps sessions whose folder contains the
- * text. A JSONL file holds prompts from anywhere else, such as cloud threads:
+ * text. Sessions a cloud thread or Remote Control started are skipped: an agent
+ * wrote their prompts. A JSONL file holds prompts from anywhere else, such as cloud threads:
  * one {"at"|"created_at", "text"|"body", "where"|"thread_id"} per line.
  * --guards names the guards file (default scripts/guards.json).
  *
@@ -47,7 +48,11 @@ function* jsonl(dir: string): Generator<string> {
 
 if (claudeDir) {
   for (const file of jsonl(claudeDir)) {
-    const s = readClaude(readFileSync(file, 'utf8'), {
+    const text = readFileSync(file, 'utf8')
+    // Sessions started from a cloud thread or Remote Control: their prompts were written by an agent
+    // (or relay the person's words, which the thread's own export already counts), not typed here
+    if (/"(?:textNotTyped|projectsSession)":true/.test(text)) continue
+    const s = readClaude(text, {
       nativeId: file
         .split('/')
         .pop()!
