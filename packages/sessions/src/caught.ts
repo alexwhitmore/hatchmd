@@ -42,10 +42,13 @@ const KINDS: [CaughtKind, RegExp][] = [
   ['aligned', /\bmisalign|\boff[- ]?cent(?:er|re)\b|\bnot (?:lined up|aligned|centered)\b|\bdoesn'?t line up\b|\balignment\b/i],
   [
     'broken',
-    /\bnothing happens\b|\b(?:doesn'?t|does not|isn'?t|is not|not|don'?t|won'?t) (?:work|working|stick|scroll(?:ing)?|show(?:ing)?|load(?:ing)?|open(?:ing)?|update|save|respond)\b|\bcan'?t (?:click|close|scroll|type|select)\b|\bbroken\b/i,
+    /\bnothing happens\b|\bcrash(?:es|ed|ing)?\b|\bfr(?:oze|eezes)\b|\b(?:another|the wrong|a different) (?:thing|item|row|one|page) (?:pops|opens|gets|shows)\b|\b(?:doesn'?t|does not|isn'?t|is not|not|don'?t|won'?t) (?:work|working|stick|scroll(?:ing)?|show(?:ing)?|load(?:ing)?|open(?:ing)?|update|save|respond)\b|\bcan'?t (?:click|close|scroll|type|select)\b|\bbroken\b/i,
   ],
   ['copy', /\bwalls? of text\b|\bsounds? (?:weird|off|wrong|robotic|like (?:an )?ai)\b|\breads? (?:weird|wrong|badly)\b|\btypo\b/i],
-  ['looks', /\blooks? (?:bad|off|weird|hacky|wrong|terrible|cheap|broken|awful|strange)\b|\bugly\b|\blooks really bad\b/i],
+  [
+    'looks',
+    /\b(?:looks?|sounds?) (?:kind of |kinda |a bit |pretty |really |so )?(?:bad|off|weird|hacky|wrong|terrible|cheap|broken|awful|strange)\b|\bugly\b|\bis (?:absolutely |just |pretty )?terrible\b/i,
+  ],
 ]
 
 /** A request, idea or question about something new, not a report on work handed over */

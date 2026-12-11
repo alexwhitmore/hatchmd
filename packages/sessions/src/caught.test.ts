@@ -23,6 +23,9 @@ const REPORTS: [string, CaughtKind][] = [
   ['still seeing walls of text on the home page', 'copy'],
   ['the footer looks bad', 'looks'],
   ['also this looks hacky', 'looks'],
+  ['the video sounds and looks kind of bad', 'looks'],
+  ['uploading an image crashed the app', 'broken'],
+  ['I tap one row and another thing pops up', 'broken'],
 ]
 
 const NOT_REPORTS = [
