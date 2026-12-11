@@ -103,6 +103,7 @@ Unit test files share a process per worker (`isolate: false` in `vitest.config.t
 | `python3 scripts/perf.py <url>` | Startup, large-note typing latency, save cost, search latency |
 | `python3 scripts/perf-ab.py main .` | Whether a change made startup, typing or boards slower: two builds measured in turns |
 | `npx tsx bench/vault.bench.ts` | Index, search and backlinks on a 5,000-note vault |
+| `npx tsx scripts/deployed.ts` | Which of Hatch's own builds (docs site, test copy) are behind main, with the command that updates each. Run it after merging, before saying a change is live |
 
 Past reviews and their fixes are in [reviews/](reviews/).
 
