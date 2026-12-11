@@ -31,7 +31,9 @@ const git = (args: string[], cwd = root) => execFileSync('git', args, { cwd, enc
 try {
   git(['fetch', '--quiet', 'origin', 'main'])
 } catch {
-  console.error('Could not fetch origin/main, comparing against the last fetch.')
+  // An old origin/main would call a stale build up to date
+  console.log('FAIL could not fetch origin/main, so behind can not be told')
+  process.exit(1)
 }
 const main = git(['rev-parse', 'origin/main'])
 
@@ -43,8 +45,9 @@ async function running(t: Target): Promise<string> {
   }
   const res = await fetch(t.url!, { headers: { 'cache-control': 'no-cache' }, signal: AbortSignal.timeout(10_000) })
   if (!res.ok) throw new Error(`${t.url} answered ${res.status}: build it again so it has a build.json`)
-  const { commit } = (await res.json()) as { commit?: unknown }
+  const { commit, dirty } = (await res.json()) as { commit?: unknown; dirty?: unknown }
   if (typeof commit !== 'string' || !/^[0-9a-f]{40}$/.test(commit)) throw new Error(`${t.url} has no commit`)
+  if (dirty) throw new Error(`built from ${commit.slice(0, 8)} with uncommitted changes`)
   return commit
 }
 
@@ -52,14 +55,16 @@ const results = []
 for (const t of targets) {
   try {
     const at = await running(t)
-    let behind: string[]
+    let behind: string[] = []
     try {
+      // Built from a branch, or history moved: main never had what runs
+      git(['merge-base', '--is-ancestor', at, main])
       behind = git(['log', '--format=%h %s', `${at}..${main}`, '--', ...t.sources])
         .split('\n')
         .filter(Boolean)
     } catch {
-      // A commit main doesn't have: built from a branch, or history moved
-      behind = [`${at.slice(0, 8)} isn't on main`]
+      results.push({ name: t.name, error: `${at.slice(0, 8)} isn't on main`, redeploy: t.redeploy })
+      continue
     }
     results.push({ name: t.name, at, behind, redeploy: t.redeploy })
   } catch (e) {

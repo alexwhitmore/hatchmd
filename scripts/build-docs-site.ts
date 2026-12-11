@@ -64,4 +64,5 @@ rmSync(join(editor, '_headers'))
 
 // Which commit this build is, so scripts/deployed.ts can tell a deploy that fell behind main
 const commit = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout.trim()
-writeFileSync(join(out, 'build.json'), JSON.stringify({ commit, built: new Date().toISOString() }) + '\n')
+const dirty = spawnSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }).stdout.trim() !== ''
+writeFileSync(join(out, 'build.json'), JSON.stringify({ commit, dirty, built: new Date().toISOString() }) + '\n')
