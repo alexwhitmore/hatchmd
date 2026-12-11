@@ -1,0 +1,17 @@
+{
+  "about": "Where Hatch's own builds run, read by scripts/deployed.ts to say which ones are behind main. url is a build.json the build writes ({ commit }); git is a checkout whose HEAD is what runs. sources are the paths whose changes mean the target needs a new build.",
+  "targets": [
+    {
+      "name": "hatch-docs (Cloudflare Pages)",
+      "url": "https://hatch-docs.pages.dev/build.json",
+      "sources": ["docs/", "apps/editor-docs/", "packages/publish/", "packages/text/", "packages/blocks/", "packages/theme/", "scripts/build-docs-site.ts", "scripts/docs-site/"],
+      "redeploy": "npx tsx scripts/build-docs-site.ts --out /tmp/docs-site && npx wrangler@4 pages deploy /tmp/docs-site --project-name hatch-docs"
+    },
+    {
+      "name": "hatch-main (localhost:5175 on Alex's Mac)",
+      "git": "~/dev/hatch-main",
+      "sources": ["apps/web/", "packages/"],
+      "redeploy": "git -C ~/dev/hatch-main fetch origin && git -C ~/dev/hatch-main checkout --detach origin/main && (cd ~/dev/hatch-main && pnpm install)"
+    }
+  ]
+}
