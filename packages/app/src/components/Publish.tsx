@@ -173,7 +173,7 @@ export function PublishSettings() {
   }
   // Link-preview cards only where files ship (download, preview, publish): listing forms or posts doesn't draw them
   const build = async (cfg: SiteConfig = config, cards = false) => {
-    const site = await buildSite(vault, cfg, { themes: store.allThemes(), mermaid: renderMermaidSvg, images: browserImageSizer, ...pluginSite(store.plugins), ...(cards ? { cards: browserCardRaster } : {}) })
+    const site = await buildSite(vault, cfg, { firstPaint: true, themes: store.allThemes(), mermaid: renderMermaidSvg, images: browserImageSizer, ...pluginSite(store.plugins), ...(cards ? { cards: browserCardRaster } : {}) })
     if (!site.pages.length) throw new Error(site.warnings[0] ?? 'Nothing to publish yet.')
     return site
   }
