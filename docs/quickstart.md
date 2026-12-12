@@ -34,8 +34,8 @@ Press Ctrl+N (Cmd+N on a Mac) for a new note. Type a title, then:
 
 Everything saves as you type, as plain Markdown in the vault.
 
-![The slash menu open in a note](images/app/slash-menu-light.webp#gh-light-mode-only)
-![The slash menu open in a note](images/app/slash-menu-dark.webp#gh-dark-mode-only)
+![The slash menu open in a note|430](images/app/slash-menu-close-light.webp#gh-light-mode-only)
+![The slash menu open in a note|430](images/app/slash-menu-close-dark.webp#gh-dark-mode-only)
 
 step: Connect an agent
 Point your agent at the vault with Hatch's MCP server. For Claude Code:
@@ -49,8 +49,8 @@ Then ask it something about your notes, like "what's in my cabin plan?" or "file
 step: Publish a page
 Open Settings, Publish and pick what you're making: a blog, newsletter, portfolio or docs site. Hatch adds a few example notes in a new folder, ready to publish.
 
-![Settings, Publish, asking what you're making](images/app/publish-light.webp#gh-light-mode-only)
-![Settings, Publish, asking what you're making](images/app/publish-dark.webp#gh-dark-mode-only)
+![Settings, Publish, asking what you're making|575](images/app/publish-close-light.webp#gh-light-mode-only)
+![Settings, Publish, asking what you're making|575](images/app/publish-close-dark.webp#gh-dark-mode-only)
 
 Then **Download as .zip** for any static host, or build it from the command line:
 

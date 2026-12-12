@@ -76,7 +76,9 @@ a.more::after { content: " \2192"; }
 .browse { padding: 120px 0 112px; }
 .browse > h2 { margin-bottom: 40px; }
 @media (max-width: 900px) { .grid, .start ol { grid-template-columns: minmax(0, 1fr); } .start ol { grid-template-rows: none; } .start li { grid-row: auto; grid-template-rows: none; display: block; } .tile.w4, .tile.w2, .tile.w3 { grid-column: auto; } }
-@media (max-width: 640px) { padding: 0 16px; .hero { padding-top: 56px; } .grid { margin-top: 48px; } .tile h2 { margin: 20px 20px 0; } .tile p { margin: 6px 20px 0; } .tile .see, .tile > .prose { margin: 20px 0 0 20px; } .tile .see { min-height: 0; aspect-ratio: 4 / 3; } .start, .browse { padding-top: 88px; } .browse { padding-bottom: 72px; } }
+/* On a phone a screenshot shrunk to the tile is too small to read: each shows at about 3/4 of its size instead,
+   cropped to the part worth reading */
+@media (max-width: 640px) { padding: 0 16px; .hero { padding-top: 56px; } .grid { margin-top: 48px; } .tile h2 { margin: 20px 20px 0; } .tile p { margin: 6px 20px 0; } .tile .see, .tile > .prose { margin: 20px 0 0 20px; } .tile .see { min-height: 0; aspect-ratio: 4 / 3; } .tile .see img { max-width: none; min-width: 100%; min-height: 100%; height: auto; object-fit: cover; object-position: left top; } .tile .see-note img { width: 400px; } .tile .see-slash img { width: 440px; } .tile .see-board img { width: 540px; } .tile .see-docs img { width: 840px; margin: -40px 0 0 -200px; } .start, .browse { padding-top: 88px; } .browse { padding-bottom: 72px; } }
 </style>
 </head>
 <body>
@@ -88,7 +90,7 @@ a.more::after { content: " \2192"; }
   <div class="actions"><a class="btn primary" href="/get-started/quickstart/">Get started</a><a class="btn" href="/agents/connect-an-agent/">Connect an agent</a></div>
 </section>
 <section class="grid" aria-label="What Hatch does">
-  <figure class="tile w4"><h2>Notes that stay files</h2><p>Every note is Markdown on your disk. Hatch opens your Obsidian vault as it is.</p><div class="see"><img class="only-light" src="../images/site/note-close-light.webp" alt="A note in Hatch" width="550" height="550"><img class="only-dark" src="../images/site/note-close-dark.webp" alt="A note in Hatch" width="550" height="550"></div></figure>
+  <figure class="tile w4"><h2>Notes that stay files</h2><p>Every note is Markdown on your disk. Hatch opens your Obsidian vault as it is.</p><div class="see see-note"><img class="only-light" src="../images/site/note-close-light.webp" alt="A note in Hatch" width="550" height="550"><img class="only-dark" src="../images/site/note-close-dark.webp" alt="A note in Hatch" width="550" height="550"></div></figure>
   <figure class="tile w2"><h2>One memory for agents</h2><p>Claude Code, Codex and Cursor read your notes over MCP. What they learn comes back as a note you can fix, and the next agent reads your version.</p>
 <div class="prose"><pre data-lang="text"><code><span class="ask">&gt; Plan the cabin's solar wiring</span>
 
@@ -102,9 +104,9 @@ a.more::after { content: " \2192"; }
 - Inverter goes in the wood shop
 - Ask the electrician about
   the shop's breaker size</code></pre></div></figure>
-  <figure class="tile w2"><h2>Type / for anything</h2><p>Headings, tables, charts, tabs and steps, from the keyboard.</p><div class="see"><img class="only-light" src="../images/site/slash-menu-close-light.webp" alt="The slash menu in a note" width="590" height="490"><img class="only-dark" src="../images/site/slash-menu-close-dark.webp" alt="The slash menu in a note" width="590" height="490"></div></figure>
-  <figure class="tile w4"><h2>A folder is a database</h2><p>Show notes as a table or a board, sort and filter them. It reads Obsidian Bases.</p><div class="see"><img class="only-light" src="../images/site/collection-board-close-light.webp" alt="Project notes as a board" width="720" height="400"><img class="only-dark" src="../images/site/collection-board-close-dark.webp" alt="Project notes as a board" width="720" height="400"></div></figure>
-  <figure class="tile w3"><h2>Publish any folder</h2><p>A blog, a portfolio or docs like these. This site is a folder of Markdown, built with Hatch's site builder.</p><div class="see"><img class="only-light" src="../images/site/docs-light.webp" alt="This docs site" width="1120" height="720"><img class="only-dark" src="../images/site/docs-dark.webp" alt="This docs site" width="1120" height="720"></div></figure>
+  <figure class="tile w2"><h2>Type / for anything</h2><p>Headings, tables, charts, tabs and steps, from the keyboard.</p><div class="see see-slash"><img class="only-light" src="../images/site/slash-menu-close-light.webp" alt="The slash menu in a note" width="590" height="490"><img class="only-dark" src="../images/site/slash-menu-close-dark.webp" alt="The slash menu in a note" width="590" height="490"></div></figure>
+  <figure class="tile w4"><h2>A folder is a database</h2><p>Show notes as a table or a board, sort and filter them. It reads Obsidian Bases.</p><div class="see see-board"><img class="only-light" src="../images/site/collection-board-close-light.webp" alt="Project notes as a board" width="720" height="400"><img class="only-dark" src="../images/site/collection-board-close-dark.webp" alt="Project notes as a board" width="720" height="400"></div></figure>
+  <figure class="tile w3"><h2>Publish any folder</h2><p>A blog, a portfolio or docs like these. This site is a folder of Markdown, built with Hatch's site builder.</p><div class="see see-docs"><img class="only-light" src="../images/site/docs-light.webp" alt="This docs site" width="1120" height="720"><img class="only-dark" src="../images/site/docs-dark.webp" alt="This docs site" width="1120" height="720"></div></figure>
   <figure class="tile w3"><h2>Build your own apps on it</h2><p>The vault, the editor, the site builder and the agent tools are packages on npm.</p>
 <div class="prose"><pre data-lang="tsx"><code class="language-tsx"><span class="tok-keyword">import</span> { useBoard } <span class="tok-keyword">from</span> <span class="tok-string">'@hatchmd/react'</span>
 

@@ -163,7 +163,8 @@ def settings(tab):
     return run
 
 
-# name: (what it shows, recipe, CSS selector of the part to keep or None for the window)
+# name: (what it shows, recipe, CSS selector of the part to keep, or a box (x, y, width, height) in CSS pixels, or None for the window)
+# A box keeps the part a guide is about at a size that still reads on a phone
 SHOTS = {
     'note': ('A note with a picture, tasks and a table', note, None),
     'slash-menu': ('The slash menu in a note', slash_menu, None),
@@ -174,6 +175,8 @@ SHOTS = {
     'graph': ('The graph of notes around the open one', graph, None),
     'palette': ('Search and commands (Ctrl K)', palette, None),
     'publish': ('Settings, Publish', settings('publish'), None),
+    'slash-menu-close': ('The slash menu, close up', slash_menu, (330, 200, 430, 490)),
+    'publish-close': ('Settings, Publish: what are you making', settings('publish'), (365, 170, 575, 290)),
     'features': ('Settings, Features', settings('features'), None),
     'themes': ('Settings, Appearance', settings('appearance'), None),
 }
@@ -212,7 +215,10 @@ def main():
                     # The caret blinks, and a hovered row would differ between runs
                     p.add_style_tag(content='*{caret-color:transparent !important}')
                     p.mouse.move(W - 2, H - 2)
-                    png = p.locator(part).screenshot() if part else p.screenshot()
+                    if isinstance(part, tuple):
+                        png = p.screenshot(clip=dict(zip(('x', 'y', 'width', 'height'), part)))
+                    else:
+                        png = p.locator(part).screenshot() if part else p.screenshot()
                     save(png, OUT / f'{name}-{mode}.webp')
                     print(f'{name}-{mode}.webp  {about}')
                 except Exception as e:  # noqa: BLE001 - report every shot that failed, then exit non-zero
