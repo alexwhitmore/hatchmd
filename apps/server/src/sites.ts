@@ -1,4 +1,4 @@
-import { EMBED_ORIGINS } from '@hatch/blocks'
+import { EMBED_ORIGINS, frameCsp } from '@hatch/blocks'
 import type Database from 'better-sqlite3'
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import type { Context, Hono, MiddlewareHandler } from 'hono'
@@ -587,7 +587,7 @@ async function serveSite(c: Context, sites: SitesStore, opts: SitesOptions, slug
   const headers: Record<string, string> = {
     'content-type': TYPES[ext] ?? 'application/octet-stream',
     // A demo page (frames/, from a ```demo block) may be framed by its own site's pages
-    'content-security-policy': embeddable ? csp.replace("frame-ancestors 'none'", EMBEDDABLE) : file.startsWith('frames/') ? csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'") + (csp.includes('sandbox') ? '' : '; sandbox allow-scripts allow-forms') : csp,
+    'content-security-policy': embeddable ? csp.replace("frame-ancestors 'none'", EMBEDDABLE) : file.startsWith('frames/') ? frameCsp(csp, new URL(siteUrl(opts, site.slug)).origin) : csp,
     ...(embeddable ? { 'cross-origin-resource-policy': 'cross-origin' } : {}),
     'x-content-type-options': 'nosniff',
     'cache-control': cacheControl(site.visibility, file, status, contentHash),

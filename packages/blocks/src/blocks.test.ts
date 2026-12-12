@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BLOCKS, claims, componentGuide, webEmbed, webEmbedHtml, complete, completeBlockName, parseBlock, renderBlock, type RenderContext } from './index.ts'
+import { BLOCKS, claims, componentGuide, frameCsp, webEmbed, webEmbedHtml, complete, completeBlockName, parseBlock, renderBlock, type RenderContext } from './index.ts'
 
 const ctx: RenderContext = {
   link: (t) => (t === 'Gone' ? null : `/${t.toLowerCase()}`),
@@ -459,5 +459,18 @@ describe('agent prompt', () => {
   })
   it('needs a prompt', () => {
     expect(parseBlock('prompt', 'title: x').diagnostics[0]?.message).toBe('A prompt for agents needs "prompt"')
+  })
+})
+
+describe('frameCsp', () => {
+  const site = "default-src 'none'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'"
+  it('lets the site frame its demo, sandboxes it and names the origin for every fetch directive', () => {
+    expect(frameCsp(site, 'https://a.example')).toBe(
+      "default-src 'none'; script-src 'self' https://a.example 'inline-speculation-rules'; style-src 'self' https://a.example 'unsafe-inline'; frame-ancestors 'self'; base-uri 'self'; sandbox allow-scripts allow-forms",
+    )
+  })
+  it('keeps a sandbox the policy already has, and works without an origin', () => {
+    expect(frameCsp(`${site}; sandbox allow-scripts`, 'https://a.example').match(/sandbox/g)).toHaveLength(1)
+    expect(frameCsp(site)).not.toContain('https://')
   })
 })

@@ -123,6 +123,7 @@ const FORM_FIELD_TYPES: { label: string; doc: string; }[]
 const formAlign: (v: unknown) => blocks/defs:FormAlign
 type FormAlign = "left" | "center" | "right" | "full"
 function formatTime: (s: number) => string
+function frameCsp: (csp: string, origin?: string) => string
 interface FrameLine
   n: number
   text: string

@@ -135,7 +135,10 @@ async function buildTo(dir: string) {
   }
   await rm(out, { recursive: true, force: true })
   const files = new Map(site.files)
-  const hostOpts = { cloudflareAnalytics: args.includes('--cloudflare-analytics'), connect: site.connect }
+  // Demo frames name the site's origin in their policy, or Safari draws them blank (frameCsp)
+  const origin = conf.url && URL.canParse(conf.url) ? new URL(conf.url).origin : undefined
+  if (!origin && [...site.files.keys()].some((p) => p.startsWith('frames/'))) console.log('This site has demos but no address: set url in .hatch/site.json (or pass --url) so they load in Safari.')
+  const hostOpts = { cloudflareAnalytics: args.includes('--cloudflare-analytics'), connect: site.connect, ...(origin ? { origin } : {}) }
   if (!files.has('_headers')) files.set('_headers', new TextEncoder().encode(staticHeaders(site.files.keys(), hostOpts)))
   // View counts on a static host: a worker Cloudflare Pages runs in front of the pages fills them in (docs/view-counts.md)
   const views = !conf.hosted && [...site.files].some(([p, d]) => p.endsWith('.html') && new TextDecoder().decode(d).includes('data-views="'))
