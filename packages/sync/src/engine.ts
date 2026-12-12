@@ -1,5 +1,6 @@
 import { AGENT_LOG_FILE, basename, dirname, extname, type FileSystem, joinPath, mergeAgentLogs, mergeMoveLogs, MOVE_LOG_FILE, stripExt } from '@hatch/vault'
 import { type SyncApi, SyncError } from './http.ts'
+import { pool, sameBytes } from './pool.ts'
 
 // ---------------------------------------------------------------------------
 // Engine
@@ -117,13 +118,8 @@ export function memoryBaseStore(): BaseStore & { map: Map<string, Uint8Array> } 
   }
 }
 
-/** Two reads of a file are the same bytes (both missing counts) */
-function sameBytes(a: Uint8Array | undefined, b: Uint8Array | undefined): boolean {
-  if (!a || !b) return a === b
-  if (a.length !== b.length) return false
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false
-  return true
-}
+/** How coarse a disk's modified times can be: FAT and exFAT keep them to two seconds */
+const RACY_MS = 2_000
 
 /** Notes are merged; anything bigger than this keeps a conflict copy */
 const MERGE_MAX = 2_000_000
@@ -147,14 +143,6 @@ export async function sha256(data: Uint8Array): Promise<string> {
   let out = ''
   for (const b of new Uint8Array(buf)) out += b.toString(16).padStart(2, '0')
   return out
-}
-
-async function pool<T>(items: T[], n: number, fn: (item: T) => Promise<void>) {
-  let i = 0
-  const worker = async () => {
-    while (i < items.length) await fn(items[i++]!)
-  }
-  await Promise.all(Array.from({ length: Math.min(n, items.length) }, worker))
 }
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -244,6 +232,7 @@ export class SyncEngine {
 
   /** Hash every syncable local file, re-reading only those whose mtime or size changed. */
   private async scan(st: SyncState): Promise<Map<string, string>> {
+    const started = Date.now()
     const entries = (await this.o.fs.list()).filter((e) => e.kind === 'file' && this.include(e.path))
     const out = new Map<string, string>()
     const nextLocal: SyncState['local'] = {}
@@ -252,7 +241,11 @@ export class SyncEngine {
       let h = cached && cached.m === e.mtime && cached.s === e.size ? cached.h : ''
       if (!h) h = await this.hashOf(await this.o.fs.readBinary(e.path))
       out.set(e.path, h)
-      nextLocal[e.path] = { m: e.mtime, s: e.size, h }
+      // A file changed within RACY_MS of this scan could change again with the same modified time (disks
+      // that keep times to the second or two) and the same size: a fixed typo. Its hash isn't trusted next
+      // time, so that edit can't hide (git calls these "racily clean")
+      // A time far in the future (a FAT disk after a time zone change) is no sign of a fresh edit: trusted as is
+      nextLocal[e.path] = { m: Math.abs(e.mtime - started) <= RACY_MS ? -1 : e.mtime, s: e.size, h }
     })
     st.local = nextLocal
     return out
@@ -293,6 +286,16 @@ export class SyncEngine {
     const a = await this.bytes(path)
     if ((a && (await this.hashOf(a))) !== was) return false
     return sameBytes(a, await this.bytes(path))
+  }
+
+  /** Whether `hash` at `path` is a version the server once had: a file pulled from the team, not one made here */
+  private async fromServer(path: string, hash: string): Promise<boolean> {
+    if (!this.o.api.versions) return false
+    try {
+      return (await this.o.api.versions(path)).some((v) => v.hash === hash && !v.deleted)
+    } catch {
+      return false
+    }
   }
 
   private async freePath(path: string) {
@@ -412,8 +415,21 @@ export class SyncEngine {
   }
 
   private async once(): Promise<SyncReport> {
-    const { fs, api } = this.o
     const st: SyncState = this.o.state.load() ?? { rev: 0, base: {}, local: {} }
+    try {
+      return await this.pass(st)
+    } catch (e) {
+      // A run that fails partway (the network, a crash of the server) keeps what it already did: each
+      // file it pulled or pushed is on disk and on the server, so the next run must know they agree.
+      // Without this, a note pulled before the failure looked new here and never updated again on a
+      // viewer's device, or became a needless conflict copy on an editor's (sync.sim.test.ts found it)
+      this.o.state.save(st)
+      throw e
+    }
+  }
+
+  private async pass(st: SyncState): Promise<SyncReport> {
+    const { fs, api } = this.o
     for (const q of this.queued.splice(0)) q(st)
     const report: SyncReport = { pulled: [], pushed: [], conflicts: [], merged: [], heldDeletes: [], refused: [], again: false }
     const local = await this.scan(st)
@@ -440,10 +456,7 @@ export class SyncEngine {
         skip()
         return null
       }
-      ignored[path] = true
-      const copy = await this.conflictPath(path)
-      report.conflicts.push(copy)
-      return copy
+      return this.conflictPath(path)
     }
     /** Writes a file from the server, unless the app saved over `was` (what this run saw there) since */
     const save = async (path: string, file: { hash: string; data: Uint8Array }, was: string | undefined) => {
@@ -456,6 +469,11 @@ export class SyncEngine {
       await fs.writeBinary(to, file.data)
       local.set(to, file.hash)
       delete st.local[to]
+      // The path is ignored here only once its copy is on disk: a failed write leaves it to the next run
+      if (to !== path) {
+        ignored[path] = true
+        report.conflicts.push(to)
+      }
       if (to === path) {
         st.base[path] = file.hash
         await this.remember(path, file.hash, file.data)
@@ -466,11 +484,15 @@ export class SyncEngine {
     // --- files edited live, now released: take the server's copy ----------
     for (const [path, v] of Object.entries(st.recheck ?? {})) {
       if (this.held(path)) continue
-      delete st.recheck![path]
       const mine = local.get(path)
       // Changed here since the session: the normal rules decide
-      if (mine !== v.local || (await this.localHash(path)) !== mine) continue
+      if (mine !== v.local || (await this.localHash(path)) !== mine) {
+        delete st.recheck![path]
+        continue
+      }
+      // Forgotten only once the download is in: a dropped one is asked for again next run
       const file = await api.download(path)
+      delete st.recheck![path]
       if (!file) continue
       if (file.hash !== mine) {
         // Saved here during the download: leave the base as it was, so the push merges or keeps a copy
@@ -519,8 +541,18 @@ export class SyncEngine {
             else st.base[c.path] = theirs
             return
           }
-          // Nothing new there (often our own earlier upload): our change pushes
-          if (theirs === base) return
+          // Nothing new there (often our own earlier upload): our change pushes. On a viewer's device nothing
+          // pushes, and a file the team since deleted that this device holds without a base was pulled by a
+          // run that never got to save its state (the app quit): it goes the way the team's copy went
+          if (theirs === base) {
+            if (this.o.readOnly && theirs === undefined && mine !== undefined && (await this.fromServer(c.path, mine))) {
+              if (!(await this.toTrash(c.path, mine))) return skip()
+              emptied.add(c.path.includes('/') ? c.path.slice(0, c.path.lastIndexOf('/')) : '')
+              local.delete(c.path)
+              report.pulled.push(c.path)
+            }
+            return
+          }
           if (mine === base) {
             // Changed there only. Re-check right before touching the file, in
             // case the app saved it since the scan.
@@ -543,6 +575,16 @@ export class SyncEngine {
           }
           // Changed on both sides
           if (theirs === undefined) {
+            // Deleted there, edited here, on a viewer's device: the edit can never go up, so the note goes
+            // like everyone else's, to the trash, where this version can still be found
+            if (this.o.readOnly && mine !== undefined) {
+              if (!(await this.toTrash(c.path, mine))) return skip()
+              emptied.add(c.path.includes('/') ? c.path.slice(0, c.path.lastIndexOf('/')) : '')
+              local.delete(c.path)
+              delete st.base[c.path]
+              report.pulled.push(c.path)
+              return
+            }
             // Deleted there, edited here: the edit wins and is uploaded as new
             delete st.base[c.path]
             return
@@ -562,6 +604,13 @@ export class SyncEngine {
             if ((await save(c.path, file, undefined)) === c.path) report.pulled.push(c.path)
             return
           }
+          // No base, and what is here is a version the team had: a pull the app quit before saving.
+          // The team's newer version just takes the path. Without this, an editor's device would keep
+          // the old one and push it over the team's
+          if (base === undefined && (await this.fromServer(c.path, mine))) {
+            if ((await save(c.path, file, mine)) === c.path) report.pulled.push(c.path)
+            return
+          }
           // Edited on both: one note with both sets of changes when they don't overlap
           const merged = await this.merged(c.path, base, mine, file)
           if (merged === 'again') return skip()
@@ -572,6 +621,26 @@ export class SyncEngine {
             await this.remember(c.path, file.hash, file.data)
             report.pulled.push(c.path)
             report.merged.push(c.path)
+            return
+          }
+          // A viewer's own version can never go up, so keeping it at the path would leave this note behind
+          // the team's for good: the team's version takes the path and ours is kept beside it
+          if (this.o.readOnly) {
+            const ours = await this.bytes(c.path)
+            if (!ours || (await this.hashOf(ours)) !== mine) return skip()
+            const copy = await this.conflictPath(c.path)
+            await fs.writeBinary(copy, ours)
+            local.set(copy, mine)
+            if ((await save(c.path, file, mine)) === c.path) {
+              report.pulled.push(c.path)
+              report.conflicts.push(copy)
+              return
+            }
+            // Saved here meanwhile: the copy goes, so the next round doesn't leave a second one
+            if (await this.still(copy, mine)) {
+              await fs.remove(copy)
+              local.delete(copy)
+            }
             return
           }
           // Otherwise keep ours, and save theirs beside it
