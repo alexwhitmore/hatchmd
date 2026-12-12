@@ -44,9 +44,9 @@ export const cloudCode = deferred(() => import('./cloudClient.ts'))
 /** Word and PDF export, with KaTeX and the docx writer behind it */
 const exportCode = deferred(() => import('./export/index.ts'))
 /** Publishing settings, with the site builder behind them */
-export const publishCode = deferred(() => import('./components/Publish.tsx'))
+export const publishCode = deferred(() => withStyles(import('./components/Publish.tsx'), import('./styles/views/theme-studio.css')))
 /** The settings screen, with the theme studio and vault sharing behind it */
-export const settingsCode = deferred(() => import('./components/Settings.tsx'))
+export const settingsCode = deferred(() => withStyles(import('./components/Settings.tsx'), import('./styles/views/theme-studio.css')))
 /** The import dialog, with the Notion and Markdown readers behind it */
 export const importCode = deferred(() => import('./components/Import.tsx'))
 /** The CSV grid, with the spreadsheet readers behind it */

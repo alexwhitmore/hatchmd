@@ -60,7 +60,7 @@ You don't need the official name. Find the words you'd use in the left column: e
 | Command palette | Ctrl+K, quick switcher, search | `components/CommandPalette.tsx`, `styles/09-palette.css` | e2e |
 | Welcome screen | first run, ways to start, site kits | `components/Welcome.tsx` | e2e-welcome |
 | Sign in | sign-in gate, create account, forgot password | `components/SignIn.tsx`, `styles/12-sign-in.css` | e2e-security |
-| Kit page | `?kit`, component gallery | `components/Kit.tsx`, `styles/29-kit.css` | responsive-check |
+| Kit page | `?kit`, component gallery | `components/Kit.tsx`, `styles/29-kit.css` (loads with the page, through `styles/views/kit.css`) | responsive-check |
 | Phone layout | mobile, narrow screens | `styles/14-responsive-medium.css`, `styles/15-responsive-phone.css`, `styles/34-touch.css`, `styles/42-phone.css` (the phone app: floating buttons, the bottom bar, grouped settings) | responsive-check |
 | Scroll fades | fade at the edge, more to scroll | `styles/39-scroll-fade.css` | e2e-scroll-fade |
 | Dev tools | source overlay (Option+Shift) | `styles/36-dev.css`, `hatchSourceBabel` in `packages/app/vite.ts` | unit only |
@@ -167,7 +167,7 @@ The settings screen is `components/Settings.tsx` (sections list, `styles/11-sett
 |---|---|---|---|
 | Settings screen | preferences | `components/Settings.tsx`, `components/settings/Row.tsx`, `styles/11-settings.css` | e2e |
 | Appearance settings | theme, mode, community themes | `components/settings/Appearance.tsx` | e2e-theme-studio |
-| Theme studio | make a theme, note font | `components/ThemeStudio.tsx`, `styles/20-theme-studio.css` | e2e-theme-studio |
+| Theme studio | make a theme, note font | `components/ThemeStudio.tsx`, `styles/20-theme-studio.css` (loads with Settings and publishing, through `styles/views/theme-studio.css`) | e2e-theme-studio |
 | Editor settings | font, line width, spellcheck | `components/settings/Editor.tsx` | e2e |
 | Hotkeys settings | keyboard shortcuts, change a shortcut, record keys, reset shortcuts | `components/settings/Hotkeys.tsx`, `components/settings/hotkeyRules.ts` (keys it turns down, clashes, other apps' global shortcuts it warns about), `hotkeys.ts` (saved changes), `packages/ui-dom/src/hotkeys.ts` (reading, matching and labelling keys), `Keys` in `components/ui.tsx` | e2e-hotkeys |
 | Quick capture | capture box, shortcut in any app, Inbox, save for later, prompt backlog | `apps/desktop/main/capture.ts`, `apps/desktop/main/captureText.ts`, `apps/desktop/capture.html`, `apps/desktop/src/capture.ts`, the setting in `components/settings/QuickCapture.tsx` (see `docs/capture.md`) | unit only |

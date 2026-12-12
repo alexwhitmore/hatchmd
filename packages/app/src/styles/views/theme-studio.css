@@ -1,0 +1,2 @@
+/* Loads with the code of Settings and of publishing, which use its color fields (deferred.ts), into the layer app.css set aside for it */
+@import '../20-theme-studio.css' layer(hatch.app.theme-studio);
