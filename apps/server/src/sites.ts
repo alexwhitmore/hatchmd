@@ -505,7 +505,8 @@ async function serveSite(c: Context, sites: SitesStore, opts: SitesOptions, slug
       const key = c.req.query('key')
       if (key && sameSecret(key, site.key)) {
         setCookie(c, cookieName, token(opts.secret, site.id, `key:${createHash('sha256').update(site.key).digest('base64url')}`), cookieOpts)
-        return c.redirect(base + encodeURI(rest))
+        // To the same page without the key. Leading slashes go, so `//other.host` can't make it leave the site.
+        return c.redirect(base + encodeURI(rest.replace(/^[/\\]+/, '')))
       }
       allowed = who === `key:${createHash('sha256').update(site.key).digest('base64url')}`
       // Same answer as a missing site: no hint that something is here

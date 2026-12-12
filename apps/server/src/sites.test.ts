@@ -196,6 +196,12 @@ describe('published sites', () => {
     expect(first.status).toBe(302)
     expect(first.headers.get('set-cookie')).not.toContain(site.key)
     expect((await friend(`${H}/guide/`)).status).toBe(200)
+    // The secret link only ever sends people to a page on this site
+    for (const path of ['//evil.example/', '/%2Fevil.example/', '/%2F%2Fevil.example/', '/\\evil.example/', '/%5Cevil.example/']) {
+      const hop = await browser()(`${H}${path}?key=${site.key}`)
+      expect(hop.status).toBe(302)
+      expect(hop.headers.get('location')).toMatch(/^\/(?![/\\])/)
+    }
     // a new key cuts off old links
     site = await sites.update(site.id, { newKey: true })
     expect((await friend(`${H}/`)).status).toBe(404)
