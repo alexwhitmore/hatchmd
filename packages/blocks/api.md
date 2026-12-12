@@ -22,6 +22,7 @@ interface BlockDef
   keys: blocks/defs:KeySpec[]
   example: string
   custom?: blocks/custom:CustomPart | undefined
+  syntax?: string | undefined
 const BLOCKS: blocks/defs:BlockDef[]
 const BLOCKS_CSS: string
 const BLOCKS_JS: string
@@ -166,6 +167,7 @@ interface LoadOptions
   token?: string | null | undefined
   timeout?: number | undefined
   headers?: Record<string, string> | undefined
+function loadSketch: () => Promise<void>
 const MAX_COLUMNS: 4
 const MAX_COMPONENTS: 50
 const MORE_JS: string
@@ -185,6 +187,7 @@ interface Parsed
   data: yaml/index:YamlMap
   tabs: blocks/check:Tab[]
   diagnostics: blocks/check:Diagnostic[]
+function parseSketch: (src: string) => blocks/sketchParse:Sketch
 function parseSource: (address: string) => { plugin: string; name: string; params: Record<string, string>; } | null
 function parseTime: (t: string) => number | null
 function parseWith: (def: blocks/defs:BlockDef, src: string) => blocks/check:Parsed
@@ -242,6 +245,15 @@ function showMore: (box: Element, upto: number) => HTMLElement | null
 function showTab: (root: HTMLElement, index: number) => void
 const SITE_PARTS: { readonly toc: { readonly label: "On this page"; readonly help: "The list of a page’s headings"; readonly keys: { readonly title: "The words \"On this page\""; readonly items: "One per heading"; }; readonly items: { readonly title: "The heading’s words"; readonly link: "Its address, like #setup"; readonly level: "2 or 3"; }; }; readonly posts: { readonly label: "Post lists"; readonly help: string; readonly keys: { readonly items: "One per post, newest first"; }; readonly items: { readonly title: "The post’s title"; readonly link: "Its address"; readonly date: "Its date, like 2026-06-14 (may be empty)"; readonly description: "Its description (may be empty)"; readonly tags: "Its tags, a list"; }; }; readonly pager: { readonly label: "Older and Newer"; readonly help: "The links under a post to the posts before and after it"; readonly keys: { readonly prevTitle: "The older post’s title (empty on the oldest)"; readonly prevLink: "Its address"; readonly nextTitle: "The newer post’s title (empty on the newest)"; readonly nextLink: "Its address"; readonly title: "This page’s title"; readonly markdown: "This page as Markdown (docs sites only)stringHome page part"; readonly help: "A part of a docs home page, named in landing.parts"; readonly keys: { readonly title: "The site’s or home note’s title"; readonly description: "The home note’s description"; readonly actions: "The home note’s buttons"; readonly sections: "One per section of the docs"; readonly llms: "The address of llms.txt"; }; readonly items: { readonly label: "A button’s or section’s name"; readonly url: "Its address"; readonly text: "A section’s description"; readonly count: "How many pages a section holds"; }; }; }
 type SitePart = "toc" | "posts" | "pager" | "landing"
+interface Sketch
+  nodes: blocks/sketchParse:SketchNode[]
+  edges: SketchEdge[]
+  direction: "right" | "auto" | "down"
+  title: string
+  animate: boolean
+  problems: { line: number; message: string; severity: "error" | "warning"; }[]
+const SKETCH_JS: string
+const sketchProblems: (src: string) => { line: number; message: string; severity: "error" | "warning"; }[]
 const SLIDES_GUIDE: string
 const SOURCE_EVERY: Readonly<Record<string, number>>
 const SOURCE_PREFIX: "source:"

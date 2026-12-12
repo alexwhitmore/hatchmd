@@ -49,6 +49,8 @@ export interface BlockDef {
   example: string
   /** Set for the vault's own components (see custom.ts) */
   custom?: CustomPart
+  /** For `markdown` bodies that aren't Markdown: how to write one, for agents */
+  syntax?: string
 }
 
 /** Where a form can sit in the page. `full` takes the whole width of the text */
@@ -310,6 +312,18 @@ export const BLOCKS: BlockDef[] = [
     ],
     example:
       'title: Set up with your agent\ncommand: npm install my-package\nprompt: |\n  Set up my-package in this project. Read https://example.com/llms.txt first.\n  Look at the project before you change anything, then ask me about the settings, with your recommendation first.\n',
+  },
+  {
+    name: 'sketch',
+    title: 'Sketch',
+    doc: 'A hand-drawn diagram from plain lines like "idea -> draft -> ship". Boxes, arrows and handwriting draw themselves in, in your theme colors.',
+    glyph: '✎',
+    keywords: 'diagram flow drawing hand drawn whiteboard excalidraw tldraw arrows boxes doodle',
+    body: 'markdown',
+    keys: [],
+    syntax:
+      '- One line each: a chain of arrows (a -> b -> c), or one thing on its own. The same name is the same thing.\n- Arrows: -> points right, <- points back, <-> both ways, -- a plain line. "a -> b: why" writes a note on the last arrow.\n- Shapes: plain text is a box, (text) a rounded one, <text> or {text} a diamond for a choice. *text* colors it in, to point at the one that matters.\n- Settings, each on its own line: direction: right, down or auto (the default: right, and down on narrow screens). title: what screen readers say. animate: off draws it still.\n- Keep it small: up to 30 things, names of a few words.',
+    example: 'idea -> draft -> *ship*\ndraft -> (feedback) -> draft: again\n',
   },
   {
     name: 'cards',

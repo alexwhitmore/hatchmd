@@ -153,6 +153,7 @@ Each is a fenced block in Markdown, defined in `packages/blocks/src/defs.ts` (th
 | preview | web page preview | `preview` in `packages/blocks/src/defs.ts` | e2e-blocks |
 | demo | live code demo | `demo` in `packages/blocks/src/defs.ts` | e2e-blocks |
 | files | file list, downloads | `files` in `packages/blocks/src/defs.ts` | e2e-blocks |
+| sketch | hand-drawn diagram, whiteboard drawing, flow chart that draws itself, Excalidraw-style | `sketch` in `packages/blocks/src/defs.ts`; reading in `packages/blocks/src/sketchParse.ts`, drawing in `packages/blocks/src/sketch.ts` (loads on its own), styles in `packages/blocks/src/sketchStyle.ts`, the note side in `packages/editor/src/sketchView.ts` | e2e-block-layout |
 | prompt | prompt for agents, setup prompt, Open in Claude Code, copy prompt | `prompt` in `packages/blocks/src/defs.ts`, links in `packages/blocks/src/promptLinks.ts` (kept equal to Send to AI by `packages/ai/src/sendTo.test.ts`) | e2e-block-layout |
 | cards | card grid | `cards` in `packages/blocks/src/defs.ts` | e2e-blocks |
 | pages | page tree, section index, folder listing, child pages | `pages` in `packages/blocks/src/defs.ts`, tree in `packages/blocks/src/pageTree.ts`, drawn in `packages/blocks/src/render.ts`; listed by `packages/app/src/pageTrees.ts` in the app and `packages/publish/src/pageTreeSite.ts` on sites | e2e-docs |

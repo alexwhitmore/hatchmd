@@ -1,5 +1,5 @@
 import { collectionChart, findCollection, parseBase } from '@hatch/bases'
-import { parseBlock } from '@hatch/blocks'
+import { loadSketch, parseBlock } from '@hatch/blocks'
 import { renderMermaidSvg } from '@hatch/editor'
 import { type Block, parseDocument, parseFrontmatter } from '@hatch/markdown'
 import { collectionTable, isDeck, mathToMathml, slideTitle, splitSlides, stripComments } from '@hatch/publish'
@@ -182,6 +182,7 @@ export async function exportNote(store: Store, kind: ExportKind): Promise<void> 
   try {
     const blocks = parseDocument(note.markdown).blocks.map((b) => b.block)
     const collection = await loadCollections(store, note.path, blocks)
+    await loadSketch()
     if (kind === 'docx') {
       const bytes = await docxBytes(note.markdown, { title: note.title, image: (src) => docxImage(store, note.path, src), collection })
       const name = exportFileName(note.title, 'docx')
@@ -372,6 +373,7 @@ async function prepareDeck(store: Store, note: { path: string; markdown: string 
 
 async function buildDeck(store: Store, note: { path: string; title: string; markdown: string }): Promise<PresentDeck> {
   const vault = store.state.vault!
+  await loadSketch()
   const { slides, hooks, withImages } = await prepareDeck(store, note)
   const ids = new Map<string, number>()
   const drawn = slides.map((s) => ({

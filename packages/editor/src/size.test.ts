@@ -14,9 +14,11 @@ import { describe, expect, it } from 'vitest'
  * core and lean grew 0.4 KB on 2026-12-10 for a press below the last block starting a new line (lineBelow.ts).
  * core, lean and full grew 0.4 KB on 2026-12-10 for page rows a finger taps open, Enter after a picked link and
  * leaving a code block from a phone (lineBelow.ts, core.ts).
+ * full grew 3.4 KB on 2026-12-12 for the sketch block (reading one for problem marks, its styles and the stand-in it
+ * shows for a moment). Drawing it and its handwriting (about 13 KB) load on their own, only when a note has a sketch.
  * The bench in bench/editors compares the built package with Tiptap and Lexical.
  */
-const BUDGET = { core: 148_300, lean: 155_800, full: 209_800 }
+const BUDGET = { core: 148_300, lean: 155_800, full: 213_200 }
 const ENTRIES = {
   core: `import { createEditor } from './index.ts'\ncreateEditor({ mount: document.body, content: '' })`,
   lean: `import { createEditor, RichRender, slashExtension } from './index.ts'\ncreateEditor({ mount: document.body, content: '', extensions: [RichRender, slashExtension()] })`,

@@ -8,6 +8,7 @@ import { chartData, type DataValues, LIVE_CLOSE, liveOpen } from './liveData.ts'
 import type { PageNode } from './pageTree.ts'
 import { DEFAULT_PROMPT_APPS, promptApp } from './promptLinks.ts'
 import { esc } from './shared.ts'
+import { sketchMarkup } from './sketchParse.ts'
 
 /** What `renderBlock` needs from the host, so the same code draws in the editor and on published sites. */
 export interface RenderContext {
@@ -102,6 +103,8 @@ function draw(name: string, title: string, src: string, ctx: RenderContext): str
       return demo(d, ctx)
     case 'files':
       return fileTree(p.tabs[0]?.body ?? '')
+    case 'sketch':
+      return sketchMarkup(p.tabs[0]?.body ?? '', ctx.id)
     case 'preview':
       return preview(p.tabs[0]?.body ?? '', ctx)
     case 'cards':
