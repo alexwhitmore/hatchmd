@@ -1,6 +1,6 @@
 import { type BaseContext, type BaseDoc, collectionChart, findCollection, type FileInfo, displayName, EvalError, parseBase, runView, toText, vaultFiles } from '@hatch/bases'
 import { fingerprint } from './fingerprint.ts'
-import { BLOCKS_CSS, BLOCKS_JS, VIDEO_JS, POSTS_SLOT, customBlocksCss } from '@hatch/blocks'
+import { BLOCKS_CSS, BLOCKS_JS, VIDEO_JS, POSTS_SLOT, customBlocksCss, loadSketch } from '@hatch/blocks'
 import { componentsKey, withSiteComponents } from './siteComponents.ts'
 import { liveResult, siteData } from './siteData.ts'
 import { drawCached, startCache } from './renderCache.ts'
@@ -76,6 +76,7 @@ const rootFrom = (dir: string) => '../'.repeat(dir.split('/').filter(Boolean).le
  * files they use are included; links to anything else become plain text.
  */
 export async function buildSite(vault: Vault, config: SiteConfig, opts: BuildOptions = {}): Promise<BuiltSite> {
+  await loadSketch()
   const cache = startCache(opts.cache)
   // API pages from an OpenAPI spec are notes for each build (apiReference.ts). A translated site builds once per language, a live preview the default only (i18n.ts)
   const one = (v: Vault, c: SiteConfig) => apiReference(v, c).then((ref) => withSiteComponents(ref.vault, opts.components, () => buildWith(ref.vault, c, opts, cache.parse)).then(ref.finish))

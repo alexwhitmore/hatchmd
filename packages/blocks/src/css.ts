@@ -1,6 +1,7 @@
 import { bucketCss, CHART_BUCKETS } from './axisLabels.ts'
 import { customPart } from './custom.ts'
 import { customBlocks } from './defs.ts'
+import { SKETCH_CSS } from './sketchStyle.ts'
 import { VIDEO_CSS } from './videoCss.ts'
 
 const CUSTOM_RESET = [
@@ -257,4 +258,5 @@ ${bucketCss('.hb-svg', CHART_BUCKETS, (b) => `.hb-svg .hb-tick { font-size: ${b.
 .hb-web iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 @media (pointer: coarse) { .hb-codegroup { --cg-bar: 44px; } .hb-toc li, .hb-pages li { margin: 0; } .hb-pages a { display: inline-flex; align-items: center; min-height: 44px; } .hb-toc a { display: flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; } .hb-tablist [role=tab], .hb-button { min-height: 44px; } .hb-tablist [role=tab] { min-width: 44px; } .hb-form label.hb-check { min-height: 44px; } }
 ${VIDEO_CSS}
+${SKETCH_CSS}
 `

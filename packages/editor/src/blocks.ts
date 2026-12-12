@@ -37,6 +37,8 @@ import { colorComponentsAs } from './highlight.ts'
 import type { SlashItem } from './slash.ts'
 import { accept, diagKey, diagnostics, isBlock, newLine, type SuggestState, suggestAt, suggestKey, typedHere, typingLine } from './blockAssist.ts'
 import { isBelowLastBlock } from './lineBelow.ts'
+import { sketchView } from './sketchView.ts'
+import { assetFor, fillLater } from './blockAssets.ts'
 
 /**
  * Markdown components: ```chart, ```progress, ```tabs and friends.
@@ -104,31 +106,6 @@ function rebuild(view: EditorView) {
     rebuilding.delete(view)
     if (view.isDestroyed) return
     view.setProps({ nodeViews: { ...view.props.nodeViews, hatch_components: () => ({ dom: document.createElement('div') }) } })
-  })
-}
-
-/** Picture URLs that come later (the host reads the file first): drawn with a stand-in, filled in once known */
-const LATER = '#hb-asset:'
-function assetFor(options: EditorOptions) {
-  return (src: string): string | null => {
-    // Found the way [[links]] are, so a name or a path both work
-    const got = options.resolveAsset?.(src, 'wikilink') ?? null
-    return typeof got === 'string' || got === null ? got : LATER + encodeURIComponent(src)
-  }
-}
-function fillLater(out: HTMLElement, options: EditorOptions) {
-  out.querySelectorAll<HTMLImageElement>(`img[src^="${LATER}"]`).forEach((img) => {
-    const src = decodeURIComponent(img.getAttribute('src')!.slice(LATER.length))
-    img.removeAttribute('src')
-    // Seen before: it takes its own size now, so nothing moves when it arrives
-    const known = options.imageSizes?.get(src, 'wikilink')
-    if (known) {
-      img.width = known.width
-      img.height = known.height
-    }
-    void Promise.resolve(options.resolveAsset?.(src, 'wikilink')).then((url) => {
-      if (url) img.src = url
-    })
   })
 }
 
@@ -224,6 +201,7 @@ function blockView(options: EditorOptions) {
     const lang = (node.attrs.lang as string).toLowerCase()
     let last = ''
     let lastHtml = ''
+    const sketch = lang === 'sketch' ? sketchView(out, () => ((last = ''), draw())) : null
     const draw = () => {
       const src = node.textContent
       const heads = lang === 'toc' ? headingsOf(view.state.doc).map(({ level, text, id }) => ({ level, text, id })) : []
@@ -255,7 +233,9 @@ function blockView(options: EditorOptions) {
       // Same picture: leave the DOM alone, so a click in progress isn't lost
       if (html === lastHtml) return tipActions(out, options)
       lastHtml = html
+      sketch?.before()
       keepActionFocus(out, () => redrawKeepingMore(out, html))
+      sketch?.after()
       tipActions(out, options)
       // The first time, the tab the block asks for ("open: Linux")
       showTab(
@@ -289,6 +269,7 @@ function blockView(options: EditorOptions) {
       unwireCharts()
       unwireScroll()
       unwireMore()
+      sketch?.destroy()
       unlisten()
     }
     // Contents follow the headings, charts their collection, and action buttons their plugin

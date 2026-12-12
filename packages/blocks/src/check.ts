@@ -3,6 +3,7 @@ import { parseYaml, YamlError, type YamlMap, type YamlValue } from '@hatch/yaml'
 import { type BlockDef, blockDef, type KeySpec } from './defs.ts'
 import { DEFAULT_PROMPT_APPS, PROMPT_APPS, promptApp } from './promptLinks.ts'
 import { isMap } from './shared.ts'
+import { sketchProblems } from './sketchParse.ts'
 
 /** A problem found in a block, tied to one line. */
 export interface Diagnostic {
@@ -64,6 +65,7 @@ export function parseWith(def: BlockDef, src: string): Parsed {
   if (def.body === 'tabs') return def.name === 'columns' ? checkColumns(parseTabs(src, out, 'column', def), src) : parseTabs(src, out, def.marker ?? 'tab', def)
   if (def.body === 'markdown') {
     out.tabs = [{ title: '', body: src.trim() }]
+    if (def.name === 'sketch') out.diagnostics = sketchProblems(src)
     return out
   }
   const lines = src.split('\n')

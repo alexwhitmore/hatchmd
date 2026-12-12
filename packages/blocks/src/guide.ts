@@ -32,8 +32,9 @@ export function componentGuide(names?: string[]): string {
       d.name === 'tabs'
         ? '\nA tab can hold a code block: then write the outer fence with four backticks (````tabs). Tabs that each hold only a code block show as one code box with the tab names on top, for the same code in several languages.'
         : ''
-    const keys =
-      d.body === 'markdown'
+    const keys = d.syntax
+      ? d.syntax
+      : d.body === 'markdown'
         ? '- Everything inside is Markdown (or HTML). A code block inside needs the outer fence written with four backticks.'
         : d.body === 'tabs'
           ? d.name === 'columns'

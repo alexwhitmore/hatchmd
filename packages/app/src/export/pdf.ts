@@ -78,7 +78,7 @@ ${CONTROLS_CSS}
 ${BLOCKS_CSS}
 ${customBlocksCss()}
 ${HIGHLIGHT_CSS}
-.hb-chart, .hb-progress, .hb-form { break-inside: avoid; }
+.hb-chart, .hb-progress, .hb-form, .hb-sketch { break-inside: avoid; }
 .hb-tip, .hb-copy { display: none !important; }
 /* Paper has no tabs: every one shows, under its name */
 .hb-tabs { border: 0; }
