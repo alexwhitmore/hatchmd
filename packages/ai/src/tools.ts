@@ -115,7 +115,8 @@ export function vaultTools(notes: NoteSource, book: ProposalBook): Tool[] {
     },
     {
       name: 'search_notes',
-      description: 'Ranked search across note titles, tags and text. Returns paths, titles, a snippet and when each note last changed (updated). An empty query returns recent notes.',
+      description:
+        'Ranked search across note titles, tags and text. Filters: `#tag` `path:X` `prop:value` `-word`. Returns paths, titles, a snippet and when each note last changed (updated). An empty query returns recent notes.',
       parameters: {
         type: 'object',
         properties: { query: { type: 'string', description: 'Words to look for' }, limit: { type: 'integer', minimum: 1, maximum: 50, description: 'How many results. Default 10' } },

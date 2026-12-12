@@ -166,7 +166,8 @@ class Vault
   propertyTypes: () => markdown/properties:PropertyTypes
   setPropertyType: (key: string, type: markdown/properties:PropertyType | undefined) => Promise<boolean>
   warmSearch: (count?: number) => boolean
-  search: (query: string, limit?: number) => vault/vaultTypes:SearchHit[]
+  search: (query: string, limit?: number, typing?: boolean) => vault/vaultTypes:SearchHit[]
+  parseQuery: (query: string, typing?: boolean) => search/query:QueryPart[]
   write: (path: string, text: string) => Promise<vault/noteIndex:NoteMeta>
   writeNew: (files: Map<string, string | Uint8Array>) => Promise<void>
   writeBinary: (path: string, data: Uint8Array) => Promise<void>
