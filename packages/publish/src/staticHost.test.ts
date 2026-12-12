@@ -19,6 +19,18 @@ describe('staticHeaders', () => {
     expect(out).toContain('X-Frame-Options: SAMEORIGIN\n  Access-Control-Allow-Origin: *')
   })
 
+  it("names the site's origin in a demo frame's policy, so Safari loads its files", () => {
+    const rule = (out: string) => out.split('\n\n').find((b) => b.startsWith('/frames/'))!
+    const named = rule(staticHeaders(['frames/demo-1.html'], { origin: 'https://docs.example.com' }))
+    for (const d of ['script-src', 'style-src', 'img-src', 'font-src', 'connect-src', 'media-src', 'frame-src']) expect(named).toContain(`${d} 'self' https://docs.example.com`)
+    // Navigation and framing stay as they were
+    expect(named).toContain("frame-ancestors 'self'; base-uri 'self'; form-action 'self'")
+    // Pages outside frames/ keep the plain policy
+    expect(staticHeaders(['frames/demo-1.html'], { origin: 'https://docs.example.com' }).split('\n\n')[0]).not.toContain('https://docs.example.com')
+    // Anything that isn't a plain origin is left out
+    expect(rule(staticHeaders(['frames/demo-1.html'], { origin: 'https://x.com; script-src *' }))).not.toContain('x.com')
+  })
+
   it('stays within the 100 rules Cloudflare Pages reads, style sheet and scripts first', () => {
     const images = Array.from({ length: 150 }, (_, i) => `img/p${String(i).padStart(3, '0')}.0123456789.webp`)
     const out = staticHeaders([...images, 'site.aaaaaaaaaa.css', 'mode.bbbbbbbbbb.js'])

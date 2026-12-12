@@ -62,6 +62,23 @@ appendFileSync(
 )
 rmSync(join(editor, '_headers'))
 
+// Demo frames run sandboxed, and Safari loads nothing in one whose policy only says 'self':
+// the editor's live demo was a blank box on iPhones. Every frames rule must name the origin
+const nav = JSON.parse(readFileSync(join(root, 'docs/site/nav.json'), 'utf8')) as { site: { url: string } }
+const origin = new URL(nav.site.url).origin
+const frameRules = readFileSync(join(out, '_headers'), 'utf8')
+  .split(/\n\s*\n/)
+  .filter((b) => /^\S*\/frames\//.test(b))
+const unnamed = frameRules.filter((b) => !b.includes(`script-src 'self' ${origin}`))
+if (!frameRules.some((b) => b.startsWith('/editor/frames/*'))) {
+  console.error("The editor's demos lost their /editor/frames/* rule in _headers, so they'd be refused or blank.")
+  process.exit(1)
+}
+if (unnamed.length) {
+  console.error(`Demo frames that would be blank in Safari (no ${origin} in their policy):\n${unnamed.map((b) => `  ${b.split('\n')[0]}`).join('\n')}`)
+  process.exit(1)
+}
+
 // Which commit this build is, so scripts/deployed.ts can tell a deploy that fell behind main
 const commit = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout.trim()
 const dirty = spawnSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }).stdout.trim() !== ''

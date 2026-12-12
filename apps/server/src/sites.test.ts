@@ -605,6 +605,8 @@ describe('published sites', () => {
     expect(frame.headers.get('x-frame-options')).toBe('SAMEORIGIN')
     // Opened on its own it still runs walled off
     expect(frame.headers.get('content-security-policy')).toContain('sandbox allow-scripts allow-forms')
+    // Sandboxed, the frame has no origin, and Safari matches no 'self' in it: the site's own origin is named so its scripts load
+    expect(frame.headers.get('content-security-policy')).toContain("script-src 'self' http://acme-docs.sites.test")
     const page = await get('d/a/')
     expect(page.headers.get('content-security-policy')).toContain("frame-src 'self'")
     expect(page.headers.get('x-frame-options')).toBe('DENY')

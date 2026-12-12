@@ -6,7 +6,7 @@
  * Forms, votes, newsletters and private sites need Hatch's server. A static
  * copy serves pages, feeds, search and assets only.
  */
-import { EMBED_ORIGINS } from '@hatch/blocks'
+import { EMBED_ORIGINS, frameCsp } from '@hatch/blocks'
 
 /** The policy Hatch's server sends with public site pages (apps/server/src/sites.ts CSP): change both together */
 export const SITE_CSP = `default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; script-src 'self' 'inline-speculation-rules'; connect-src 'self'; font-src 'self' data:; frame-src 'self' ${EMBED_ORIGINS.join(' ')}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`
@@ -32,6 +32,8 @@ export interface StaticOptions {
   cloudflareAnalytics?: boolean
   /** Origins the pages call from the reader's browser: an API reference's Try it panels (BuiltSite.connect) */
   connect?: string[]
+  /** The site's own origin (https://example.com), from its address: demo frames name it (frameCsp in @hatch/blocks) */
+  origin?: string
 }
 
 /** Origins safe to name in a policy: scheme, host and port only, nothing a policy would read as another directive */
@@ -64,9 +66,7 @@ export function staticHeaders(paths: Iterable<string>, opts: StaticOptions = {})
       .join('\n')}`,
   ]
   if (all.some((p) => p.startsWith('frames/'))) {
-    rules.push(
-      `/frames/*\n  ! Content-Security-Policy\n  ! X-Frame-Options\n  Content-Security-Policy: ${csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'")}; sandbox allow-scripts allow-forms\n  X-Frame-Options: SAMEORIGIN\n  Access-Control-Allow-Origin: *`,
-    )
+    rules.push(`/frames/*\n  ! Content-Security-Policy\n  ! X-Frame-Options\n  Content-Security-Policy: ${frameCsp(csp, opts.origin)}\n  X-Frame-Options: SAMEORIGIN\n  Access-Control-Allow-Origin: *`)
   }
   const hashed = all.filter((p) => HASHED.test(p) && !p.startsWith('frames/')).toSorted((a, b) => rank(a) - rank(b) || a.localeCompare(b))
   for (const p of hashed.slice(0, MAX_FILE_RULES - (rules.length - 1))) rules.push(`/${p}\n  Cache-Control: public, max-age=31536000, immutable`)

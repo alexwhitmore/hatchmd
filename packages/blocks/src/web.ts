@@ -30,6 +30,27 @@ export const EMBED_ORIGINS = [
   'https://open.spotify.com',
 ]
 
+/** The fetch directives a demo frame loads its own files under */
+const FETCH = /^(script|style|img|media|font|connect|frame)-src$/
+
+/**
+ * The policy for a demo page (frames/): its own site may frame it, and it runs sandboxed.
+ * A sandboxed page has an opaque origin, and Safari matches no 'self' source in one, so a
+ * frame whose policy says only 'self' loads none of its scripts or styles there and stays
+ * blank. Every fetch directive names the site's origin next to 'self', so the frame's own
+ * files load in every browser. Without an origin the frame works everywhere but Safari.
+ */
+export function frameCsp(csp: string, origin?: string): string {
+  const named = origin && /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i.test(origin) ? origin : null
+  const parts = csp.split(';').map((d) => {
+    const [name = '', ...sources] = d.trim().split(/\s+/)
+    if (name === 'frame-ancestors') return "frame-ancestors 'self'"
+    if (named && FETCH.test(name) && sources.includes("'self'") && !sources.includes(named)) sources.splice(sources.indexOf("'self'") + 1, 0, named)
+    return [name, ...sources].join(' ')
+  })
+  return `${parts.join('; ')}${/(^|;)\s*sandbox\b/.test(csp) ? '' : '; sandbox allow-scripts allow-forms'}`
+}
+
 const id = (s: string | null | undefined, re = /^[\w-]{3,64}$/) => (s && re.test(s) ? s : null)
 
 /** Recognise a web address as an embed from a known provider, or return null so it stays a link. */
