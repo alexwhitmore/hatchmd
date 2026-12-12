@@ -1,0 +1,2 @@
+/* Loads with the kit page (Kit.tsx), into the layer app.css set aside for it */
+@import '../29-kit.css' layer(hatch.app.kit);

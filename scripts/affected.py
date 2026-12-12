@@ -119,6 +119,8 @@ RULES = [
     ('packages/app/src/styles/27-bases.css', ['e2e-bases', 'e2e-chart-labels']),
     ('packages/app/src/components/BoardView', ['e2e-bases', 'e2e-careers']),
     ('packages/app/src/components/ThemeStudio', ['e2e-theme-studio']),
+    ('packages/app/src/styles/views/theme-studio', ['e2e-theme-studio', 'e2e-publish', 'e2e-site-look']),
+    ('packages/app/src/styles/views/kit', ['responsive-check']),
     ('packages/app/src/components/Sidebar.', ['e2e-tree', 'a11y-check', 'e2e', 'responsive-check']),
     ('packages/app/src/components/SiteDomain', ['e2e-domains']),
     ('packages/app/src/components/SiteStats', ['e2e-analytics']),

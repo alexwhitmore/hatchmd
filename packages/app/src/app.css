@@ -39,7 +39,7 @@
 @import './styles/17-sync.css' layer(hatch.app.sync);
 @import './styles/18-import.css' layer(hatch.app.import);
 @import './styles/19-fixes-review-3.css' layer(hatch.app.fixes-review-3);
-@import './styles/20-theme-studio.css' layer(hatch.app.theme-studio);
+/* 20-theme-studio.css loads with Settings (styles/views/theme-studio.css) */
 @import './styles/21-fixes-review-4.css' layer(hatch.app.fixes-review-4);
 @import './styles/22-publish.css' layer(hatch.app.publish);
 @import './styles/23-canvas-frame.css' layer(hatch.app.canvas);
@@ -48,7 +48,7 @@
 @import './styles/26-board.css' layer(hatch.app.board);
 @import './styles/27-bases.css' layer(hatch.app.bases);
 @import './styles/28-live.css' layer(hatch.app.live);
-@import './styles/29-kit.css' layer(hatch.app.kit);
+/* 29-kit.css loads with the kit page (styles/views/kit.css) */
 @import './styles/32-history.css' layer(hatch.app.history);
 @import './styles/30-comments.css' layer(hatch.app.comments);
 @import './styles/33-nav.css' layer(hatch.app.nav);

@@ -251,6 +251,14 @@
   display: flex;
   flex-direction: column;
 }
+/* A sandboxed plugin's frame, in a panel, a settings tab or a view */
+.h-plugin-frame {
+  display: block;
+  width: 100%;
+  min-height: 80px;
+  border: 0;
+  background: transparent;
+}
 /* A sandboxed plugin's view is one frame that fills the screen */
 .h-plugin-view-body > .h-plugin-frame.is-view {
   flex: 1;
