@@ -723,7 +723,7 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
     if (page && !hash.startsWith('^') && !page.html.includes(`id="${id}"`)) broken(from, `links to "${stripExt(basename(to))}#${hash}", a section that page doesn't have`)
   }
   if (seenBroken.size > 20) warnings.push(`${seenBroken.size - 20} more links go nowhere on the site (${seenBroken.size} in all).`)
-  return { files, pages, warnings, ...liveResult(files, pages, live.components, !!config.hosted) }
+  return { files, pages, warnings, demos: new Map([...frames].map(([dir, at]) => [at, dir])), ...liveResult(files, pages, live.components, !!config.hosted) }
 }
 
 

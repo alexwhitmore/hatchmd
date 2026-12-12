@@ -19,6 +19,8 @@ import { siteWords, translatePage, translateScript } from './siteWords.ts'
 /** Where the header's language menu goes: templates.ts and docsTheme.ts put it before the light and dark switch */
 export const LANG_MARK = '<!--hatch-languages-->'
 
+/** The script every demo page loads, the same in every language */
+const FRAME_SCRIPT = 'frames/hb-frame.js'
 const CODE = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i
 
 /** The site's languages, lower case, without repeats or ones that aren't language codes. Fewer than two: none */
@@ -144,6 +146,10 @@ export async function buildLanguages(vault: Vault, config: SiteConfig, build: (v
     builds.push({ code, site, missing: lv.missing })
   }
   const def = builds[0]!
+  // Every demo's folder on the site, by the vault folder it's built from, across the languages; and every folder
+  // the default build has under frames/ (a page may have its address there), so no new demo takes one
+  const demoAt = new Map<string, string>()
+  const demoDirs = new Set([...def.site.files.keys()].filter((f) => /^frames\/[^/]+\//.test(f)).map((f) => f.slice(0, f.indexOf('/', 7) + 1)))
   // Each page's address in every language, by note path
   const where = new Map<string, Map<string, string>>()
   for (const b of builds) for (const p of b.site.pages) (where.get(p.path) ?? where.set(p.path, new Map()).get(p.path)!).set(b.code, (b === def ? '' : `${b.code}/`) + p.url)
@@ -158,8 +164,26 @@ export async function buildLanguages(vault: Vault, config: SiteConfig, build: (v
     const words = siteWords(b.code, config)
     // Scripts in the language's words, under a name for their new content (fingerprint.ts)
     const renamed = new Map<string, string>()
+    // Demos stay under the site's one frames/ folder, where the frames rules in _headers and the server reach them,
+    // and their code is never put into other words. A demo built from the same vault folder as one already placed
+    // is that one; a translation's own demo goes beside the others, under a name of its own
+    const move = new Map<string, string>() // b's demo folder -> the site's
+    const mine = new Set<string>() // folders b writes
+    for (const [at, dir] of b.site.demos ?? []) {
+      let to = demoAt.get(dir)
+      if (!to) {
+        to = b === def ? at : `${at.slice(0, -1)}-${b.code}/`
+        if (b !== def) for (let i = 2; demoDirs.has(to); i++) to = `${at.slice(0, -1)}-${b.code}-${i}/`
+        demoAt.set(dir, to)
+        demoDirs.add(to)
+        mine.add(to)
+      }
+      move.set(at, to)
+    }
+    const demoOf = (file: string) => [...move.keys()].find((at) => file.startsWith(at))
+    const isDemo = (file: string) => file === FRAME_SCRIPT || !!demoOf(file)
     for (const [file, data] of b.site.files) {
-      if (!words.size || !file.endsWith('.js')) continue
+      if (!words.size || !file.endsWith('.js') || isDemo(file)) continue
       const js = enc.encode(translateScript(dec.decode(data), words))
       const named = /^(.+)\.[0-9a-f]{10}\.js$/.exec(file)
       const to = named && dec.decode(data) !== dec.decode(js) ? `${named[1]}.${await hash10(js)}.js` : file
@@ -168,6 +192,12 @@ export async function buildLanguages(vault: Vault, config: SiteConfig, build: (v
     }
     for (const [file, data] of b.site.files) {
       if (b !== def && (file === 'robots.txt' || file === 'api-connect.json' || file === '_headers' || file === '_redirects')) continue
+      if (isDemo(file)) {
+        const at = demoOf(file)
+        const to = at ? move.get(at)! + file.slice(at.length) : file
+        if (!at || mine.has(move.get(at)!)) files.set(to, data)
+        continue
+      }
       if (!file.endsWith('.html')) {
         if (!(words.size && file.endsWith('.js'))) files.set(prefix + file, data)
         continue
@@ -180,6 +210,11 @@ export async function buildLanguages(vault: Vault, config: SiteConfig, build: (v
       let html = dec.decode(data)
       html = translatePage(html.replace(/<html lang="[^"]*"/, `<html lang="${b.code}"`), words, b.code)
       for (const [from, to] of renamed) html = html.replaceAll(`/${from}"`, `/${to}"`).replaceAll(`"${from}"`, `"${to}"`)
+      // A translated page's demos are in the site's frames/, one folder further up
+      if (prefix)
+        html = html.replace(/(<iframe data-hb-demo[^>]*? src=")((?:\.\.\/)*)(frames\/[^/"]+\/)([^"]*)"/g, (m, start: string, up: string, at: string, rest: string) =>
+          up === '../'.repeat(depth - 1) && move.has(at) ? `${start}${root}${move.get(at)}${rest}"` : m,
+        )
       if (html.includes(LANG_MARK)) html = html.replace(LANG_MARK, switcher(b.code, links, root))
       const head: string[] = []
       if (url && page && !page.noindex && codes.length > 1) {

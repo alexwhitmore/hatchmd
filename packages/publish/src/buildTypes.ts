@@ -50,4 +50,6 @@ export interface BuiltSite {
   connect?: string[]
   /** Live components the pages use, by name (their files as written), for a worker that keeps values current */
   live?: Record<string, { file: string; source: string; plugin: boolean }>
+  /** Each demo's folder on the site (frames/clock/) and the vault folder it's built from */
+  demos?: Map<string, string>
 }

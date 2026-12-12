@@ -38,6 +38,7 @@ interface BuiltSite
   warnings: string[]
   connect?: string[] | undefined
   live?: Record<string, { file: string; source: string; plugin: boolean; }> | undefined
+  demos?: Map<string, string> | undefined
 type CardRaster = publish/socialCards:CardRaster
 function cardSvg: (o: { title: string; site: string; date: string | null; theme: theme/core:Theme; font: string; }) => string
 function checkStyle: (template: unknown, style: unknown, own?: readonly publish/siteStyle:OwnTemplate[]) => string[]

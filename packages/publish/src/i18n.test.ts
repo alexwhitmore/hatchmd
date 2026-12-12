@@ -88,6 +88,74 @@ describe('translated sites', () => {
     expect([...files.keys()].some((f) => f.startsWith('ja/') && f.includes('search'))).toBe(true)
   })
 
+  it("shows the original's demos on a translated page, untranslated and under the frames rules", async () => {
+    const demo = '```demo\nsrc: "[[previews/clock/index.html]]"\n```\n'
+    const { files } = await build(
+      {},
+      {
+        ...DOCS,
+        'Docs/Guides/Install.md': `# Install\n\n${demo}`,
+        'Docs/ja/Guides/Install.md': `# インストール\n\n${demo}`,
+        'previews/clock/index.html': '<!doctype html><script src="index.js"></script>',
+        'previews/clock/index.js': 'console.log("Search")',
+      },
+    )
+    expect(files.has('frames/clock/index.html')).toBe(true)
+    expect([...files.keys()].filter((f) => f.startsWith('ja/frames/'))).toEqual([])
+    expect(text(files, 'guides/install/index.html')).toContain('src="../../frames/clock/index.html"')
+    expect(text(files, 'ja/guides/install/index.html')).toContain('src="../../../frames/clock/index.html"')
+    expect(text(files, 'frames/clock/index.js')).toBe('console.log("Search")')
+  })
+
+  it("puts a translated page's own demo beside the original's, and never translates a demo", async () => {
+    const { files } = await build(
+      { words: { en: { Search: 'Find' } } },
+      {
+        ...DOCS,
+        'Docs/Guides/Install.md': '# Install\n\n```demo\nsrc: "[[previews/clock/index.html]]"\n```\n',
+        'Docs/ja/Guides/Install.md': '# インストール\n\n```demo\nsrc: "[[previews/ja/clock/index.html]]"\n```\n',
+        'previews/clock/index.html': '<!doctype html><html lang="en"><p>Search</p><script src="index.js"></script></html>',
+        'previews/clock/index.js': 'console.log("Search")',
+        'previews/ja/clock/index.html': '<!doctype html><p>時計</p>',
+      },
+    )
+    // The original language has words of its own, and its demo still isn't put into them
+    expect(text(files, 'frames/clock/index.js')).toBe('console.log("Search")')
+    expect(text(files, 'frames/clock/index.html')).toContain('<p>Search</p>')
+    expect(text(files, 'frames/clock/index.html')).toContain('<html lang="en">')
+    // The Japanese demo is its own, beside the original's under frames/
+    expect(text(files, 'frames/clock-ja/index.html')).toContain('時計')
+    expect([...files.keys()].filter((f) => f.startsWith('ja/frames/'))).toEqual([])
+    expect(text(files, 'ja/guides/install/index.html')).toContain('src="../../../frames/clock-ja/index.html"')
+    expect(text(files, 'guides/install/index.html')).toContain('src="../../frames/clock/index.html"')
+  })
+
+  it("gives each language's own demo a folder of its own, and leaves pages under frames/ alone", async () => {
+    const demo = (path: string) => `\`\`\`demo\nsrc: "[[${path}]]"\n\`\`\`\n`
+    const { files } = await build(
+      { languages: ['en', 'pt-br', 'br'] },
+      {
+        ...DOCS,
+        'Docs/Guides/Install.md': `# Install\n\n${demo('previews/clock/index.html')}`,
+        'Docs/pt-br/Guides/Install.md': `# Instalar\n\n${demo('previews/pt/clock/index.html')}`,
+        'Docs/br/Guides/Install.md': `# Staliañ\n\n${demo('previews/br/clock-pt/index.html')}`,
+        'previews/clock/index.html': '<p>en</p>',
+        'previews/pt/clock/index.html': '<p>pt</p>',
+        'previews/br/clock-pt/index.html': '<p>br</p>',
+        'Docs/Frames/API.md': '# API\n\nFrames.\n',
+        'Docs/br/Frames/API.md': '# API\n\nFramoù.\n',
+      },
+    )
+    expect(text(files, 'frames/clock/index.html')).toContain('<p>en</p>')
+    expect(text(files, 'frames/clock-pt-br/index.html')).toContain('<p>pt</p>')
+    expect(text(files, 'frames/clock-pt-br-2/index.html')).toContain('<p>br</p>')
+    expect(text(files, 'pt-br/guides/install/index.html')).toContain('src="../../../frames/clock-pt-br/index.html"')
+    expect(text(files, 'br/guides/install/index.html')).toContain('src="../../../frames/clock-pt-br-2/index.html"')
+    // A page whose address starts with frames/ is a page in every language
+    expect(text(files, 'frames/api/index.html')).toContain('Frames.')
+    expect(text(files, 'br/frames/api/index.html')).toContain('Framoù.')
+  })
+
   it('builds as before with one language', async () => {
     const { files } = await build({ languages: ['en'] })
     expect(text(files, 'index.html')).not.toContain('lang-menu')
