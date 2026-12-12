@@ -33,6 +33,12 @@ export interface BuildOptions {
    * clone on a build host gives every file the clone's time
    */
   changedAt?: ReadonlyMap<string, number>
+  /**
+   * Pages carry their style sheet and the light or dark pick, and a picture near
+   * the top loads first (inlineHead.ts), so the first paint waits on nothing. For
+   * sites going live: the CLI's build and Publish turn it on
+   */
+  firstPaint?: boolean
   /** Today, for announcements with a last day. Defaults to now */
   now?: Date
   /**

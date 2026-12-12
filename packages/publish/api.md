@@ -29,6 +29,7 @@ interface BuildOptions
   looks?: readonly publish/siteStyle:OwnTemplate[] | undefined
   cache?: publish/renderCache:BuildCache | undefined
   changedAt?: ReadonlyMap<string, number> | undefined
+  firstPaint?: boolean | undefined
   now?: Date | undefined
   dataToken?: ((name: string) => string | null) | undefined
 function buildSite: (vault: vault/vault:Vault, config: publish/config:SiteConfig, opts?: publish/buildTypes:BuildOptions) => Promise<publish/buildTypes:BuiltSite>
@@ -49,7 +50,7 @@ function deckHtml: (title: string, slides: string[], layouts: publish/slides:Sli
 const DEFAULT_SITE: publish/config:SiteConfig
 const fieldRule: (f: publish/styleFields:StyleField) => publish/siteStyle:Rule
 const fieldValue: (s: publish/siteStyle:SiteStyle, f: publish/styleFields:StyleField) => string | number
-function fingerprint: (files: Map<string, Uint8Array>, pages: publish/templates:Page[], sizer?: publish/fingerprint:ImageSizer, siteUrl?: string) => Promise<{ renamed: Map<string, string>; }>
+function fingerprint: (files: Map<string, Uint8Array>, pages: publish/templates:Page[], sizer?: publish/fingerprint:ImageSizer, siteUrl?: string, firstPaint?: { deferMode: boolean; }) => Promise<{ renamed: Map<string, string>; }>
 function fitSlide: (body: HTMLElement) => number
 const FONT_STACKS: { readonly sans: string; readonly system: string; readonly serif: string; readonly book: string; readonly mono: string; }
 const formEmbedPath: (f: publish/forms:FormSpec) => string

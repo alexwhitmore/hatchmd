@@ -1,4 +1,5 @@
 import { imageSize, stripLocation } from '@hatch/media'
+import { inlineHead } from './inlineHead.ts'
 import type { Page } from './templates.ts'
 
 /**
@@ -14,6 +15,8 @@ import type { Page } from './templates.ts'
  *   and every <img> gets srcset, sizes, width and height, so phones download
  *   a phone-sized image and pages don't jump as images load. Without copies
  *   the size still comes from the file's header.
+ *
+ * - With `firstPaint`, pages then carry their style sheet and more (inlineHead.ts).
  *
  * Files the server or scripts read by name (search.json, jobs.json and the
  * like) keep their names.
@@ -58,7 +61,7 @@ function cssUrls(raw: Uint8Array, renamed: Map<string, string>): Uint8Array {
   return new TextEncoder().encode(css.replace(/url\("(assets\/[^"]+)"\)/g, (m, u: string) => (renamed.has(u) ? `url("${renamed.get(u)}")` : m)))
 }
 
-export async function fingerprint(files: Map<string, Uint8Array>, pages: Page[], sizer?: ImageSizer, siteUrl?: string): Promise<{ renamed: Map<string, string> }> {
+export async function fingerprint(files: Map<string, Uint8Array>, pages: Page[], sizer?: ImageSizer, siteUrl?: string, firstPaint?: { deferMode: boolean }): Promise<{ renamed: Map<string, string> }> {
   const renamed = new Map<string, string>()
   const images = new Map<string, { width: number; height: number; srcset: string; largest: string }>()
 
@@ -135,5 +138,7 @@ export async function fingerprint(files: Map<string, Uint8Array>, pages: Page[],
     p.html = rewrite(p.html)
     if (p.cover && renamed.has(p.cover)) p.cover = renamed.get(p.cover)!
   }
+  // With the final names known, pages can carry what their first paint needs (BuildOptions.firstPaint)
+  if (firstPaint) inlineHead(files, firstPaint)
   return { renamed }
 }

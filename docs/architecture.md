@@ -97,7 +97,7 @@ The server stores only what has to be online while the owner's devices are off: 
 
 `buildSite` (in `publish`) turns chosen notes into static files with relative links: docs, blog, portfolio, careers or roadmap. The app either downloads them as a zip or uploads them to the server. Only selected notes and the files they use leave the vault.
 
-The last step names static files by their content hash and gives images WebP copies with `srcset`, `width` and `height` (`fingerprint.ts`). The server caches hashed files for a year and revalidates pages, which is what a CDN in front needs.
+The last step names static files by their content hash and gives images WebP copies with `srcset`, `width` and `height` (`fingerprint.ts`). Builds that go live then put the style sheet and the light or dark line in each page (`inlineHead.ts`). The server caches hashed files for a year and revalidates pages, which is what a CDN in front needs.
 
 ## Testing
 

@@ -103,7 +103,7 @@ describe('Turnstile on a server', () => {
     const page = await t.visit('http://acme.sites.test/')
     const html = await page.text()
     expect(html).toContain('data-sitekey="site-key"')
-    expect(page.headers.get('content-security-policy')).toContain("script-src 'self' 'inline-speculation-rules' https://challenges.cloudflare.com")
+    expect(page.headers.get('content-security-policy')).toMatch(/script-src 'self' 'inline-speculation-rules' ('sha256-[^']+' )+https:\/\/challenges\.cloudflare\.com/)
     expect(page.headers.get('etag')).toMatch(/-h[0-9a-f]{8}"$/)
     const send = (token?: string) =>
       t.visit('http://acme.sites.test/__form', {

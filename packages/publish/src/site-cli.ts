@@ -14,6 +14,7 @@ import { readSiteConfig } from './config.ts'
 import { gitTimes } from './gitTimes.ts'
 import { createBuildCache } from './renderCache.ts'
 import type { CardRaster } from './socialCards.ts'
+import { type ImageSizer, IMAGE_WIDTHS } from './fingerprint.ts'
 import { buildSite } from './site.ts'
 import { checkStyle } from './siteStyle.ts'
 import { pageHeaders, staticHeaders } from './staticHost.ts'
@@ -120,18 +121,23 @@ async function buildTo(dir: string) {
   if (before.length && !before.includes('index.html')) return fail(`${out} has files and isn't a built site. Pick an empty folder.`)
   const conf = url ? { ...config, url: url.replace(/\/?$/, '/') } : config
   // Link preview pictures are drawn in a browser: Playwright's, when it's installed
-  const cards = conf.url && conf.cards !== false && (conf.kind === 'blog' || conf.kind === 'portfolio') ? await cardRaster() : null
-  if (conf.url && conf.cards !== false && !cards && (conf.kind === 'blog' || conf.kind === 'portfolio'))
-    console.log('No link preview pictures: drawing them needs Playwright (npm i -g playwright) and Chromium (npx playwright install chromium) or Google Chrome.')
+  // and so are the smaller copies of pictures that phones download
+  const tools = await browserTools()
+  const wantCards = !!conf.url && conf.cards !== false && (conf.kind === 'blog' || conf.kind === 'portfolio')
+  const cards = wantCards ? tools : null
+  if (!tools)
+    console.log(
+      `No ${wantCards ? 'link preview pictures or ' : ''}phone-sized copies of pictures: making them needs Playwright (npm i -g playwright) and Chromium (npx playwright install chromium) or Google Chrome.`,
+    )
   let site: Awaited<ReturnType<typeof buildSite>>
   try {
     // Keys for live components come from the environment, never the vault (HATCH_DATA_... only)
     const dataToken = (name: string) => (/^HATCH_DATA_[A-Z0-9_]+$/.test(name) ? (process.env[name] ?? null) : null)
     // A host's fresh clone gives every file the clone's time: each note's last commit says when it changed
     const changedAt = conf.lastUpdated || conf.url ? await gitTimes(dir) : null
-    site = await buildSite(vault, conf, { dataToken, ...(changedAt ? { changedAt } : {}), ...(cards ? { cards: cards.raster } : {}) })
+    site = await buildSite(vault, conf, { dataToken, firstPaint: true, ...(changedAt ? { changedAt } : {}), ...(cards ? { cards: cards.raster } : {}), ...(tools ? { images: tools.images } : {}) })
   } finally {
-    await cards?.close()
+    await tools?.close()
   }
   await rm(out, { recursive: true, force: true })
   const files = new Map(site.files)
@@ -185,8 +191,11 @@ async function launchBrowser(): Promise<Browser | null> {
   return null
 }
 
-/** Turns link preview cards (SVG) into PNG in a headless browser */
-async function cardRaster(): Promise<{ raster: CardRaster; close(): Promise<void> } | null> {
+/**
+ * A headless browser's drawing for the build: link preview cards (SVG) as PNG,
+ * and smaller WebP copies of pictures, made the way the app makes them (images.ts in @hatch/app)
+ */
+async function browserTools(): Promise<{ raster: CardRaster; images: ImageSizer; close(): Promise<void> } | null> {
   const browser = await launchBrowser()
   if (!browser) return null
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
@@ -194,8 +203,39 @@ async function cardRaster(): Promise<{ raster: CardRaster; close(): Promise<void
     await page.setContent(`<!doctype html><style>html,body{margin:0}svg{display:block}</style>${svg}`)
     return page.screenshot({ type: 'png', clip: { x: 0, y: 0, width, height } })
   }
-  return { raster, close: () => browser.close() }
+  const shrink = await browser.newPage({ viewport: { width: 100, height: 100 } })
+  const images: ImageSizer = async (data, type) => {
+    const out = await shrink.evaluate<{ width: number; height: number; variants: { width: number; b64: string }[] } | null>(
+      `(${SHRINK})(${JSON.stringify(Buffer.from(data).toString('base64'))}, ${JSON.stringify(type)}, ${JSON.stringify(IMAGE_WIDTHS)})`,
+    )
+    if (!out) return null
+    return { width: out.width, height: out.height, variants: out.variants.map((v) => ({ width: v.width, type: 'image/webp', data: new Uint8Array(Buffer.from(v.b64, 'base64')) })) }
+  }
+  return { raster, images, close: () => browser.close() }
 }
+
+/** In the browser: a picture's size and WebP copies at each width below its own. A string, so it runs as is */
+const SHRINK = `async (b64, type, widths) => {
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+  let bitmap
+  try { bitmap = await createImageBitmap(new Blob([bytes], { type })) } catch { return null }
+  const { width, height } = bitmap
+  const variants = []
+  for (const w of widths.filter((x) => x < width)) {
+    const canvas = new OffscreenCanvas(w, Math.round((height * w) / width))
+    const ctx = canvas.getContext('2d')
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    const blob = await canvas.convertToBlob({ type: 'image/webp', quality: 0.82 })
+    if (blob.type !== 'image/webp') return { width, height, variants: [] }
+    const buf = new Uint8Array(await blob.arrayBuffer())
+    let s = ''
+    for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000))
+    variants.push({ width: w, b64: btoa(s) })
+  }
+  bitmap.close()
+  return { width, height, variants }
+}`
 
 function fail(message: string) {
   console.error(message)

@@ -242,7 +242,8 @@ export type SitesStore = ReturnType<typeof createSitesStore>
 // ---------------------------------------------------------------------------
 
 // Frames only for the video, map and design embeds a page can have (see @hatch/blocks web.ts)
-const CSP = `default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; script-src 'self' 'inline-speculation-rules'; connect-src 'self'; font-src 'self' data:; frame-src 'self' ${EMBED_ORIGINS.join(' ')}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`
+// The hashes are INLINE_SCRIPT_HASHES in @hatch/publish (inlineHead.ts): the line that sets a reader's light or dark pick before the page draws, and the speculation rules
+const CSP = `default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; script-src 'self' 'inline-speculation-rules' 'sha256-UJqtaJCK6L92H6hYvKS9hetYUtarcm/pfMJ1c8XVK0I=' 'sha256-7jkUNpnUrToFxDwI5QpFZe222KTaSlt5xs56AGbBkpo='; connect-src 'self'; font-src 'self' data:; frame-src 'self' ${EMBED_ORIGINS.join(' ')}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`
 /** Shared-origin hosting: an opaque origin, so a site can't read others or the API */
 const SANDBOXED_CSP = `${CSP.replace("connect-src 'self'", "connect-src *")}; sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms`
 /** embed.html on a roadmap site, or embed/form-<id>.html for a form the site has */

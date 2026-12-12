@@ -667,7 +667,7 @@ async function buildWith(vault: Vault, config: SiteConfig, opts: BuildOptions, p
     }
   }
   if (frames.size) put('frames/hb-frame.js', FRAME_JS)
-  const { renamed } = await fingerprint(files, pages, opts.images, config.url)
+  const { renamed } = await fingerprint(files, pages, opts.images, config.url, opts.firstPaint ? { deferMode: !(announcement || popup || config.kind === 'docs') } : undefined)
 
   /** A page as Markdown, its links pointing at the site: absolute when the site has an address, else relative to `from` */
   const markdownOf = (p: Page, source: string, from: string) => {

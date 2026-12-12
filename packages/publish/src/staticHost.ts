@@ -7,9 +7,10 @@
  * copy serves pages, feeds, search and assets only.
  */
 import { EMBED_ORIGINS, frameCsp } from '@hatch/blocks'
+import { INLINE_SCRIPT_HASHES } from './inlineHead.ts'
 
 /** The policy Hatch's server sends with public site pages (apps/server/src/sites.ts CSP): change both together */
-export const SITE_CSP = `default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; script-src 'self' 'inline-speculation-rules'; connect-src 'self'; font-src 'self' data:; frame-src 'self' ${EMBED_ORIGINS.join(' ')}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`
+export const SITE_CSP = `default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; script-src 'self' 'inline-speculation-rules' ${INLINE_SCRIPT_HASHES}; connect-src 'self'; font-src 'self' data:; frame-src 'self' ${EMBED_ORIGINS.join(' ')}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`
 
 /** Cloudflare Pages reads at most 100 rules: the site-wide one plus this many named files */
 const MAX_FILE_RULES = 99

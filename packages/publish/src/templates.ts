@@ -234,7 +234,7 @@ ${popupOn(s) ? popupHtml(s.site.popup!, r) : ''}${(s.site.announcement && (s.sit
  * its __ paths, feeds, raw Markdown, downloads or links that open elsewhere.
  * Browsers without speculation rules ignore it.
  */
-function speculationRules(): string {
+export function speculationRules(): string {
   // Site links are relative, so anything with a scheme or // leaves the site
   // Files, not pages: a hover shouldn't download a video or a zip
   const files = ['md', 'xml', 'json', 'txt', 'pdf', 'zip', 'csv', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'svg', 'mp4', 'webm', 'mov', 'mp3', 'wav', 'ogg', 'm4a']
