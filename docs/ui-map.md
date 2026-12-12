@@ -107,7 +107,7 @@ You don't need the official name. Find the words you'd use in the left column: e
 | Graph view | graph, local graph | `packages/plugins/src/graph.ts`, `packages/plugins/src/graphView.ts` | e2e-plugins |
 | Attention panel | attention map, where the week went, focus map | `attention/plugin.tsx`, `attention/AttentionView.tsx` (the panel), `attention/map.ts` (areas, who, the summary), `attention/ownEdits.ts` (the person's saves on this device), `styles/41-attention.css` with `styles/views/attention.css`. Agent writes come from `.hatch/agent-writes.jsonl` (`packages/vault/src/agentLog.ts`) | e2e-attention |
 | History panel | version history, versions | `historyPanel.tsx`, `historyView.tsx` (the panel), `history.ts`, `historyDb.ts`, `components/DiffView.tsx`, `styles/32-history.css` | e2e-history |
-| Slides panel | slide thumbnails | `slidesPanel.tsx`, `components/SlideThumbs.tsx` | e2e-slides |
+| Slides panel | slide thumbnails | `slidesPanel.tsx` (the panel), `slidesView.tsx` (its screen, loads with the first deck), `components/SlideThumbs.tsx` | e2e-slides |
 | Chat panel | AI chat, assistant, proposed edits | `ai/ChatPanel.tsx`, `ai/chat.ts`, `styles/35-ai.css` | e2e-ai |
 
 ## Built-in plugins
@@ -208,7 +208,7 @@ The settings screen is `components/Settings.tsx` (sections list, `styles/11-sett
 | Languages field | site languages, translations, how many pages are translated | `components/LanguagesField.tsx`, `packages/publish/src/i18n.ts` (see `docs/site-templates.md`) | e2e-publish |
 | Email updates | newsletter | `components/Publish.tsx`, `styles/25-newsletter.css` | e2e-publish |
 | Hiring | careers, candidates, applications | `components/EmailCandidate.tsx`, `components/DeleteCandidates.tsx` (see `docs/careers.md`) | e2e-careers |
-| Presenting | slideshow, speaker notes | `components/Present.tsx`, `styles/35-present.css` (see `docs/slides.md`) | e2e-slides |
+| Presenting | slideshow, speaker notes | `components/Present.tsx`, `styles/35-present.css` (loads with presenting and the Slides panel, through `styles/views/present.css`, see `docs/slides.md`) | e2e-slides |
 | Live editing | presence, cursors | `components/LivePeers.tsx`, `styles/28-live.css`, person colors in `styles/00-people.css` (see `docs/live.md`) | e2e-live |
 
 ## Agent sessions (desktop)

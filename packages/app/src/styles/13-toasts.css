@@ -40,6 +40,9 @@
   padding: var(--h-space-2);
   margin: 0;
 }
+.h-panel-empty > p {
+  margin: 0 0 var(--h-space-1);
+}
 
 /* The close button tints with the toast's own text color */
 .h-toast .h-icon-btn {

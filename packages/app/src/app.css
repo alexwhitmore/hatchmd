@@ -52,7 +52,7 @@
 @import './styles/32-history.css' layer(hatch.app.history);
 @import './styles/30-comments.css' layer(hatch.app.comments);
 @import './styles/33-nav.css' layer(hatch.app.nav);
-@import './styles/35-present.css' layer(hatch.app.present);
+/* 35-present.css loads with presenting and the Slides panel (styles/views/present.css) */
 @import './styles/35-ai.css' layer(hatch.app.ai);
 @import './styles/36-sessions-frame.css' layer(hatch.app.sessions);
 @import './styles/36-dev.css' layer(hatch.app.dev);
