@@ -57,7 +57,7 @@ You don't need the official name. Find the words you'd use in the left column: e
 | Right panel | side panel | `RightPanel` in `components/Chrome.tsx`, `styles/07-right-panel.css` | e2e-plugins, e2e-ring-clip |
 | Toasts | notices, "Saved" messages | `Toasts` in `components/Chrome.tsx`, `styles/13-toasts.css` | e2e |
 | Resize handle | drag edge | `components/ResizeHandle.tsx` | e2e-resize |
-| Command palette | Ctrl+K, quick switcher, search | `components/CommandPalette.tsx`, `styles/09-palette.css` | e2e |
+| Command palette | Ctrl+K, quick switcher, search, search filters (`#tag`, `path:`, `status:done`) | `components/CommandPalette.tsx`, filters colored by `components/QueryMarks.tsx`, read by `packages/search/src/query.ts`, `styles/09-palette.css` | e2e, e2e-search-filters |
 | Welcome screen | first run, ways to start, site kits | `components/Welcome.tsx` | e2e-welcome |
 | Sign in | sign-in gate, create account, forgot password | `components/SignIn.tsx`, `styles/12-sign-in.css` | e2e-security |
 | Kit page | `?kit`, component gallery | `components/Kit.tsx`, `styles/29-kit.css` | responsive-check |

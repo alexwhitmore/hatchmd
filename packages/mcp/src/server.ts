@@ -357,7 +357,7 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
     'search_notes',
     {
       title: 'Search notes',
-      description: 'Ranked search across note titles, tags and text. Returns paths, titles and a snippet, then up to two linked notes marked `related`.',
+      description: 'Ranked search of titles, tags, text. Filters: `#tag` `path:X` `prop:value` `-word`. Gives paths, titles, snippets, up to 2 linked notes as `related`.',
       inputSchema: { query: z.string().describe('Words to look for. Empty returns recent notes.'), limit: z.number().int().min(1).max(50).default(10) },
     },
     async ({ query, limit }) => {

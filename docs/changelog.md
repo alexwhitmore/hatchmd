@@ -8,6 +8,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- Search filters: `#tag` or `tag:`, `path:`, `file:`, a property some note has (`status:done`, `[status]`), `"exact words"`, and `-` in front to leave notes out, in the app's search and the MCP `search_notes` tool. `@hatchmd/search`: `parseQuery()`, `hasFilters()`, `matchesFilters()`, `rankingText()`, `hasTag()`, `QueryPart`, `SearchOptions.only`. `@hatchmd/vault`: `Vault.parseQuery()`, and `Vault.search()` takes `typing`.
 - The phone app: Add icon, Add cover and Add a property are in the note's ⋯ menu instead of above the note, so the text starts higher. The sidebar has no lines across it.
 - The phone app: the note's buttons float on cards over the text, which scrolls on under them, and a bar along the bottom holds back, forward, search and a new note (it slides away while you scroll down or type). Settings groups its sections on cards. Switches and tasks give a light tap. The editor's format bar floats as a card, with Hide keyboard on a card of its own (`.h-kbbar-card`).
 - Vault format: `.hatch/agent-writes.jsonl`, one line each time an agent tool (the MCP server's write tools, the in-app chat) changes a note: `{"at", "path", "agent"}`. Sync merges it like the move log. `@hatchmd/vault`: `AGENT_LOG_FILE`, `recordAgentWrites()`, `readAgentLog()`, `parseAgentLog()`, `mergeAgentLogs()`, `mergeLogLines()`. `@hatchmd/icons`: `attention`.

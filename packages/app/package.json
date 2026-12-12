@@ -33,6 +33,7 @@
     "@hatch/plugin-api": "workspace:*",
     "@hatch/plugins": "workspace:*",
     "@hatch/publish": "workspace:*",
+    "@hatch/search": "workspace:*",
     "@hatch/sessions": "workspace:*",
     "@hatch/sync": "workspace:*",
     "@hatch/text": "workspace:*",

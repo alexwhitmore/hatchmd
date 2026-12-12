@@ -19,6 +19,8 @@ export interface SearchHit {
 
 export interface SearchOptions {
   limit?: number
+  /** Keep only the notes this passes, before the limit is applied (filters like `path:Projects`) */
+  only?: (id: string) => boolean
 }
 
 interface Entry {
@@ -283,6 +285,7 @@ export class SearchIndex {
     const ranked: { n: number; score: number }[] = []
     for (const n of touched) {
       if (strict && matched[n]! < terms.length) continue
+      if (opts.only && !opts.only(this.entries[n]!.id)) continue
       ranked.push({ n, score: (scores[n]! * matched[n]!) / terms.length })
     }
     ranked.sort((a, b) => b.score - a.score || this.entries[a.n]!.title.localeCompare(this.entries[b.n]!.title))

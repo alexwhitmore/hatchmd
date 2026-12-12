@@ -55,6 +55,27 @@ describe('vault', async () => {
     ).toEqual(['Obsidian.md', 'Projects/Cabin.md'])
   })
 
+  it('narrows search with filters: tags, folders, properties and left-out words', async () => {
+    const v = await Vault.open(
+      new MemoryFileSystem({
+        'Projects/Cabin.md': '---\nstatus: in progress\ntags: [work]\n---\n# Cabin\nCedar roof.\n',
+        'Projects/Porch.md': '---\nstatus: done\n---\n# Porch\nCedar deck.\n',
+        'Reading/Cedar.md': '# Cedar\nA book. #work\n',
+      }),
+    )
+    const paths = (q: string) =>
+      v
+        .search(q)
+        .map((h) => h.path)
+        .sort()
+    expect(paths('cedar path:Projects')).toEqual(['Projects/Cabin.md', 'Projects/Porch.md'])
+    expect(paths('#work')).toEqual(['Projects/Cabin.md', 'Reading/Cedar.md'])
+    expect(paths('status:"in progress"')).toEqual(['Projects/Cabin.md'])
+    expect(paths('cedar -path:Reading -status:done')).toEqual(['Projects/Cabin.md'])
+    // Only names some note has become filters
+    expect(v.parseQuery('status:done mood:ok').map((p) => p.kind)).toEqual(['property', 'word'])
+  })
+
   it('searches by title, tag and body', () => {
     expect(vault.search('cabin')[0]!.path).toBe('Projects/Cabin.md')
     expect(vault.search('overhang')[0]!.path).toBe('Journal/2026-11-28.md')

@@ -3,8 +3,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { appCommands } from '../commands.ts'
 import { withHotkeys } from '../hotkeys.ts'
 import { useAppState, useExternal, useStore } from '../store.ts'
+import { hasFilters, rankingText } from '@hatch/search'
 import { Icon } from './Icon.tsx'
-import { Keys } from './ui.tsx'
+import { QueryMarks } from './QueryMarks.tsx'
+import { Button, Keys } from './ui.tsx'
 
 interface Item {
   id: string
@@ -21,6 +23,8 @@ export function CommandPalette() {
   const open = useAppState((s) => s.paletteOpen)
   const initial = useAppState((s) => s.paletteQuery)
   const vault = useAppState((s) => s.vault)
+  // Notes changing in the background update the results while the box is open
+  const indexVersion = useAppState((s) => s.indexVersion)
   const [query, setQuery] = useState('')
   const [announce, setAnnounce] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
@@ -48,41 +52,70 @@ export function CommandPalette() {
   const commands: Item[] = useMemo(() => {
     const app = appCommands(store)
       .filter((c) => !c.when || c.when())
-      .map((c): Item => ({ id: c.id, icon: c.icon, title: c.title, run: c.run, ...(c.hotkey ? { hotkey: c.hotkey } : {}) }))
+      .map((c): Item => ({
+        id: c.id,
+        icon: c.icon,
+        title: c.title,
+        run: c.run,
+        ...(c.hotkey ? { hotkey: c.hotkey } : {}),
+      }))
     const fromPlugins = pluginCommands
       .filter((c) => !c.when || c.when())
-      .map((c): Item => ({ id: `${c.pluginId}:${c.id}`, icon: c.icon ?? 'command', title: c.title, ...(c.hotkey ? { hotkey: c.hotkey } : {}), run: () => void c.run() }))
+      .map((c): Item => ({
+        id: `${c.pluginId}:${c.id}`,
+        icon: c.icon ?? 'command',
+        title: c.title,
+        ...(c.hotkey ? { hotkey: c.hotkey } : {}),
+        run: () => void c.run(),
+      }))
     return withHotkeys([...app, ...fromPlugins], hotkeys)
   }, [store, pluginCommands, isMac, open, hotkeys])
 
   const commandMode = query.startsWith('>')
+  // Filters in the query (tag:work, path:Projects, status:done) get colored in the box
+  const parts = useMemo(() => (vault && open && !commandMode ? vault.parseQuery(query, true) : []), [vault, open, commandMode, query, indexVersion])
+  const filtered = hasFilters(parts)
   const items: Item[] = useMemo(() => {
     if (!vault || !open) return []
     if (commandMode) {
       const q = query.slice(1).trim().toLowerCase()
       return commands.filter((c) => !q || c.title.toLowerCase().includes(q) || fuzzy(c.title.toLowerCase(), q))
     }
-    const hits = vault.search(query, 40).map((h): Item => {
+    const hits = vault.search(query, 40, true).map((h): Item => {
       const meta = vault.get(h.path)
       const icon = typeof meta?.frontmatter.icon === 'string' ? meta.frontmatter.icon : 'file'
-      return { id: h.path, icon, title: h.title, hint: h.path.includes('/') ? h.path.slice(0, h.path.lastIndexOf('/')) : '', run: () => store.open(h.path) }
+      return {
+        id: h.path,
+        icon,
+        title: h.title,
+        hint: h.path.includes('/') ? h.path.slice(0, h.path.lastIndexOf('/')) : '',
+        run: () => store.open(h.path),
+      }
     })
     const q = query.trim()
-    if (q && !q.startsWith('#') && !hits.some((h) => h.title.toLowerCase() === q.toLowerCase())) {
-      hits.push({ id: '__create', icon: 'plus', title: `Create “${q}”`, run: () => void store.openLink(q) })
+    if (q && !filtered && !q.startsWith('#') && !hits.some((h) => h.title.toLowerCase() === q.toLowerCase())) {
+      hits.push({
+        id: '__create',
+        icon: 'plus',
+        title: `Create “${q}”`,
+        run: () => void store.openLink(q),
+      })
     }
     // Commands matching the query show after notes, so "theme" or "today" just work
-    if (q.length > 1) {
+    if (q.length > 1 && !filtered) {
       const lq = q.toLowerCase()
       hits.push(...commands.filter((c) => c.title.toLowerCase().includes(lq)).slice(0, 4))
     }
     return hits
-  }, [query, vault, commands, store, open, commandMode])
+  }, [query, vault, commands, store, open, commandMode, filtered, indexVersion])
 
+  // The filters are colored for the eye, so a screen reader hears how many there are
+  const filterCount = parts.filter((p) => p.kind !== 'word' || p.not).length
   useEffect(() => {
-    const t = setTimeout(() => setAnnounce(items.length ? `${items.length} result${items.length === 1 ? '' : 's'}` : 'No results'), 400)
+    const found = items.length ? `${items.length} result${items.length === 1 ? '' : 's'}` : 'No results'
+    const t = setTimeout(() => setAnnounce(filterCount ? `${found}, ${filterCount} filter${filterCount === 1 ? '' : 's'}` : found), 400)
     return () => clearTimeout(t)
-  }, [items.length])
+  }, [items.length, filterCount])
 
   const choose = (item: Item | undefined) => {
     if (!item) return
@@ -92,7 +125,10 @@ export function CommandPalette() {
     item.run()
   }
 
-  const lb = useListbox(items, { onPick: (item) => choose(item), resetOn: `${open}|${query}` })
+  const lb = useListbox(items, {
+    onPick: (item) => choose(item),
+    resetOn: `${open}|${query}`,
+  })
   const firstCommand = commandMode ? 0 : items.findIndex((i) => commands.some((c) => c.id === i.id))
 
   return (
@@ -105,21 +141,28 @@ export function CommandPalette() {
     >
       <div className="h-palette-input">
         <Icon name={commandMode ? 'command' : 'search'} size={16} />
-        <input
-          ref={input}
-          value={query}
-          placeholder="Search notes, or type > for commands"
-          {...lb.inputProps}
-          aria-label="Search notes and commands"
-          spellCheck={false}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => {
-            // One tab stop: Tab never leaves the box
-            if (e.key === 'Tab') e.preventDefault()
-            else lb.onKeyDown(e)
-          }}
-        />
+        <div className="h-qmarks-host">
+          <QueryMarks input={input} value={query} parts={parts} active={open} />
+          <input
+            ref={input}
+            value={query}
+            placeholder="Search notes, or type > for commands"
+            {...lb.inputProps}
+            aria-label="Search notes and commands"
+            spellCheck={false}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              // One tab stop: Tab never leaves the box
+              if (e.key === 'Tab') e.preventDefault()
+              else lb.onKeyDown(e)
+            }}
+          />
+        </div>
         <Keys hotkey="Escape" isMac={isMac} />
+        {/* A touch screen has no Esc key */}
+        <Button variant="ghost" className="h-palette-cancel" onClick={() => store.closePalette()}>
+          Cancel
+        </Button>
       </div>
       <div className="h-palette-list" {...lb.listProps} aria-label="Results">
         {!query && items.length > 0 && (
@@ -137,7 +180,7 @@ export function CommandPalette() {
             <div {...lb.optionProps(i)} className="h-palette-item">
               <Icon name={item.icon} size={15} />
               <span className="h-palette-title">
-                <Highlight text={item.title} query={commandMode ? query.slice(1) : query} />
+                <Highlight text={item.title} query={commandMode ? query.slice(1) : filtered ? rankingText(parts) : query} />
               </span>
               {item.hint && <span className="h-palette-hint">{item.hint}</span>}
               {item.hotkey && <Keys hotkey={item.hotkey} isMac={isMac} />}
@@ -156,6 +199,9 @@ export function CommandPalette() {
         </span>
         <span>
           <kbd>&gt;</kbd> Commands
+        </span>
+        <span className="h-palette-filters">
+          Filter with <code>#tag</code> <code>path:folder</code> <code>-word</code>
         </span>
       </div>
       <div className="sr-only" role="status" aria-live="polite">

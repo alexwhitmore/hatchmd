@@ -114,3 +114,103 @@
 .h-palette-foot kbd {
   margin-right: 2px;
 }
+
+/* Filters colored in the search box (components/QueryMarks.tsx) -------------- */
+.h-qmarks-host {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-self: stretch;
+}
+.h-qmarks-host > input {
+  flex: 1;
+  min-width: 0;
+  /* Above the colored shapes, see-through so they show */
+  position: relative;
+  background: none;
+}
+.h-qmarks {
+  position: absolute;
+  inset: 0;
+  /* Its own layer, so the shapes behind the letters stay above the box's background */
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: pre;
+  color: transparent;
+  pointer-events: none;
+  user-select: none;
+}
+.h-qmarks-track {
+  display: block;
+  white-space: pre;
+}
+.h-qmark {
+  position: relative;
+}
+/* The shape reaches past the letters (room for descenders) without moving them */
+.h-qmark::before {
+  content: '';
+  position: absolute;
+  inset: -2px -1px;
+  z-index: -1;
+  border-radius: var(--h-radius-xs);
+  opacity: 0.18;
+}
+/* Dark surfaces need more of the color for the same contrast */
+[data-appearance='dark'] .h-qmark::before {
+  opacity: 0.3;
+}
+.h-qmark[data-kind='tag']::before {
+  background: var(--h-tag);
+}
+.h-qmark[data-kind='path']::before {
+  background: var(--h-info);
+}
+.h-qmark[data-kind='file']::before {
+  background: var(--h-text-muted);
+}
+.h-qmark[data-kind='property']::before {
+  background: var(--h-warning);
+}
+.h-qmark[data-kind='phrase']::before {
+  background: var(--h-success);
+}
+.h-qmark[data-kind='not']::before {
+  background: var(--h-danger);
+}
+/* Text that runs past an edge of the box fades there, letters and colors alike */
+.h-qmarks-host[data-overflow='start'] {
+  mask-image: linear-gradient(to right, transparent, #000 24px);
+}
+.h-qmarks-host[data-overflow='end'] {
+  mask-image: linear-gradient(to left, transparent, #000 24px);
+}
+.h-qmarks-host[data-overflow='both'] {
+  mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+/* Apart from the keys, at the far end */
+.h-palette-filters {
+  margin-left: auto;
+}
+.h-palette-filters code {
+  font-family: var(--h-font-mono);
+  font-size: 0.95em;
+  color: var(--h-text-muted);
+  margin-left: var(--h-space-1);
+}
+/* A touch screen gets Cancel in place of the Esc key */
+.h-palette-cancel {
+  display: none;
+}
+@media (pointer: coarse) {
+  .h-palette-input .h-keys {
+    display: none;
+  }
+  .h-palette-cancel {
+    display: inline-flex;
+    margin-right: calc(-1 * var(--h-space-2));
+  }
+}
