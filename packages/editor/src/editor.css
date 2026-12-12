@@ -1320,12 +1320,19 @@
   display: none;
   margin: 0;
 }
+/* While editing, the drawing and its source are one card: one border around both, one line between */
 .h-editor .h-rendered.editing > pre {
   display: block;
-  margin-top: 0.5em;
+  margin-top: 0;
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 .h-editor .h-rendered.editing .h-rendered-out {
   background: var(--h-surface);
+  box-shadow: inset 0 0 0 1px var(--h-border);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 .h-editor .h-render-error {
   font-family: var(--h-font-mono);
@@ -1364,11 +1371,11 @@
 }
 .h-editor .h-rendered-block.editing > .h-rendered-out {
   background: none;
-  box-shadow: inset 0 0 0 1px var(--h-border);
 }
-/* Its source lines up with the frame above it */
+/* Its source lines up with the frame above it, and starts where the frame's bottom line ends */
 .h-editor .h-rendered-block.editing > pre {
   margin-inline: -8px;
+  margin-top: var(--h-space-2);
 }
 .h-editor .h-rendered.h-rendered-block.editing > .h-block-actions {
   right: 0;
