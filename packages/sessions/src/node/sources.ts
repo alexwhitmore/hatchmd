@@ -6,6 +6,7 @@ import { readCodex } from '../codex.ts'
 import { readGrok } from '../grok.ts'
 import { readOpencode } from '../opencode.ts'
 import { readAgy } from '../agy.ts'
+import { quote } from '../guards.ts'
 import { agyMeta, agyPlace } from './agy.ts'
 import { opencodeRows, opencodeSessions } from './opencode.ts'
 import type { Session, Tool } from '../types.ts'
@@ -227,8 +228,6 @@ export async function peekCwd(src: SourceFile): Promise<{ cwd?: string; sub: boo
   }
   return { sub }
 }
-
-const quote = (p: string) => `'${p.replace(/'/g, `'\\''`)}'`
 
 /** The command that opens a session again in its own tool */
 export function resumeCommand(s: { tool: Tool; nativeId: string; cwd?: string; account?: string }): string {

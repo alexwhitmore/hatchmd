@@ -7,6 +7,7 @@ import { axisTexts, CHART_BUCKETS, dateLabels, labelWidth } from './axisLabels.t
 import { chartData, type DataValues, LIVE_CLOSE, liveOpen } from './liveData.ts'
 import type { PageNode } from './pageTree.ts'
 import { DEFAULT_PROMPT_APPS, promptApp } from './promptLinks.ts'
+import { esc } from './shared.ts'
 
 /** What `renderBlock` needs from the host, so the same code draws in the editor and on published sites. */
 export interface RenderContext {
@@ -43,7 +44,6 @@ export interface RenderContext {
   collection?(target: string, o: { view: string | null; x: string | null; y: string | null; aggregate: string | null }): { labels: string[]; series: { title: string; data: number[] }[] } | string
 }
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 const str = (v: YamlValue | undefined) => (v === null || v === undefined || typeof v === 'object' ? '' : String(v).trim())
 const num = (v: YamlValue | undefined) => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN)
 

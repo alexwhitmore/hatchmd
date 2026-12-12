@@ -2,7 +2,7 @@ import { type Command, Plugin, PluginKey, TextSelection, type EditorState } from
 import type { EditorView } from 'prosemirror-view'
 import { addColumnAfter, addColumnBefore, addRowAfter, addRowBefore, deleteColumn, deleteRow, deleteTable, isInTable, selectedRect, TableMap } from 'prosemirror-tables'
 import { Fragment, type Node } from 'prosemirror-model'
-import { iconButton, menuItem, menuSeparator } from '@hatch/ui-dom'
+import { iconButton, isMacDevice, menuItem, menuSeparator } from '@hatch/ui-dom'
 import { lockScroll } from './scrollLock.ts'
 import { visibleBounds } from './bounds.ts'
 import { pinColumns, pinnedColumns } from './tablePins.ts'
@@ -230,7 +230,6 @@ function spotFromSelection(view: EditorView, state: EditorState): Spot | null {
   return null
 }
 
-const isMac = typeof navigator !== 'undefined' && /Mac|iP(hone|ad|od)/.test(navigator.platform)
 let menuSeq = 0
 
 export function tableToolsPlugin() {
@@ -241,7 +240,7 @@ export function tableToolsPlugin() {
     props: {
       handleKeyDown(view, e) {
         // Mod-Alt-T: the menu for the caret's column and row. `code`, since Option changes the letter on a Mac
-        const mod = isMac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey
+        const mod = isMacDevice ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey
         if (!mod || !e.altKey || e.shiftKey || e.code !== 'KeyT') return false
         if (!view.editable || !isInTable(view.state)) return false
         return openFromKeyboard()

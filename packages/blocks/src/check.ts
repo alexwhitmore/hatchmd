@@ -2,6 +2,7 @@ import { chartData } from './liveData.ts'
 import { parseYaml, YamlError, type YamlMap, type YamlValue } from '@hatch/yaml'
 import { type BlockDef, blockDef, type KeySpec } from './defs.ts'
 import { DEFAULT_PROMPT_APPS, PROMPT_APPS, promptApp } from './promptLinks.ts'
+import { isMap } from './shared.ts'
 
 /** A problem found in a block, tied to one line. */
 export interface Diagnostic {
@@ -30,8 +31,6 @@ export interface Parsed {
   /** Everything wrong with the block, in line order */
   diagnostics: Diagnostic[]
 }
-
-const isMap = (v: YamlValue | undefined): v is YamlMap => !!v && typeof v === 'object' && !Array.isArray(v)
 
 /**
  * Whether Hatch should draw this block. Other Obsidian plugins use the same

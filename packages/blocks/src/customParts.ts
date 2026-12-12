@@ -1,13 +1,12 @@
-import type { YamlMap, YamlValue } from '@hatch/yaml'
+import type { YamlValue } from '@hatch/yaml'
 import { dayNumber } from './check.ts'
 import type { KeySpec } from './defs.ts'
+import { isMap } from './shared.ts'
 
 /*
  * The parts of a value a custom component's template can read with a dot:
  * {{when.daysLeft}}, {{tasks.count}}, {{stars.short}}.
  */
-
-const isMap = (v: YamlValue | undefined): v is YamlMap => !!v && typeof v === 'object' && !Array.isArray(v)
 
 /**
  * What Hatch works out from a date key, as {{when.daysLeft}} and so on. Worked

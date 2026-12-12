@@ -9,6 +9,7 @@ import { LIMITS, scopeCss, TemplateError } from './customCss.ts'
 import { codeFrame, codeFrameText, errorLine, type FrameLine } from './codeFrame.ts'
 import { moreRow, readMore } from './customMore.ts'
 import { designProblems } from './customDesign.ts'
+import { esc, isMap } from './shared.ts'
 
 /**
  * Components people make themselves. Each is one YAML file in the vault's
@@ -309,7 +310,6 @@ function compile(src: string, keys: KeySpec[], live = false): TNode[] {
 
 /** The types a component's keys can have */
 export const KEY_TYPES: readonly KeyType[] = ['text', 'number', 'boolean', 'enum', 'list', 'link', 'image', 'date', 'items']
-const isMap = (v: YamlValue | undefined): v is YamlMap => !!v && typeof v === 'object' && !Array.isArray(v)
 const text = (v: YamlValue | undefined, max: number) => (typeof v === 'string' || typeof v === 'number' ? String(v).trim().slice(0, max) : '')
 const scalar = (v: YamlValue | undefined) => (v === null || v === undefined || typeof v === 'object' ? undefined : String(v))
 
@@ -441,7 +441,6 @@ export function readComponent(path: string, source: string, o: ReadOptions = {})
 
 // -- drawing -----------------------------------------------------------------------------
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 
 /** Links may be web addresses, mail, relative paths or #fragments. Pictures may also be inline rasters */
 export function safeComponentUrl(u: string, kind: 'href' | 'src'): boolean {

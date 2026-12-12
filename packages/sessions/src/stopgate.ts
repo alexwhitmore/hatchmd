@@ -1,5 +1,5 @@
 import type { Session } from './types.ts'
-import { hasHatchHook, withHatchHook } from './guards.ts'
+import { hasHatchHook, quote, withHatchHook } from './guards.ts'
 import { CLAIM, EDIT_TOOLS, INTENT, NOT } from './usage.ts'
 
 /**
@@ -153,7 +153,6 @@ export function readGateLog(text: string): GateBlock[] {
 }
 
 const GATE = /[\\/]hatch-gate\.sh'$/
-const quote = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`
 
 /** The hook's command: the wrapper that runs the script with Hatch's own Node */
 export function gateCommand(wrapper: string): string {

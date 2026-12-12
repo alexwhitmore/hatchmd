@@ -5,7 +5,7 @@ import { TAG_COLORS } from '@hatch/theme'
 import { Button, Popover, tipProps } from './components/ui.tsx'
 import type { Store } from './store.ts'
 import { DEFAULT_TAG_COLOR, tagColorOf, tagKey } from './tagColors.ts'
-import { visibleViewport } from '@hatch/ui-dom'
+import { isMacDevice, visibleViewport } from '@hatch/ui-dom'
 
 /** A tag's menu: show its notes, or pick one of the ten colors or Default. Picking saves it and closes. */
 export function TagMenu({ store, tag, anchor, onClose }: { store: Store; tag: string; anchor: HTMLElement; onClose(): void }) {
@@ -75,8 +75,6 @@ function tagFor(e: MouseEvent): { tag: string; anchor: HTMLElement } | null {
   return inTag ? { tag: inTag.dataset.tag!, anchor: inTag } : null
 }
 
-const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
-
 /**
  * The small "Color" button over a tag in a note, shown when the pointer rests
  * on the tag. It floats above the line, so it covers no text and moves
@@ -102,7 +100,7 @@ function TagHandle({ el, onOpen, onHover }: { el: HTMLElement; onOpen(): void; o
       className="h-tag-handle"
       aria-label={`Color and more for #${el.dataset.tag!}`}
       aria-haspopup="dialog"
-      tooltip={isMac ? 'Or ⌘-click the tag' : 'Or Ctrl-click the tag'}
+      tooltip={isMacDevice ? 'Or ⌘-click the tag' : 'Or Ctrl-click the tag'}
       style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden' }}
       onPointerEnter={() => onHover(true)}
       onPointerLeave={() => onHover(false)}
@@ -141,7 +139,7 @@ export function TagColorMenu({ store }: { store: Store }) {
       show(tag, anchor, focused())
     }
     const onClick = (e: MouseEvent) => {
-      if (e.button !== 0 || !(isMac ? e.metaKey : e.ctrlKey)) return
+      if (e.button !== 0 || !(isMacDevice ? e.metaKey : e.ctrlKey)) return
       const t = noteTagAt(e.target as Node)
       if (!t) return
       e.preventDefault()
