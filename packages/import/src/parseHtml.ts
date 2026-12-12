@@ -159,7 +159,10 @@ export function parseHtml(html: string): HNode {
       i = gt === -1 ? n : gt + 1
       continue
     }
-    if (!VOID.has(tag) && !inner.trimEnd().endsWith('/')) stack.push(node)
+    // A browser ignores the / in <div/> and opens the tag: only void tags and
+    // tags in <svg> or <math> (and those two themselves) close themselves
+    const selfClosing = inner.trimEnd().endsWith('/') && (tag === 'svg' || tag === 'math' || stack.some((s) => s.tag === 'svg' || s.tag === 'math'))
+    if (!VOID.has(tag) && !selfClosing) stack.push(node)
   }
   return root
 }
