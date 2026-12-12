@@ -619,7 +619,9 @@ span.page-step{opacity:.45;box-shadow:none}
 .docs-ai{margin:72px 0 0;padding-top:20px;box-shadow:inset 0 1px 0 var(--h-border);color:var(--h-text-faint);font-size:var(--h-text-ui)}
 .docs-ai a{color:var(--h-text-muted)}
 @media (max-width:1000px){.docs-index>ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.docs-index>ul{grid-template-columns:minmax(0,1fr);gap:36px}.docs-hero-search{flex:1 1 100%}}
+/* On a phone every section's pages made a list longer than the rest of the page: it's a map of the sections
+   instead, two to a row, each opening its first page. Only where the header's Pages menu has every page */
+@media (max-width:560px){.docs-index>ul{grid-template-columns:minmax(0,1fr);gap:36px}.docs-hero-search{flex:1 1 100%}body:has(.menu-open) .docs-index>ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}body:has(.menu-open) .docs-index>ul>li>p,body:has(.menu-open) .docs-index li ul,body:has(.menu-open) .docs-index li .docs-index-more{display:none}.kind-docs:has(.menu-open) .docs-index h2{margin:0}body:has(.menu-open) .docs-index h2 a{display:flex;align-items:center;min-height:44px;text-decoration:underline;text-decoration-color:var(--h-border-strong);text-underline-offset:4px}}
 @media (pointer:coarse){.docs-index li li a,.docs-index-more{display:flex;align-items:center;min-height:44px;padding:0}.docs-hero-search,.docs-hero-actions .btn{height:44px}.docs-hero-search kbd{display:none}}
 .docs-hero-actions .btn{height:36px;padding:0 16px}
 .docs-home>.prose{max-width:var(--doc-col);margin:0 0 56px}
