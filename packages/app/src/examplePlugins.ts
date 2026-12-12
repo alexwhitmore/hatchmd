@@ -1,4 +1,4 @@
-import { createSandboxedPlugin, type HatchPlugin, type PluginHost, type PluginManifest } from '@hatch/plugin-api'
+import { loadSandbox, type HatchPlugin, type PluginHost, type PluginManifest } from '@hatch/plugin-api'
 
 /**
  * Hatch's example plugins (examples/plugins: Chat, Tasks), offered in every
@@ -36,7 +36,8 @@ function examples(): HatchPlugin[] {
     out.push({
       manifest,
       async activate(ctx) {
-        inner = createSandboxedPlugin({ ...manifest }, await load())
+        const [{ createSandboxedPlugin }, code] = await Promise.all([loadSandbox(), load()])
+        inner = createSandboxedPlugin({ ...manifest }, code)
         await inner.activate(ctx)
       },
       deactivate() {
