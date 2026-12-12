@@ -93,9 +93,12 @@ class FlowScan {
   quote: string | null = null
   done = false
   private started = false
+  /** The character before this feed's text, so a quote knows whether it starts a token */
+  private prev = ' '
   feed(s: string) {
     for (let i = 0; i < s.length && !this.done; i++) {
       const c = s[i]!
+      const before = i === 0 ? this.prev : s[i - 1]!
       if (this.quote) {
         if (this.quote === '"' && c === '\\') i++
         else if (c === this.quote) {
@@ -105,7 +108,8 @@ class FlowScan {
             if (this.depth === 0) this.done = true
           }
         }
-      } else if (c === '"' || c === "'") {
+      } else if ((c === '"' || c === "'") && /[\s[{,:]/.test(before)) {
+        // A quote opens a string only at the start of a token: in `[it's]` it is part of the word
         this.quote = c
         this.started = true
       } else if (c === '[' || c === '{') {
@@ -114,8 +118,9 @@ class FlowScan {
       } else if (c === ']' || c === '}') {
         this.depth--
         if (this.depth <= 0 && this.started) this.done = true
-      } else if (c === '#' && (i === 0 || /\s/.test(s[i - 1]!))) return
+      } else if (c === '#' && /\s/.test(before)) return
     }
+    if (s) this.prev = s.at(-1)!
   }
 }
 
@@ -159,6 +164,7 @@ function plainScalar(s: string): YamlValue {
   if (/^(false|False|FALSE)$/.test(s)) return false
   if (/^[-+]?(0|[1-9][0-9]*)$/.test(s)) {
     const n = Number(s)
+    // A whole number too long to keep exactly (an id, say) stays text, so no digit changes
     return Number.isSafeInteger(n) ? n : s
   }
   if (/^[-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?$/.test(s)) return Number(s)
@@ -590,7 +596,9 @@ function scalarOut(v: YamlValue): string {
   if (typeof v === 'number') {
     if (Number.isNaN(v)) return '.nan'
     if (!Number.isFinite(v)) return v > 0 ? '.inf' : '-.inf'
-    return String(v)
+    const out = String(v)
+    // A whole number past 2^53 would read back as text, so it is written as a float
+    return /^-?\d+$/.test(out) && !Number.isSafeInteger(v) ? `${out}.0` : out
   }
   if (typeof v !== 'string') return quote(JSON.stringify(v))
   return needsQuotes(v) ? quote(v) : v
