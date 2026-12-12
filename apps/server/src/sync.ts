@@ -8,6 +8,7 @@ import { signedIn } from './auth.ts'
 import { ALL_ENTITLED, type AppEnv, type Entitlements, FEATURES, limit, LimitError, type ModuleContext, planRequired, type ServerModule } from './features.ts'
 import { type BlobStore, deletePrefix } from './blobs.ts'
 import { blobKey, migrateApp } from './db.ts'
+import { invariant } from './invariant.ts'
 import { keyedLock } from './lock.ts'
 import { createSharingStore, mountSharing, type Role } from './sharing.ts'
 import { createRulesStore, type Need } from './rules.ts'
@@ -143,6 +144,8 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
     ),
     vaultFiles: db.prepare(`select count(*) as n from sync_file where vault_id = ? and deleted = 0`),
     fileSize: db.prepare(`select size, deleted from sync_file where vault_id = ? and path = ?`),
+    // The (vault_id, rev) index answers this from its last entry
+    newestRev: db.prepare(`select max(rev) as n from sync_file where vault_id = ?`),
     bump: db.prepare(`update sync_vault set rev = rev + 1 where id = ? returning rev`),
     changes: db.prepare(`select path, hash, size, rev, deleted, proof from sync_file where vault_id = ? and rev > ? order by rev limit ?`),
     inFolder: db.prepare(`select 1 from sync_file where vault_id = ? and deleted = 0 and (hatch_path_key(path) = ? or hatch_path_key(path) like ? escape '\\') limit 1`),
@@ -222,7 +225,7 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
       q.addVersion.run(vaultId, path, hash, content, size, rev, userId, now, now, deleted)
       q.addHistory.run(size, vaultId)
     }
-    drop(q.extraVersions.all(vaultId, path, limits.versions) as Row[])
+    drop(q.extraVersions.all(vaultId, path, Math.max(1, limits.versions)) as Row[])
     // Past the plan's days, a few at a time. Each live file's newest version stays: it is the file now.
     // A deleted file's history goes entirely once its days are up.
     drop(q.oldVersions.all(vaultId, now - limits.historyDays * DAY) as Row[])
@@ -241,18 +244,32 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
       const now = current(vaultId, path)
       if (now !== base) return { ok: false, current: now, old: [] }
       const limits = limitsOf((q.owner.get(vaultId) as { user_id: string }).user_id)
+      let growth = 0
       if (hash) {
         const prev = q.fileSize.get(vaultId, path) as { size: number; deleted: number } | undefined
-        const growth = size - (prev && !prev.deleted ? prev.size : 0)
+        growth = size - (prev && !prev.deleted ? prev.size : 0)
         if (growth > 0 && (q.userBytes.get(vaultId) as { n: number }).n + growth > limits.bytes) throw new LimitError('Storage is full')
         if ((!prev || prev.deleted) && (q.vaultFiles.get(vaultId) as { n: number }).n >= limits.files) throw new LimitError('Too many files in this vault')
       }
       // Nothing to change: same bytes, or deleting what is already gone
       if ((hash && hash === now) || (!hash && now === '')) return { ok: true, rev: headRev(vaultId), hash, old: [] }
       const old = contentOf(vaultId, path)
+      const before = headRev(vaultId)
       const { rev } = q.bump.get(vaultId) as { rev: number }
+      // Devices page through changes by revision: one skipped or used twice would hide a change from them
+      const newestFile = (q.newestRev.get(vaultId) as { n: number | null }).n ?? 0
+      invariant(rev === before + 1 && rev > newestFile, 'sync.rev-only-goes-up', { vaultId, before, rev, newestFile })
+      invariant(!hash === !content && size >= 0, 'sync.file-row-is-whole', { vaultId, path, hash, content, size })
       q.put.run(vaultId, path, hash, content, size, rev, hash ? 0 : 1, proof)
       const dropped = keepVersion(vaultId, path, hash, content, size, rev, userId, limits)
+      // What the next device reads is what was written, and the file's history has it as its newest version
+      const head = q.head.get(vaultId, path) as { hash: string; content: string; deleted: number } | undefined
+      invariant(head?.hash === hash && head.content === content && !!head.deleted === !hash, 'sync.head-is-the-write', { vaultId, path, rev })
+      const last = q.lastVersion.get(vaultId, path) as { content: string; deleted: number } | undefined
+      invariant(last?.content === content && !!last.deleted === !hash, 'sync.history-ends-with-the-write', { vaultId, path, rev })
+      // Counters only add up what is there: storage within the plan after a write that grew it, history never below 0
+      if (growth > 0) invariant((q.userBytes.get(vaultId) as { n: number }).n <= limits.bytes, 'sync.storage-within-plan', { vaultId, growth })
+      invariant((q.historyBytes.get(vaultId) as { n: number }).n >= 0, 'sync.history-bytes-not-negative', { vaultId })
       return { ok: true, rev, hash, old: [old, ...dropped] }
     },
   )
@@ -411,6 +428,43 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
         }),
       )
     },
+    /**
+     * Every invariant of one vault that is too costly to check on each write, as the names of those that
+     * don't hold (empty when all do). Under the vault's lock, so no write is halfway. The sync simulation
+     * and model check run it after every run; it reads the whole vault, so production runs it on demand.
+     */
+    integrity: (vaultId: string) =>
+      lock.run(vaultId, async () => {
+        const broken: string[] = []
+        const vault = db.prepare(`select rev, history_bytes as history from sync_vault where id = ?`).get(vaultId) as { rev: number; history: number } | undefined
+        if (!vault) return broken
+        const files = db.prepare(`select path, hash, content, rev, deleted from sync_file where vault_id = ?`).all(vaultId) as {
+          path: string
+          hash: string
+          content: string
+          rev: number
+          deleted: number
+        }[]
+        const versions = db.prepare(`select path, content, size, deleted from sync_version where vault_id = ? order by id`).all(vaultId) as {
+          path: string
+          content: string
+          size: number
+          deleted: number
+        }[]
+        // Each change has its own revision, none past the vault's
+        if (new Set(files.map((f) => f.rev)).size !== files.length) broken.push('sync.one-file-per-rev')
+        if (files.some((f) => f.rev > vault.rev || f.rev < 1)) broken.push('sync.file-rev-within-vault')
+        // The history counter is the sum of what history holds
+        if (vault.history !== versions.reduce((n, v) => n + v.size, 0)) broken.push('sync.history-bytes-add-up')
+        // A file's newest version is the file
+        const newest = new Map(versions.map((v) => [v.path, v]))
+        if (files.some((f) => !f.deleted && newest.get(f.path)?.content !== f.content)) broken.push('sync.history-ends-with-the-file')
+        if (files.some((f) => !f.hash !== !!f.deleted || !f.hash !== !f.content)) broken.push('sync.file-row-is-whole')
+        // Every file and version still has its bytes
+        const contents = new Set([...files.map((f) => f.content), ...versions.map((v) => v.content)].filter(Boolean))
+        for (const c of contents) if (!(await blobs.has(blobKey.sync(vaultId, c)))) broken.push(`sync.bytes-kept ${c.slice(0, 12)}`)
+        return broken
+      }),
     /** One version's bytes, or null when it's gone or was a delete */
     version: (vaultId: string, path: string, id: number) =>
       // Under the vault's lock, so a collect can't remove the blob between the row and the read
