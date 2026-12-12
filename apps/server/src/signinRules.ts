@@ -67,12 +67,15 @@ export function ownerGate(auth: Auth, db: Database.Database, store: WorkspacesSt
  * new password from Settings if they want one.
  */
 export function takeBackAddress(db: Database.Database, userId: string) {
-  for (const sql of [
-    `delete from account where userId = ? and providerId = 'credential'`,
-    `delete from passkey where userId = ?`,
-    `delete from twoFactor where userId = ?`,
-    `update user set twoFactorEnabled = 0 where id = ?`,
-    `delete from session where userId = ?`,
-  ])
+  db.prepare(`delete from account where userId = ? and providerId = 'credential'`).run(userId)
+  takeBackFromSquat(db, userId)
+}
+
+/**
+ * The same takeback when the address's real owner sets a new password from the emailed link: the link reached them,
+ * so the address is confirmed, and the passkeys, two-step and sessions an earlier sign-up added go.
+ */
+export function takeBackFromSquat(db: Database.Database, userId: string) {
+  for (const sql of [`delete from passkey where userId = ?`, `delete from twoFactor where userId = ?`, `update user set twoFactorEnabled = 0 where id = ?`, `delete from session where userId = ?`])
     db.prepare(sql).run(userId)
 }

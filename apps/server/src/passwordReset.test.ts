@@ -34,6 +34,35 @@ describe('password reset', () => {
     expect((await t.app.fetch(form(token, 'another-password'))).status).toBe(400)
   })
 
+  it('takes back an unconfirmed account whose real owner resets its password: passkeys and two-step go', async () => {
+    const t = await testApp(undefined, { confirmEmail: true })
+    // Someone signed up with this address first and added their own passkey and two-step
+    const squat = await t.user('victim@example.com')
+    t.db.prepare(`insert into passkey (id, publicKey, userId, credentialID, counter, deviceType, backedUp) values ('pk1', 'k', ?, 'c', 0, 'singleDevice', 0)`).run(squat.id)
+    t.db.prepare(`insert into twoFactor (id, secret, backupCodes, userId) values ('tf1', 's', 'b', ?)`).run(squat.id)
+    t.db.prepare(`update user set twoFactorEnabled = 1 where id = ?`).run(squat.id)
+    t.mailer.outbox.length = 0
+    await squat.requestPasswordReset('victim@example.com')
+    const link = /https?:\/\/\S+\/reset\?token=[^\s"]+/.exec(t.mailer.outbox.at(-1)!.text)![0]
+    expect((await t.app.fetch(form(new URL(link).searchParams.get('token')!, 'the-real-owner'))).status).toBe(200)
+    // The reset link reached the address, so it's confirmed, and only the person who reset it gets in
+    const row = t.db.prepare(`select emailVerified, twoFactorEnabled from user where id = ?`).get(squat.id) as { emailVerified: number; twoFactorEnabled: number }
+    expect(row).toEqual({ emailVerified: 1, twoFactorEnabled: 0 })
+    expect(t.db.prepare(`select count(*) n from passkey where userId = ?`).get(squat.id)).toEqual({ n: 0 })
+    expect(t.db.prepare(`select count(*) n from twoFactor where userId = ?`).get(squat.id)).toEqual({ n: 0 })
+  })
+
+  it('keeps a confirmed account’s passkeys and two-step through a reset', async () => {
+    const t = await testApp(undefined, { confirmEmail: true })
+    const alex = await t.user('alex@example.com', { verified: true })
+    t.db.prepare(`insert into passkey (id, publicKey, userId, credentialID, counter, deviceType, backedUp) values ('pk1', 'k', ?, 'c', 0, 'singleDevice', 0)`).run(alex.id)
+    t.mailer.outbox.length = 0
+    await alex.requestPasswordReset('alex@example.com')
+    const link = /https?:\/\/\S+\/reset\?token=[^\s"]+/.exec(t.mailer.outbox.at(-1)!.text)![0]
+    expect((await t.app.fetch(form(new URL(link).searchParams.get('token')!, 'a-new-password'))).status).toBe(200)
+    expect(t.db.prepare(`select count(*) n from passkey where userId = ?`).get(alex.id)).toEqual({ n: 1 })
+  })
+
   it('answers the same for an address with no account', async () => {
     const t = await testApp(undefined, { confirmEmail: true })
     const someone = await t.user('sam@example.com', { verified: true })
