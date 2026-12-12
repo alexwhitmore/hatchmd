@@ -1,6 +1,7 @@
 import { parsePropertyTypes, PROPERTY_TYPES_PATH, type PropertyType, type PropertyTypes, setPropertyType } from '@hatch/markdown'
 import { MoveLog } from './moveLog.ts'
-import { SearchIndex, snippet } from '@hatch/search'
+import { SearchIndex, type QueryPart } from '@hatch/search'
+import { notePropertiesChanged, parseVaultQuery, searchNotes } from './vaultSearch.ts'
 import { basename, dirname, extname, type FileEntry, type FileSystem, joinPath, normalizePath, stripExt } from './fs.ts'
 import { SNAPSHOT_VERSION, type LinkFixes, type SearchHit, type TreeNode, type VaultEvent, type VaultSnapshot } from './vaultTypes.ts'
 import { type LinkIndex, type NoteMeta, type Resolved, escapeChar, indexNote, mapOutsideCode, nameIndexOf, rehome, relativePath, resolveIn, sanitizeName } from './noteIndex.ts'
@@ -279,6 +280,7 @@ export class Vault {
     const prev = this.notes.get(meta.path)
     if (this.reverse && prev) this.addLinks(this.reverse, prev, -1)
     this.notes.set(meta.path, meta)
+    notePropertiesChanged(this.notes, meta)
     this.index.set({ id: meta.path, title: meta.title, body: meta.text, tags: meta.tags, path: meta.path.replace(/\.md$/, '') })
     if (this.reverse) this.addLinks(this.reverse, meta)
   }
@@ -342,16 +344,13 @@ export class Vault {
     return this.index.warm(count)
   }
 
-  /**
-   * Ranked search across titles, paths, tags and body text (see @hatch/search).
-   * Short queries need every word, longer questions rank by how many words match.
-   */
+  /** Ranked search across titles, paths, tags and text (see @hatch/search), narrowed by filters like `tag:work` */
   search(query: string, limit = 20): SearchHit[] {
-    if (!query.trim()) return this.recent(limit).map((n) => ({ path: n.path, title: n.title, score: 0, snippet: '' }))
-    return this.index.search(query, { limit }).map((h) => {
-      const n = this.notes.get(h.id)!
-      return { path: n.path, title: n.title, score: h.score, snippet: snippet(n.text, h.words) }
-    })
+    return searchNotes(this.notes, this.index, query, limit)
+  }
+  /** The parts of a search query, filters marked, for coloring them in a search box */
+  parseQuery(query: string): QueryPart[] {
+    return parseVaultQuery(this.notes, query)
   }
 
   // -- writing --------------------------------------------------------------

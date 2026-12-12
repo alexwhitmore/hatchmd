@@ -610,6 +610,9 @@ importers:
       '@hatch/publish':
         specifier: workspace:*
         version: link:../publish
+      '@hatch/search':
+        specifier: workspace:*
+        version: link:../search
       '@hatch/sessions':
         specifier: workspace:*
         version: link:../sessions

@@ -114,3 +114,70 @@
 .h-palette-foot kbd {
   margin-right: 2px;
 }
+
+/* Filters colored in the search box (components/QueryMarks.tsx) -------------- */
+.h-qmarks-host {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-self: stretch;
+}
+.h-qmarks-host > input {
+  flex: 1;
+  min-width: 0;
+  /* Above the colored shapes, see-through so they show */
+  position: relative;
+  background: none;
+}
+.h-qmarks {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: pre;
+  color: transparent;
+  pointer-events: none;
+  user-select: none;
+}
+.h-qmarks-track {
+  display: block;
+  white-space: pre;
+}
+.h-qmark {
+  border-radius: var(--h-radius-xs);
+}
+.h-qmark[data-kind='tag'] {
+  background: color-mix(in srgb, var(--h-tag) 18%, transparent);
+}
+.h-qmark[data-kind='path'] {
+  background: color-mix(in srgb, var(--h-info) 18%, transparent);
+}
+.h-qmark[data-kind='file'] {
+  background: color-mix(in srgb, var(--h-text-muted) 18%, transparent);
+}
+.h-qmark[data-kind='property'] {
+  background: color-mix(in srgb, var(--h-warning) 18%, transparent);
+}
+.h-qmark[data-kind='phrase'] {
+  background: color-mix(in srgb, var(--h-success) 18%, transparent);
+}
+.h-qmark[data-kind='not'] {
+  background: color-mix(in srgb, var(--h-danger) 18%, transparent);
+}
+/* Text that runs past an edge of the box fades there, letters and colors alike */
+.h-qmarks-host[data-overflow='start'] {
+  mask-image: linear-gradient(to right, transparent, #000 16px);
+}
+.h-qmarks-host[data-overflow='end'] {
+  mask-image: linear-gradient(to left, transparent, #000 16px);
+}
+.h-qmarks-host[data-overflow='both'] {
+  mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+}
+.h-palette-filters code {
+  font-family: var(--h-font-mono);
+  font-size: 0.95em;
+  color: var(--h-text-muted);
+}
