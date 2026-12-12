@@ -23,7 +23,13 @@ A toolbar over selected text, a `/` menu for blocks, handles to drag and duplica
 
 ## Three ways in
 
-A React component, an HTML tag that works as a form field in any framework, or `createEditor` in plain JavaScript. Content is always a Markdown string.
+Install it once:
+
+```sh
+npm install @hatchmd/editor
+```
+
+Then use it as a React component, an HTML tag that works as a form field in any framework, or `createEditor` in plain JavaScript. Content is always a Markdown string.
 
 ````tabs
 tab: React
@@ -52,6 +58,4 @@ editor.getMarkdown() // '# Hello\n'
 ```
 ````
 
-```sh
-npm install @hatchmd/editor
-```
+## The docs
