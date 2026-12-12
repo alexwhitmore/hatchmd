@@ -480,20 +480,20 @@ ${darkCss([
 .prose .footnotes li:target{color:var(--h-text)}
 .prose code{font:.88em ui-monospace,"SF Mono",Menlo,monospace;background:var(--h-code-bg);color:var(--h-code-text);padding:.1em .35em;border-radius:var(--h-radius-xs)}
 .prose pre{margin:var(--prose-gap) 0;font:13.5px/1.6 ui-monospace,"SF Mono",Menlo,monospace;background:var(--h-code-bg);padding:14px 16px;border-radius:var(--h-radius-lg);overflow-x:auto;border:1px solid var(--h-border);tab-size:2;position:relative}
-.hb-copy{position:absolute;top:8px;right:8px;height:24px;padding:0 8px;border:0;border-radius:var(--h-radius-xs);background:var(--h-surface-elevated);box-shadow:var(--h-shadow-button);color:var(--h-text-muted);font:500 12px var(--h-font-ui);cursor:pointer;opacity:0;transition:opacity var(--h-dur-1) var(--h-ease)}
-:is(pre,figure.code,.hb-pre):hover .hb-copy,.hb-copy:focus-visible{opacity:1}
+.hb-copy{position:absolute;top:8px;right:8px;height:24px;padding:0 8px;border:0;border-radius:var(--h-radius-xs);background:var(--h-surface-elevated);box-shadow:var(--h-shadow-button);color:var(--h-text-muted);font:500 12px var(--h-font-ui);cursor:pointer;z-index:1}
 .hb-copy:focus-visible{outline:none;box-shadow:var(--h-shadow-button),var(--site-focus-ring)}
 .hb-pre{position:relative}.hb-pre>pre{position:static}
 /* A bare block's frame holds the box, so Copy stays in the corner while the code scrolls under it. Nothing
    fades or appears on touch: a wide line just runs to the edge, the way every code view scrolls. Each line
-   gets room past its end, so scrolled to the end no code sits under Copy. Blocks with a title or tabs keep
-   Copy in that bar. Touch hides the scrollbar strip, which only flashed in while dragging */
+   gets a little room past its end. Copy always shows, so people find it without hovering first. Blocks with a title or tabs keep Copy in that bar. Touch hides the scrollbar strip, which only flashed in while dragging */
 .prose div.hb-pre{margin:var(--prose-gap) 0;background:var(--h-code-bg);border:1px solid var(--h-border);border-radius:var(--h-radius-lg);overflow:hidden}
 .prose div.hb-pre>pre{margin:0;border:0;border-radius:0;background:none}
-.prose div.hb-pre>pre:not(.wrap)>code{display:block;min-width:max-content;padding-right:92px}
+.prose div.hb-pre>pre:not(.wrap)>code{display:block;min-width:max-content;padding-right:16px}
+/* Copy never sits on code: the code starts under Copy's row, so it keeps the block's whole width, its highlighted rows and its scrollbar */
+.prose div.hb-pre>pre{padding-top:40px}
 /* Copy sits on a patch of the code background that reaches the box's edge, so code passing under it never peeks out beside it */
 .prose div.hb-pre .hb-copy{box-shadow:var(--h-shadow-button),0 0 0 10px var(--h-code-bg)}.prose div.hb-pre .hb-copy:focus-visible{box-shadow:var(--h-shadow-button),var(--h-focus-ring),0 0 0 10px var(--h-code-bg)}
-@media (hover:none){.hb-copy{opacity:1;z-index:1;box-shadow:var(--h-shadow-button),0 0 0 8px var(--h-code-bg)}.prose pre{scrollbar-width:none}.prose pre::-webkit-scrollbar{display:none}}
+@media (hover:none){.hb-copy{box-shadow:var(--h-shadow-button),0 0 0 8px var(--h-code-bg)}.prose pre{scrollbar-width:none}.prose pre::-webkit-scrollbar{display:none}}
 .prose pre code{background:none;padding:0;color:var(--h-text);font-size:inherit;line-height:inherit}
 /* Code split into lines: marked rows, added and removed rows, numbers, wrapping. Rows reach the block's edges */
 .prose pre:has(.line) code{display:block;min-width:max-content}
