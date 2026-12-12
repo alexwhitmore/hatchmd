@@ -46,6 +46,13 @@ a.more::after { content: " \2192"; }
 .tile .hb-pre { display: flex; flex-direction: column; }
 .tile .hb-pre > pre { flex: 1; }
 .tile .hb-copy { display: none; }
+/* Tile code wraps rather than running out of the tile's edge, where nothing shows it goes on */
+.tile > .prose pre, .tile > .prose pre code { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tile > .prose pre code { padding-right: 0; }
+.tile > .prose .hb-pre > pre { margin-right: 0; padding-top: 14px; }
+@media (max-width: 640px) { .tile > .prose pre { font-size: 12px; } }
+/* An agent's turn: what it was asked, the tools it called and the note it left */
+.tile .ask { color: var(--h-text); font-weight: var(--h-weight-medium); }
 
 .start { padding: 120px 0 0; }
 .start > h2, .browse > h2 { margin: 0; text-align: center; font-size: clamp(28px, 3.4vw, 38px); line-height: 1.1; letter-spacing: -0.03em; font-weight: var(--h-weight-medium); }
@@ -59,8 +66,12 @@ a.more::after { content: " \2192"; }
 .start h3 { margin: 0; font-size: var(--h-text-md); font-weight: var(--h-weight-medium); }
 .start li p { margin: 6px 0 14px; color: var(--h-text-muted); font-size: var(--h-text-base); line-height: 1.55; }
 .start li .prose > * { margin: 0; }
-/* On wide screens a step's command wraps rather than hiding its end behind a sideways scroll. Phones scroll it, so words stay whole */
-@media (min-width: 901px) { .start li pre, .start li pre code { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; } }
+/* A step's command wraps rather than hiding its end behind a sideways scroll. It starts under the Copy button, so it gets the box's whole width */
+.start li pre, .start li pre code { min-width: 0; white-space: pre-wrap; overflow-wrap: break-word; }
+.start li pre { padding-top: 40px; }
+.start li pre code { padding-right: 0; }
+.start li .hb-pre > pre { margin-right: 0; }
+.start li p a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .start > p { margin: 36px 0 0; text-align: center; }
 .browse { padding: 120px 0 112px; }
 .browse > h2 { margin-bottom: 40px; }
@@ -78,42 +89,43 @@ a.more::after { content: " \2192"; }
 </section>
 <section class="grid" aria-label="What Hatch does">
   <figure class="tile w4"><h2>Notes that stay files</h2><p>Every note is Markdown on your disk. Hatch opens your Obsidian vault as it is.</p><div class="see"><img class="only-light" src="../images/site/note-close-light.webp" alt="A note in Hatch" width="550" height="550"><img class="only-dark" src="../images/site/note-close-dark.webp" alt="A note in Hatch" width="550" height="550"></div></figure>
-  <figure class="tile w2"><h2>One memory for agents</h2><p>Claude Code, Codex and Cursor read your notes over MCP and write back what they learn.</p>
-<div class="prose"><pre data-lang="sh"><code class="language-sh"><span class="tok-function">claude</span> mcp add hatch <span class="tok-type">--</span> npx <span class="tok-type">-y</span> @hatchmd/mcp ~/notes
+  <figure class="tile w2"><h2>One memory for agents</h2><p>Claude Code, Codex and Cursor read your notes over MCP. What they learn comes back as a note you can fix, and the next agent reads your version.</p>
+<div class="prose"><pre data-lang="text"><code><span class="ask">&gt; Plan the cabin's solar wiring</span>
 
-<span class="tok-comment"># Tools your agent gets</span>
-<span class="tok-function">vault_guide</span>
-<span class="tok-function">search_notes</span>
-<span class="tok-function">query_notes</span>
-<span class="tok-function">read_note</span>
-<span class="tok-function">create_note</span>
-<span class="tok-function">add_to_section</span>
-<span class="tok-function">replace_in_note</span>
-<span class="tok-function">move_note</span>
+<span class="tok-function">read_note</span> Projects/Cabin build.md
+<span class="tok-function">search_notes</span> "inverter"
+<span class="tok-function">create_note</span> Agent notes/Wiring.md
 
-<span class="tok-comment"># What it learns lands as a note</span>
-Agent notes/Cabin wiring.md</code></pre></div></figure>
+<span class="tok-comment">── Agent notes/Wiring.md ──</span>
+<span class="tok-keyword"># Cabin wiring</span>
+- 48 V battery bank, 2 × 5 kWh
+- Inverter goes in the wood shop
+- Ask the electrician about
+  the shop's breaker size</code></pre></div></figure>
   <figure class="tile w2"><h2>Type / for anything</h2><p>Headings, tables, charts, tabs and steps, from the keyboard.</p><div class="see"><img class="only-light" src="../images/site/slash-menu-close-light.webp" alt="The slash menu in a note" width="590" height="490"><img class="only-dark" src="../images/site/slash-menu-close-dark.webp" alt="The slash menu in a note" width="590" height="490"></div></figure>
   <figure class="tile w4"><h2>A folder is a database</h2><p>Show notes as a table or a board, sort and filter them. It reads Obsidian Bases.</p><div class="see"><img class="only-light" src="../images/site/collection-board-close-light.webp" alt="Project notes as a board" width="720" height="400"><img class="only-dark" src="../images/site/collection-board-close-dark.webp" alt="Project notes as a board" width="720" height="400"></div></figure>
   <figure class="tile w3"><h2>Publish any folder</h2><p>A blog, a portfolio or docs like these. This site is a folder of Markdown, built with Hatch's site builder.</p><div class="see"><img class="only-light" src="../images/site/docs-light.webp" alt="This docs site" width="1120" height="720"><img class="only-dark" src="../images/site/docs-dark.webp" alt="This docs site" width="1120" height="720"></div></figure>
   <figure class="tile w3"><h2>Build your own apps on it</h2><p>The vault, the editor, the site builder and the agent tools are packages on npm.</p>
 <div class="prose"><pre data-lang="tsx"><code class="language-tsx"><span class="tok-keyword">import</span> { useBoard } <span class="tok-keyword">from</span> <span class="tok-string">'@hatchmd/react'</span>
 
+<span class="tok-comment">// A task is a note in Projects/Website</span>
 <span class="tok-keyword">export</span> <span class="tok-keyword">function</span> <span class="tok-type">Board</span>() {
-  <span class="tok-keyword">const</span> { columns, moveTask } = <span class="tok-function">useBoard</span>(<span class="tok-string">'Website'</span>)
+  <span class="tok-keyword">const</span> { columns, moveTask } =
+    <span class="tok-function">useBoard</span>(<span class="tok-string">'Website'</span>)
   <span class="tok-keyword">return</span> columns.<span class="tok-function">map</span>((c) =&gt; (
-    &lt;<span class="tok-type">Column</span> key={c.<span class="tok-property">status</span>} tasks={c.<span class="tok-property">tasks</span>}
-      drop={(path) =&gt; <span class="tok-function">moveTask</span>(path, c.<span class="tok-property">status</span>)} /&gt;
+    &lt;<span class="tok-type">Column</span> key={c.<span class="tok-property">status</span>}
+      tasks={c.<span class="tok-property">tasks</span>}
+      drop={(p) =&gt; <span class="tok-function">moveTask</span>(p, c.<span class="tok-property">status</span>)} /&gt;
   ))
-}
-
-<span class="tok-comment">// Each task is a note in Projects/Website/</span></code></pre></div></figure>
+}</code></pre></div></figure>
 </section>
 <section class="start" aria-labelledby="start-title">
   <h2 id="start-title">Start in a few minutes</h2>
   <ol>
-    <li><h3>Run Hatch</h3><p>Clone Hatch from GitHub and start the app in your browser.</p><div class="prose"><pre data-lang="sh"><code class="language-sh"><span class="tok-function">pnpm</span> install &amp;&amp; <span class="tok-function">pnpm</span> dev</code></pre></div></li>
-    <li><h3>Connect an agent</h3><p>Give Claude Code, Codex or Cursor your notes.</p><div class="prose"><pre data-lang="sh"><code class="language-sh"><span class="tok-function">npx</span> <span class="tok-type">-y</span> @hatchmd/mcp ~/notes</code></pre></div></li>
+    <li><h3>Run Hatch</h3><p>Clone Hatch from <a href="https://github.com/alexwhitmore/hatchmd">GitHub</a> and start the app in your browser.</p><div class="prose"><pre data-lang="sh"><code class="language-sh"><span class="tok-function">git</span> clone https://github.com/alexwhitmore/hatchmd
+<span class="tok-function">cd</span> hatchmd
+<span class="tok-function">pnpm</span> install &amp;&amp; <span class="tok-function">pnpm</span> dev</code></pre></div></li>
+    <li><h3>Connect an agent</h3><p>Give Claude Code your notes. Codex and Cursor take the same server.</p><div class="prose"><pre data-lang="sh"><code class="language-sh"><span class="tok-function">claude</span> mcp add hatch <span class="tok-type">--</span> npx <span class="tok-type">-y</span> @hatchmd/mcp ~/notes</code></pre></div></li>
     <li><h3>Publish a folder</h3><p>Build a static site you can host anywhere.</p><div class="prose"><pre data-lang="sh"><code class="language-sh"><span class="tok-function">npx</span> <span class="tok-type">-y</span> <span class="tok-type">-p</span> @hatchmd/publish hatch-site build ~/notes</code></pre></div></li>
   </ol>
   <p><a class="more" href="/get-started/quickstart/">Read the quickstart</a></p>

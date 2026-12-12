@@ -21,8 +21,24 @@
       {
         "label": "Examples",
         "url": "/examples/"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/alexwhitmore/hatchmd"
       }
     ],
+    "footer": {
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/alexwhitmore/hatchmd"
+        },
+        {
+          "label": "License (MIT)",
+          "url": "https://github.com/alexwhitmore/hatchmd/blob/main/LICENSE"
+        }
+      ]
+    },
     "landing": {
       "width": 1600
     }
