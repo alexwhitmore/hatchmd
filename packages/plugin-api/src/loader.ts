@@ -1,5 +1,4 @@
 import type { Vault } from '@hatch/vault'
-import { createSandboxedPlugin } from './sandbox.ts'
 import type { HatchPlugin, PluginLocal, PluginManifest } from './types.ts'
 
 /** One plugin found in the vault. */
@@ -37,6 +36,9 @@ export async function loadVaultPlugins(vault: Vault, listing?: { path: string }[
   const out: LoadedPlugin[] = []
   const entries = listing ?? (await vault.fs.list().catch(() => []))
   const manifests = entries.filter((e) => /^\.hatch\/plugins\/[^/]+\/manifest\.json$/.test(e.path))
+  // The sandbox loads only for a vault that has plugins, while their files are read
+  const sandbox = manifests.length ? import('./sandbox.ts') : null
+  sandbox?.catch(() => {})
   for (const m of manifests) {
     const dir = m.path.slice(0, -'manifest.json'.length)
     let manifest: PluginManifest
@@ -86,7 +88,14 @@ export async function loadVaultPlugins(vault: Vault, listing?: { path: string }[
     }
     manifest.fingerprint = await fingerprint(code, manifest)
     // The code runs in a sandboxed frame, never in the app itself
-    out.push({ manifest, error: null, plugin: createSandboxedPlugin({ ...manifest }, code) })
+    let make: Awaited<NonNullable<typeof sandbox>>['createSandboxedPlugin']
+    try {
+      make = (await sandbox!).createSandboxedPlugin
+    } catch {
+      out.push({ plugin: null, manifest, error: "Plugins couldn't load without a connection. Reopen the vault once you're online." })
+      continue
+    }
+    out.push({ manifest, error: null, plugin: make({ ...manifest }, code) })
   }
   return out
 }
