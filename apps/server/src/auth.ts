@@ -19,7 +19,7 @@ import type { Mailer } from './mail.ts'
 import { clock } from './clock.ts'
 import { config } from './config.ts'
 import { scimHooks } from './scim.ts'
-import { takeBackAddress } from './signinRules.ts'
+import { takeBackAddress, takeBackFromSquat } from './signinRules.ts'
 import { ssoOnlyFor } from './sso.ts'
 import { workspaceRules } from './workspaces.ts'
 
@@ -202,6 +202,13 @@ export function createAuth(cfg: AuthConfig) {
         ? {
             resetPasswordTokenExpiresIn: 60 * 60,
             revokeSessionsOnPasswordReset: true,
+            // An unconfirmed account may be someone else's squat on this address. Whoever reset it from the
+            // emailed link owns the address, so it's confirmed now and the squatter's passkeys and two-step go.
+            onPasswordReset: async ({ user }: { user: { id: string; emailVerified?: boolean } }) => {
+              if (user.emailVerified) return
+              takeBackFromSquat(db, user.id)
+              db.prepare(`update user set emailVerified = 1 where id = ?`).run(user.id)
+            },
             // Not awaited: waiting on the mail provider only for accounts that exist would tell who has one
             sendResetPassword: async ({ user, token }: { user: { email: string }; token: string }) => {
               const url = `${cfg.baseURL.replace(/\/$/, '')}/reset?token=${encodeURIComponent(token)}`
