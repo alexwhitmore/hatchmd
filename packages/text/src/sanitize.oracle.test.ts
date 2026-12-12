@@ -283,6 +283,18 @@ const fixed = [
       ],
     } as History,
   },
+  {
+    // Found by a random seed: a browser opens <div/>, so </div> closes the form too and the word is shown
+    name: 'a form after <div/>',
+    history: {
+      pieces: [
+        { kind: 'open', tag: 3, attrs: [], selfClose: true },
+        { kind: 'open', tag: 20, attrs: [], selfClose: false },
+        { kind: 'close', tag: 3 },
+        { kind: 'text', word: 0 },
+      ],
+    } as History,
+  },
 ]
 
 const run = (h: History) => {
