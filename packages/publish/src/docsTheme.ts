@@ -573,7 +573,6 @@ span.page-step{opacity:.45;box-shadow:none}
 .kind-docs .hb-codegroup{border-radius:var(--h-radius-xl)}
 .kind-docs [data-hb-sync=pm] .hb-tablist{align-items:center;padding-left:12px}
 .kind-docs [data-hb-sync=pm] .hb-tablist::before{content:'';flex:none;width:14px;height:14px;margin-right:4px;background:var(--h-text-faint);-webkit-mask:${TERMINAL} center/14px no-repeat;mask:${TERMINAL} center/14px no-repeat}
-.kind-docs [data-hb-sync=pm] .hb-copy{opacity:1}
 
 /* Calmer code: the theme's colors, drawn toward the text so a long sample reads quietly */
 .kind-docs .prose .tok-keyword{color:color-mix(in oklab,var(--h-syntax-keyword) 55%,var(--h-text))}
