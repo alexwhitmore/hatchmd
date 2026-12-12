@@ -17,6 +17,8 @@ function execAt(re: RegExp, src: string, i: number): RegExpExecArray | null {
 }
 
 const AUTOLINK = /<((?:https?|mailto):[^\s<>]+)>/y
+// Stop at every possible inline opener or line break so ordinary prose can be read in one run.
+const PLAIN_TEXT = /[^\\\n<$`[!*_~=]+/y
 
 /**
  * What the scans for closers share in one parseInline call: where scans already failed, and
@@ -48,6 +50,12 @@ export function parseInline(src: string, marks: Mark[] = []): Inline[] {
 
   let i = 0
   while (i < src.length) {
+    const plain = execAt(PLAIN_TEXT, src, i)
+    if (plain) {
+      buf += plain[0]
+      i += plain[0].length
+      continue
+    }
     const ch = src[i]!
 
     // Escapes
