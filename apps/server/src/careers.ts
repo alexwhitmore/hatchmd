@@ -105,6 +105,8 @@ function resumeKind(data: Uint8Array): { ext: string; type: string } | null {
 }
 
 const limits = { ip: rateLimit('careers:ip', 20, 60 * 60_000) }
+/** A path inside the folder candidate notes go to (CANDIDATES in packages/app/src/candidate.ts), to check folder rules on */
+const CANDIDATES_PROBE = 'Candidates/application.md'
 const clean = (v: unknown, max: number) =>
   text(v)
     .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, '')
@@ -243,7 +245,10 @@ export function careersModule(store: CareersStore, sync?: SyncStore): SiteModule
         if (!owner) return null
         if (owner === uid) return host.sites.get(uid, siteId)
         const vault = sync ? store.vaultOf(siteId) : null
-        return vault && sync?.reach(uid, vault, write) ? host.sites.get(owner, siteId) : null
+        if (!vault || !sync) return null
+        // Folder rules on Candidates (where the app brings applications in) apply to the waiting ones too
+        const role = sync.reach(uid, vault, write, true)
+        return role && sync.can(uid, vault, role, CANDIDATES_PROBE, write ? 'write' : 'read') ? host.sites.get(owner, siteId) : null
       }
 
       api(app, contract.applications, (c, { user, params }) => {
