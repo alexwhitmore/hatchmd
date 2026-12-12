@@ -2,6 +2,7 @@ import { formatDate, joinPath, type Vault } from '@hatch/vault'
 import { DECK_FILES } from './galleryDecks.ts'
 import { BUDGET } from './gallerySetups/budget.ts'
 import { FOCUS } from './gallerySetups/focus.ts'
+import { HABIT_SYSTEM } from './gallerySetups/habitSystem.ts'
 import { HABITS } from './gallerySetups/habits.ts'
 import { JOURNAL } from './gallerySetups/journal.ts'
 import { MEALS } from './gallerySetups/meals.ts'
@@ -105,6 +106,15 @@ export const GALLERY: GalleryItem[] = [
     kind: 'Setup',
     open: 'Start here.md',
     files: FOCUS,
+  },
+  {
+    id: 'habit-system',
+    title: 'Habit system',
+    description: 'A workbook for building habits: who you want to be, a plan for each habit, daily check-ins with streaks, and weekly reviews.',
+    category: 'Setups',
+    kind: 'Setup',
+    open: 'Start here.md',
+    files: HABIT_SYSTEM,
   },
   {
     id: 'zettelkasten',

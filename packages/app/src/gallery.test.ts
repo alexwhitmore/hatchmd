@@ -117,4 +117,28 @@ describe('template gallery', () => {
     const later = runView(doc, 0, { ...ctx, now: new Date(2027, 0, 3).getTime() }).rows.find((r) => r.file.basename === 'Groceries')!
     expect(later.get('formula.spent')).toBe(0)
   })
+
+  it('habit streaks count back from today, and ask not to miss twice', async () => {
+    const now = new Date(2026, 11, 12)
+    const v = await Vault.open(new MemoryFileSystem({}))
+    const { files } = await plan(
+      v,
+      GALLERY.find((g) => g.id === 'habit-system')!,
+      now,
+    )
+    for (const [p, text] of files) await v.write(p, text)
+    await v.syncFromDisk()
+    const ctx = { files: vaultFiles(v), self: null, resolve: (t: string, from: string) => v.resolveLink(t, from), backlinks: (p: string) => v.backlinks(p).map((b) => b.note.path), now: now.getTime() }
+    const doc = parseBase(files.find(([p]) => p.endsWith('My habits.base'))![1])
+    const rows = Object.fromEntries(runView(doc, 0, ctx).rows.map((r) => [r.file.basename, ['status', 'streak', 'best'].map((k) => r.get(`formula.${k}`))]))
+    expect(rows).toEqual({
+      Walk: ['Done today', 6, 7],
+      Read: ['Not yet today', 9, 9],
+      Write: ["Don't miss twice", 0, 8],
+      Stretch: ['Done today', 4, 4],
+    })
+    // Three days on with nothing ticked, the streaks are gone
+    const later = runView(doc, 0, { ...ctx, now: new Date(2026, 11, 15).getTime() }).rows.map((r) => [r.get('formula.status'), r.get('formula.streak')])
+    expect(later).toContainEqual(['Missed 2 days', 0])
+  })
 })
