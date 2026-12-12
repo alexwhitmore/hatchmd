@@ -25,7 +25,7 @@ import { designApplies, designDiagnostics } from './lint/design.mjs'
 import { copyApplies, copyDiagnostics } from './lint/copy.mjs'
 import { silencingDiagnostics } from './lint/silencing.mjs'
 import { conventionDiagnostics, conventionsApply } from './lint/conventions.mjs'
-import { boundariesApply, boundaryDiagnostics } from './lint/boundaries.mjs'
+import { boundariesApply, boundaryDiagnostics, packageGraphDiagnostics } from './lint/boundaries.mjs'
 import { deadCodeDiagnostics } from './lint/deadcode.mjs'
 import { sizeApplies, sizeDiagnostics } from './lint/size.mjs'
 import { formatApplies, formatDiagnostics } from './lint/format.mjs'
@@ -131,6 +131,8 @@ const diagnostics = [
   ...copyFiles.flatMap((/** @type {string} */ f) => copyDiagnostics(f, readFileSync(f, 'utf8'))),
   ...conventionFiles.flatMap((/** @type {string} */ f) => conventionDiagnostics(f, readFileSync(f, 'utf8'))),
   ...boundaryFiles.flatMap((/** @type {string} */ f) => boundaryDiagnostics(f, readFileSync(f, 'utf8'))),
+  // The whole package graph: about fifty package.json files, so every run checks it
+  ...packageGraphDiagnostics(),
   ...sizeFiles.flatMap((/** @type {string} */ f) => sizeDiagnostics(f, readFileSync(f, 'utf8'))),
   ...formatDiagnostics(only ? targets.filter(formatApplies) : DIRS),
   ...browserCssFiles.flatMap((/** @type {string} */ f) => browserCssDiagnostics(f, readFileSync(f, 'utf8'))),

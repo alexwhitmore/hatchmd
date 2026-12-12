@@ -18,7 +18,7 @@ apps/web  apps/desktop  apps/mobile        shells: open a vault, give a FileSyst
                           apps/server        optional: accounts, sync, hosting, email
 ```
 
-A package only imports from packages below it. Shells are thin. Anything that works the same on every platform belongs in a package.
+A package only imports from its own layer or the ones below it, never in a loop. The layers are written down in `LAYERS` in `scripts/lint/boundaries.mjs`, and lint fails on a dependency that goes up. Shells are thin. Anything that works the same on every platform belongs in a package.
 
 See [tree.md](tree.md) for the file tree (where new notes and folders go, empty folders) and tag colors.
 

@@ -12,10 +12,15 @@
 //   touch browser globals like `document` or `window`, so they run in Node,
 //   workers and the server unchanged (hatch/no-dom).
 //
+// - Packages sit in layers (LAYERS below), and a package depends only on its own
+//   layer or lower ones, with no loops. So the vault never grows a need for the
+//   editor, and moving a package up or down is a decision someone writes down
+//   here (hatch/layers).
+//
 // Tests may reach into another package's source by path, to build fixtures.
 // So may build configs, which run in Node before anything is bundled.
 
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, normalize, relative } from 'node:path'
 
 const CODE = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/
@@ -33,6 +38,120 @@ const NO_DOM = new Set(['bases', 'canvas', 'highlight', 'markdown', 'openapi', '
 const DOM_GLOBAL = /(?<![.\w$#])(document|window|navigator|localStorage|sessionStorage|HTMLElement|DOMParser|customElements|requestAnimationFrame)\b(?!\s*:)(?!\s*\([^)]*\)\s*[:{])/g
 /** UI packages a headless one may never import */
 const UI = new Set(['app', 'editor', 'ui-dom', 'icons', 'plugins', 'plugin-api', 'live'])
+
+/**
+ * The packages in layers, lowest first. A package's Hatch dependencies (dependencies and peerDependencies,
+ * not devDependencies) come from its own layer or one below. Apps sit above every layer.
+ */
+export const LAYERS = [
+  {
+    name: 'leaves',
+    about: 'no Hatch packages under them',
+    packages: ['account', 'api', 'canvas', 'errors', 'git-backup', 'highlight', 'icons', 'media', 'net', 'search', 'starter', 'theme', 'url-state', 'webmcp', 'yaml'],
+  },
+  { name: 'formats', about: 'Markdown, YAML, OpenAPI, components, contents', packages: ['about', 'blocks', 'markdown', 'openapi', 'toc', 'ui-dom'] },
+  { name: 'vault', about: 'files and folders, sync, import', packages: ['bases', 'comments', 'import', 'sync', 'vault'] },
+  {
+    name: 'engines',
+    about: 'the editor, publishing, AI, text, sessions, team models',
+    packages: ['ai', 'content', 'editor', 'live', 'plugin-api', 'publish', 'sessions', 'team-model', 'text', 'wiki-model'],
+  },
+  { name: 'features', about: 'plugins, platform, React hooks, routines', packages: ['platform', 'plugins', 'react', 'routines'] },
+  { name: 'surfaces', about: 'the app, the MCP server, the runner, the AI SDK tools', packages: ['ai-sdk', 'app', 'mcp', 'runner'] },
+]
+
+/**
+ * The package graph as a whole, from every package.json: each package sits in a layer, depends only on its
+ * layer or lower ones, and no packages depend on each other in a loop.
+ * @param {string} [rootDir]
+ * @param {(dir: string) => { name: string, runtime: string[] } | null} [read]  a package's name and Hatch runtime dependencies
+ */
+export function packageGraphDiagnostics(rootDir = '.', read = readRuntime) {
+  /** @type {{ code: string, message: string, severity: string, filename: string, line: number, column: number }[]} */
+  const out = []
+  const layerOf = new Map(LAYERS.flatMap((l, i) => l.packages.map((p) => /** @type {const} */ ([p, i]))))
+  const APPS = LAYERS.length
+  /** Every package and app by its name without @hatch/, so loops through apps are found too */
+  /** @type {Map<string, { file: string, deps: string[], app: boolean, dir: string }>} */
+  const graph = new Map()
+  for (const kind of ['packages', 'apps']) {
+    const base = join(rootDir, kind)
+    if (!existsSync(base)) continue
+    for (const dir of readdirSync(base).sort()) {
+      const pkg = read(join(base, dir))
+      if (!pkg) continue
+      const name = pkg.name.startsWith('@hatch/') ? pkg.name.slice('@hatch/'.length) : `${kind}/${dir}`
+      const deps = pkg.runtime.filter((d) => d.startsWith('@hatch/')).map((d) => d.slice('@hatch/'.length))
+      graph.set(name, { file: `${kind}/${dir}/package.json`, deps, app: kind === 'apps', dir })
+      if (kind === 'apps') layerOf.set(name, APPS)
+    }
+  }
+  const layerName = (/** @type {number} */ i) => (i === APPS ? 'apps' : (LAYERS[i]?.name ?? ''))
+  for (const [name, { file, deps, app }] of graph) {
+    if (app) continue
+    const at = layerOf.get(name)
+    if (at === undefined) {
+      out.push({
+        code: 'hatch/layers',
+        message: `@hatch/${name} isn't in a layer. Add it to LAYERS in scripts/lint/boundaries.mjs, as low as its dependencies allow.`,
+        severity: 'error',
+        filename: file,
+        line: 1,
+        column: 1,
+      })
+      continue
+    }
+    for (const d of deps) {
+      const theirs = layerOf.get(d)
+      if (theirs !== undefined && theirs > at) {
+        out.push({
+          code: 'hatch/layers',
+          message: `@hatch/${name} is in the ${layerName(at)} layer, so it can't depend on @hatch/${d} (${layerName(theirs)}, higher up). Move the code it needs down, or move @hatch/${name} up in scripts/lint/boundaries.mjs if that is the design.`,
+          severity: 'error',
+          filename: file,
+          line: 1,
+          column: 1,
+        })
+      }
+    }
+  }
+  // Loops: a depth-first walk, reporting each loop once, at the package where it was found
+  /** @type {Map<string, 1 | 2>} */
+  const state = new Map()
+  /** @type {string[]} */
+  const path = []
+  const visit = (/** @type {string} */ n) => {
+    state.set(n, 1)
+    path.push(n)
+    for (const d of graph.get(n)?.deps ?? []) {
+      if (!graph.has(d)) continue
+      if (state.get(d) === 1) {
+        const loop = [...path.slice(path.indexOf(d)), d].map((p) => `@hatch/${p}`).join(' -> ')
+        out.push({
+          code: 'hatch/layers',
+          message: `These packages depend on each other in a loop: ${loop}. Break it by moving the shared code into a lower package.`,
+          severity: 'error',
+          filename: graph.get(n)?.file ?? '',
+          line: 1,
+          column: 1,
+        })
+      } else if (!state.has(d)) visit(d)
+    }
+    path.pop()
+    state.set(n, 2)
+  }
+  for (const n of graph.keys()) if (!state.has(n)) visit(n)
+  return out
+}
+
+/** @param {string} dir */
+function readRuntime(dir) {
+  const path = join(dir, 'package.json')
+  if (!existsSync(path)) return null
+  /** @type {{ name?: string, dependencies?: object, peerDependencies?: object }} */
+  const json = /** @type {never} */ (JSON.parse(readFileSync(path, 'utf8')))
+  return { name: json.name ?? '', runtime: Object.keys({ ...json.dependencies, ...json.peerDependencies }) }
+}
 
 /** @param {string} file  repo-relative, forward slashes */
 function owner(file) {
