@@ -130,7 +130,7 @@ with sync_playwright() as pw:
     # A setup: opened on its category, it adds a folder that works together. Its home page shows collections of its own notes
     p.evaluate("__hatch.set({ galleryOpen: 'Setups' })")
     p.wait_for_selector('.h-gallery-card:has-text("Goals and focus")')
-    check('the gallery opens on Setups', p.locator('.h-gallery-card').count() == 5, p.locator('.h-gallery-card').count())
+    check('the gallery opens on Setups', p.locator('.h-gallery-card').count() == 6, p.locator('.h-gallery-card').count())
     p.click('.h-gallery-card:has-text("Goals and focus")')
     check('a setup lists its folders, not every file', 'Sessions, 5 notes' in p.inner_text('.h-gallery-files'), p.inner_text('.h-gallery-files'))
     p.click('.h-gallery-detail button:has-text("Add to vault")')
