@@ -55,7 +55,8 @@ export function validCommand(command: string): boolean {
   return /^[a-z][\w.+-]*(?: -{0,2}[\w][\w.=-]*){0,3}$/i.test(command.trim())
 }
 
-const quote = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`
+/** A string quoted for a POSIX shell */
+export const quote = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`
 /** A folder as the hook's cwd will show it: no trailing slash */
 export const normalFolder = (f: string) => (f.length > 1 ? f.replace(/[\\/]+$/, '') : f)
 

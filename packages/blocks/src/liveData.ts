@@ -1,6 +1,7 @@
 import type { YamlMap, YamlValue } from '@hatch/yaml'
 import { LIMITS, TemplateError } from './customCss.ts'
 import type { KeySpec, KeyType } from './defs.ts'
+import { isMap } from './shared.ts'
 
 /**
  * Live data for custom components: a component's `data` field names a JSON
@@ -84,7 +85,6 @@ const SECRET_PARAM = /[?&](?:api[_-]?key|apikey|key|token|access[_-]?token|secre
 
 /** A dot path into an answer: names, item numbers and * for every item */
 const dataPath = (p: string) => p.length <= 200 && /^[\w$@*-]*(\.[\w$@*-]+)*$/.test(p)
-const isMap = (v: YamlValue | undefined): v is YamlMap => !!v && typeof v === 'object' && !Array.isArray(v)
 const str = (v: YamlValue | undefined) => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '')
 
 /** A host a component may read from: a public name, never an address, this computer or a local network */

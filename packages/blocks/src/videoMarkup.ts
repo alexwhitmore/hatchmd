@@ -4,8 +4,7 @@
  */
 
 import type { Chapter } from './videoText.ts'
-
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+import { esc } from './shared.ts'
 
 /**
  * The player's markup before its script runs: a plain video with the

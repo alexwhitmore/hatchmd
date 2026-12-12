@@ -1,5 +1,5 @@
 import { correctionIn, hash, similar, terms } from './corrections.ts'
-import { hasHatchHook, withHatchHook } from './guards.ts'
+import { hasHatchHook, quote, withHatchHook } from './guards.ts'
 import { NOW_MINUTES } from './live.ts'
 import { NOTES_JS } from './notesHook.ts'
 import { clip, type Session } from './types.ts'
@@ -310,7 +310,6 @@ function brief(input) {
 `
 
 const RECALL = /[\\/]hatch-recall\.sh'$/
-const quote = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`
 
 export function recallCommand(wrapper: string): string {
   return `sh ${quote(wrapper)}`

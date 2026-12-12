@@ -1,3 +1,4 @@
+import { esc } from './shared.ts'
 /**
  * Web embeds: `![](https://youtu.be/…)` shows the video, the way Obsidian does
  * it. Only known providers get a frame. Anything else stays an image or a link.
@@ -128,8 +129,6 @@ function seconds(t: string): number {
   const c = t.split(':').map(Number)
   return c.every((x) => Number.isFinite(x)) ? c.reduce((a, b) => a * 60 + b, 0) : 0
 }
-
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 /** The frame, for published pages. Sandboxed, lazy, and without the page's address as referrer path */
 export function webEmbedHtml(e: WebEmbed, title: string): string {
