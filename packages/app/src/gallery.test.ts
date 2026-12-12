@@ -140,5 +140,12 @@ describe('template gallery', () => {
     // Three days on with nothing ticked, the streaks are gone
     const later = runView(doc, 0, { ...ctx, now: new Date(2026, 11, 15).getTime() }).rows.map((r) => [r.get('formula.status'), r.get('formula.streak')])
     expect(later).toContainEqual(['Missed 2 days', 0])
+    // Done adds up every ticked box, so a habit added later counts too
+    const checkins = parseBase(files.find(([p]) => p.endsWith('Check-ins.base'))![1])
+    expect(
+      runView(checkins, 0, ctx)
+        .rows.map((r) => r.get('formula.done'))
+        .slice(0, 3),
+    ).toEqual([2, 3, 4])
   })
 })

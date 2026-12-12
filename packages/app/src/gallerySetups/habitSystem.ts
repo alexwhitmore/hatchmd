@@ -45,11 +45,11 @@ ${DAY_NOTES[n] ?? ''}`,
 
 /** A habit's plan: when and where, what it follows, and the smallest version */
 const habit = (o: { box: string; when: string; after: string; smallest: string; title: string; who: string; obvious: string; attractive: string; easy: string; satisfying: string }) => `---
-checkbox: ${o.box}
-log: "[[Check-ins.base]]"
 when: ${JSON.stringify(o.when)}
 after: ${o.after}
 smallest: ${o.smallest}
+checkbox: ${o.box}
+log: "[[Check-ins.base]]"
 ---
 # ${o.title}
 
@@ -77,7 +77,23 @@ ${o.satisfying}
 export const HABIT_SYSTEM: Record<string, string> = {
   'Start here.md': `# Habit system
 
-A workbook for building a few good habits: pick them, make each one easy to start, and see which ones are holding.
+A workbook for building a few good habits: pick them, make each one easy to start, and see which ones stick. The habits and two weeks of check-ins below are examples. Edit them or delete them.
+
+## Your habits
+
+![[My habits.base#Streaks]]
+
+**Streak** counts the days in a row up to today, or up to yesterday if today isn't ticked yet. **Best** is the longest run so far. **7 days** is how many of the last seven days were ticked.
+
+When a habit says **Don't miss twice**, do its two-minute version today. Missing one day is normal. Two misses in a row is usually where a habit stops.
+
+## Today's check-in
+
+![[Check-ins.base#Last 7 days]]
+
+No row for today yet? Press New, then tick its boxes. Each day is a note in the Days folder, where you can add a line about it.
+
+## How it works
 
 ${F}steps
 step: Decide who you're becoming
@@ -87,7 +103,7 @@ step: Notice what you do now
 Go through an ordinary day in the [[Scorecard]] and mark each habit as helping, hurting or neither.
 
 step: Plan one habit at a time
-Open a habit below and fill in when and where you'll do it, what it follows, and a version that takes two minutes.
+Open a habit above and fill in when and where you'll do it, what it follows, and a version that takes two minutes.
 
 step: Check in every day
 Tick today's boxes in the check-in. Each habit's streak updates on its own.
@@ -95,20 +111,6 @@ Tick today's boxes in the check-in. Each habit's streak updates on its own.
 step: Look back every week
 Once a week, press New in the reviews list and answer its questions.
 ${F}
-
-## Your habits
-
-![[My habits.base#Streaks]]
-
-**Streak** counts the days in a row up to today, or up to yesterday if today isn't ticked yet. **Best** is the longest run so far.
-
-When a habit says **Don't miss twice**, do its two-minute version today. Missing one day is normal. Two misses in a row is usually where a habit stops.
-
-## Today's check-in
-
-![[Check-ins.base#Last 7 days]]
-
-No row for today yet? Press New, then tick its boxes. Each row is a small note, so you can write a line about the day in it too.
 
 ## Habits to break
 
@@ -124,8 +126,9 @@ At the end of the year, make a note from the [[Habit year review]] template.
 
 1. Press New under [[My habits.base|Your habits]] and fill in its plan.
 2. Give it a one-word \`checkbox\` name, like \`floss\`.
-3. Add that word as a checkbox to the [[Habit check-in]] template.
-4. Open [[Check-ins.base|Check-ins]], press **Properties** and turn the new checkbox on.
+3. Open the [[Habit check-in]] template and add that word as a Checkbox property, left unticked.
+4. Add the same property to today's check-in, or press New if today has no row yet.
+5. Open [[Check-ins.base|Check-ins]], open **Properties** (the grid icon on phones) and pick the new property under **Add a property**, in each table view.
 
 Leave the \`log\` property on habits and check-ins as it is. It's how streaks find your check-ins.
 
@@ -144,7 +147,7 @@ A habit lasts longer when it fits who you want to be. Write a few lines about th
 
 ## Habits that back this up
 
-Each box you tick in the check-in is a small vote for this person.
+Each box you tick in the check-in backs this up.
 
 ${F}base
 filters:
@@ -253,7 +256,7 @@ A good habit gets easier when it's obvious, attractive, easy and satisfying. To 
     obvious: 'The book sits on my pillow. The phone stays in the kitchen.',
     attractive: 'Keep a list of books I am excited about, so the next one is always ready.',
     easy: 'One page counts. Fall asleep after it if I need to.',
-    satisfying: 'Tick the box in the morning check-in. Note anything worth keeping.',
+    satisfying: "Tick the box before sleep, or tick yesterday's row in the morning.",
   }),
   'Habits/Write.md': habit({
     box: 'write',
@@ -291,7 +294,7 @@ Reading went seven for seven. The book on the pillow does the work.
 
 ## What broke, and why
 
-Stretching slipped on {{day:-4:dddd}}. The kettle was already on before I remembered, so I missed the cue. Writing slipped yesterday after I overslept.
+Stretching slipped on {{day:-4:dddd}}. The kettle was already on before I remembered, so I missed the reminder. Writing slipped on {{day:-1:dddd}} after I overslept.
 
 ## Did I miss anything twice?
 
@@ -309,7 +312,7 @@ More than last week. Reading at night feels normal now.
   ago: file(note.log).backlinks.map(value.asFile()).filter(value.properties.date && value.properties[note.checkbox] == true).map((today() - date(value.properties.date)).days).filter(value >= 0).unique().sort()
   streak: formula.ago.filter(value >= if(formula.ago.contains(0), 0, 1)).filter(value == index + if(formula.ago.contains(0), 0, 1)).length
   best: formula.ago.reduce([if(value == acc[2] + 1, acc[0] + 1, 1), max(acc[1], if(value == acc[2] + 1, acc[0] + 1, 1)), value], [0, 0, -9])[1]
-  week: formula.ago.filter(value < 7).length + " of 7"
+  week: formula.ago.filter(value >= if(formula.ago.contains(0), 0, 1) && value < if(formula.ago.contains(0), 7, 8)).length + " of 7"
   status: if(formula.ago.length == 0, "Not started", if(formula.ago[0] == 0, "Done today", if(formula.ago[0] == 1, "Not yet today", if(formula.ago[0] == 2, "Don't miss twice", "Missed " + (formula.ago[0] - 1) + " days"))))
 properties:
   file.name:
@@ -321,17 +324,20 @@ properties:
   formula.best:
     displayName: Best
   formula.week:
-    displayName: Last 7 days
+    displayName: 7 days
   note.when:
     displayName: When and where
   note.after:
     displayName: After I
   note.smallest:
-    displayName: Two-minute version
+    displayName: Smallest version
 views:
   - type: table
     name: Streaks
     template: "{{template:Habit.md}}"
+    sort:
+      - property: file.name
+        direction: ASC
     order:
       - file.name
       - formula.status
@@ -341,6 +347,9 @@ views:
   - type: table
     name: Plans
     template: "{{template:Habit.md}}"
+    sort:
+      - property: file.name
+        direction: ASC
     order:
       - file.name
       - when
@@ -349,7 +358,7 @@ views:
 `,
   'Check-ins.base': `${inFolder('Days')}formulas:
   day: date(date).format("ddd, MMM D")
-  done: if(walk, 1, 0) + if(read, 1, 0) + if(write, 1, 0) + if(stretch, 1, 0)
+  done: file.properties.values().filter(value == true).length
 properties:
   note.walk:
     displayName: Walk
@@ -427,11 +436,11 @@ views:
         direction: DESC
 `,
   '@templates/Habit.md': `---
-checkbox: ""
-log: "[[Check-ins.base]]"
 when: ""
 after: ""
 smallest: ""
+checkbox: ""
+log: "[[Check-ins.base]]"
 ---
 # {{title}}
 
@@ -478,7 +487,7 @@ Was the cue missing, was it too hard, or did it stop feeling worth it?
 
 ## One change for next week
 
-Make it smaller, move the cue, or stack it after something I already do.
+Make it smaller, move the reminder, or pair it with something I already do.
 
 ## Am I acting more like the person I want to be?
 `,
