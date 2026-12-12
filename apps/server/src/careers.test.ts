@@ -89,6 +89,24 @@ describe('hiring team', () => {
     await expect(httpCareers(kim.request).teamSite(vault.id)).rejects.toThrow()
   })
 
+  it('keeps waiting applications from people a folder rule hides Candidates from', async () => {
+    const { alex, kim, site, vault, apply } = await setup()
+    await httpCareers(alex.request).linkVault(site.id, vault.id)
+    await apply('sam@example.com')
+    const [a] = await httpCareers(alex.request).list(site.id)
+    await httpSyncAccount(alex.request).setRule(vault.id, { folder: 'Candidates', who: '*', role: 'none' })
+    const forKim = httpCareers(kim.request)
+    await expect(forKim.list(site.id)).rejects.toThrow()
+    await expect(forKim.resume(site.id, a!.id)).rejects.toThrow()
+    await expect(forKim.remove(site.id, a!.id)).rejects.toThrow()
+    // A rule that lets her read Candidates lets her read applications, but not delete them
+    await httpSyncAccount(alex.request).setRule(vault.id, { folder: 'Candidates', who: kim.id, role: 'viewer' })
+    expect(await forKim.list(site.id)).toHaveLength(1)
+    await expect(forKim.remove(site.id, a!.id)).rejects.toThrow()
+    await httpSyncAccount(alex.request).setRule(vault.id, { folder: 'Candidates', who: kim.id, role: 'editor' })
+    await forKim.remove(site.id, a!.id)
+  })
+
   it('lets a workspace viewer read applications but not delete them', async () => {
     const { db, alex, eve, site, vault, apply } = await setup()
     await httpCareers(alex.request).linkVault(site.id, vault.id)

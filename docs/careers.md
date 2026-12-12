@@ -40,4 +40,4 @@ Email candidate opens the message in your own email app (a `mailto:` link), fill
 
 ## The hiring team
 
-The owner links the site to the synced vault it brings applications into. Everyone the vault is shared with can bring applications in, read resumes and email candidates. See [live.md](live.md) for shared vaults.
+The owner links the site to the synced vault it brings applications into. Everyone the vault is shared with can bring applications in, read resumes and email candidates, unless a folder rule hides `Candidates` from them: the rule covers applications still waiting on the server too. Viewers read and change nothing. See [live.md](live.md) for shared vaults.
