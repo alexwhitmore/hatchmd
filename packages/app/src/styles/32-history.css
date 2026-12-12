@@ -18,9 +18,6 @@
 .h-history-group > .h-panel-empty {
   padding: 4px 10px 8px;
 }
-.h-history-group > .h-panel-empty p {
-  margin: 0 0 8px;
-}
 .h-history-actions {
   display: flex;
   flex-wrap: wrap;

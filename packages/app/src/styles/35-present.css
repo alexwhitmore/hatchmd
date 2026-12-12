@@ -229,9 +229,6 @@
   color: var(--h-text-muted);
   font-size: var(--h-text-ui);
 }
-.h-panel-empty > p {
-  margin: 0 0 4px;
-}
 
 /* A slide that holds more than fits, even with its text as small as it goes */
 .h-slide-overfull {

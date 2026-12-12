@@ -236,7 +236,7 @@
     "design/spacing": 15
   },
   "packages/app/src/styles/32-history.css": {
-    "design/spacing": 8
+    "design/spacing": 7
   },
   "packages/app/src/styles/33-nav.css": {
     "design/spacing": 14
@@ -251,7 +251,7 @@
     "design/z-index": 1
   },
   "packages/app/src/styles/35-present.css": {
-    "design/spacing": 16
+    "design/spacing": 15
   },
   "packages/app/src/styles/36-dev.css": {
     "design/spacing": 1

@@ -1,0 +1,2 @@
+/* Loads with presenting and the Slides panel's code (deferred.ts), into the layer app.css set aside for it */
+@import '../35-present.css' layer(hatch.app.present);

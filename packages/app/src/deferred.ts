@@ -53,7 +53,9 @@ export const importCode = deferred(() => import('./components/Import.tsx'))
 export const csvGridCode = deferred(() => withStyles(import('./components/CsvGrid.tsx'), import('./styles/views/csv.css')))
 
 /** Presenting a deck full screen */
-export const presentCode = deferred(() => import('./components/Present.tsx'))
+export const presentCode = deferred(() => withStyles(import('./components/Present.tsx'), import('./styles/views/present.css')))
+/** The Slides panel's screen, shown for decks only */
+export const slidesCode = deferred(() => withStyles(import('./slidesView.tsx'), import('./styles/views/present.css')))
 /** The template gallery, with every item in it */
 export const galleryCode = deferred(() => import('./components/TemplateGallery.tsx'))
 /** The Site panel's live page, with the site builder behind it */
@@ -81,7 +83,8 @@ type Deferred<T> = ReturnType<typeof deferred<T>>
 export function panelCodeAtStart(panel: string | null): Promise<unknown> | null {
   const id = panel && !panel.includes(':') ? `${panel}:${panel}` : panel
   // The History panel shows Git backup's list of the note's backups too
-  const codes = id === 'comments:comments' ? [commentsCode] : id === 'attention:attention' ? [attentionCode] : id === 'history:history' ? [historyCode, gitBackupCode] : []
+  const codes =
+    id === 'comments:comments' ? [commentsCode] : id === 'attention:attention' ? [attentionCode] : id === 'history:history' ? [historyCode, gitBackupCode] : id === 'slides:slides' ? [slidesCode] : []
   const loads = codes.filter((c) => !c.now()).map((c) => c.get())
   return loads.length ? Promise.all(loads) : null
 }
@@ -148,6 +151,7 @@ export function warmDeferred(features: Features = ALL_ON) {
     void commentsCode.get()
     void attentionCode.get()
     if (features.slides) void presentCode.get()
+    if (features.slides) void slidesCode.get()
     void galleryCode.get()
     void warmGraph()
   }

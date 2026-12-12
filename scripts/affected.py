@@ -149,6 +149,8 @@ RULES = [
     ('packages/app/src/components/Present', ['e2e-slides']),
     ('packages/app/src/present', ['e2e-slides']),
     ('packages/app/src/styles/35-present', ['e2e-slides']),
+    ('packages/app/src/styles/views/present', ['e2e-slides']),
+    ('packages/app/src/slides', ['e2e-slides']),
     ('packages/app/src/fileMoves', ['e2e-tree', 'e2e-history', 'e2e-comments']),
     ('packages/app/src/tree', ['e2e-tree']),
     ('packages/app/src/favorites', ['e2e-tree']),
