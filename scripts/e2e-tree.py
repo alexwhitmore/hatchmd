@@ -66,7 +66,7 @@ with sync_playwright() as pw:
 
     # -- + menu: a note lands in the current folder, ready to name ----------------
     page.click('button[aria-label="New"]')
-    check('+ opens a menu of what the app can make', menu(page) == ['New note', 'New folder', 'New canvas', 'New collection', 'From the template gallery'], str(menu(page)))
+    check('+ opens a menu of what the app can make', menu(page) == ['New note', 'New folder', 'New canvas', 'New collection', 'From the template gallery', 'Import notes'], str(menu(page)))
     check('+ says it is open', page.get_attribute('button[aria-label="New"]', 'aria-expanded') == 'true')
     shot(page, 'add-menu')
     pick(page, 'New note')
@@ -78,6 +78,13 @@ with sync_playwright() as pw:
     check('the caret goes to the new note, ready to write', ok, page.evaluate("document.activeElement?.outerHTML.slice(0, 80)"))
     page.keyboard.type('First line')
     check('typing lands in the new note', wait_until(page, "async () => (await __hatch.state.vault.read('Projects/Roof plan.md')).includes('First line')"))
+
+    # + Import notes opens the importer, the one way to it on a phone
+    page.click('button[aria-label="New"]')
+    pick(page, 'Import notes')
+    check('+ Import notes opens the importer', wait_until(page, "() => !!document.querySelector('.h-import')"))
+    page.keyboard.press('Escape')
+    check('the importer closes', wait_until(page, "() => !document.querySelector('.h-import')"))
 
     # -- clicking a note makes its folder current -----------------------------------
     page.click(row('Journal'))

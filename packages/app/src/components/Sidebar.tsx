@@ -447,7 +447,7 @@ export function Sidebar() {
         </div>
       </aside>
       {menu && <Menu anchor={menu.at} items={menuFor(menu.row)} label={menu.row ? `${menu.row.node.name} actions` : 'New at the top of the vault'} onClose={() => setMenu(null)} />}
-      {addMenu && <Menu anchor={addMenu} items={[...newItems(createIn), 'separator', { label: 'From the template gallery', icon: 'cards', onSelect: () => store.set({ galleryOpen: true }) }]} label={createIn ? `New in ${createIn}` : 'New at the top of the vault'} onClose={() => setAddMenu(null)} />}
+      {addMenu && <Menu anchor={addMenu} items={[...newItems(createIn), 'separator', { label: 'From the template gallery', icon: 'cards', onSelect: () => store.set({ galleryOpen: true }) }, { label: 'Import notes', icon: 'open', onSelect: () => store.set({ importOpen: true }) }]} label={createIn ? `New in ${createIn}` : 'New at the top of the vault'} onClose={() => setAddMenu(null)} />}
       {iconFor && (
         <IconPicker
           anchor={iconFor.anchor}
