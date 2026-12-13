@@ -171,3 +171,31 @@ describe('more contrast setting', () => {
     expect(wantsMoreContrast('more', false)).toBe(true)
   })
 })
+
+describe('readable colors move away from the background', () => {
+  it('pushes a color darker on a light page even when it is already darker than the text it moves toward', () => {
+    const light = deriveTheme({ id: 'l', name: 'L', appearance: 'light', tokens: { bg: '#f0ece2', text: '#6b6578', accent: '#2f54eb' } })
+    expect(contrast(light.tokens.syntaxString, light.tokens.codeBg)).toBeGreaterThanOrEqual(4.5)
+    expect(light.tokens.syntaxString).not.toBe('#ffffff')
+    expect(contrast(light.tokens.success, light.tokens.surface)).toBeGreaterThanOrEqual(4.5)
+    const dark = deriveTheme({ id: 'd', name: 'D', appearance: 'dark', tokens: { bg: '#333842', text: '#9ea7b8', accent: '#f5b544' } })
+    expect(contrast(dark.tokens.info, dark.tokens.surface)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('converts to OKLCH and back without drifting', async () => {
+    const { toOklch, fromOklch } = await import('./index.ts')
+    for (const c of ['#2f54eb', '#f5b800', '#c2185b', '#808080', '#000000', '#ffffff']) {
+      const o = toOklch(c)!
+      expect(fromOklch(o.l, o.c, o.h)).toBe(c)
+    }
+  })
+
+  it('keeps secondary text readable on the app window around the page', async () => {
+    const { windowBg } = await import('./index.ts')
+    for (const t of builtinThemes)
+      for (const theme of [t, moreContrast(t)]) {
+        const win = windowBg(theme.tokens, theme.appearance)
+        expect(contrast(theme.tokens.textFaint, win), theme.id).toBeGreaterThanOrEqual(theme === t ? 4.5 : 7)
+      }
+  })
+})

@@ -119,9 +119,9 @@ DEVICE = r"""
     if (fs < 10.99 && !el.closest('sub, sup, .h-shortcut, kbd, .katex, math')) push('tiny-text', el, `${fs}px`)
     if (covered(el, r.left + Math.min(r.width, 8), r.top + Math.min(r.height / 2, 8))) continue
     // (a list scrolled part way passes under them on purpose)
-    if (o.mac && r.left < 79 && r.top < 33 && r.right > 19 && r.bottom > 19 && !scrolledUp(el)) {
+    if (o.mac && r.left < 79 && r.top < 37 && r.right > 19 && r.bottom > 23 && !scrolledUp(el)) {
       const range = document.createRange(); range.selectNodeContents(el)
-      if ([...range.getClientRects()].some((q) => q.width > 0 && q.left < 79 && q.top < 33 && q.right > 19 && q.bottom > 19)) push('traffic-lights', el, `text at ${Math.round(r.left)},${Math.round(r.top)}, under the window buttons`)
+      if ([...range.getClientRects()].some((q) => q.width > 0 && q.left < 79 && q.top < 37 && q.right > 19 && q.bottom > 23)) push('traffic-lights', el, `text at ${Math.round(r.left)},${Math.round(r.top)}, under the window buttons`)
     }
     if (o.insets && !canClear(el, r) && (r.top < it - 0.5 || r.bottom > H - ib + 0.5 || r.left < il - 0.5 || r.right > W - ir + 0.5)) {
       // where the text itself is, not its whole box
@@ -150,8 +150,8 @@ DEVICE = r"""
     if (el.closest('.h-canvas-node')) continue
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2
     if (covered(el, cx, cy)) continue
-    // the close, minimise and zoom buttons: 16px in, 15px down, three 12px lights 8px apart (16 to 68 across, 15 to 27 down)
-    if (o.mac && !el.isContentEditable && !scrolledUp(el) && r.left < 83 && r.top < 37 && r.right > 15 && r.bottom > 15 && !faded(el)) push('traffic-lights', el, `at ${Math.round(r.left)},${Math.round(r.top)}, under the window buttons`)
+    // the close, minimise and zoom buttons: 19px in, 23px down (trafficLightPosition in apps/desktop/main/main.ts)
+    if (o.mac && !el.isContentEditable && !scrolledUp(el) && r.left < 83 && r.top < 41 && r.right > 15 && r.bottom > 19 && !faded(el)) push('traffic-lights', el, `at ${Math.round(r.left)},${Math.round(r.top)}, under the window buttons`)
     if (o.insets && !canClear(el, r) && !faded(el)) {
       if (cy < it || cy > H - ib || cx < il || cx > W - ir) push('safe-area', el, `control centre ${Math.round(cx)},${Math.round(cy)} under the insets ${it}/${ir}/${ib}/${il}`)
     }

@@ -30,6 +30,9 @@ Settings, Appearance, Contrast: Standard, More, or System (follows `prefers-cont
 - Icons and field edges reach 4.5:1.
 - Dividers get one step stronger.
 - Backgrounds and the accent stay as the theme has them.
+- Tag colors read at 7:1 too, a tag's remove button shows at full strength, and progress bars get a stronger track.
+
+Secondary text is also checked on the app window around the page (`windowBg()`), a step deeper than `bgSubtle` in light themes, since the sidebar sits on it.
 
 Pages that don't choose for themselves (published sites, the editor package) follow the system: hints use the secondary text color and dividers get one step stronger.
 

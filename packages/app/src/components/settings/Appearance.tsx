@@ -1,4 +1,4 @@
-import { checkTheme, THEME_SCHEMA_FILE, themeSchema, type Theme } from '@hatch/theme'
+import { checkTheme, THEME_SCHEMA_FILE, themeSchema, type Theme, windowBg } from '@hatch/theme'
 import { useState } from 'react'
 import { useAppState, useStore } from '../../store.ts'
 import { ThemeStudio } from '../ThemeStudio.tsx'
@@ -82,13 +82,13 @@ function ThemeGallery({ themes }: { themes: Theme[] }) {
         const k = t.tokens
         return (
           <button type="button" key={t.id} role="radio" aria-checked={pref === t.id} tabIndex={tabbable ? 0 : -1} className="h-theme-card" onClick={() => store.setTheme(t.id, { animate: true })}>
-            <span className="h-theme-preview" style={{ background: k.bg, borderColor: k.border }} aria-hidden>
-              <span className="h-theme-side" style={{ background: k.bgSubtle, borderColor: k.border }}>
+            <span className="h-theme-preview" style={{ background: windowBg(k, t.appearance), borderColor: k.border }} aria-hidden>
+              <span className="h-theme-side">
                 <i style={{ background: k.textFaint }} />
                 <i style={{ background: k.accent }} />
                 <i style={{ background: k.textFaint }} />
               </span>
-              <span className="h-theme-lines">
+              <span className="h-theme-lines" style={{ background: k.bg, borderColor: k.border }}>
                 <i style={{ background: k.text, width: '62%' }} />
                 <i style={{ background: k.textMuted, width: '88%' }} />
                 <i style={{ background: k.textMuted, width: '74%' }} />

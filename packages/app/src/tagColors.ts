@@ -103,8 +103,9 @@ export function cssString(value: string): string {
  * each tag starts with, then one rule per tag someone picked a color for
  * (later in the sheet, so it wins). Everything that draws a tag writes data-tag=tagKey(name), so #Work and #work match alike (CSS's `i` flag only folds ASCII, so it can't do this for #Über).
  */
-export function tagColorCss(colors: Record<string, string>, theme: Pick<Theme, 'appearance' | 'tokens'>): string {
-  const palette = tagPalette(theme)
+export function tagColorCss(colors: Record<string, string>, theme: Pick<Theme, 'appearance' | 'tokens'>, more = false): string {
+  // More contrast (Settings > Appearance) reads every tag color at 7:1, like the rest of the text
+  const palette = tagPalette(theme, more ? 7 : 4.5)
   const vars = TAG_COLORS.map((c) => `--h-tagc-${c.id}:${palette[c.id]!.text};--h-tagc-${c.id}-bg:${palette[c.id]!.bg}`)
   // Read at the root, before any tag overrides it, so "default" is the theme's own
   vars.push(`--h-tagc-${DEFAULT_TAG_COLOR}:var(--h-tag);--h-tagc-${DEFAULT_TAG_COLOR}-bg:var(--h-tag-bg)`)
@@ -216,7 +217,7 @@ export class TagColors {
       el.id = 'h-tag-colors'
       document.head.append(el)
     }
-    const css = tagColorCss(this.file.colors, this.theme)
+    const css = tagColorCss(this.file.colors, this.theme, document.documentElement.dataset.contrast === 'more')
     if (el.textContent !== css) el.textContent = css
   }
 }

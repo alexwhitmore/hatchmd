@@ -55,7 +55,7 @@ interface TagColor
   label: string
   light: string
   dark: string
-function tagPalette: (theme: Pick<theme/core:Theme, "appearance" | "tokens">) => Record<string, { text: string; bg: string; }>
+function tagPalette: (theme: Pick<theme/core:Theme, "appearance" | "tokens">, ratio?: number) => Record<string, { text: string; bg: string; }>
 interface Theme
   id: string
   name: string
@@ -151,4 +151,5 @@ const TOKENS: readonly theme/catalog:TokenInfo[]
 type TokenType = theme/catalog:TokenType
 function toOklch: (c: string) => { l: number; c: number; h: number; } | null
 const wantsMoreContrast: (pref: theme/core:ContrastPreference, systemMore: boolean) => boolean
+function windowBg: (t: Pick<theme/core:ThemeTokens, "bgSubtle" | "text">, appearance: "light" | "dark") => string
 ```

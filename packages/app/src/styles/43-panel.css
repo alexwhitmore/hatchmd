@@ -27,6 +27,11 @@
     background: var(--h-bg);
     border-color: var(--h-border);
   }
+  @media (hover: hover) and (pointer: fine) {
+    [data-appearance='light'] .h-search-btn:hover {
+      background: var(--h-surface-hover);
+    }
+  }
   .h-sidebar {
     background: transparent;
     border-right: 0;
@@ -70,6 +75,13 @@
   }
 }
 
+/* Touch buttons are 44px, the whole height of the panel's top bar, so an outer focus ring would be cut by the panel's edge: it draws inside the button instead */
+@media (min-width: 760px) and (pointer: coarse) {
+  .h-topbar {
+    --h-focus-ring: inset 0 0 0 2px var(--h-focus);
+  }
+}
+
 /* A docked side panel (1200px and up) is chrome too, beside the page */
 @media (min-width: 1200px) {
   .panel-open .h-main {
@@ -82,5 +94,10 @@
   .h-rightpanel-head {
     padding-top: var(--h-gap);
     border-bottom: 0;
+  }
+  /* On the light window the hover shade barely shows, so the open tab is a field like the search box */
+  [data-appearance='light'] .h-rightpanel-tab[aria-selected='true'] {
+    background: var(--h-bg);
+    box-shadow: inset 0 0 0 1px var(--h-border);
   }
 }

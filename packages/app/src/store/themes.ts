@@ -3,20 +3,30 @@ import type { Store } from '../store.ts'
 
 // How the app draws its theme: the person's pick, the system's light or dark, and contrast
 
+// Asked each time, so a test (or a page) that swaps matchMedia is heard
 const query = (q: string) => (typeof matchMedia === 'function' ? matchMedia(q) : null)
-const systemDark = query('(prefers-color-scheme: dark)')
-const systemMore = query('(prefers-contrast: more)')
+const systemDark = () => query('(prefers-color-scheme: dark)')
+const systemMore = () => query('(prefers-contrast: more)')
 
-/** Call `fn` when the system switches light and dark, or asks for more contrast */
-export function onSystemLook(fn: () => void) {
-  systemDark?.addEventListener('change', fn)
-  systemMore?.addEventListener('change', fn)
+/** Call `fn` when the system switches light and dark, or asks for more contrast. Returns a function that stops listening */
+export function onSystemLook(fn: () => void): () => void {
+  const lists = [systemDark(), systemMore()]
+  for (const l of lists) l?.addEventListener('change', fn)
+  return () => {
+    for (const l of lists) l?.removeEventListener('change', fn)
+  }
 }
+
+/** Whether the app draws with more contrast now: the setting, or the system when it's left to the system */
+const contrastWanted = (contrast: ContrastPreference) => wantsMoreContrast(contrast, !!systemMore()?.matches)
+
+/** A theme as it would be drawn with this contrast setting (Theme studio's preview uses it too) */
+export const withContrast = (theme: Theme, contrast: ContrastPreference) => (contrastWanted(contrast) ? moreContrast(theme) : theme)
 
 /** The theme as drawn: the one picked (or the system's light or dark), with more contrast when the person or their system asks for it */
 export function drawnTheme(pref: string, contrast: ContrastPreference, themes?: Theme[]): Theme {
-  const theme = resolveTheme(pref, !!systemDark?.matches, themes)
-  const more = wantsMoreContrast(contrast, !!systemMore?.matches)
+  const theme = resolveTheme(pref, !!systemDark()?.matches, themes)
+  const more = contrastWanted(contrast)
   // The app decides contrast itself, so tokens.css's fallback for pages without it stands aside
   if (typeof document !== 'undefined') document.documentElement.dataset.contrast = more ? 'more' : 'standard'
   return more ? moreContrast(theme) : theme

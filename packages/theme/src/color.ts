@@ -117,7 +117,7 @@ export function contrast(a: string, b: string): number {
 
 /**
  * Make `fg` reach `ratio` against `bg` by changing its lightness only, in the
- * direction of `toward` (lighter if `toward` is lighter than `fg`, otherwise
+ * direction of `toward` (lighter if `toward` is lighter than `bg`, otherwise
  * darker). Hue and colorfulness stay, so a theme's orange link stays orange
  * instead of turning brown or grey. It moves no further than it has to. If
  * even black or white can't reach the ratio, it gets as close as it can.
@@ -130,8 +130,9 @@ export function ensureContrast(fg: string, bg: string, ratio: number, toward: st
   const lab = toLab(f)
   const b = parseColor(bg)
   const target = toLab(w)[0]
-  // Toward the given color, or away from the background when the two are equally light
-  const up = target !== lab[0] ? target > lab[0] : !!b && toLab(b)[0] < lab[0]
+  const bgL = b ? toLab(b)[0] : lab[0]
+  // Toward the side `toward` is on, judged against the background (a color already past `toward` still moves away from the background), or simply away from the background when the two are equally light
+  const up = target !== bgL ? target > bgL : bgL < 0.5
   const at = (L: number) => toHex(fromLab([L, lab[1], lab[2]]))
   const end = up ? 1 : 0
   if (contrast(at(end), bg) < ratio) return at(end)

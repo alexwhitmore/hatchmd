@@ -273,7 +273,11 @@
   margin-right: 4px;
   border-radius: 999px;
   color: inherit;
-  opacity: 0.45;
+  /* Quiet beside the name, still 3:1 on the chip */
+  opacity: 0.75;
+}
+[data-contrast='more'] .h-prop-remove.h-icon-btn.sm {
+  opacity: 1;
 }
 .h-prop-item.tag .h-prop-remove.h-icon-btn.sm {
   color: var(--h-tag);

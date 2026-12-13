@@ -270,9 +270,9 @@
   display: flex;
   border-bottom: 1px solid var(--h-border);
 }
+/* A small app window: the sidebar on the window's color, the page on its own panel (43-panel.css) */
 .h-theme-side {
   width: 34%;
-  border-right: 1px solid;
   padding: 10px 8px;
   display: flex;
   flex-direction: column;
@@ -287,7 +287,10 @@
 }
 .h-theme-lines {
   flex: 1;
-  padding: 12px 10px;
+  margin: var(--h-space-1) var(--h-space-1) var(--h-space-1) 0;
+  border: 1px solid;
+  border-radius: var(--h-radius-sm);
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
   gap: 7px;
