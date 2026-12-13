@@ -109,29 +109,31 @@ const hashed = (v: string) => createHash('sha256').update(v).digest('base64url')
 const KNOWN_DAYS = 30
 
 /**
- * The account a two-step sign-in in progress belongs to, from its
- * `two_factor` cookie (sent as a cookie, or relayed in the app's state header).
+ * The accounts the two-step sign-ins in progress belong to, from every
+ * `two_factor` cookie the request names (sent as a cookie, or relayed in the app's state header).
  * Better Auth keeps each pending sign-in as a row in `verification` whose value
- * is the user id. Read leniently (quotes, spaces), since Better Auth's own cookie
- * parsing is lenient too. Answers null when the request names a
- * two_factor cookie that leads to no account, so a reshaped cookie can't slip
- * past the per-account count (the caller refuses it). No cookie at all: undefined.
+ * is the user id. Read leniently (quotes, spaces, any name ending in two_factor), since Better Auth's own cookie
+ * parsing is lenient too. Every one found is counted, so a decoy cookie for an account of the guesser's own,
+ * sent ahead of the real one, can't take the count instead of it. Answers null when any two_factor cookie leads
+ * to no account, so a reshaped cookie can't slip past the per-account count (the caller refuses it). No cookie at all: undefined.
  */
-function pendingAccount(db: Database.Database, cookie: string | undefined, state: string | undefined): string | null | undefined {
+function pendingAccounts(db: Database.Database, cookie: string | undefined, state: string | undefined): string[] | null | undefined {
   const raw = `${cookie ?? ''};${state ?? ''}`
   if (!/two_factor/i.test(raw)) return undefined
+  const accounts = new Set<string>()
   for (const m of raw.matchAll(/two_factor\s*=\s*"?([^;"\s,]+)/gi)) {
     let signed: string
     try {
       signed = decodeURIComponent(m[1]!)
     } catch {
-      continue
+      return null
     }
     const id = signed.slice(0, signed.lastIndexOf('.'))
     const row = id ? (db.prepare('select value from verification where identifier = ?').get(id) as { value: string } | undefined) : undefined
-    if (row) return row.value
+    if (!row) return null
+    accounts.add(row.value)
   }
-  return null
+  return accounts.size ? [...accounts] : null
 }
 
 /** Refuses sign-in tries past AUTH_LIMITS with a 429 and Retry-After */
@@ -168,10 +170,10 @@ export function authLimits(limits: Limits, db?: Database.Database): MiddlewareHa
     const token = c.req.header('authorization')
     // Per account for two-step codes, so a known password plus many addresses
     // (each sign-in starts a fresh pending one) still can't run through the codes
-    const account = rule.perPending && db ? pendingAccount(db, c.req.header('cookie'), c.req.header(AUTH_STATE_HEADER)) : undefined
+    const accounts = rule.perPending && db ? pendingAccounts(db, c.req.header('cookie'), c.req.header(AUTH_STATE_HEADER)) : undefined
     // Better Auth would turn it away too (no pending sign-in), but only after checking the code
-    if (account === null) throw fail.input('This sign-in ran out of time or tries. Start over and enter your password again.', 'INVALID_TWO_FACTOR_COOKIE')
-    if (rule.perPending && account) keys.push([`auth:two-factor:${hashed(account)}`, rule.perPending, 'Too many tries for this account. Wait a little and try again.'])
+    if (accounts === null) throw fail.input('This sign-in ran out of time or tries. Start over and enter your password again.', 'INVALID_TWO_FACTOR_COOKIE')
+    if (rule.perPending) for (const account of accounts ?? []) keys.push([`auth:two-factor:${hashed(account)}`, rule.perPending, 'Too many tries for this account. Wait a little and try again.'])
     if (rule.perSession && token) keys.push([`auth:${c.req.path}:${hashed(token)}`, rule.perSession, 'Too many tries. Wait a little and try again.'])
     // Counted before the handler runs, so guesses sent all at once can't
     // slip in before the first failure is counted. With `failures`, a try
