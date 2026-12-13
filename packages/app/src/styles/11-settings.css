@@ -259,7 +259,7 @@
     box-shadow: inset 0 0 0 1px var(--h-border-strong);
   }
 }
-.h-theme-card[aria-checked='true']::after {
+.h-theme-card:is([aria-checked='true'], [data-current])::after {
   box-shadow: inset 0 0 0 2px var(--h-accent);
 }
 /* Arrow keys pick as they move, so the focus ring already marks the picked card.

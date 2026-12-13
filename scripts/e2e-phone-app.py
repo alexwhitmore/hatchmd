@@ -168,10 +168,27 @@ def run(b, url, scheme):
     # The sidebar slides in smoothly, and its rows hold their ⋯ buttons
     steady_move(p, t + 'opening the sidebar', lambda: p.locator('.h-topbar .h-sidebar-toggle').tap(), ['.h-sidebar', '.h-tree'])
     fit(p, t + 'the sidebar')
+    # The row that took focus as the sheet opened shows no ring until a key is pressed (WebKit counts that focus as visible)
+    cdp = p.context.new_cdp_session(p)
+    doc = cdp.send('DOM.getDocument')
+    node = cdp.send('DOM.querySelector', {'nodeId': doc['root']['nodeId'], 'selector': '.h-tree-row:focus'})['nodeId']
+    if node:
+        cdp.send('CSS.enable')
+        cdp.send('CSS.forcePseudoState', {'nodeId': node, 'forcedPseudoClasses': ['focus', 'focus-visible']})
+        ring = p.evaluate("() => getComputedStyle(document.querySelector('.h-tree-row:focus')).outlineStyle")
+        cdp.send('CSS.forcePseudoState', {'nodeId': node, 'forcedPseudoClasses': []})
+        check(t + 'no focus ring on the row the sheet focused for a finger', ring == 'none', ring)
+    else: check(t + 'the sheet moves focus to a row', False, 'no row has focus')
+    # The foot reads like the rows: their color and size, its icon and words in their columns
+    foot = p.evaluate('''() => { const a = (s) => document.querySelector(s).getBoundingClientRect().left, c = (s) => { const x = getComputedStyle(document.querySelector(s)); return x.color + x.fontSize + x.fontWeight }
+      return [a('.h-tree-row.note svg'), a('.h-sidebar-foot .h-account-icon'), a('.h-tree-row.note .h-tree-label'), a('.h-sidebar-foot .h-account-label'), c('.h-tree-row.note:not([aria-current])'), c('.h-sidebar-foot .h-account-btn')] }''')
+    check(t + 'the sidebar foot lines up with the rows and has their color', abs(foot[0] - foot[1]) <= 1 and abs(foot[2] - foot[3]) <= 1 and foot[4] == foot[5], str(foot))
     row = p.locator('.h-tree-row[aria-current="page"], .h-tree-row.active').first
     row.locator('.h-tree-more').tap()
     p.wait_for_selector('[role=menu]:not([hidden])')
     fit(p, t + 'a file\'s ⋯ menu', ['spills', 'tight-nested'])
+    items = p.locator('[role=menu]:not([hidden]) [role=menuitem]').all_inner_texts()
+    check(t + 'the open note\'s menu has no Open and no keys a phone lacks', not any(i.startswith('Open') or 'F2' in i or 'Del\n' in i or i.endswith('Del') for i in items), str(items))
     shot(p, f'{scheme}-tree-menu')
     p.keyboard.press('Escape')
     p.wait_for_timeout(200)
@@ -184,6 +201,7 @@ def run(b, url, scheme):
     steady_move(p, t + 'opening settings', lambda: p.locator('.h-sidebar-foot [aria-label="Settings"]').tap(), ['.h-settings-nav'])
     steady_move(p, t + 'opening Appearance', lambda: p.get_by_role('tab', name='Appearance').tap(), ['.h-settings-page', '.h-settings-nav'])
     fit(p, t + 'Appearance')
+    check(t + 'one theme card says it is in use', p.locator('.h-theme-card:is([aria-checked=true], [data-current])').count() == 1)
     shot(p, f'{scheme}-appearance')
     steady_move(p, t + 'back to the settings list', lambda: p.locator('.h-settings-back').tap(), ['.h-settings-page', '.h-settings-nav'])
     check(t + 'no page errors', not errors, '; '.join(errors[:3]))

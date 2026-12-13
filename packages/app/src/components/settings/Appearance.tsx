@@ -56,6 +56,8 @@ export function Appearance() {
 function ThemeGallery({ themes }: { themes: Theme[] }) {
   const store = useStore()
   const pref = useAppState((s) => s.themePref)
+  // Following the system: the card of the theme it shows now is marked too, so one card always says what's in use
+  const shown = useAppState((s) => (s.themePref === 'system' ? s.theme.id : null))
   return (
     <div
       className="h-theme-grid"
@@ -81,7 +83,16 @@ function ThemeGallery({ themes }: { themes: Theme[] }) {
         const issues = checkTheme(t)
         const k = t.tokens
         return (
-          <button type="button" key={t.id} role="radio" aria-checked={pref === t.id} tabIndex={tabbable ? 0 : -1} className="h-theme-card" onClick={() => store.setTheme(t.id, { animate: true })}>
+          <button
+            type="button"
+            key={t.id}
+            role="radio"
+            aria-checked={pref === t.id}
+            {...(shown === t.id ? { 'data-current': '', 'aria-description': 'In use now, following your system' } : {})}
+            tabIndex={tabbable ? 0 : -1}
+            className="h-theme-card"
+            onClick={() => store.setTheme(t.id, { animate: true })}
+          >
             <span className="h-theme-preview" style={{ background: windowBg(k, t.appearance), borderColor: k.border }} aria-hidden>
               <span className="h-theme-side">
                 <i style={{ background: k.textFaint }} />
