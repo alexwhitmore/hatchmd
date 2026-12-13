@@ -1,3 +1,4 @@
+import { runInNewContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
 import { MemoryFileSystem, Vault } from '../../vault/src/index.ts'
 import { buildSite, type SiteConfig } from './site.ts'
@@ -37,6 +38,23 @@ describe("the site's own words", () => {
     expect(translateScript(`a.textContent='Copied';b.innerHTML='<li>No results</li>';c="Couldn\\u2019t";h.textContent=q?"Results":"Pages"`, words)).toBe(
       `a.textContent='Kopiert';b.innerHTML='<li>Keine Ergebnisse</li>';c="Couldn\\u2019t";h.textContent=q?"Ergebnisse":"Seiten"`,
     )
+  })
+
+  it('keeps a site’s own words as words, in scripts and pages alike', () => {
+    const words = new Map([
+      ['Search', `x\`+alert(1)+\`$\{alert(2)}\\"'<b>`],
+      ['Go to page', '</b>`;alert(3);`'],
+    ])
+    // A script that writes HTML from a template string, as the site search does
+    const js = translateScript('o.innerHTML=`<input placeholder="Search" aria-label="Search"><b>Go to page</b>`;t="Search"', words)
+    const calls: unknown[] = []
+    const [html, t] = runInNewContext(`let o={},t;${js};[o.innerHTML,t]`, { alert: (x: unknown) => calls.push(x) }) as [string, string]
+    expect(calls).toEqual([])
+    expect(html).toContain(`placeholder="x\`+alert(1)+\`$\{alert(2)}\\&quot;'&lt;b>"`)
+    expect(t).toBe(words.get('Search'))
+    // In a page, a quoted value can't end its attribute
+    const page = translatePage('<button data-label="Search" title="Search">Go</button>', new Map([['Search', 'x" onclick="alert(1)']]), 'en')
+    expect(page).not.toMatch(/" onclick=/)
   })
 
   it('puts them in each language’s pages and scripts', async () => {

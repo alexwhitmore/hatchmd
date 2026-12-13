@@ -69,6 +69,13 @@ export function siteWords(code: string, config: Pick<SiteConfig, 'words'>): Map<
 
 const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+/**
+ * A word inside a script's string, whatever kind: quotes, backticks, `${` and backslashes are written as escapes, so a
+ * word can't end the string or run code. HTML's own characters too, for strings that become HTML.
+ */
+const jsText = (s: string) => s.replace(/\\/g, '\\\\').replace(/[`$"'<>&]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)
+/** A word inside a page's quoted value: entities, so it can't end the attribute */
+const htmlText = (s: string) => attr(s).replace(/'/g, '&#39;').replace(/>/g, '&gt;')
 /** A word as it appears in a script: ’ may be written ’ */
 const scriptForms = (en: string) => [...new Set([en, en.replace(/’/g, '\\u2019')])]
 
@@ -87,7 +94,7 @@ export function translatePage(html: string, words: Map<string, string>, code: st
       html = html.replace(new RegExp(`>(\\s*)${e}(\\s*)<`, 'g'), (_, a: string, b: string) => `>${a}${attr(w)}${b}<`)
       html = html.replace(new RegExp(`( (?:aria-label|placeholder|title)=")${e}(["]|: )`, 'g'), (_, a: string, b: string) => `${a}${attr(w)}${b}`)
     }
-    html = translateQuoted(html, en, w)
+    html = translateQuoted(html, en, w, htmlText)
   }
   // Last updated: the day in the language's own way of writing it
   html = html.replace(/(<span class="doc-updated">[^<]*<time datetime="([^"]+)">)[^<]*(<\/time>)/g, (all, a: string, raw: string, b: string) => {
@@ -105,20 +112,18 @@ export function translatePage(html: string, words: Map<string, string>, code: st
 /** A site script (search, Copy page) with the site's words in its language */
 export function translateScript(js: string, words: Map<string, string>): string {
   for (const [en, w] of words) {
-    js = translateQuoted(js, en, w)
-    js = js.replace(new RegExp(`>${reEsc(en)}<`, 'g'), `>${attr(w)}<`)
-    js = js.replace(new RegExp(`( (?:aria-label|placeholder)=")${reEsc(en)}"`, 'g'), (_, a: string) => `${a}${attr(w)}"`)
+    // HTML written in a script's string first: safe as HTML, then as the string
+    const inHtml = jsText(attr(w))
+    js = js.replace(new RegExp(`>${reEsc(en)}<`, 'g'), () => `>${inHtml}<`)
+    js = js.replace(new RegExp(`( (?:aria-label|placeholder)=")${reEsc(en)}"`, 'g'), (_, a: string) => `${a}${inHtml}"`)
+    js = translateQuoted(js, en, w, jsText)
   }
   return js
 }
 
-function translateQuoted(text: string, en: string, w: string): string {
-  for (const form of scriptForms(en)) {
-    for (const q of ["'", '"']) {
-      const lit = q === "'" ? w.replace(/\\/g, '\\\\').replace(/'/g, "\\'") : w.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
-      text = text.replaceAll(`${q}${form}${q}`, `${q}${lit}${q}`)
-    }
-  }
+function translateQuoted(text: string, en: string, w: string, escape: (s: string) => string): string {
+  const lit = escape(w)
+  for (const form of scriptForms(en)) for (const q of ["'", '"']) text = text.replaceAll(`${q}${form}${q}`, () => `${q}${lit}${q}`)
   return text
 }
 
