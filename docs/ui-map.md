@@ -47,6 +47,7 @@ You don't need the official name. Find the words you'd use in the left column: e
 | Name | Also called | Code | Suite |
 |---|---|---|---|
 | App shell | the window, the layout | `App.tsx`, `mount.tsx`, `styles/00-base.css`, `styles/03-main.css` | e2e |
+| The page panel | the frame around the note, inset page, chrome, window background, layout at desktop width | `styles/43-panel.css` (the open page as one panel, the sidebar and side panel on the quiet background) | responsive-check, e2e-ring-clip |
 | Desktop window | the Mac app's title bar, traffic lights, window buttons, narrow desktop window | `apps/desktop/main/windowState.ts`, `packages/app/src/narrow.ts`, `styles/37-desktop.css` | device-check |
 | Sidebar | left panel, file tree, Places | `components/Sidebar.tsx`, `components/SidebarButtons.tsx` (Search, Settings), `treeDrag.ts`, `fileMoves.ts`, `styles/02-sidebar.css` | e2e-tree |
 | Sidebar card | guide card, announcement | `components/SidebarCard.tsx`, `cards.ts`, `guides.ts` | e2e-sidebar-cards |

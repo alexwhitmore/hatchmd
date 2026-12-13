@@ -110,6 +110,12 @@ Weights: `--h-weight-regular` (400) and `--h-weight-medium` (500). Nothing else 
 - Nothing makes the page scroll sideways. Only wide content (a table, code, a chart, a board) scrolls, inside its own box.
 - Focus: `--h-focus-ring` on controls (a 2px ring with a 1px gap and a soft halo). Plain elements get a 2px outline, offset 2px.
 
+### Layout
+
+- At 760px and up the open page is one panel (`.h-main`): the page background, a hairline border, `--h-radius-lg`, inset `--h-gap` (8px) from the window. The sidebar and a docked side panel are the window's chrome, on `--h-bg-subtle` with no dividers of their own (`styles/43-panel.css`). Phones and narrow windows stay edge to edge.
+- The first rows of the sidebar, the page's top bar and the side panel center on one line, and so do the Mac window buttons. A new top row keeps to it.
+- Don't add lines to the chrome. Group with space and the panel edge instead.
+
 ### Shadows
 
 - Floating things only. Menus, popovers, the selection toolbar and tooltips sit close to the page: `--h-shadow-md`. Dialogs, toasts, the canvas toolbar and things being dragged: `--h-shadow-lg`.

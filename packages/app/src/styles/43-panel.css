@@ -1,0 +1,86 @@
+/*
+ * The page sits on one panel; everything around it is the window.
+ *
+ * From Linear's redesign: the sidebar and the side panel are the window's
+ * chrome, on the quiet background with no lines of their own, and the open
+ * note (with its top bar and status bar) is a single raised panel inset from
+ * the window's edges. The eye lands on the note, not on a grid of dividers.
+ *
+ * Only where the sidebar docks beside the page (760px and up). Phones and
+ * narrow windows keep the edge to edge layout. The top rows of the sidebar,
+ * the panel and the side panel all center on the same line, 8px lower
+ * than the window's top (--h-gap), and so do the Mac window buttons
+ * (trafficLightPosition in apps/desktop/main/main.ts).
+ */
+@media (min-width: 760px) {
+  .h-app {
+    --h-gap: var(--h-space-2);
+    --window-bg: var(--h-bg-subtle);
+    background: var(--window-bg);
+  }
+  /* In light themes the quiet background is only a shade off white, so the window goes a step deeper and the page reads as raised. Dark themes' quiet background is already below the page */
+  [data-appearance='light'] .h-app {
+    --window-bg: color-mix(in srgb, var(--h-text) 3%, var(--h-bg-subtle));
+  }
+  /* The search box in the chrome is a field on the window, like the page: the page's color */
+  [data-appearance='light'] .h-search-btn {
+    background: var(--h-bg);
+    border-color: var(--h-border);
+  }
+  .h-sidebar {
+    background: transparent;
+    border-right: 0;
+  }
+  /* While it slides away it passes over the page, so it carries the window's color */
+  .sidebar-closed .h-sidebar {
+    background: var(--window-bg);
+  }
+  .h-sidebar-top {
+    padding-top: var(--h-gap);
+    border-bottom: 0;
+  }
+  .h-main {
+    margin: var(--h-gap) var(--h-gap) var(--h-gap) 0;
+    background: var(--h-bg);
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+    overflow: hidden;
+  }
+  /* The page takes the focus when it opens (the skip link's target), which isn't a control to ring */
+  .h-main:focus {
+    outline: none;
+  }
+  /* The account row centers on the status bar's line, at the foot of the page panel */
+  .h-sidebar-foot {
+    border-top: 0;
+    align-items: flex-end;
+    padding-bottom: calc(var(--h-gap) - 1px);
+  }
+  /* Clear of the panel's rounded corners */
+  .h-statusbar {
+    padding-inline: var(--h-space-4);
+  }
+  .sidebar-closed .h-main {
+    margin-left: var(--h-gap);
+  }
+  /* The top bar keeps its height in the window: the panel's top gap comes out of it */
+  .h-topbar {
+    height: calc(var(--topbar-h) - var(--h-gap));
+    background: transparent;
+  }
+}
+
+/* A docked side panel (1200px and up) is chrome too, beside the page */
+@media (min-width: 1200px) {
+  .panel-open .h-main {
+    margin-right: 0;
+  }
+  .h-rightpanel {
+    background: transparent;
+    border-left: 0;
+  }
+  .h-rightpanel-head {
+    padding-top: var(--h-gap);
+    border-bottom: 0;
+  }
+}

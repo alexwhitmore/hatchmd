@@ -353,8 +353,8 @@ function createWindow() {
     show: false,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#111113' : '#ffffff',
     titleBarStyle: isMac ? 'hiddenInset' : 'default',
-    // Centered in the 52px top bar (see .is-desktop.os-mac in packages/app/src/styles/37-desktop.css)
-    trafficLightPosition: { x: 19, y: 19 },
+    // Centered with the top rows, 8px below the window top (see 37-desktop.css and 43-panel.css)
+    trafficLightPosition: { x: 19, y: 23 },
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, 'preload.cjs'),
