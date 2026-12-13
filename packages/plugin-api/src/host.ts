@@ -583,6 +583,20 @@ export class PluginHost {
       },
       workspace: {
         ...this.b.workspace,
+        // Only what the vault shows: a dot file (.git/config, .claude/settings.json) opened as a note would hand its
+        // text to a plugin with just the editor, and let it write there through the editor's saves
+        openNote: (path) => {
+          const v = this.b.vault()
+          const clean = normalizePath(String(path))
+          if (v && pluginWritable(clean) && v.has(clean)) this.b.workspace.openNote(clean)
+        },
+        // The same for links: one that leads to a dot file goes nowhere (a new note is never made in one either)
+        openLink: async (target) => {
+          const v = this.b.vault()
+          const to = v?.resolveLink(String(target), this.b.workspace.activeNote() ?? undefined)
+          if (to ? !pluginWritable(to) : !pluginWritable(normalizePath(String(target).split('#')[0]!))) return
+          return this.b.workspace.openLink(String(target))
+        },
         onActiveNoteChange: (fn) => {
           this.noteListeners.add(fn)
           return track({ dispose: () => this.noteListeners.delete(fn) })
