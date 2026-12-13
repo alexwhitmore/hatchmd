@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { builtinThemes, checkTheme, contrast, deriveTheme, isSafeTokenValue, parseThemeJson } from './index.ts'
+import { builtinThemes, checkTheme, contrast, deriveTheme, ensureContrast, isSafeTokenValue, parseThemeJson } from './index.ts'
 
 describe('themes', () => {
   it.each(builtinThemes.map((t) => [t.name, t]))('%s passes the contrast lint', (_n, theme) => {
@@ -118,5 +118,34 @@ describe('more contrast', () => {
     const block = /@media \(prefers-contrast: more\) \{[^}]+\}/.exec(css)![0]
     expect(block).toContain('--h-border: var(--h-border-hc,')
     expect(block).toContain('--h-border-strong: var(--h-border-strong-hc,')
+  })
+})
+
+describe('readable colors keep their hue', () => {
+  it('moves only lightness, so a pale accent stays the same color, just darker', async () => {
+    const { toOklch } = await import('./index.ts')
+    for (const [bg, text, accent, appearance] of [
+      ['#ffffff', '#1f2328', '#f5b800', 'light'],
+      ['#fdfcf8', '#1f2328', '#7ccf3a', 'light'],
+      ['#101216', '#e8e8ea', '#2f6bff', 'dark'],
+      ['#141012', '#eeeeee', '#c2185b', 'dark'],
+    ] as const) {
+      const t = deriveTheme({ id: 'x', name: 'X', appearance, tokens: { bg, text, accent } }).tokens
+      const a = toOklch(accent)!
+      for (const k of ['link', 'accentText', 'codeText'] as const) {
+        const c = toOklch(t[k])!
+        expect(contrast(t[k], k === 'codeText' ? t.codeBg : t.bg), `${accent} ${k}`).toBeGreaterThanOrEqual(4.5)
+        // Same hue within a couple of degrees, and no duller than half the accent's colorfulness
+        expect(Math.abs(((c.h - a.h + 540) % 360) - 180), `${accent} ${k} hue`).toBeLessThan(3)
+        expect(c.c, `${accent} ${k} chroma`).toBeGreaterThan(a.c * 0.5)
+      }
+    }
+  })
+
+  it('moves no further than it needs to', () => {
+    const fg = ensureContrast('#f5b800', '#ffffff', 4.5, '#000000')
+    expect(contrast(fg, '#ffffff')).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(fg, '#ffffff')).toBeLessThan(4.7)
+    expect(ensureContrast('#000000', '#ffffff', 4.5, '#000000')).toBe('#000000')
   })
 })

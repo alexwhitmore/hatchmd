@@ -20,6 +20,8 @@ Hatch fills in every other token from those three: surfaces, borders, muted text
 
 After filling in tokens, Hatch checks every pair of text and background colors that carries meaning. Anything under WCAG AA (4.5:1 for text, 3:1 for controls) is nudged until it passes, including values you set yourself. A theme can't ship unreadable labels.
 
+The nudge changes lightness only, worked out in OKLCH (where lightness is what the eye sees). A pale yellow accent becomes a darker yellow link, not a brown one, and the move is the smallest that passes. `ensureContrast()`, `toOklch()` and `fromOklch()` in `@hatchmd/theme` do this.
+
 ## More contrast
 
 When the system asks for more contrast (`prefers-contrast: more`), hints use the secondary text color and dividers get one step stronger.

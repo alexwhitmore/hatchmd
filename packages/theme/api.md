@@ -22,6 +22,7 @@ function findTokens: (words: string, limit?: number) => theme/catalog:TokenInfo[
 const FOUNDATION: Record<string, string>
 const FOUNDATION_DARK: Record<string, string>
 function fromDesignTokens: (file: theme/designTokens:DesignTokens) => theme/designTokens:ImportedTokens
+function fromOklch: (l: number, c: number, h: number) => string
 const hatchDark: theme/core:Theme
 const hatchLight: theme/core:Theme
 function highContrastBorders: (t: Pick<theme/core:ThemeTokens, "borderStrong" | "borderControl">) => Pick<theme/core:ThemeTokens, "borderHc" | "borderStrongHc">
@@ -146,4 +147,5 @@ interface TokenProblem
   problem: string
 const TOKENS: readonly theme/catalog:TokenInfo[]
 type TokenType = theme/catalog:TokenType
+function toOklch: (c: string) => { l: number; c: number; h: number; } | null
 ```
