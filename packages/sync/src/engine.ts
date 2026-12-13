@@ -127,9 +127,16 @@ const MERGE_MAX = 2_000_000
 const IGNORED_NAMES = new Set(['.git', '.trash', 'node_modules', '.DS_Store', 'Thumbs.db', 'desktop.ini'])
 const DEVICE_LOCAL = new Set(['.obsidian/workspace.json', '.obsidian/workspace-mobile.json', '.hatch/workspace.json'])
 
-/** Files that never sync: VCS, trash, OS litter, temp files, per-device layout. */
+/**
+ * Settings that make a coding agent run programs (hooks, MCP servers) when it's started in the vault folder.
+ * They stay on the device that made them: one synced in from someone else in a shared vault, or from the server,
+ * would run on this computer the next time an agent starts here.
+ */
+const AGENT_RUNS = /^(?:\.claude\/settings(?:\.local)?\.json|\.mcp\.json|\.codex\/.+|\.gemini\/settings\.json|\.cursor\/(?:mcp|hooks)\.json|\.vscode\/tasks\.json)$/i
+
+/** Files that never sync: VCS, trash, OS litter, temp files, per-device layout, agent settings that run programs. */
 export function isSyncable(path: string): boolean {
-  if (DEVICE_LOCAL.has(path)) return false
+  if (DEVICE_LOCAL.has(path) || AGENT_RUNS.test(path)) return false
   for (const seg of path.split('/')) {
     if (IGNORED_NAMES.has(seg)) return false
     if (seg.startsWith('.hatch-') && seg.endsWith('.tmp')) return false

@@ -51,6 +51,7 @@ The key is made on the device from the vault's passphrase (`packages/sync/src/cr
 - Anyone can sign up with any address, so accepting or declining an invite needs proof it reached them: a confirmed address, or the code from the invite's link, which the inviter sends on. The server keeps only a hash of that code, and sending the invite again makes a new one.
 - Every route that touches owned data checks ownership. `apps/server/src/policies.test.ts` fails if a new owned route doesn't.
 - Published sites are public unless the owner makes them private.
+- Settings that make a coding agent run programs when it starts in the vault folder (`.claude/settings.json`, `.mcp.json`, `.codex/`, `.gemini/settings.json`, Cursor's MCP and hooks) never sync. Set them up on each device, so nobody else in a shared vault can put a command on your computer.
 
 ### Workspaces
 
