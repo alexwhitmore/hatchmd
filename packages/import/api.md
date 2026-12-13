@@ -76,6 +76,8 @@ interface Sheet
   rows: import/sheets:Cell[][]
   cut?: boolean | undefined
   raw?: { data: Uint8Array; ext: "csv" | "tsv"; rows: number; } | undefined
+  at?: number[] | undefined
+  merges?: import/sheets:Merge[] | undefined
 class SheetError
   new(message?: string) => import/sheets:SheetError
   new(message?: string, options?: ErrorOptions) => import/sheets:SheetError

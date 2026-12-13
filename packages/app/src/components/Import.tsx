@@ -18,12 +18,12 @@ const SOURCE_NAME: Record<ImportResult['source'], string> = {
 
 const LAYOUTS: { value: SheetLayout; label: string }[] = [
   { value: 'collection', label: 'Collection' },
-  { value: 'table', label: 'Table' },
+  { value: 'table', label: 'One note' },
   { value: 'csv', label: 'CSV file' },
 ]
 const LAYOUT_HELP: Record<SheetLayout, string> = {
   collection: 'Each row becomes a note, with the columns as its properties. Sort, filter and edit them like any collection.',
-  table: 'Each sheet becomes one note with a table. Good for short reference lists.',
+  table: 'Each sheet becomes one note that reads like the sheet: titles and notes as text, each table under its heading. Good for plans, schedules and short lists.',
   csv: 'Each sheet stays one .csv file and opens in a grid. Fast at any size, even a million rows.',
 }
 

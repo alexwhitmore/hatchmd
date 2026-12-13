@@ -8,6 +8,9 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- Spreadsheet import: a sheet laid out like a page (a plan, budget or schedule) comes in as one note with its headings, notes and a table per group. The dialog starts there for such sheets, and the Table layout is now called One note.
+- Spreadsheet import: a line break in a cell becomes a space, and dates shown without a year (`m-d`) come in as shown (`6-8`). `@hatchmd/import`: `Sheet.at`, `Sheet.merges`, `Merge`, `shownDate()`.
+- Import notes is in the sidebar's + menu. On a phone, and with 7 or more columns, a table gives each column room and scrolls sideways.
 - The app at 760px and up: the open page sits on one panel inset from the window, and the sidebar and docked side panel sit on the quiet background with no dividers (`styles/43-panel.css`). The Mac window buttons move down 4px to center with the top rows.
 - Settings, Appearance, Contrast (Standard, More, System). `@hatchmd/theme`: `moreContrast()`, `wantsMoreContrast()`, `ContrastPreference`. The app sets `data-contrast` on the page, and `tokens.css`'s `prefers-contrast` fallback applies only where it isn't set.
 - `@hatchmd/theme`: `toOklch()`, `fromOklch()`. `ensureContrast()` now changes lightness only (in OKLCH) and moves no further than it needs to, so readable links, tags, code and status colors keep their hue.

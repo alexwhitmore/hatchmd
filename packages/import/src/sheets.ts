@@ -1,6 +1,7 @@
 import { stringifyFrontmatter, type Frontmatter } from '@hatch/markdown'
 import { sanitizeName } from '@hatch/vault'
 import { stringifyYaml, type YamlMap } from '@hatch/yaml'
+import { looksLikeDocument, sheetMarkdown } from './sheetDoc.ts'
 import { readZip } from './zip.ts'
 
 /**
@@ -24,6 +25,18 @@ export interface Sheet {
    * as it was, unparsed, which is what keeps a million rows quick.
    */
   raw?: { data: Uint8Array; ext: 'csv' | 'tsv'; rows: number }
+  /** Where each of `rows` sits in the sheet (0-based), when blank rows were skipped. Without it, rows follow each other */
+  at?: number[]
+  /** Merged cells, in sheet rows and columns (0-based, inclusive) */
+  merges?: Merge[]
+}
+
+/** A merged range of cells: its value is in the top left cell */
+export interface Merge {
+  r0: number
+  c0: number
+  r1: number
+  c1: number
 }
 
 /**
@@ -295,6 +308,46 @@ export function isDateFormat(code: string): boolean {
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
+/**
+ * A date whose format has no year (m-d, d-mmm) as the sheet shows it. Excel
+ * turns typed text like 1-2 or 6-8 into dates of this year, and what the
+ * person sees is the text they typed, not a date.
+ */
+export function shownDate(serial: number, code: string, date1904 = false): string | null {
+  const first = code.split(';')[0] ?? ''
+  const bare = first
+    .replace(/"[^"]*"/g, '')
+    .replace(/\\./g, '')
+    .replace(/\[[^\]]*\]/g, '')
+  if (/[yhs]/i.test(bare) || !/[md]/i.test(bare)) return null
+  const iso = excelDate(Math.floor(serial), date1904)
+  const [, mo, da] = /^\d+-(\d\d)-(\d\d)$/.exec(iso) ?? []
+  if (!mo || !da) return null
+  const month = Number(mo)
+  const day = Number(da)
+  const weekday = new Date(`${iso}T00:00:00Z`).getUTCDay()
+  let out = ''
+  for (const m of first.replace(/\[[^\]]*\]/g, '').matchAll(/"([^"]*)"|\\(.)|(m{1,5}|d{1,4})|([^"\\md]+|.)/gi)) {
+    if (m[1] !== undefined) out += m[1]
+    else if (m[2] !== undefined) out += m[2]
+    else if (m[3]) {
+      const t = m[3].toLowerCase()
+      if (t === 'm') out += month
+      else if (t === 'mm') out += pad(month)
+      else if (t === 'mmm') out += MONTHS[month - 1]!.slice(0, 3)
+      else if (t === 'mmmmm') out += MONTHS[month - 1]![0]
+      else if (t.startsWith('m')) out += MONTHS[month - 1]
+      else if (t === 'd') out += day
+      else if (t === 'dd') out += pad(day)
+      else if (t === 'ddd') out += DAYS[weekday]!.slice(0, 3)
+      else out += DAYS[weekday]
+    } else out += (m[4] ?? '').replace(/[_*]./g, '')
+  }
+  return out.trim() || null
+}
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
 /** An Excel serial date as ISO text: a date, a date and time, or a time of day */
 export function excelDate(serial: number, date1904 = false): string {
   const days = serial + (date1904 ? 1462 : 0)
@@ -364,8 +417,8 @@ export async function readXlsx(data: Uint8Array): Promise<Sheet[]> {
   const sst = await text('xl/sharedStrings.xml')
   if (sst) for (const m of sst.matchAll(/<si\b[^>]*?\/>|<si\b[^>]*>([\s\S]*?)<\/si>/g)) shared.push(runText(m[1] ?? ''))
 
-  // Which cell styles show dates
-  const dateStyle: boolean[] = []
+  // Which cell styles show dates: true for a full date, or the format of one without a year
+  const dateStyle: (boolean | string)[] = []
   const styles = await text('xl/styles.xml')
   if (styles) {
     const custom = new Map<number, string>()
@@ -373,7 +426,8 @@ export async function readXlsx(data: Uint8Array): Promise<Sheet[]> {
     const xfs = /<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(styles)?.[1] ?? ''
     for (const m of xfs.matchAll(/<xf\b[^>]*>/g)) {
       const id = Number(attr(m[0], 'numFmtId') ?? 0)
-      dateStyle.push(DATE_FORMATS.has(id) || (custom.has(id) && isDateFormat(custom.get(id)!)))
+      const code = custom.get(id)
+      dateStyle.push(code !== undefined && isDateFormat(code) ? (shownDate(1, code) !== null ? code : true) : DATE_FORMATS.has(id))
     }
   }
 
@@ -386,19 +440,23 @@ export async function readXlsx(data: Uint8Array): Promise<Sheet[]> {
     const xml = part ? await text(part) : null
     if (!xml) continue
     const read = readSheetXml(xml, shared, dateStyle, date1904)
-    sheets.push({ name, rows: read.rows, ...(read.cut ? { cut: true } : {}) })
+    sheets.push({ name, rows: read.rows, at: read.at, ...(read.merges.length ? { merges: read.merges } : {}), ...(read.cut ? { cut: true } : {}) })
   }
   return sheets
 }
 
 /** The rows that hold anything, in order (blank rows between them don't matter here) */
-function readSheetXml(xml: string, shared: string[], dateStyle: boolean[], date1904: boolean): { rows: Cell[][]; cut: boolean } {
+function readSheetXml(xml: string, shared: string[], dateStyle: (boolean | string)[], date1904: boolean): { rows: Cell[][]; at: number[]; merges: Merge[]; cut: boolean } {
   const rows: Cell[][] = []
+  const at: number[] = []
+  let rowNum = -1
   let cut = false
   const start = xml.indexOf('<sheetData')
   const end = xml.lastIndexOf('</sheetData>')
   const data = start >= 0 && end > start ? xml.slice(start, end) : ''
   for (const rm of data.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)) {
+    const r = cellAttr(rm[1]!, 'r')
+    rowNum = r && Number(r) > 0 ? Number(r) - 1 : rowNum + 1
     if (!rm[2]) continue
     if (rows.length > MAX_ROWS) {
       cut = true
@@ -435,7 +493,8 @@ function readSheetXml(xml: string, shared: string[], dateStyle: boolean[], date1
       else if (v !== undefined && v.trim()) {
         const n = Number(v)
         const style = Number(cellAttr(attrs, 's') ?? 0)
-        value = dateStyle[style] && n >= 0 && n < 2958466 ? excelDate(n, date1904) : tidy(n)
+        const date = dateStyle[style]
+        value = date && n >= 0 && n < 2958466 ? ((typeof date === 'string' ? shownDate(n, date, date1904) : null) ?? excelDate(n, date1904)) : tidy(n)
       }
       if (typeof value === 'string' && !value.trim()) value = null
       row[at] = value
@@ -445,9 +504,20 @@ function readSheetXml(xml: string, shared: string[], dateStyle: boolean[], date1
       if (row[i] === undefined) row[i] = null
       else if (row[i] !== null) any = true
     }
-    if (any) rows.push(row)
+    if (any) {
+      rows.push(row)
+      at.push(rowNum)
+    }
   }
-  return { rows, cut }
+  const merges: Merge[] = []
+  const tail = end > 0 ? xml.slice(end) : ''
+  for (const m of tail.matchAll(/<mergeCell\b[^>]*>/g)) {
+    const ref = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(attr(m[0], 'ref') ?? '')
+    if (!ref) continue
+    const merge = { r0: Number(ref[2]) - 1, c0: colIndex(ref[1]!), r1: Number(ref[4]) - 1, c1: colIndex(ref[3]!) }
+    if (merge.r1 >= merge.r0 && merge.c1 >= merge.c0 && merges.length < 100_000) merges.push(merge)
+  }
+  return { rows, at, merges, cut }
 }
 
 // ---------------------------------------------------------------------------
@@ -518,6 +588,15 @@ interface Table {
   label: string[]
   rows: Cell[][]
   raw?: Sheet['raw']
+  /** The sheet it came from, for the table layout */
+  sheet?: Sheet
+}
+
+/** A sheet with only as many rows as a layout takes, past its first */
+function cutSheet(sheet: Sheet, rows: number): Sheet {
+  const first = sheet.rows.findIndex((r) => r.some((c) => c !== null && c !== ''))
+  const keep = Math.max(0, first) + 1 + rows
+  return { ...sheet, rows: sheet.rows.slice(0, keep), ...(sheet.at ? { at: sheet.at.slice(0, keep) } : {}) }
 }
 
 /** A property name YAML and Bases both read plainly */
@@ -609,11 +688,13 @@ export function sheetFiles(sheets: Sheet[], layout: SheetLayout, bookName: strin
     const s = sheet.raw && layout !== 'csv' ? readCsv(dec.decode(sheet.raw.data), sheet.name, sheet.raw.ext === 'tsv') : sheet
     const t = toTable(s)
     if (t && s.raw) t.raw = s.raw
+    if (t) t.sheet = s
     if (!t) warnings.push(`“${s.name}” has nothing in it, so it was left out.`)
     if (s.cut) warnings.push(`“${s.name}” is bigger than Hatch reads. The first ${MAX_ROWS.toLocaleString('en-US')} rows and ${MAX_COLS} columns came in.`)
     if (t && t.rows.length > LAYOUT_ROWS[layout]) {
       warnings.push(`“${s.name}” has ${t.rows.length.toLocaleString('en-US')} rows. Only the first ${LAYOUT_ROWS[layout].toLocaleString('en-US')} came in, so pick CSV file to bring them all.`)
       t.rows = t.rows.slice(0, LAYOUT_ROWS[layout])
+      if (t.sheet) t.sheet = cutSheet(t.sheet, LAYOUT_ROWS[layout])
     }
     return t ? [t] : []
   })
@@ -639,11 +720,8 @@ export function sheetFiles(sheets: Sheet[], layout: SheetLayout, bookName: strin
         files.set(claim(`${title(t)}.${t.raw?.ext ?? 'csv'}`), t.raw ? t.raw.data : enc.encode(toCsv(t.label, t.rows)))
         continue
       }
-      const esc = (v: Cell) => cellText(v).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>')
-      const numeric = (i: number) => t.rows.every((r) => r[i] === null || typeof r[i] === 'number') && t.rows.some((r) => typeof r[i] === 'number')
-      const lines = [`| ${t.label.map(esc).join(' | ')} |`, `| ${t.label.map((_, i) => (numeric(i) ? '--:' : '---')).join(' | ')} |`]
-      for (const r of t.rows) lines.push(`| ${r.map(esc).join(' | ')} |`)
-      files.set(claim(`${title(t)}.md`), enc.encode(`${lines.join('\n')}\n`))
+      // Titles, notes and tables under headings, the way the sheet reads
+      files.set(claim(`${title(t)}.md`), enc.encode(sheetMarkdown(t.sheet ?? { rows: [t.label, ...t.rows] })))
     }
     return { files, notes: files.size, warnings, place: () => files }
   }
@@ -707,4 +785,4 @@ export function sheetFiles(sheets: Sheet[], layout: SheetLayout, bookName: strin
 export const sheetRows = (sheets: Sheet[]) => sheets.reduce((n, s) => Math.max(n, s.raw ? s.raw.rows : s.rows.filter((r) => r.some((c) => c !== null && c !== '')).length - 1), 0)
 
 /** The layout a workbook starts in: a collection while it stays quick, else the grid */
-export const defaultLayout = (sheets: Sheet[]): SheetLayout => (sheetRows(sheets) > 1_000 ? 'csv' : 'collection')
+export const defaultLayout = (sheets: Sheet[]): SheetLayout => (sheetRows(sheets) > LAYOUT_ROWS.table ? 'csv' : sheets.some((s) => !s.raw && looksLikeDocument(s)) ? 'table' : 'collection')

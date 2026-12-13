@@ -1,13 +1,19 @@
 # Spreadsheets
 
-Bring an Excel workbook, a CSV or a Google Sheet into the vault, so it lives next to your notes. Open Import notes (Ctrl+K, or Cmd+K on a Mac, then "Import"), then drop the file or paste the sheet's link.
+Bring an Excel workbook, a CSV or a Google Sheet into the vault, so it lives next to your notes. Open Import notes from the + menu at the top of the sidebar (or Ctrl+K, Cmd+K on a Mac, then "Import"), then pick or drop the file, or paste the sheet's link. On a phone, Choose files opens Files.
 
 ## Import layouts
 
 Pick how Hatch saves each imported sheet:
 
 - **Collection** (the default up to 1,000 rows): each row becomes a note, named by the first column, with the other columns as its properties. A `.base` file shows them as a table you can sort, filter and edit, like any collection. Every file is plain Markdown that Obsidian opens too. Offered up to 5,000 rows, since every note is read each time the vault opens.
-- **Table**: each sheet becomes one note holding a Markdown table. Offered up to 1,000 rows, where the editor stays quick.
+- **One note**: each sheet becomes one note that reads like the sheet. Offered up to 1,000 rows, where the editor stays quick. A plain sheet is one Markdown table. A sheet laid out like a page (a training plan, a budget, a schedule) keeps its shape (`sheetDoc.ts`):
+  - A row with one cell is text: a heading when it's short, a paragraph otherwise, with `●` and `•` lines as a list.
+  - A table starts at a row with several cells. Its header is as deep as the merged cells that start on that row, and a column named twice takes the name above it (`Set 1 Load`, `Set 2 Load`).
+  - A first column that names groups of rows (Push, Pull, Legs) splits the table into one per group, under its name as a heading. A one-cell row between groups (a rest day) stays between them.
+  - A line break inside a cell becomes a space, since a Markdown table cell holds one line.
+
+  The dialog starts on One note for a sheet laid out like a page, and on Collection for a plain one.
 - **CSV file** (the default past 1,000 rows): each sheet stays one `.csv` file, which opens in a grid. Fast at any size. A CSV or TSV too long for a collection comes in as the file it was, byte for byte, without its cells being read.
 
 The dialog only offers the layouts that stay fast for the sheet's size. A workbook with several tabs makes one collection, table note or CSV file per tab. Hidden and empty tabs are left out.
@@ -53,6 +59,7 @@ A million rows use about 4 MB of memory beside the file. A fast scroll through t
 When you import a spreadsheet, Hatch keeps these values and applies these limits:
 
 - Numbers, TRUE and FALSE (as checkboxes), dates (`2026-12-03`), date and time (`2026-12-03T09:30`) and times of day. Elapsed times (`[h]:mm`) stay numbers.
+- A date shown without a year (format `m-d` or `d-mmm`) comes in as the sheet shows it. Excel turns typed text like `1-2` or `6-8` into dates like that, so a rep range stays `6-8`.
 - Formula results, as the spreadsheet last saved them.
 - A column holding numbers and text both becomes text, so the property has one type across notes.
 - Text that only looks like a number in a CSV (`00123`) stays text.

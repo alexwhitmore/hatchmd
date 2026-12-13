@@ -730,6 +730,28 @@
 .h-editor td {
   transition: background var(--h-dur-1) var(--h-ease);
 }
+/* A wide table, or any table on a phone, gives each column room to read: as
+   wide as its text up to a short line, then it wraps, and the table scrolls
+   sideways. Squeezed to the page, a long cell wraps a word a line and every
+   row gets as tall as the screen */
+@media (max-width: 640px) {
+  .h-editor table:not(.h-table-fixed) {
+    width: max-content;
+  }
+  .h-editor table:not(.h-table-fixed) :is(th, td) > p {
+    max-width: 18em;
+  }
+  /* A pinned column stays narrow, so the rest has room to scroll past it */
+  .h-editor table:not(.h-table-fixed) :is(.h-pin, .h-table-wrap:not([data-pinned]) tr > :first-child) > p {
+    max-width: 8.5em;
+  }
+}
+.h-editor table:not(.h-table-fixed):has(tr > :nth-child(7)) {
+  width: max-content;
+}
+.h-editor table:not(.h-table-fixed):has(tr > :nth-child(7)) :is(th, td) > p {
+  max-width: 20em;
+}
 /* A table with column widths: as wide as the page, split by the widths (its
    min-width, set beside the widths, keeps every column readable) */
 .h-editor table.h-table-fixed {
