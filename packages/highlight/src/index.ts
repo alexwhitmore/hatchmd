@@ -282,8 +282,8 @@ const MARKDOWN: Lang = {
     ['string', /^(?:`{3,}|~{3,})[^\n]*|`[^`\n]+`/m],
     ['type', /^[ \t]*(?:[-*+]|\d+\.)(?=[ \t])|^[ \t]*>/m],
     ['function', /\[[^\]\n]{0,300}\](?=\()|!?\[\[[^\]\n]{0,300}\]\]/],
-    // MDX and Markdoc: tags and {% %} blocks
-    ['keyword', /<\/?[A-Za-z][\w.:-]*|\/?>|\{%[^\n]*?%\}/],
+    // MDX and Markdoc: tags and {% %} blocks. The block is bounded, so a line of unclosed {% stays linear
+    ['keyword', /<\/?[A-Za-z][\w.:-]*|\/?>|\{%[^\n]{0,300}?%\}/],
     ['property', /\*\*[^*\n]+\*\*|__[^_\n]+__/],
   ],
 }

@@ -57,6 +57,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Fixed
 
+- Markdown code with a long line of unclosed `{%` highlighted in time that grew with the square of its length (a 40 KB line took 170 ms, more on a slow machine). It now stays linear.
 - Theme colors made readable now always move away from the background. A theme whose text was lighter than one of its code or status colors turned that color white or grey.
 - Secondary text is checked on the app window too (`windowBg()` in `@hatchmd/theme`), so Rosé Pine Dawn's sidebar text reads at 4.5:1 again.
 - More contrast now reaches tag colors, tag remove buttons and progress bars, and stays on while you try a theme in Theme studio.
