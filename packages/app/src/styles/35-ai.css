@@ -51,8 +51,9 @@
 .h-chat-bar .h-select {
   padding-right: 28px;
 }
+/* The model's name gives way first. In the narrowest panel the provider's does too, so the bar's buttons stay inside it */
 .h-chat-bar .h-chat-provider {
-  flex-shrink: 0;
+  flex-shrink: 0.01;
 }
 /* Nothing chosen (no key yet): still reads as a field to pick from */
 .h-chat-bar .h-select:has(> .is-empty) {

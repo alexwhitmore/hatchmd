@@ -48,6 +48,7 @@ When a request describes a part of the app loosely ("the list of headings on the
 | Slides, presenting | `packages/publish/src/slides.ts`, `components/Present.tsx`, `styles/35-present.css` (see `docs/slides.md`) | e2e-slides |
 | Export, paste | `packages/app/src/export`, `packages/editor/src/pasteClean.ts` | e2e-export |
 | Phone layout | `styles/14-*.css`, `15-*.css`, `34-touch.css` | responsive-check |
+| The installed phone app (apps/mobile): the note under floating buttons, the sidebar sheet, settings pages that slide in, a cover under the buttons | `styles/42-phone.css`, `PhoneBar` in `components/Chrome.tsx`. Focus moved into anything that slides takes `{ preventScroll: true }` | e2e-phone-app |
 | Tablets, phones on their side, zoom, the notch and home bar (safe areas), the Mac app's window buttons | The safe-area part of `styles/34-touch.css`, `styles/37-desktop.css`. Anything floating is placed with `visibleViewport()` from `@hatch/ui-dom` | device-check |
 | The on-screen keyboard: menus above it, the status bar stepping aside while writing on a phone | `packages/ui-dom/src/viewport.ts` (`visibleViewport()` for placing anything floating, `--h-keyboard`, `--h-visible-h`, `data-keyboard`), the caret menu in `packages/editor/src/popup.ts` | e2e-keyboard |
 | Fades at the edge of a list that scrolls (the tree, panels, menus) | `packages/app/src/styles/39-scroll-fade.css`: add a scrolling box to its mask list, or its strip list when the box paints its own background | e2e-scroll-fade |

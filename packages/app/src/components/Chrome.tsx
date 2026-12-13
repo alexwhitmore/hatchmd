@@ -102,14 +102,17 @@ export function TopBar() {
     if (isSessions(path) || isPluginView(path)) return [...copyLink, ...(copyLink.length && panelItems().length ? ['separator' as const] : []), ...panelItems()]
     const md = path.endsWith('.md')
     const history = panels.some((p) => `${p.pluginId}:${p.id}` === HISTORY_PANEL)
-    // The phone app keeps Add icon, Add cover and Add a property off the page, so the note starts at the top: they're here
+    // The phone app keeps the icon, cover and property buttons off the page, so the note starts at the top: they're here
     const fm = store.state.vault?.get(path)?.frontmatter ?? {}
     const header = (what: 'icon' | 'cover' | 'property') => () => dispatchEvent(new CustomEvent('hatch:page-header', { detail: what }))
     const pageItems: MenuEntry[] =
       md && !locked && store.platform.kind === 'mobile'
         ? [
-            ...(fm.icon ? [] : [{ label: 'Add icon', icon: 'smile' as const, keywords: 'emoji picture', onSelect: header('icon') }]),
-            ...(fm.cover || fm.banner ? [] : [{ label: 'Add cover', icon: 'image' as const, keywords: 'banner picture header', onSelect: header('cover') }]),
+            { label: fm.icon ? 'Change icon' : 'Add icon', icon: 'smile', keywords: 'emoji picture remove', onSelect: header('icon') },
+            { label: fm.cover || fm.banner ? 'Change cover' : 'Add cover', icon: 'image', keywords: 'banner picture header photo', onSelect: header('cover') },
+            ...(fm.cover || fm.banner
+              ? [{ label: 'Remove cover', icon: 'x' as const, keywords: 'banner picture header photo delete', onSelect: () => void store.setNoteProperty(path, fm.cover ? 'cover' : 'banner', undefined).then(() => store.setNoteProperty(path, 'cover_y', undefined)) }]
+              : []),
             { label: 'Add a property', icon: 'plus', keywords: 'frontmatter field tag date', onSelect: header('property') },
             'separator',
           ]

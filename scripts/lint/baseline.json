@@ -147,7 +147,7 @@
     "design/spacing": 24
   },
   "packages/app/src/styles/02-sidebar.css": {
-    "design/spacing": 38
+    "design/spacing": 37
   },
   "packages/app/src/styles/03-main.css": {
     "design/motion": 1,

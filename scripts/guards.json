@@ -55,6 +55,16 @@
       "kind": "stale",
       "check": "scripts/deployed.ts",
       "since": "2026-12-11"
+    },
+    {
+      "kind": "flicker",
+      "check": "scripts/e2e-phone-app.py",
+      "since": "2026-12-13"
+    },
+    {
+      "kind": "clipped",
+      "check": "scripts/e2e-phone-app.py",
+      "since": "2026-12-13"
     }
   ]
 }

@@ -81,7 +81,8 @@ export function Settings() {
   const select = (id: string) => {
     store.set({ settingsTab: id })
     setPhonePage(id)
-    if (narrow) requestAnimationFrame(() => document.querySelector<HTMLElement>('.h-settings-back')?.focus())
+    // The page is still sliding in: focus without scrolling to it, which would jump it halfway in at once
+    if (narrow) requestAnimationFrame(() => document.querySelector<HTMLElement>('.h-settings-back')?.focus({ preventScroll: true }))
   }
 
   return (
@@ -148,7 +149,7 @@ export function Settings() {
               aria-label="Back to settings"
               onClick={() => {
                 setPhonePage(null)
-                requestAnimationFrame(() => document.getElementById(`set-tab-${current.id}`)?.focus())
+                requestAnimationFrame(() => document.getElementById(`set-tab-${current.id}`)?.focus({ preventScroll: true }))
               }}
             >
               <Icon name="back" />
