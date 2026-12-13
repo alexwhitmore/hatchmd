@@ -139,10 +139,6 @@
   .h-palette-foot {
     display: none;
   }
-  /* Opened from the sheet's corner: stays inside the sheet */
-  .h-popover.h-sites {
-    width: calc(min(84vw, 320px) - 2 * var(--h-space-3));
-  }
   .h-palette-item {
     height: 44px;
   }
