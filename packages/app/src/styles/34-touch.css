@@ -545,11 +545,13 @@ select {
     display: none;
   }
   /* A menu opened with a finger has its first item focused for the keyboard's sake: it isn't lit as if pressed.
-     The same for the sidebar's row that takes focus when the sheet opens: no ring until a key is pressed */
+     The same for whatever takes focus when a sheet, popover or page opens from a tap (the open note's row, New
+     site): WebKit draws that focus as a ring. No ring (a ring with no size) until a key is pressed */
   :root:not([data-input='keyboard']) .h-menu-item:focus:not(:active) {
     background: none;
   }
-  :root:not([data-input='keyboard']) .h-tree-row:focus-visible {
+  :root:not([data-input='keyboard']) :is(button, a, [tabindex]):focus-visible {
     outline: none;
+    --h-focus-ring: 0 0 var(--h-focus);
   }
 }

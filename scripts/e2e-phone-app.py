@@ -108,6 +108,24 @@ def steady_move(p, name, start, watch, ms=900):
             check(f'{name}: {s} moves one way', not back, f'{"xy"[axis]} went {[round(x) for x in xs[:14]]}')
 
 
+def no_tap_ring(p, name):
+    """Whatever a tap moved focus to draws no ring, even where WebKit counts that focus as visible (forced here)"""
+    cdp = p.context.new_cdp_session(p)
+    doc = cdp.send('DOM.getDocument', {'depth': 0})
+    node = cdp.send('DOM.querySelector', {'nodeId': doc['root']['nodeId'], 'selector': ':focus'})['nodeId']
+    if not node: return check(name + ': something takes focus', False, 'nothing has focus')
+    cdp.send('CSS.enable')
+    look = "() => { const s = getComputedStyle(document.activeElement); return [s.outlineStyle, s.boxShadow.replace(/,? ?(rgba?|color)\\([^)]*\\) 0px 0px 0px 0px/g, '')] }"
+    cdp.send('CSS.forcePseudoState', {'nodeId': node, 'forcedPseudoClasses': ['focus']})
+    calm = p.evaluate(look)
+    cdp.send('CSS.forcePseudoState', {'nodeId': node, 'forcedPseudoClasses': ['focus', 'focus-visible']})
+    ring = p.evaluate(look)
+    cdp.send('CSS.forcePseudoState', {'nodeId': node, 'forcedPseudoClasses': []})
+    what = p.evaluate("() => (document.activeElement.className || document.activeElement.tagName).toString().slice(0, 40)")
+    # A ring is an outline or an extra box-shadow (buttons draw theirs as --h-focus-ring); one with no size draws nothing
+    check(name + ': no focus ring after a tap', ring[0] == 'none' and ring[1] == calm[1], f'{what}: {ring} vs {calm}')
+
+
 def fit(p, name, kinds=None):
     found = [f for f in p.evaluate(FIT, {'width': 390, 'height': 844}) if not kinds or f['kind'] in kinds]
     check(f'{name}: everything fits', not found, '; '.join(f"{f['kind']}: {f['el']} {f['detail']}" for f in found[:4]))
@@ -169,16 +187,7 @@ def run(b, url, scheme):
     steady_move(p, t + 'opening the sidebar', lambda: p.locator('.h-topbar .h-sidebar-toggle').tap(), ['.h-sidebar', '.h-tree'])
     fit(p, t + 'the sidebar')
     # The row that took focus as the sheet opened shows no ring until a key is pressed (WebKit counts that focus as visible)
-    cdp = p.context.new_cdp_session(p)
-    doc = cdp.send('DOM.getDocument')
-    node = cdp.send('DOM.querySelector', {'nodeId': doc['root']['nodeId'], 'selector': '.h-tree-row:focus'})['nodeId']
-    if node:
-        cdp.send('CSS.enable')
-        cdp.send('CSS.forcePseudoState', {'nodeId': node, 'forcedPseudoClasses': ['focus', 'focus-visible']})
-        ring = p.evaluate("() => getComputedStyle(document.querySelector('.h-tree-row:focus')).outlineStyle")
-        cdp.send('CSS.forcePseudoState', {'nodeId': node, 'forcedPseudoClasses': []})
-        check(t + 'no focus ring on the row the sheet focused for a finger', ring == 'none', ring)
-    else: check(t + 'the sheet moves focus to a row', False, 'no row has focus')
+    no_tap_ring(p, t + 'the row the sheet focused')
     # The foot reads like the rows: their color and size, its icon and words in their columns
     foot = p.evaluate('''() => { const a = (s) => document.querySelector(s).getBoundingClientRect().left, c = (s) => { const x = getComputedStyle(document.querySelector(s)); return x.color + x.fontSize + x.fontWeight }
       return [a('.h-tree-row.note svg'), a('.h-sidebar-foot .h-account-icon'), a('.h-tree-row.note .h-tree-label'), a('.h-sidebar-foot .h-account-label'), c('.h-tree-row.note:not([aria-current])'), c('.h-sidebar-foot .h-account-btn')] }''')
@@ -197,6 +206,9 @@ def run(b, url, scheme):
         p.locator('.h-sidebar .h-sites-btn').tap()
         p.wait_for_selector('.h-popover.h-sites')
         p.wait_for_timeout(300)
+        p.wait_for_selector('.h-sites .h-btn', timeout=10000)
+        p.wait_for_timeout(300)
+        no_tap_ring(p, t + 'what Sites focused')
         edges = p.evaluate("() => [document.querySelector('.h-popover.h-sites').getBoundingClientRect().right, document.querySelector('.h-sidebar').getBoundingClientRect().right]")
         check(t + 'Sites from the sheet stays inside the sheet', edges[0] <= edges[1], str(edges))
         p.keyboard.press('Escape')
