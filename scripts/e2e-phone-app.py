@@ -192,6 +192,16 @@ def run(b, url, scheme):
     shot(p, f'{scheme}-tree-menu')
     p.keyboard.press('Escape')
     p.wait_for_timeout(200)
+    # Sites, from the sheet's corner, stays inside the sheet
+    if p.locator('.h-sidebar .h-sites-btn').count():
+        p.locator('.h-sidebar .h-sites-btn').tap()
+        p.wait_for_selector('.h-popover.h-sites')
+        p.wait_for_timeout(300)
+        edges = p.evaluate("() => [document.querySelector('.h-popover.h-sites').getBoundingClientRect().right, document.querySelector('.h-sidebar').getBoundingClientRect().right]")
+        check(t + 'Sites from the sheet stays inside the sheet', edges[0] <= edges[1], str(edges))
+        p.keyboard.press('Escape')
+        p.wait_for_timeout(300)
+    else: check(t + 'the sheet has its Sites button', False)
     # The buttons down the sheet's right edge (the top's +, each row's ⋯, Settings in the foot) stand on one line
     mids = p.evaluate("() => ['.h-sidebar-top .h-tree-add', '.h-tree-row .h-tree-more', '.h-sidebar-foot .h-icon-btn'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return Math.round(r.left + r.width / 2) })")
     check(t + 'the sidebar\'s right-hand buttons line up', max(mids) - min(mids) <= 1, str(mids))

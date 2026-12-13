@@ -5,6 +5,13 @@
   overflow-y: auto;
   padding: 6px;
 }
+/* On a phone it opens from the sidebar sheet's corner and stays inside the sheet. Here, not in the phone file:
+   this file's layer comes later and would win */
+@media (max-width: 759px) {
+  .h-popover.h-sites {
+    width: calc(min(84vw, 320px) - 2 * var(--h-space-3));
+  }
+}
 .h-sites-panel .h-popover-title {
   margin: 6px 8px 4px;
 }
