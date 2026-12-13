@@ -6,7 +6,7 @@ import { useAutoKeep, useNotesSync } from '../notesSync.ts'
 import { Icon } from './Icon.tsx'
 import { IconPicker } from './IconPicker.tsx'
 import { Confirm, Menu, type MenuEntry } from './ui.tsx'
-import { isImeKey } from '@hatch/ui-dom'
+import { isImeKey, touchFirst } from '@hatch/ui-dom'
 import { AccountButton } from './Account.tsx'
 import { SitesButton } from './SitesButton.tsx'
 import { SidebarCard } from './SidebarCard.tsx'
@@ -62,6 +62,9 @@ function boardFolders(tree: TreeNode[], vault: Vault | null): ReadonlySet<string
   const holdsCandidates = (n: TreeNode): boolean => (n.kind === 'note' ? vault?.get(n.path)?.frontmatter.stage !== undefined : (n.children ?? []).some(holdsCandidates))
   return new Set(folder && vault && holdsCandidates(folder) ? [folder.path] : [])
 }
+
+/** A menu item's key, where there is a keyboard: a phone has no F2 or Delete key */
+const keyHint = (key: string) => (touchFirst() ? undefined : key)
 
 export function Sidebar() {
   const store = useStore()
@@ -234,24 +237,25 @@ export function Sidebar() {
         { label: 'Open as board', icon: 'list', onSelect: () => store.openBoard(node.path) },
         { label: 'Set icon', icon: 'smile', onSelect: () => setIconFor({ path: node.path, folder: true, anchor: rowEl(node.path)! }) },
         ...(store.state.folderIcons[node.path] ? [{ label: 'Remove icon', icon: 'x' as const, onSelect: () => void store.setFolderIcon(node.path, null) }] : []),
-        { label: 'Rename', icon: 'edit', hint: 'F2', onSelect: () => setRenaming(node.path) },
+        { label: 'Rename', icon: 'edit', hint: keyHint('F2'), onSelect: () => setRenaming(node.path) },
         { label: 'Move to folder', icon: 'folder', onSelect: () => setMoving(node.path) },
         'separator',
-        { label: 'Delete', icon: 'trash', danger: true, hint: 'Del', onSelect: () => void askDeleteFolder(node.path) },
+        { label: 'Delete', icon: 'trash', danger: true, hint: keyHint('Del'), onSelect: () => void askDeleteFolder(node.path) },
       ]
     }
     return [
-      { label: 'Open', icon: 'file', onSelect: () => store.open(node.path) },
+      // The note already open needs no Open
+      ...(node.path === store.state.activePath ? [] : [{ label: 'Open', icon: 'file' as const, onSelect: () => store.open(node.path) }]),
       // A note holds pages, collections and more in the folder named after it, made on first use
       ...(node.kind === 'note' ? pageItems(row.pages ?? node.path.replace(/\.md$/, ''), !!row.pages) : []),
       { label: 'New note next to this', icon: 'plus', onSelect: () => void create('note', folderOf(node.path)) },
-      { label: 'Rename', icon: 'edit', hint: 'F2', onSelect: () => setRenaming(node.path) },
+      { label: 'Rename', icon: 'edit', hint: keyHint('F2'), onSelect: () => setRenaming(node.path) },
       { label: 'Move to folder', icon: 'folder', onSelect: () => setMoving(node.path) },
       // Icons are a note property, so only notes can have one
       ...(node.kind === 'note' ? [{ label: 'Set icon', icon: 'smile' as const, onSelect: () => setIconFor({ path: node.path, folder: false, anchor: rowEl(node.path)! }) }] : []),
       favoriteItem(store, node.path),
       'separator',
-      { label: 'Delete', icon: 'trash', danger: true, hint: 'Del', onSelect: () => deleteFile(node.path) },
+      { label: 'Delete', icon: 'trash', danger: true, hint: keyHint('Del'), onSelect: () => deleteFile(node.path) },
     ]
   }
   // A note goes at once, with Undo in the message. A file Undo can't bring back whole asks first

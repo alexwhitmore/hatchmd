@@ -544,8 +544,12 @@ select {
   :root:not([data-input='keyboard']) .h-keys {
     display: none;
   }
-  /* A menu opened with a finger has its first item focused for the keyboard's sake: it isn't lit as if pressed */
+  /* A menu opened with a finger has its first item focused for the keyboard's sake: it isn't lit as if pressed.
+     The same for the sidebar's row that takes focus when the sheet opens: no ring until a key is pressed */
   :root:not([data-input='keyboard']) .h-menu-item:focus:not(:active) {
     background: none;
+  }
+  :root:not([data-input='keyboard']) .h-tree-row:focus-visible {
+    outline: none;
   }
 }

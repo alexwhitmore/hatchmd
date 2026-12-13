@@ -10,7 +10,8 @@
     z-index: calc(var(--h-z-topbar) + 2);
     inset: 0 auto 0 0;
     width: min(84vw, 320px);
-    background: var(--h-surface-elevated);
+    /* The window's color, like the sidebar on a computer: menus and popovers over it are a step lighter in dark themes */
+    background: var(--h-bg);
     border-right: 1px solid var(--h-border);
     box-shadow: var(--h-shadow-lg);
     /* Past its own width and its shadow's reach, so no gray band shows at the left edge while closed */
@@ -137,6 +138,10 @@
   }
   .h-palette-foot {
     display: none;
+  }
+  /* Opened from the sheet's corner: stays inside the sheet */
+  .h-popover.h-sites {
+    width: calc(min(84vw, 320px) - 2 * var(--h-space-3));
   }
   .h-palette-item {
     height: 44px;

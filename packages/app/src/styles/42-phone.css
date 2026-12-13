@@ -173,24 +173,27 @@
   .is-mobile .h-sidebar-top {
     padding-right: var(--h-space-3);
   }
-  /* The foot: a quiet line under the notes, not a card. Where your notes live (a status, not an account) on the
-     left in the rows' muted text, Settings on the right, on the same line as each row's ⋯ */
+  /* The foot: a quiet line under the notes, not a card, past a hairline. Where your notes live (a status, not an
+     account) in the rows' own color with its icon in their icons' column, Settings on the line of each row's ⋯ */
   .is-mobile .h-sidebar-foot {
     height: 52px;
-    padding: 0 var(--h-space-3) var(--h-space-1);
-    border-top: 0;
+    margin: 0 var(--h-space-3);
+    padding: 0 0 var(--h-space-1);
+    border-top: 1px solid var(--h-border);
   }
+  /* The tree's rows: a chevron's room, then the icon 10px from the name */
   .is-mobile .h-sidebar-foot .h-account-btn {
     height: 44px;
-    gap: var(--h-space-2);
-    padding: 0 var(--h-space-2);
+    gap: calc(var(--h-space-2) + 2px);
+    padding: 0 var(--h-space-2) 0 calc(var(--h-space-8) + 2px);
     border-radius: var(--h-radius-sm);
-    color: var(--h-text-muted);
-    font-size: var(--h-text-base);
+    color: var(--h-text-faint);
+    font-size: var(--h-text-md);
+    font-weight: var(--h-weight-medium);
   }
   .is-mobile .h-sidebar-foot .h-icon-btn {
     height: 44px;
-    color: var(--h-text-muted);
+    color: var(--h-text-faint);
   }
   .is-mobile .h-sidebar-foot :is(.h-account-btn, .h-icon-btn):active {
     background: var(--h-surface-active);
