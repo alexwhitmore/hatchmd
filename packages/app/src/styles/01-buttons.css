@@ -325,6 +325,10 @@
 .h-icon-btn.raised:focus-visible {
   box-shadow: var(--h-shadow-button), var(--h-focus-ring);
 }
+/* Filled buttons keep their own shadow under the ring */
+.h-btn:is(.primary, .accent, .danger):focus-visible {
+  box-shadow: var(--h-shadow-button-primary), var(--h-focus-ring);
+}
 /* Cards you can press (a linked mention, a theme, a template) take the same ring,
    not the plain outline, which left a wide gap around their border */
 :is(.h-backlink, .h-theme-card, .h-gallery-card, .h-sync-choice, .h-base-choice):focus-visible {
