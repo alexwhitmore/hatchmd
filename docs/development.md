@@ -129,6 +129,8 @@ For logic that guards the user's files (merging, sync, the move log, the Markdow
 
 A failure prints a seed to replay it. `HATCH_FUZZ_RUNS` runs more cases.
 
+To see whether the tests would notice a bug at all, run the mutation check ([mutation.md](mutation.md)).
+
 The server checks its own promises as it runs: `invariant()` in `apps/server/src/invariant.ts`. Use it where a broken promise would corrupt stored data (a revision used twice, history that doesn't add up). Inside a database transaction it rolls the write back, and it sends a crash report. Keep each one cheap. Whole-vault checks go in `integrity()` in `sync.ts`, which the sync simulation runs after every run.
 
 Browser suites are the slow part of `scripts/check.sh`. Add to an existing suite before starting a new `e2e-*.py`, and test logic with a unit test beside the code, not through the browser. When a shared helper fixes several places, test one of them.
