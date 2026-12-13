@@ -33,6 +33,36 @@ describe('plugin host', () => {
     expect(seen).toEqual({ vault: true, write: false, ui: false, editor: false })
   })
 
+  it('opens only notes and files the vault shows, never dot files, by path or by link', async () => {
+    const vault = await Vault.open(new MemoryFileSystem({ 'A.md': '# A\n', 'Pics/b.png': 'x', '.git/config': '[core]\n', '.claude/settings.json': '{}' }))
+    const openNote = vi.fn()
+    const openLink = vi.fn()
+    const host = new PluginHost({
+      vault: () => vault,
+      activeEditor: () => null,
+      workspace: { activeNote: () => null, openNote, openLink, setHeading: vi.fn(), search: vi.fn(), notify: vi.fn() },
+      settings: { get: (_k, f) => f, set: () => {} },
+    })
+    let open!: (p: string) => void
+    let follow!: (t: string) => Promise<void>
+    const p = definePlugin({
+      id: 'opener',
+      name: 'Opener',
+      permissions: [],
+      activate(ctx) {
+        open = (path) => ctx.workspace.openNote(path)
+        follow = (t) => ctx.workspace.openLink(t)
+      },
+    })
+    p.manifest.builtin = true
+    host.register(p)
+    await host.start()
+    for (const path of ['A.md', 'Pics/b.png', '.git/config', '.claude/settings.json/', '.claude//settings.json', 'Nope.md']) open(path)
+    expect(openNote.mock.calls.map((c) => c[0])).toEqual(['A.md', 'Pics/b.png'])
+    for (const target of ['A', '.git/config', '.claude/settings.json', 'New note']) await follow(target)
+    expect(openLink.mock.calls.map((c) => c[0])).toEqual(['A', 'New note'])
+  })
+
   it('registers commands and removes them when disabled', async () => {
     const { host } = await setup()
     const run = vi.fn()
