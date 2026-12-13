@@ -149,6 +149,36 @@ describe('custom domains', () => {
     for (const bad of ['x.sites.test', 'intranet.corp', 'nas.home.arpa']) await expect(alex.setDomain(a.id, bad)).rejects.toThrow(/domain you own/)
   })
 
+  it('counts a check only for the domain it looked up, not one swapped in while it waited', async () => {
+    const { user, dns, visit } = await setup()
+    const alex = await user('alex@example.com')
+    const sam = await user('sam@example.com')
+    const a = await alex.create('alex-blog', 'Blog')
+    await alex.deploy(a.id, await zip())
+    const s = await sam.create('sam-blog', 'Blog')
+    dns.connect('blog.alex.dev', (await alex.setDomain(a.id, 'blog.alex.dev')).records[1]!.value)
+    expect((await alex.checkDomain(a.id)).verified).toBe(true)
+    // Sam proves a domain of his own, with DNS that answers slowly
+    dns.connect('blog.sam.dev', (await sam.setDomain(s.id, 'blog.sam.dev')).records[1]!.value)
+    let answer!: () => void
+    const slow = new Promise<void>((r) => {
+      answer = r
+    })
+    const txt = dns.resolver.txt
+    dns.resolver.txt = async (n) => (n === '_hatch.blog.sam.dev' ? slow.then(() => txt(n)) : txt(n))
+    const checking = sam.checkDomain(s.id)
+    await new Promise((r) => {
+      setTimeout(r, 20)
+    })
+    // While it waits, his site switches to Alex's domain
+    expect((await sam.setDomain(s.id, 'blog.alex.dev')).verified).toBe(false)
+    answer()
+    await checking.catch(() => null)
+    expect((await sam.domain(s.id))!.verified).toBe(false)
+    expect((await alex.domain(a.id))!.verified).toBe(true)
+    expect(await (await visit('http://blog.alex.dev/')).text()).toContain('My own domain.')
+  })
+
   it('drops a domain whose records are gone, after two daily checks', async () => {
     const { db, dns, user } = await setup()
     await user('alex@example.com')
@@ -157,7 +187,7 @@ describe('custom domains', () => {
     db.prepare(`insert into site (id, user_id, slug, title, link_key) select 'site-1', id, 'alex-blog', 'Blog', 'k' from user limit 1`).run()
     const d = store.set('site-1', 'blog.alex.dev')
     dns.connect('blog.alex.dev', `hatch-verify=${d.token}`)
-    store.checked('site-1', true)
+    store.checked(d, true)
     const later = Date.now() + 25 * 60 * 60_000
     await mod.recheck(later)
     expect(store.site('blog.alex.dev')).not.toBeNull()
