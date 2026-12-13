@@ -149,13 +149,18 @@ export function createDomainsStore(db: Database.Database) {
       q.put.run(siteId, domain, randomBytes(16).toString('hex'), clock.now())
       return row(q.bySite.get(siteId) as Record<string, unknown>)!
     },
-    checked: db.transaction((siteId: string, verified: boolean) => {
+    /**
+     * The result of looking up `looked` (the row as it was when the lookup started). A lookup takes a while, and the
+     * site may have switched to another domain meanwhile: then this result is about a domain it no longer has, and counts for nothing.
+     */
+    checked: db.transaction((looked: Pick<DomainRow, 'siteId' | 'domain' | 'token'>, verified: boolean) => {
       const now = clock.now()
-      const d = row(q.bySite.get(siteId) as Record<string, unknown> | undefined)
+      const d = row(q.bySite.get(looked.siteId) as Record<string, unknown> | undefined)
+      if (!d || d.domain !== looked.domain || d.token !== looked.token) return d
       // Whoever controls the domain's DNS now wins it: a site that proved it before loses it
-      if (d && verified) q.unverifyOthers.run(d.domain, siteId)
-      q.checked.run(now, verified ? 1 : 0, now, siteId)
-      return row(q.bySite.get(siteId) as Record<string, unknown> | undefined)
+      if (verified) q.unverifyOthers.run(d.domain, d.siteId)
+      q.checked.run(now, verified ? 1 : 0, now, d.siteId)
+      return row(q.bySite.get(d.siteId) as Record<string, unknown> | undefined)
     }),
     remove: (siteId: string) => q.remove.run(siteId).changes > 0,
   }
@@ -219,7 +224,7 @@ export function domainsModule(store: DomainsStore, opts: DomainsOptions): SiteMo
   // Until both, the site stays where it is, so nobody is sent to an address that doesn't work yet.
   const check = async (d: DomainRow) => {
     const found = await checkDomain(d, opts.target, resolver)
-    const next = store.checked(d.siteId, found.owned && found.pointing) ?? d
+    const next = store.checked(d, found.owned && found.pointing) ?? d
     return state(next, found)
   }
   // Proven domains are looked up again daily. Two misses in a row (not one, DNS has bad moments) drop the proof.
@@ -232,7 +237,7 @@ export function domainsModule(store: DomainsStore, opts: DomainsOptions): SiteMo
       if (n) misses.set(d.siteId, n)
       else misses.delete(d.siteId)
       if (ok || n >= 2) {
-        store.checked(d.siteId, ok)
+        store.checked(d, ok)
         misses.delete(d.siteId)
       }
     }
