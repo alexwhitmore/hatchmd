@@ -69,7 +69,7 @@ Guides: [bases.md](bases.md), [spreadsheets.md](spreadsheets.md)
 
 - Collections are Obsidian Bases (`.base` files): table, cards, list, board, calendar and chart views with filters, formulas, sorting, grouping and summaries.
 - Edit a note's properties right in the table. Any folder opens as a board, and moving a card changes the note.
-- Import Excel, CSV or a Google Sheets link as a collection, a table note or a CSV file.
+- Import Excel, CSV or a Google Sheets link as a collection, one note (a plan or schedule keeps its headings, notes and tables) or a CSV file, from the + menu in the sidebar.
 - CSV and TSV files open in a fast grid (a million rows): sort, filter, type in cells, copy and paste, add or delete rows and columns, undo. Changes save back to the file. The chat can propose cell edits too.
 - **No**: Excel formulas, charts inside the grid, or a map view.
 - Reads and keeps property types from `.obsidian/types.json`.

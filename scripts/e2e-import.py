@@ -2,7 +2,7 @@
 
 Usage: python3 scripts/e2e-import.py <url> [screenshot-dir]
 """
-import io, re, sys, zipfile, tempfile, os
+import io, json, re, sys, zipfile, tempfile, os
 from playwright.sync_api import sync_playwright
 from hatch_browser import launch
 
@@ -62,10 +62,10 @@ with sync_playwright() as pw:
     summary = p.inner_text('.h-import-summary')
     check('detects a spreadsheet', 'Spreadsheet' in summary and '2 sheets · 5 rows' in summary, summary)
     check('collection makes a note per row', p.get_by_role('button', name='Import 5 notes').is_visible())
-    check('offers collection or table', p.get_by_role('radio', name='Collection').get_attribute('aria-checked') == 'true' and p.get_by_role('radio', name='Table').is_visible())
+    check('offers collection or one note', p.get_by_role('radio', name='Collection').get_attribute('aria-checked') == 'true' and p.get_by_role('radio', name='One note').is_visible())
     check('folder is named after the workbook', p.evaluate('document.activeElement.value') == 'books-libreoffice')
     if SHOTS: p.screenshot(path=f'{SHOTS}/18-import-sheet.png')
-    p.get_by_role('radio', name='Table').click()
+    p.get_by_role('radio', name='One note').click()
     p.get_by_role('button', name='Import 2 notes').wait_for(timeout=5000)
     check('table layout is one note per tab', True)
     p.get_by_role('radio', name='Collection').click()
@@ -83,7 +83,7 @@ with sync_playwright() as pw:
     p.wait_for_selector('.h-import')
     p.locator('.h-import input[type=file]').set_input_files(CSV)
     p.wait_for_selector('.h-import-summary')
-    p.get_by_role('radio', name='Table').click()
+    p.get_by_role('radio', name='One note').click()
     p.get_by_role('button', name='Import 1 note').wait_for(timeout=5000)
     p.get_by_role('button', name='Import 1 note').click()
     p.wait_for_selector('.h-editor table')
@@ -265,6 +265,20 @@ with sync_playwright() as pw:
     p.wait_for_selector('.h-import .h-form-error')
     check('a private sheet says how to share it', 'Anyone with the link' in p.inner_text('.h-import .h-form-error'))
     if SHOTS: p.screenshot(path=f'{SHOTS}/19-import-sheet-link.png')
+
+    # A wide table on a phone: each column gets room to read, so a long cell
+    # doesn't wrap a word a line and make every row as tall as the screen
+    p.keyboard.press('Escape')
+    cols = ['Exercise', 'Warm-up Sets', 'Working Sets', 'Rep Range', 'Set 1 Load', 'Set 1 Reps', 'Rest', 'Notes']
+    long_note = 'Set the machine so that you get the biggest stretch possible at the bottom. Prevent your butt from popping up as you curl.'
+    wide = '| ' + ' | '.join(cols) + ' |\n|' + ' --- |' * len(cols) + '\n| Lying Leg Curl | 1-2 | 2 | 6-8 |  |  | 1-2 min | ' + long_note + ' |\n'
+    p.evaluate(f"async () => {{ await __hatch.state.vault.write('Wide table.md', {json.dumps(wide)}); __hatch.open('Wide table.md') }}")
+    p.wait_for_selector('.h-editor table')
+    for width in (390, 1280):
+        p.set_viewport_size({'width': width, 'height': 800}); p.wait_for_timeout(300)
+        m = p.evaluate("(() => { const t = document.querySelector('.h-editor table'); const row = t.rows[1]; const line = parseFloat(getComputedStyle(row.cells[0]).lineHeight); return { tall: row.getBoundingClientRect().height / line, wrap: t.closest('.h-table-wrap').scrollWidth > t.closest('.h-table-wrap').clientWidth } })()")
+        check(f'a wide table at {width}px keeps rows short and scrolls sideways', m['tall'] < 8 and m['wrap'], m)
+        if SHOTS and width == 390: p.screenshot(path=f'{SHOTS}/20-wide-table-phone.png')
 
     check('no page errors', not errors, errors)
     b.close()
