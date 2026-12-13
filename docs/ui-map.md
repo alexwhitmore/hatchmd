@@ -167,7 +167,7 @@ The settings screen is `components/Settings.tsx` (sections list, `styles/11-sett
 | Name | Also called | Code | Suite |
 |---|---|---|---|
 | Settings screen | preferences | `components/Settings.tsx`, `components/settings/Row.tsx`, `styles/11-settings.css` | e2e |
-| Appearance settings | theme, mode, community themes | `components/settings/Appearance.tsx` | e2e-theme-studio |
+| Appearance settings | theme, mode, contrast, community themes | `components/settings/Appearance.tsx`, `store/themes.ts` (drawing the theme, contrast) | e2e-theme-studio |
 | Theme studio | make a theme, note font | `components/ThemeStudio.tsx`, `styles/20-theme-studio.css` (loads with Settings and publishing, through `styles/views/theme-studio.css`) | e2e-theme-studio |
 | Editor settings | font, line width, spellcheck | `components/settings/Editor.tsx` | e2e |
 | Hotkeys settings | keyboard shortcuts, change a shortcut, record keys, reset shortcuts | `components/settings/Hotkeys.tsx`, `components/settings/hotkeyRules.ts` (keys it turns down, clashes, other apps' global shortcuts it warns about), `hotkeys.ts` (saved changes), `packages/ui-dom/src/hotkeys.ts` (reading, matching and labelling keys), `Keys` in `components/ui.tsx` | e2e-hotkeys |

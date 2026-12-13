@@ -25,7 +25,8 @@ import { restoreWidths } from './panelWidths.ts'
 import { CHAT_PANEL, ChatHandle } from './ai/handle.ts'
 import { chatPlugin } from './ai/chatPlugin.ts'
 import { type FrontmatterValue, headingId } from '@hatch/markdown'
-import { applyTheme, builtinThemes, resolveTheme, type Theme } from '@hatch/theme'
+import { applyTheme, builtinThemes, type ContrastPreference, type Theme } from '@hatch/theme'
+import { changeContrast, drawnTheme, onSystemLook, showTheme } from './store/themes.ts'
 import { readThemeFile } from './themeFile.ts'
 import { Vault } from '@hatch/vault'
 import type { RemoteVault } from '@hatch/sync'
@@ -119,7 +120,6 @@ export class Store {
   get url(): UrlState {
     return (this.urlState ??= createUrlState(this.router.address))
   }
-  private media = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null
   private toastId = 0
 
   readonly accountClient: AccountClient | null
@@ -128,6 +128,7 @@ export class Store {
     this.platform = platform
     this.accountClient = account
     const themePref = platform.settings.get('theme', 'system')
+    const contrastPref = platform.settings.get<ContrastPreference>('contrast', 'system')
     restoreWidths((k, f) => platform.settings.get(k, f))
     this.state = {
       ready: false,
@@ -145,7 +146,8 @@ export class Store {
       expanded: platform.settings.get('expanded', {}),
       treeFolder: null,
       themePref,
-      theme: resolveTheme(themePref, !!this.media?.matches),
+      contrastPref,
+      theme: drawnTheme(themePref, contrastPref),
       sidebarOpen: isMobile() ? false : platform.settings.get('sidebarOpen', true),
       panel: isMobile() ? null : savedPanel((k, f) => platform.settings.get(k, f)),
       paletteOpen: false,
@@ -190,7 +192,7 @@ export class Store {
     this.plugins.themes.subscribe(() => this.setTheme(this.state.themePref))
     this.plugins.components.subscribe(() => this.state.vault && this.reloadOwnComponentsSoon(this.state.vault))
 
-    this.media?.addEventListener('change', () => this.setTheme(this.state.themePref))
+    onSystemLook(() => this.setTheme(this.state.themePref))
     // The desktop window closes without a pagehide, so it keeps the index here, after the last save
     platform.onBeforeClose?.(async () => {
       try {
@@ -678,16 +680,11 @@ export class Store {
   allThemes(): Theme[] {
     return [...builtinThemes, ...this.plugins.themes.all(), ...this.vaultThemes.flatMap((t) => (t.theme ? [t.theme] : []))]
   }
+  setContrast(pref: ContrastPreference) {
+    changeContrast(this, pref)
+  }
   setTheme(pref: string, opts: { animate?: boolean } = {}) {
-    const theme = resolveTheme(pref, !!this.media?.matches, this.allThemes())
-    const doc = document as Document & { startViewTransition?: (fn: () => void) => unknown }
-    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (opts.animate && doc.startViewTransition && !reduce && theme.id !== this.state.theme.id) doc.startViewTransition(() => applyTheme(theme))
-    else applyTheme(theme)
-    this.platform.settings.set('theme', pref)
-    // The page paints this before any script loads, so a reload never flashes another color. "system" follows the OS on its own
-    this.platform.settings.set('paint', pref === 'system' ? null : { bg: theme.tokens.bg, appearance: theme.appearance })
-    this.set({ themePref: pref, theme })
+    showTheme(this, pref, opts)
   }
   toggleDark() {
     this.setTheme(this.state.theme.appearance === 'dark' ? 'hatch-light' : 'hatch-dark', { animate: true })

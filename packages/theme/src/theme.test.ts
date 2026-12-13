@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { builtinThemes, checkTheme, contrast, deriveTheme, ensureContrast, isSafeTokenValue, parseThemeJson } from './index.ts'
+import { builtinThemes, checkTheme, contrast, deriveTheme, ensureContrast, isSafeTokenValue, moreContrast, parseThemeJson, wantsMoreContrast } from './index.ts'
 
 describe('themes', () => {
   it.each(builtinThemes.map((t) => [t.name, t]))('%s passes the contrast lint', (_n, theme) => {
@@ -147,5 +147,27 @@ describe('readable colors keep their hue', () => {
     expect(contrast(fg, '#ffffff')).toBeGreaterThanOrEqual(4.5)
     expect(contrast(fg, '#ffffff')).toBeLessThan(4.7)
     expect(ensureContrast('#000000', '#ffffff', 4.5, '#000000')).toBe('#000000')
+  })
+})
+
+describe('more contrast setting', () => {
+  it.each(builtinThemes.map((t) => [t.name, t]))('%s: text reaches AAA, icons and field edges 4.5, lines move up, backgrounds stay', (_n, theme) => {
+    const m = moreContrast(theme)
+    const t = m.tokens
+    expect(checkTheme(m)).toEqual([])
+    for (const k of ['textMuted', 'textFaint', 'link'] as const) expect(contrast(t[k], t.bg), k).toBeGreaterThanOrEqual(7)
+    expect(contrast(t.textDecorative, t.bg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(t.borderControl, t.bg)).toBeGreaterThanOrEqual(4.5)
+    expect(t.border).toBe(theme.tokens.borderHc)
+    expect(t.borderStrong).toBe(theme.tokens.borderStrongHc)
+    for (const k of ['bg', 'bgSubtle', 'surface', 'surfaceElevated', 'accent'] as const) expect(t[k], k).toBe(theme.tokens[k])
+    expect(m.id).toBe(theme.id)
+  })
+
+  it('follows the system only when set to system', () => {
+    expect(wantsMoreContrast('system', true)).toBe(true)
+    expect(wantsMoreContrast('system', false)).toBe(false)
+    expect(wantsMoreContrast('standard', true)).toBe(false)
+    expect(wantsMoreContrast('more', false)).toBe(true)
   })
 })
