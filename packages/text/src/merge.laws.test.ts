@@ -62,6 +62,8 @@ const scenario = fc
 const lines = (s: string) => (s === '' ? [] : s.split('\n'))
 const text = (l: string[]) => l.join('\n')
 const RUNS = Number(process.env.HATCH_FUZZ_RUNS ?? 2000)
+/** The longest note the exhaustive check walks. The mutation check (scripts/mutation.mjs) uses 2: sixteen times fewer cases */
+const SMALL = Number(process.env.HATCH_EXHAUSTIVE_LINES ?? 3)
 
 /** Checks laws 2 to 5 for one merge. True when it merged (rather than gave up) */
 function checkLaws(base: string[], ours: string[], theirs: string[]): boolean {
@@ -119,7 +121,7 @@ describe('mergeText laws', () => {
     const kinds: Edit[] = [{ kind: 'keep' }, { kind: 'delete' }, { kind: 'replace' }, { kind: 'insert' }]
     const all = (n: number): Edit[][] => (n === 0 ? [[]] : all(n - 1).flatMap((rest) => kinds.map((k) => [k, ...rest])))
     let cases = 0
-    for (let n = 0; n <= 3; n++) {
+    for (let n = 0; n <= SMALL; n++) {
       const base = Array.from({ length: n }, (_, i) => `b${i}`)
       const sides = all(n + 1).map((e) => apply(base, e, 'x'))
       for (const a of sides)
@@ -132,7 +134,7 @@ describe('mergeText laws', () => {
           cases++
         }
     }
-    expect(cases).toBe(4 ** 2 + 16 ** 2 + 64 ** 2 + 256 ** 2)
+    expect(cases).toBe([4 ** 2, 16 ** 2, 64 ** 2, 256 ** 2].slice(0, SMALL + 1).reduce((a, b) => a + b))
   })
 
   it('6. no guessing: a line deleted or changed on one side and changed on the other is a conflict', () => {

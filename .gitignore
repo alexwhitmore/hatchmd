@@ -19,3 +19,7 @@ __pycache__/
 
 # The oracle gap check's scratch folder, while it runs
 .oracle-gaps-*/
+
+# The mutation check (scripts/mutation.mjs): scratch copies while it runs, and earlier results it reuses
+.stryker-tmp/
+.stryker-incremental/

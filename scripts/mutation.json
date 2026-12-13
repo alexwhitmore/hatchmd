@@ -1,0 +1,88 @@
+{
+  "about": "The mutation check (scripts/mutation.mjs, Stryker): for each package, the code it changes, the tests that should notice, and how many changes may go unnoticed (survived) out of all it made (mutants). A run with more survivors fails. docs/mutation.md says how to read and lower them.",
+  "packages": [
+    {
+      "name": "text",
+      "mutate": [
+        "packages/text/src/**/*.ts",
+        "!packages/text/src/**/*.test.ts"
+      ],
+      "tests": [
+        "packages/text/src/**/*.test.ts"
+      ],
+      "mutants": 2735,
+      "survived": 1326
+    },
+    {
+      "name": "yaml",
+      "mutate": [
+        "packages/yaml/src/**/*.ts",
+        "!packages/yaml/src/**/*.test.ts"
+      ],
+      "tests": [
+        "packages/yaml/src/**/*.test.ts"
+      ],
+      "mutants": 1295,
+      "survived": 320
+    },
+    {
+      "name": "markdown",
+      "mutate": [
+        "packages/markdown/src/**/*.ts",
+        "!packages/markdown/src/**/*.test.ts",
+        "!packages/markdown/src/fuzz.ts"
+      ],
+      "tests": [
+        "packages/markdown/src/**/*.test.ts"
+      ],
+      "mutants": 4703,
+      "survived": 1993,
+      "skip": [
+        "packages/markdown/src/inline.oracle.test.ts"
+      ]
+    },
+    {
+      "name": "vault",
+      "mutate": [
+        "packages/vault/src/**/*.ts",
+        "!packages/vault/src/**/*.test.ts",
+        "!packages/vault/src/testing.ts"
+      ],
+      "tests": [
+        "packages/vault/src/**/*.test.ts"
+      ],
+      "mutants": 2918,
+      "survived": 1234
+    },
+    {
+      "name": "search",
+      "mutate": [
+        "packages/search/src/**/*.ts",
+        "!packages/search/src/**/*.test.ts"
+      ],
+      "tests": [
+        "packages/search/src/**/*.test.ts"
+      ],
+      "mutants": 954,
+      "survived": 289
+    },
+    {
+      "name": "sync",
+      "mutate": [
+        "packages/sync/src/engine.ts",
+        "packages/sync/src/pool.ts"
+      ],
+      "tests": [
+        "apps/server/src/sync.test.ts",
+        "apps/server/src/syncIntegrity.test.ts",
+        "apps/server/src/sync.model.test.ts",
+        "apps/server/src/sharing.test.ts",
+        "apps/server/src/folderRules.test.ts",
+        "apps/server/src/sync.sim.test.ts",
+        "packages/sync/src/**/*.test.ts"
+      ],
+      "mutants": 837,
+      "survived": 237
+    }
+  ]
+}

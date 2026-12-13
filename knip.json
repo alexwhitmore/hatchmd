@@ -6,7 +6,12 @@
         "scripts/*.{ts,mjs}",
         "bench/*.ts",
         "bench/webmcp/*.mjs",
-        ".claude/hooks/*.mjs"
+        ".claude/hooks/*.mjs",
+        "vitest.mutation.config.ts",
+        "scripts/mutation-setup.ts"
+      ],
+      "ignoreDependencies": [
+        "@stryker-mutator/vitest-runner"
       ]
     },
     "apps/desktop": {

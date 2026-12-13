@@ -2,7 +2,8 @@
 # Run every check: typecheck, lint, unit tests, then the browser suites against
 # fresh builds. Starts and stops its own servers.
 #
-#   scripts/check.sh            everything, with the oracle gap check for changed code (scripts/oracle-gaps.mjs)
+#   scripts/check.sh            everything, with the oracle gap check and the mutation check for changed code
+#                               (scripts/oracle-gaps.mjs, scripts/mutation.mjs)
 #   scripts/check.sh quick      typecheck and unit tests only
 #   scripts/check.sh e2e-canvas just that browser suite (plus builds); several names work too
 #   scripts/check.sh affected   only the suites the changed files touch (see scripts/affected.py)
@@ -58,6 +59,9 @@ fi
 if [ -z "${SKIP_UNIT:-}" ] && [ -z "${1:-}" ]; then
   step "oracle gap check"
   node scripts/oracle-gaps.mjs || fail=1
+  # Would the tests notice a bug in the packages this branch changed (docs/mutation.md)
+  step "mutation check"
+  node scripts/mutation.mjs || fail=1
 fi
 
 # The suite lists live in scripts/affected.py (pnpm make suite adds to them)
