@@ -111,6 +111,14 @@ try {
 // Until the app has drawn, what is already open on load shows as it is, without sliding in (mount.tsx takes it off)
 doc.classList.add('h-opening')
 
+// The contrast picked on this device, before the first paint: with none set, published-site CSS follows the system (tokens.css)
+try {
+  const c = JSON.parse(localStorage.getItem('hatch:contrast') ?? 'null') as unknown
+  if (c === 'standard' || c === 'more') doc.dataset.contrast = c
+} catch {
+  // Left to the app, which sets it as it opens
+}
+
 try {
   if (!showLastFrame()) paintTheme()
 } catch {

@@ -10,6 +10,7 @@ import { Row } from './Row.tsx'
 export function Appearance() {
   const store = useStore()
   const pref = useAppState((s) => s.themePref)
+  const contrastPref = useAppState((s) => s.contrastPref)
   const themes = store.allThemes()
   const mode = pref === 'system' ? 'system' : themes.find((t) => t.id === pref)?.appearance === 'dark' ? 'dark' : 'light'
   return (
@@ -27,6 +28,22 @@ export function Appearance() {
               { value: 'system', label: 'System' },
             ]}
             onChange={(v) => store.setTheme(v === 'system' ? 'system' : v === 'dark' ? 'hatch-dark' : 'hatch-light', { animate: true })}
+          />
+        }
+      />
+      <Row
+        label="Contrast"
+        description="Stronger text, icons and lines in any theme."
+        control={
+          <Segmented
+            label="Contrast"
+            value={contrastPref}
+            options={[
+              { value: 'standard', label: 'Standard' },
+              { value: 'more', label: 'More' },
+              { value: 'system', label: 'System' },
+            ]}
+            onChange={(v) => store.setContrast(v)}
           />
         }
       />

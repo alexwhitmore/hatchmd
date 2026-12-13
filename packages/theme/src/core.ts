@@ -389,6 +389,43 @@ export function isSafeTokenValue(key: string, value: string): boolean {
   return COLOR.test(v)
 }
 
+// -- Contrast -----------------------------------------------------------------------
+
+/** How much contrast the interface uses. "system" follows the OS (prefers-contrast: more). */
+export type ContrastPreference = 'system' | 'standard' | 'more'
+
+/**
+ * The same theme with more contrast, for people who need it. Works on any
+ * theme, built in or written by someone, because it only moves lightness:
+ * text and links keep their hue, the backgrounds stay put. Body and secondary
+ * text reach 7:1 (WCAG AAA), icons 4.5:1, dividers move one step up and field
+ * edges read at 4.5:1. A color that can't get there gets as close as it can.
+ */
+export function moreContrast(theme: Theme): Theme {
+  const t = { ...theme.tokens }
+  const dark = theme.appearance === 'dark'
+  const far = dark ? '#ffffff' : '#000000'
+  const reach = (k: keyof ThemeTokens, ratio: number, ...on: string[]) => {
+    for (const bg of on) t[k] = ensureContrast(t[k], bg, ratio, far)
+  }
+  reach('text', 15, t.bg, t.bgSubtle, t.surface)
+  for (const k of ['textMuted', 'textFaint'] as const) reach(k, 7, t.bg, t.bgSubtle, t.surfaceHover)
+  reach('textDecorative', 4.5, t.bg, t.bgSubtle)
+  for (const k of ['link', 'accentText'] as const) reach(k, 7, t.bg, t.accentSoft)
+  reach('tag', 7, t.tagBg, t.bg)
+  reach('codeText', 7, t.codeBg)
+  for (const k of SYNTAX_KEYS) reach(k, 7, t.codeBg)
+  for (const k of STATUS_KEYS) reach(k, 7, t[`${k}Bg`], t.surface, t.bg)
+  t.border = t.borderHc
+  t.borderStrong = t.borderStrongHc
+  reach('borderControl', 4.5, t.bg)
+  reach('focus', 4.5, t.bg)
+  return { ...theme, tokens: t }
+}
+
+/** Whether a contrast preference asks for more, given whether the OS does. */
+export const wantsMoreContrast = (pref: ContrastPreference, systemMore: boolean) => pref === 'more' || (pref === 'system' && systemMore)
+
 // -- Built-in community-style themes ---------------------------------------------------
 
 /** Nord palette theme (dark). */

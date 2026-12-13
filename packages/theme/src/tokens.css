@@ -82,7 +82,9 @@
 }
 
 @media (prefers-contrast: more) {
-  :root {
+  /* For pages that don't choose contrast themselves (published sites, the editor package).
+     The app sets data-contrast and draws its own stronger theme (moreContrast in core.ts) */
+  :root:not([data-contrast]) {
     --h-text-faint: var(--h-text-muted) !important;
     /* A step stronger, not all the way to control borders: lines stay quiet.
        The values are separate tokens every theme carries (see highContrastBorders

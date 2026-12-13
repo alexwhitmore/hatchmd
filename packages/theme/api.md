@@ -12,6 +12,7 @@ const catppuccinMocha: theme/core:Theme
 function checkTheme: (theme: theme/core:Theme) => theme/core:ThemeIssue[]
 function checkTokens: (values: Record<string, string>, { appearance }?: { appearance?: "light" | "dark"; }) => theme/checkTokens:TokenProblem[]
 function contrast: (a: string, b: string) => number
+type ContrastPreference = theme/core:ContrastPreference
 const CONTROLS_CSS: string
 const cssVars: (vars: Record<string, string>) => string
 function deriveTheme: (input: theme/core:ThemeInput) => theme/core:Theme
@@ -38,6 +39,7 @@ function isSafeTokenValue: (key: string, value: string) => boolean
 const isTagColor: (id: unknown) => id is string
 const midnight: theme/core:Theme
 function mix: (a: string, b: string, t: number) => string
+function moreContrast: (theme: theme/core:Theme) => theme/core:Theme
 function nearestToken: (word: string, names?: readonly string[]) => string | null
 const nord: theme/core:Theme
 const paper: theme/core:Theme
@@ -148,4 +150,5 @@ interface TokenProblem
 const TOKENS: readonly theme/catalog:TokenInfo[]
 type TokenType = theme/catalog:TokenType
 function toOklch: (c: string) => { l: number; c: number; h: number; } | null
+const wantsMoreContrast: (pref: theme/core:ContrastPreference, systemMore: boolean) => boolean
 ```

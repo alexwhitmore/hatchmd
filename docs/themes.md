@@ -24,7 +24,14 @@ The nudge changes lightness only, worked out in OKLCH (where lightness is what t
 
 ## More contrast
 
-When the system asks for more contrast (`prefers-contrast: more`), hints use the secondary text color and dividers get one step stronger.
+Settings, Appearance, Contrast: Standard, More, or System (follows `prefers-contrast: more`). More works on any theme, built in or yours, because it only moves lightness (`moreContrast()`):
+
+- Secondary text, hints and links reach 7:1 (WCAG AAA), body text about 15:1.
+- Icons and field edges reach 4.5:1.
+- Dividers get one step stronger.
+- Backgrounds and the accent stay as the theme has them.
+
+Pages that don't choose for themselves (published sites, the editor package) follow the system: hints use the secondary text color and dividers get one step stronger.
 
 - Every theme carries two extra tokens for this: `borderHc` and `borderStrongHc`.
 - Hatch works them out from your `borderStrong` and `borderControl`, so you don't need to set them. You can if you want other colors.

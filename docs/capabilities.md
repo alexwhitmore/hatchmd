@@ -218,11 +218,12 @@ Guides: [plugins.md](plugins.md), [plugin-api.md](plugin-api.md), [react.md](rea
 
 ## Settings and turning things off
 Make Hatch as plain or as full as you like.
-Words: settings, features, notes only, minimal, turn off, disable, privacy, telemetry, data collection, dark mode, theme, appearance
+Words: settings, features, notes only, minimal, turn off, disable, privacy, telemetry, data collection, dark mode, theme, appearance, contrast, high contrast, accessibility, low vision
 Guides: [features.md](features.md), [security.md](security.md)
 
 - Settings, Features turns off AI chat, agent sessions, publishing, slides, canvas or collections. Gone means gone: no menus, no teasers.
 - Seven built-in themes, light and dark.
+- Settings, Appearance, Contrast: More makes text, icons and lines stronger in any theme, for people who need it. System follows the device's own setting.
 - Any data collection is off until you turn it on in Settings, Privacy.
 
 ## Apps and platforms

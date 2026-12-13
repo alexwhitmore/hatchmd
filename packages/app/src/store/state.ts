@@ -1,6 +1,6 @@
 import type { SavedVault } from '@hatch/platform'
 import type { Peer } from '@hatch/live'
-import type { Theme } from '@hatch/theme'
+import type { ContrastPreference, Theme } from '@hatch/theme'
 import type { TreeNode, Vault } from '@hatch/vault'
 import type { CloudState } from '../cloud.ts'
 import type { Features } from '../features.ts'
@@ -147,6 +147,9 @@ export interface AppState {
   /** A folder picked in the tree for new items, or null to follow the open note */
   treeFolder: FolderChoice | null
   themePref: string
+  /** Contrast setting: follow the system, standard, or more */
+  contrastPref: ContrastPreference
+  /** The theme as drawn, with more contrast applied when asked for */
   theme: Theme
   sidebarOpen: boolean
   /** Id of the open right-side panel, or null */
