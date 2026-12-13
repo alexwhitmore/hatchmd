@@ -61,3 +61,4 @@
 @import './styles/40-invite-link.css' layer(hatch.app.invite-link);
 @import './styles/34-touch.css' layer(hatch.app.touch);
 @import './styles/42-phone.css' layer(hatch.app.phone);
+@import './styles/43-panel.css' layer(hatch.app.panel);

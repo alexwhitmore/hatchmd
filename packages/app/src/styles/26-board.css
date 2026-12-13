@@ -90,7 +90,8 @@
   min-height: 0;
   border-radius: var(--h-radius-lg);
   background: var(--h-bg-subtle);
-  border: 1px solid var(--h-border);
+  /* Filled, with no outline until something is dragged over it: the cards carry the lines */
+  border: 1px solid transparent;
   scroll-snap-align: start;
   transition:
     border-color var(--h-dur-1) var(--h-ease),

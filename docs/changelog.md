@@ -8,6 +8,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- The app at 760px and up: the open page sits on one panel inset from the window, and the sidebar and docked side panel sit on the quiet background with no dividers (`styles/43-panel.css`). The Mac window buttons move down 4px to center with the top rows.
 - Settings, Appearance, Contrast (Standard, More, System). `@hatchmd/theme`: `moreContrast()`, `wantsMoreContrast()`, `ContrastPreference`. The app sets `data-contrast` on the page, and `tokens.css`'s `prefers-contrast` fallback applies only where it isn't set.
 - `@hatchmd/theme`: `toOklch()`, `fromOklch()`. `ensureContrast()` now changes lightness only (in OKLCH) and moves no further than it needs to, so readable links, tags, code and status colors keep their hue.
 - `@hatchmd/publish`: `BuildOptions.firstPaint` (on in `hatch-site build` and Publish): pages carry their style sheet and the line that sets light or dark, mode.js loads deferred, and a picture near the top loads first, so the first paint waits on nothing but the page. The site policy (`SITE_CSP`) names the two inline scripts by hash. `fingerprint()` takes it as a fifth argument. `hatch-site build` makes WebP copies of pictures too, in Playwright's browser.

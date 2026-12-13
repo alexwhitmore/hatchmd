@@ -2,7 +2,7 @@
  * The desktop app's window. Loaded after everything else, so it wins ties.
  *
  * On a Mac the window has no title bar: the close, minimize and zoom buttons
- * sit in the top bar, from 19px to 79px across and 19px to 33px down
+ * sit in the top bar, from 19px to 79px across and 23px to 37px down, centered with the top rows (43-panel.css)
  * (trafficLightPosition in apps/desktop/main/main.ts).
  */
 .is-desktop.os-mac {
@@ -47,6 +47,10 @@ html:has(.h-present[open]) .is-desktop :is(.h-topbar-title, .h-rightpanel-head) 
 }
 /* Narrow: Settings and peek fill the window, and the search box sits at the top */
 @media (max-width: 759px) {
+  /* No inset page panel here (43-panel.css), so the top rows grow 8px to stay centered on the window buttons (23px to 37px down) */
+  .is-desktop.os-mac {
+    --topbar-h: 60px;
+  }
   .is-desktop.os-mac :is(.h-settings-nav-head, .h-settings-page-head, .h-peek-head) {
     padding-left: var(--window-buttons);
   }
@@ -168,7 +172,8 @@ html:has(.h-present[open]) .is-desktop :is(.h-topbar-title, .h-rightpanel-head) 
 @media (min-width: 760px) and (max-width: 1199px) {
   .is-desktop .h-rightpanel {
     top: calc(var(--topbar-h) + 8px);
-    bottom: 8px;
+    right: 16px;
+    bottom: 44px;
   }
   .is-desktop .h-rightpanel-head {
     height: 44px;
