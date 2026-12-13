@@ -65,6 +65,8 @@
 
 .h-cover {
   position: relative;
+  /* The note scrolls in a flex column: without this a long note squeezes the cover to nothing */
+  flex: none;
   height: clamp(160px, 28vh, 280px);
   background: var(--h-surface);
   overflow: hidden;

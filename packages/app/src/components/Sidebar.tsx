@@ -127,12 +127,13 @@ export function Sidebar() {
   const end = virtual ? Math.min(rows.length, Math.ceil((view.top + view.height) / view.row) + OVERSCAN) : rows.length
   const shown = virtual ? rows.slice(start, end) : rows
 
-  // Phone drawer: move focus in when it opens; the rest of the app goes inert
+  // Phone drawer: move focus in when it opens; the rest of the app goes inert. The drawer is still sliding in, so
+  // focus must not scroll it into view: that jumps it partway in, then back as the slide goes on
   useEffect(() => {
     if (!open || !isNarrow()) return
     const main = document.getElementById('h-main')
     main?.setAttribute('inert', '')
-    requestAnimationFrame(() => (asideRef.current?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]') ?? asideRef.current?.querySelector<HTMLElement>('button'))?.focus())
+    requestAnimationFrame(() => (asideRef.current?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]') ?? asideRef.current?.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true }))
     return () => main?.removeAttribute('inert')
   }, [open])
   const typeahead = useRef({ text: '', at: 0 })

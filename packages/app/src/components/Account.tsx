@@ -10,7 +10,8 @@ export function AccountButton() {
   if (!account.user) {
     return (
       <button type="button" className="h-row h-account-btn" onClick={() => store.openSettings('account')}>
-        <Icon name="user" size={16} className="h-account-icon" />
+        {/* Local only is where the notes live, not a person: no account to show yet */}
+        <Icon name={account.available ? 'user' : 'cloudOff'} size={16} className="h-account-icon" />
         <span className="h-account-label">{account.available ? 'Sign in to sync' : 'Local only'}</span>
       </button>
     )

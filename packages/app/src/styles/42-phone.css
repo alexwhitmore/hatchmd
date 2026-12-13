@@ -105,6 +105,28 @@
   .is-mobile .h-note .h-props-wrap {
     margin-bottom: var(--h-space-5);
   }
+  /* A page's icon is as big as the cards: it stands a little further from them, so the two never read as one */
+  .is-mobile .h-note .h-page-header.has-icon:not(.has-cover) {
+    margin-top: var(--h-space-2);
+  }
+  /* A cover runs to the top of the screen, under the status bar and the cards, the way a photo app shows one.
+     The fade behind the cards waits until the cover has scrolled up under them */
+  .is-mobile .h-note .h-scroll.has-cover {
+    padding-top: 0;
+  }
+  .is-mobile .h-note .h-cover {
+    height: calc(env(safe-area-inset-top) + 160px);
+  }
+  .is-mobile .h-main:has(> .h-note) > .h-topbar::before {
+    transition: opacity var(--h-dur-2) var(--h-ease);
+  }
+  .is-mobile .h-main:not([data-scrolled]):has(> .h-note .h-scroll.has-cover) > .h-topbar::before {
+    opacity: 0;
+  }
+  /* Change cover and Remove are in the note's menu, like Add cover: buttons over the picture would crowd it */
+  .is-mobile .h-note .h-cover-actions {
+    display: none;
+  }
 
   /* The bottom: one card in the middle, just above the home bar */
   .h-phonebar {
@@ -147,8 +169,31 @@
   .is-mobile .h-sidebar-top {
     border-bottom: 0;
   }
+  /* The top's buttons and each row's ⋯ stand on one line down the right edge */
+  .is-mobile .h-sidebar-top {
+    padding-right: var(--h-space-3);
+  }
+  /* The foot: a quiet line under the notes, not a card. Where your notes live (a status, not an account) on the
+     left in the rows' muted text, Settings on the right, on the same line as each row's ⋯ */
   .is-mobile .h-sidebar-foot {
+    height: 52px;
+    padding: 0 var(--h-space-3) var(--h-space-1);
     border-top: 0;
+  }
+  .is-mobile .h-sidebar-foot .h-account-btn {
+    height: 44px;
+    gap: var(--h-space-2);
+    padding: 0 var(--h-space-2);
+    border-radius: var(--h-radius-sm);
+    color: var(--h-text-muted);
+    font-size: var(--h-text-base);
+  }
+  .is-mobile .h-sidebar-foot .h-icon-btn {
+    height: 44px;
+    color: var(--h-text-muted);
+  }
+  .is-mobile .h-sidebar-foot :is(.h-account-btn, .h-icon-btn):active {
+    background: var(--h-surface-active);
   }
 
   /* Settings: rows grouped on cards, the way a phone's own settings are */
@@ -220,7 +265,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .h-phonebar {
+  .h-phonebar,
+  .is-mobile .h-main > .h-topbar::before {
     transition: none;
   }
 }

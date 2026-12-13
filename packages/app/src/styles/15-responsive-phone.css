@@ -72,8 +72,9 @@
   .h-mobile-search {
     display: inline-grid;
   }
-  /* A file's ⋯ in the tree keeps its own size (02-sidebar.css): this layer comes later and would win */
-  .h-icon-btn:not(.h-tree-more) {
+  /* A file's ⋯ in the tree and a code block's Copy keep their own size (02-sidebar.css, editor.css): this layer
+     comes later and would win, and the bigger button would run past the row or a one-line block */
+  .h-icon-btn:not(.h-tree-more, .h-code-copy) {
     width: 40px;
     height: 40px;
   }

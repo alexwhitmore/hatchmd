@@ -527,7 +527,10 @@ export function Dialog({ open, onClose, title, hideTitle, className = '', childr
         // showModal focuses the first control. Start on the control marked
         // data-autofocus (Cancel, in a confirm), else the first field to type
         // in (a dialog with a field is there to be typed in), else the surface.
-        ;(d.querySelector<HTMLElement>('[data-autofocus]') ?? d.querySelector<HTMLElement>('input:not([type=hidden], [type=checkbox], [type=radio], :disabled), textarea:not(:disabled)') ?? d).focus()
+        // The dialog is still moving into place, and opens at its top: focus without a scroll
+        ;(d.querySelector<HTMLElement>('[data-autofocus]') ?? d.querySelector<HTMLElement>('input:not([type=hidden], [type=checkbox], [type=radio], :disabled), textarea:not(:disabled)') ?? d).focus({
+          preventScroll: true,
+        })
       }
     } else if (wasOpen.current) {
       const back = returnTo.current

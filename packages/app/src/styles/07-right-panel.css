@@ -41,10 +41,18 @@
   font-weight: var(--h-weight-medium);
   color: var(--h-text-faint);
 }
+/* Many panels in a narrow panel: the tabs scroll sideways instead of running past its edge. The strip keeps
+   room for a focus ring all around and gives it back with a negative margin, so the tabs stay where they were */
 .h-rightpanel-tabs {
   display: flex;
   align-items: center;
   gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  --ring-room: calc(var(--h-space-1) + 2px);
+  padding: var(--ring-room);
+  margin: calc(var(--ring-room) * -1);
 }
 .h-rightpanel-tab[aria-selected='true'] {
   background: var(--h-surface-hover);

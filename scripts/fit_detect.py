@@ -11,6 +11,11 @@
 - long-tip: a tooltip or hint (data-tip, or an icon button's name) too long for the tooltip's one
   line, so it would be cut off or wrap. Shorten it, or split it between the parts it's about.
   Names shown in full with data-tip-cut may wrap, so they aren't checked.
+- spills: an icon button, or the fill painted behind it, that runs past the edge of the row or
+  block it sits in (a file's ⋯ wider than its row, a code block's Copy hanging off a one-line block).
+  A button stays inside the shape it belongs to, with room to spare.
+- crowds-chrome: at the top of a note in the phone app, page text or the page's icon starting under
+  or within 16px of the buttons that float over the note. A cover runs under them on purpose.
 - off-column: page text that starts left of the page's own heading, so it sits outside the
   page's padding instead of in its column. The heading row's left edge (its icon, when it has
   one) is the column. Something meant to run edge to edge opts out with data-bleed.
@@ -127,6 +132,65 @@ FIT = r"""
     if (room < 2.5) push('tight-nested', btn, `${Math.round(room)}px above or below it inside ${desc(row).split(' "')[0]}`)
   }
 
+  // spills: the button and any fill painted behind it (its own ::before, or one on the wrapper that places it)
+  // stay inside the row or block it belongs to: the nearest row, or the nearest box that paints a shape
+  const px = (v) => parseFloat(v) || 0
+  const paints = (el) => {
+    const s = cs(el)
+    const bg = s.backgroundColor
+    return (bg && bg !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(bg)) || s.backgroundImage !== 'none' || px(s.borderTopWidth) > 0 || px(s.borderBottomWidth) > 0
+  }
+  const fill = (el, which) => {
+    const p = getComputedStyle(el, which)
+    if (p.content === 'none' || p.position !== 'absolute') return null
+    const bg = p.backgroundColor
+    if ((!bg || bg === 'transparent' || /rgba\(.*,\s*0\)$/.test(bg)) && p.backgroundImage === 'none') return null
+    const r = el.getBoundingClientRect()
+    return { left: r.left + px(p.left), top: r.top + px(p.top), right: r.right - px(p.right), bottom: r.bottom - px(p.bottom) }
+  }
+  for (const btn of document.querySelectorAll('.h-icon-btn')) {
+    if (hidden(btn, false)) continue
+    const br = btn.getBoundingClientRect()
+    if (!onScreen(br)) continue
+    const boxes = [['it', br]]
+    for (const [el, w] of [[btn, '::before'], [btn.parentElement, '::before'], [btn.parentElement, '::after']]) {
+      const f = el && fill(el, w)
+      if (f) boxes.push(['the fill behind it', f])
+    }
+    let box = null, scrollsX = false, scrollsY = false
+    const row = btn.parentElement && btn.parentElement.closest(ROW)
+    for (let e = btn.parentElement; e && e !== de && e !== document.body; e = e.parentElement) {
+      if (e === row) { box = e; break }
+      const s = cs(e)
+      // inside a strip that scrolls (tabs, a long line of code), a button past the edge is just scrolled out of view
+      if (/auto|scroll/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 1) scrollsX = true
+      if (/auto|scroll/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 1) scrollsY = true
+      // a floating layer (a menu, a toolbar, a dialog) is its own shape: what's under it doesn't count
+      if (s.position === 'fixed' || e.matches('dialog, [role=menu], [role=dialog], .h-main, .h-sidebar, .h-page, .h-scroll')) break
+      if (paints(e) && e.getBoundingClientRect().height < 0.6 * H) { box = e; break }
+    }
+    if (!box) continue
+    const a = box.getBoundingClientRect()
+    for (const [what, q] of boxes) {
+      const far = Math.max(scrollsX ? 0 : Math.max(a.left - q.left, q.right - a.right), scrollsY ? 0 : Math.max(a.top - q.top, q.bottom - a.bottom))
+      if (far > 0.5) { push('spills', btn, `${what} runs ${Math.round(far)}px past ${desc(box).split(' "')[0]}`); break }
+    }
+  }
+
+  // crowds-chrome: the phone app's floating top buttons and the note under them, at its top
+  const scroller = document.querySelector('.is-mobile .h-main > .h-note .h-scroll')
+  if (scroller && scroller.scrollTop === 0) {
+    const cards = [...document.querySelectorAll('.is-mobile .h-main > .h-topbar :is(.h-topbar-left, .h-topbar-right)')].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0)
+    const bottom = Math.max(0, ...cards.map((r) => r.bottom))
+    const firsts = [...scroller.querySelectorAll('.h-page-icon, .h-page-header ~ * :is(h1, .h-prop-key, p, li)')].filter((el) => !hidden(el) && !el.closest('.h-cover'))
+    for (const el of firsts) {
+      const r = el.getBoundingClientRect()
+      if (!onScreen(r)) continue
+      if (r.top < bottom + 16 && cards.some((c) => r.left < c.right && r.right > c.left)) { push('crowds-chrome', el, `starts ${Math.round(r.top - bottom)}px below the floating buttons (16px is the least)`); break }
+      if (r.top > bottom + 200) break
+    }
+  }
+
   // long-tip: every tooltip on the screen, measured in the real tooltip's style, including ones
   // that wait for a hover (a picture's hint, a row's buttons)
   const probe = document.createElement('div')
@@ -148,8 +212,9 @@ FIT = r"""
 
   // off-column: the page's text lines up with its heading, never further left
   const main = document.querySelector('main.h-main')
-  // The canvas places its cards anywhere, so it has no column
-  const OUTSIDE = '.h-canvas, .h-topbar, .h-statusbar, dialog, .h-menu, .h-popover, .h-peek, [data-bleed], [role=tooltip]'
+  // The canvas places its cards anywhere, so it has no column. A page's icon is a glyph with room on its sides:
+  // it is moved left so what you see lines up
+  const OUTSIDE = '.h-page-icon, .h-canvas, .h-topbar, .h-statusbar, dialog, .h-menu, .h-popover, .h-peek, [data-bleed], [role=tooltip]'
   const head = main && [...main.querySelectorAll('h1')].find((h) => !h.closest(OUTSIDE) && !hidden(h) && onScreen(h.getBoundingClientRect()))
   if (head) {
     const row = head.parentElement

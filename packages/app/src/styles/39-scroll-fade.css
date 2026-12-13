@@ -159,9 +159,10 @@
 
   /* Rows that scroll sideways: a collection's wide table, a row of view tabs, the gallery's categories. They fade at
      the left and right instead, and the soft shadow a wide table drew before (34-touch.css) goes. The format bar on a
-     phone's keyboard too, so tools past the edge read as "there's more" */
+     phone's keyboard too, so tools past the edge read as "there's more". And the side panel's tabs in a narrow panel */
   .h-base-scroll,
   .h-base-tabs,
+  .h-rightpanel-tabs,
   .h-gallery-cats,
   .h-kbbar-tools {
     background: none;

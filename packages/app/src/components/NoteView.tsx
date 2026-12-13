@@ -525,13 +525,20 @@ function HeaderControls({ path, hasIcon, hasCover }: { path: string; hasIcon: bo
       const what = (e as CustomEvent<string>).detail
       const at = noteActionsButton()
       if (!at) return
-      if (what === 'icon' && !hasIcon) setIconAnchor(at)
-      if (what === 'cover' && !hasCover) setCoverAnchor(at)
+      // Add or change: the same pickers. The phone has no Change cover on the picture, nor hover on the icon
+      if (what === 'icon') setIconAnchor(at)
+      if (what === 'cover') setCoverAnchor(at)
     }
     addEventListener('hatch:page-header', ask)
     return () => removeEventListener('hatch:page-header', ask)
-  }, [hasIcon, hasCover])
-  if (hasIcon && hasCover) return null
+  }, [])
+  const pickers = (
+    <>
+      {iconAnchor && <IconPicker anchor={iconAnchor} allowRemove={hasIcon} onClose={() => setIconAnchor(null)} onPick={(v) => void store.setNoteIcon(path, v)} />}
+      {coverAnchor && <CoverPicker anchor={coverAnchor} path={path} onClose={() => setCoverAnchor(null)} />}
+    </>
+  )
+  if (hasIcon && hasCover) return pickers
   return (
     <div className="h-header-controls">
       {!hasIcon && (
@@ -544,8 +551,7 @@ function HeaderControls({ path, hasIcon, hasCover }: { path: string; hasIcon: bo
           <Icon name="image" size={14} /> Add cover
         </button>
       )}
-      {iconAnchor && <IconPicker anchor={iconAnchor} allowRemove={false} onClose={() => setIconAnchor(null)} onPick={(v) => void store.setNoteIcon(path, v)} />}
-      {coverAnchor && <CoverPicker anchor={coverAnchor} path={path} onClose={() => setCoverAnchor(null)} />}
+      {pickers}
     </div>
   )
 }
