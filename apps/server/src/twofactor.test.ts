@@ -87,6 +87,22 @@ describe('two-step sign-in', () => {
     expect(bogus.body).toMatchObject({ code: 'INVALID_TWO_FACTOR_COOKIE' })
   })
 
+  it('counts every account a request names, so a decoy pending sign-in can’t take the count', async () => {
+    const { t, call, uri } = await setup(undefined, { limits: true })
+    const wrong = (code: string) => (code === '000000' ? '111111' : '000000')
+    // A second account of the guesser's own, with two-step on and a sign-in waiting
+    const eve = await call('/sign-up/email', { name: 'Eve', email: 'eve@example.com', password: 'correct horse battery' })
+    const on = await call('/two-factor/enable', { password: 'correct horse battery' }, { token: eve.token })
+    await call('/two-factor/verify-totp', { code: totp(String(on.body?.totpURI)) }, { token: eve.token })
+    const decoy = (await call('/sign-in/email', { email: 'eve@example.com', password: 'correct horse battery' })).state!
+    const first = await call('/sign-in/email', { email: 'alex@example.com', password: 'correct horse battery' })
+    // Eve's pending cookie goes first under a longer name, Alex's after it
+    const state = `x${decoy}; ${first.state}`
+    for (let i = 0; i < 3; i++) expect((await call('/two-factor/verify-totp', { code: wrong(totp(uri)) }, { state })).res.status).toBe(401)
+    const rows = t.db.prepare(`select n from rate_limit where key like 'auth:two-factor:%'`).all() as { n: number }[]
+    expect(rows).toEqual([{ n: 3 }, { n: 3 }])
+  })
+
   it('takes a backup code once, for a lost phone', async () => {
     const { call, backup } = await setup()
     const first = await call('/sign-in/email', { email: 'alex@example.com', password: 'correct horse battery' })
