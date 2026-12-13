@@ -2,6 +2,7 @@ import { tokenize } from '@hatch/highlight'
 import { applyTheme, checkTheme, contrast, deriveTheme, isSafeTokenValue, parseColor, SYNTAX_KEYS, type Theme, themeToCss } from '@hatch/theme'
 import { type CSSProperties, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useAppState, useStore } from '../store.ts'
+import { withContrast } from '../store/themes.ts'
 import { Icon } from './Icon.tsx'
 import { Segmented, Switch } from './ui.tsx'
 
@@ -69,8 +70,9 @@ export function ThemeStudio({ onDone }: { onDone(): void }) {
 
   // "Try it on the app": apply live, put the old theme back when done
   useEffect(() => {
-    if (live) applyTheme(theme)
-  }, [live, theme])
+    // Drawn as the app draws it, so More contrast stays on while you try it
+    if (live) applyTheme(withContrast(theme, store.state.contrastPref))
+  }, [live, theme, store])
   useEffect(() => () => store.setTheme(prefAtStart.current), [store])
 
   const setColor = (k: keyof typeof colors, v: string) => setColors((c) => ({ ...c, [k]: v }))
@@ -200,7 +202,7 @@ export function ThemeStudio({ onDone }: { onDone(): void }) {
           <span className="h-studio-label" id={`${ids.name}-live`}>
             Try it on the whole app
           </span>
-          <Switch label="Try it on the whole app" checked={live} onChange={(v) => (setLive(v), v ? applyTheme(theme) : store.setTheme(prefAtStart.current))} />
+          <Switch label="Try it on the whole app" checked={live} onChange={(v) => (setLive(v), v ? applyTheme(withContrast(theme, store.state.contrastPref)) : store.setTheme(prefAtStart.current))} />
         </div>
         <div className="h-studio-footer">
           <p className={`h-studio-check ${issues.length || !allValid ? 'warn' : 'ok'}`} role="status">

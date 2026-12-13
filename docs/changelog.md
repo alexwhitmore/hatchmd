@@ -57,6 +57,11 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Fixed
 
+- Theme colors made readable now always move away from the background. A theme whose text was lighter than one of its code or status colors turned that color white or grey.
+- Secondary text is checked on the app window too (`windowBg()` in `@hatchmd/theme`), so Rosé Pine Dawn's sidebar text reads at 4.5:1 again.
+- More contrast now reaches tag colors, tag remove buttons and progress bars, and stays on while you try a theme in Theme studio.
+- Touch tablets no longer cut off the top bar's focus ring. Light themes get the search button's hover back and a clearer open side panel tab. Theme previews in Settings show the page panel.
+
 - On a phone: a subpage's title typed just before a swipe back renamed the parent note (both were "Untitled"); it now renames the subpage. A tap on a page row beside its title opens the page, and Enter with a page link picked adds a line after it instead of replacing the link. Enter on two empty lines at the end of a code block leaves it (Shift-Enter does too). The first picture picked from the `/` menu was sometimes lost.
 - A click or a tap below a note's last block puts the caret on a new line after it, whatever the block is. Below a table, code, a diagram or a picture it used to go into that block, and on a phone there was no way to write after it. `@hatchmd/editor`: `editor.focus('below')`.
 - The iPhone app no longer closes when you add a picture or video (or take one). Its Info.plist now has the camera, microphone and photo library usage strings iOS requires, added after every `cap sync` by `apps/mobile/scripts/ios-permissions.mjs`. A test fails when the app gains a way to ask for a permission that has no string.

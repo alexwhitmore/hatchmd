@@ -135,6 +135,7 @@ ${bucketCss('.hb-svg', CHART_BUCKETS, (b) => `.hb-svg .hb-tick { font-size: ${b.
 .hb-progress-head { display: flex; justify-content: space-between; gap: 12px; font-size: 0.9em; margin-bottom: 6px; }
 .hb-progress-head span:last-child { flex: none; white-space: nowrap; color: var(--h-text-muted); font-variant-numeric: tabular-nums; }
 .hb-progress-bar { height: 8px; border-radius: 999px; background: var(--h-surface-hover, var(--h-surface)); overflow: hidden; }
+[data-contrast='more'] .hb-progress-bar { background: var(--h-border-strong, var(--h-border)); }
 .hb-progress-bar span { display: block; height: 100%; border-radius: inherit; background: var(--h-text); }
 .hb-button-row { margin: 1.2em 0; }
 .hb-button { display: inline-flex; align-items: center; box-sizing: border-box; max-width: 100%; min-height: var(--h-field, 32px); padding: 6px 12px; border-radius: var(--h-radius-sm, 6px); font-family: inherit; font-weight: 500; font-size: var(--h-text-base, 14px); line-height: 1.3; text-decoration: none !important; transition: background var(--h-dur-1, 100ms) ease; }

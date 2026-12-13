@@ -314,9 +314,12 @@ export function deriveTheme(input: ThemeInput): Theme {
   }
   const t = { ...derived, ...input.tokens, text }
   // Repair pass: whatever the theme author set, meaningful text stays readable
+  const win = windowBg(t, input.appearance)
   t.textMuted = ensureContrast(t.textMuted, t.bgSubtle, 4.5, text)
   t.textMuted = ensureContrast(t.textMuted, t.bg, 4.5, text)
+  t.textMuted = ensureContrast(t.textMuted, win, 4.5, text)
   t.textFaint = ensureContrast(t.textFaint, t.surfaceHover, 4.5, text)
+  t.textFaint = ensureContrast(t.textFaint, win, 4.5, text)
   t.link = ensureContrast(t.link, t.bg, 4.5, text)
   t.tag = ensureContrast(t.tag, t.tagBg, 4.5, text)
   t.codeText = ensureContrast(t.codeText, t.codeBg, 4.5, text)
@@ -349,6 +352,15 @@ export interface ThemeIssue {
   min: number
 }
 
+/**
+ * The app window's color around the page panel (packages/app/src/styles/43-panel.css):
+ * the quiet background, a step deeper in light themes so the page reads as raised.
+ * The sidebar's text sits on it, so it is checked like any other background.
+ */
+export function windowBg(t: Pick<ThemeTokens, 'bgSubtle' | 'text'>, appearance: 'light' | 'dark'): string {
+  return appearance === 'light' ? mix(t.bgSubtle, t.text, 0.03) : t.bgSubtle
+}
+
 /** Contrast lint: the pairs from the design review that must pass. */
 export function checkTheme(theme: Theme): ThemeIssue[] {
   const t = theme.tokens
@@ -358,6 +370,8 @@ export function checkTheme(theme: Theme): ThemeIssue[] {
     ['textMuted on bgSubtle', t.textMuted, t.bgSubtle, 4.5],
     ['textFaint on bg', t.textFaint, t.bg, 4.5],
     ['textFaint on surfaceHover', t.textFaint, t.surfaceHover, 4.5],
+    ['textMuted on the window', t.textMuted, windowBg(t, theme.appearance), 4.5],
+    ['textFaint on the window', t.textFaint, windowBg(t, theme.appearance), 4.5],
     ['link on bg', t.link, t.bg, 4.5],
     ['accentFg on accent', t.accentFg, t.accent, 4.5],
     ['tag on tagBg', t.tag, t.tagBg, 4.5],
@@ -408,8 +422,9 @@ export function moreContrast(theme: Theme): Theme {
   const reach = (k: keyof ThemeTokens, ratio: number, ...on: string[]) => {
     for (const bg of on) t[k] = ensureContrast(t[k], bg, ratio, far)
   }
-  reach('text', 15, t.bg, t.bgSubtle, t.surface)
-  for (const k of ['textMuted', 'textFaint'] as const) reach(k, 7, t.bg, t.bgSubtle, t.surfaceHover)
+  reach('text', 15, t.bg, t.bgSubtle, t.surface, windowBg(t, theme.appearance))
+  // The window takes a little of the text's color, so it is worked out again with the stronger text
+  for (const k of ['textMuted', 'textFaint'] as const) reach(k, 7, t.bg, t.bgSubtle, t.surfaceHover, windowBg(t, theme.appearance))
   reach('textDecorative', 4.5, t.bg, t.bgSubtle)
   for (const k of ['link', 'accentText'] as const) reach(k, 7, t.bg, t.accentSoft)
   reach('tag', 7, t.tagBg, t.bg)

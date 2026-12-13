@@ -51,17 +51,17 @@ export function autoTagColor(key: string): string {
   return AUTO[h % AUTO.length]!.id
 }
 
-/** Text and chip background for every tag color, tuned to a theme */
-export function tagPalette(theme: Pick<Theme, 'appearance' | 'tokens'>): Record<string, { text: string; bg: string }> {
+/** Text and chip background for every tag color, tuned to a theme. `ratio` is the contrast the text reaches (7 for More contrast) */
+export function tagPalette(theme: Pick<Theme, 'appearance' | 'tokens'>, ratio = 4.5): Record<string, { text: string; bg: string }> {
   const dark = theme.appearance === 'dark'
   const out: Record<string, { text: string; bg: string }> = {}
   for (const c of TAG_COLORS) {
     const base = dark ? c.dark : c.light
     const bg = mix(theme.tokens.bg, base, dark ? 0.16 : 0.1)
     // Read on the chip and on the plain page (the Tags panel shows the name without a chip)
-    let text = ensureContrast(base, bg, 4.5, theme.tokens.text)
-    text = ensureContrast(text, theme.tokens.bg, 4.5, theme.tokens.text)
-    text = ensureContrast(text, theme.tokens.bgSubtle, 4.5, theme.tokens.text)
+    let text = ensureContrast(base, bg, ratio, theme.tokens.text)
+    text = ensureContrast(text, theme.tokens.bg, ratio, theme.tokens.text)
+    text = ensureContrast(text, theme.tokens.bgSubtle, ratio, theme.tokens.text)
     out[c.id] = { text, bg }
   }
   return out
