@@ -8,6 +8,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- `@hatchmd/theme`: `toOklch()`, `fromOklch()`. `ensureContrast()` now changes lightness only (in OKLCH) and moves no further than it needs to, so readable links, tags, code and status colors keep their hue.
 - `@hatchmd/publish`: `BuildOptions.firstPaint` (on in `hatch-site build` and Publish): pages carry their style sheet and the line that sets light or dark, mode.js loads deferred, and a picture near the top loads first, so the first paint waits on nothing but the page. The site policy (`SITE_CSP`) names the two inline scripts by hash. `fingerprint()` takes it as a fifth argument. `hatch-site build` makes WebP copies of pictures too, in Playwright's browser.
 - `sketch` blocks: plain lines like `idea -> draft -> ship` drawn as a hand-drawn diagram in the theme's colors, drawn in stroke by stroke (`direction`, `title`, `animate: off`). `@hatchmd/blocks`: `parseSketch()`, `sketchProblems()`, `loadSketch()` (the drawing code loads on first use), `Sketch`, `SKETCH_JS`, `BlockDef.syntax`.
 - Search filters: `#tag` or `tag:`, `path:`, `file:`, a property some note has (`status:done`, `[status]`), `"exact words"`, and `-` in front to leave notes out, in the app's search and the MCP `search_notes` tool. `@hatchmd/search`: `parseQuery()`, `hasFilters()`, `matchesFilters()`, `rankingText()`, `hasTag()`, `QueryPart`, `SearchOptions.only`. `@hatchmd/vault`: `Vault.parseQuery()`, and `Vault.search()` takes `typing`.

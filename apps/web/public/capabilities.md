@@ -209,7 +209,7 @@ Guides: [plugins.md](https://github.com/alexwhitmore/hatchmd/blob/main/docs/plug
 
 - Plugins add commands, views, panels, status items, settings, editor extensions, agent tools, live channels, data sources and actions, each behind a permission. Community plugins run in sandboxed frames.
 - Custom views over note properties, like Obsidian Bases but with your own code: a CRM pipeline, inbox triage, a reading list. A plugin is two plain files in the vault, reads every note's properties, and changes them one line at a time (`setProperties`). The guide has a complete CRM to copy (`examples/plugins/pipeline`).
-- Themes are small JSON files, with a theme studio that makes one from three colors and keeps it readable.
+- Themes are small JSON files, with a theme studio that makes one from three colors and keeps it readable. Colors made readable keep their hue (worked out in OKLCH).
 - Every design token (`--h-*`) is described in plain words and checked like a type (names, kinds of value, contrast), for people, editors (a JSON schema) and agents (the `design_tokens` tool). Themes read and write the W3C Design Tokens format used by Figma, Tokens Studio and Style Dictionary.
 - npm packages: the editor, headless React hooks, the MCP server, the vault, sync, publishing.
 - shadcn components: board, chat, search, editor and grid (`npx shadcn@4.24.1 add @hatchmd/board`).

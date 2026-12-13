@@ -7,6 +7,6 @@ export { TOKENS, tokenInfo, tokenName, findTokens, nearestToken, tokenGuide, typ
 export { checkTokens, type TokenProblem } from './checkTokens.ts'
 export { toDesignTokens, fromDesignTokens, isDesignTokens, DESIGN_TOKENS_EXTENSION, type DesignTokens, type ImportedTokens } from './designTokens.ts'
 export { themeSchema, THEME_SCHEMA_FILE } from './schema.ts'
-export { contrast, ensureContrast, mix, parseColor } from './color.ts'
+export { contrast, ensureContrast, fromOklch, mix, parseColor, toOklch } from './color.ts'
 export { TAG_COLORS, autoTagColor, isTagColor, tagPalette, type TagColor } from './tag-colors.ts'
 export { CONTROLS_CSS, installControls } from './controls.ts'
