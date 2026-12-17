@@ -1,0 +1,25 @@
+[package]
+name = "hatch-rune"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Experiment: a small Hatch desktop on Rune (native Rust GPU UI), to compare with the Electron app."
+
+[workspace]
+
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "38491be6f1639599929992e62c70a1c94fd6dbc9" }
+rune-kit = { git = "https://github.com/anomalyco/rune", rev = "38491be6f1639599929992e62c70a1c94fd6dbc9", default-features = false, features = ["markdown", "syntax", "mermaid"] }
+rune-markdown = { git = "https://github.com/anomalyco/rune", rev = "38491be6f1639599929992e62c70a1c94fd6dbc9" }
+
+[features]
+# Headless --snap/--tree/--script in release builds too (debug builds always have them).
+tooling = ["rune/tooling"]
+
+# Same release profile Rune uses for its own apps.
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
