@@ -15,6 +15,13 @@ tab: Codex
 ```sh
 codex mcp add hatch -- npx -y @hatchmd/mcp /path/to/your/vault
 ```
+
+Codex asks before every MCP tool call, and in `codex exec` or an unattended run nobody is there to say yes, so every call fails. To let Hatch's tools run, add this to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.hatch]
+default_tools_approval_mode = "approve"
+```
 tab: Cursor
 In `.cursor/mcp.json` (one project) or `~/.cursor/mcp.json` (every project):
 
