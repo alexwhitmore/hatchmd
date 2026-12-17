@@ -107,7 +107,7 @@ pub fn chart_of(src: &str) -> Option<Chart> {
         .as_vec()?
         .iter()
         .map(|s| {
-            let data = s["data"].as_vec().map(|d| d.iter().map(|v| num(v).unwrap_or(0.0) as f32).collect()).unwrap_or_default();
+            let data = s["data"].as_vec().map(|d| d.iter().map(|v| num(v).map(|n| n as f32).filter(|n| n.is_finite()).unwrap_or(0.0)).collect()).unwrap_or_default();
             (str_of(&s["title"]).unwrap_or_default(), data)
         })
         .filter(|(_, d): &(String, Vec<f32>)| !d.is_empty())

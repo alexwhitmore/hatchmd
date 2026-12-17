@@ -344,6 +344,11 @@ impl State {
         if self.read_only || self.open.is_none() || self.pull().is_none() {
             return;
         }
+        self.write();
+    }
+
+    /// Writes the note as it is, right after a read.
+    fn write(&mut self) {
         if self.text == self.saved {
             self.unsaved = false;
             return;
@@ -429,6 +434,7 @@ impl State {
                 None => {
                     e.prefix = separator(&disk, doc.newline);
                     e.suffix = doc.newline.to_owned();
+                    e.newline = doc.newline;
                     e.src0.clear();
                     e.shown0.clear();
                     e.body.clear();
@@ -508,7 +514,9 @@ impl State {
         let mut text = std::mem::take(&mut self.text);
         text.replace_range(i + 1..i + 2, if checked { "x" } else { " " });
         self.set_text(text);
-        self.flush();
+        // The file was read just now (in `ready`), so write without reading it again: a second
+        // read with no edit open would take the file's text over the tick.
+        self.write();
     }
 
     fn add_block(&mut self) {
