@@ -23,7 +23,7 @@ interface EncryptionInfo
   salt: string
   check: string
 const exportKeys: (k: sync/crypto:VaultKeys) => string
-type FileVersion = { id: number; hash: string; size: number; rev: number; at: number; deleted: boolean; by: { id: string; name: string; } | null; }
+type FileVersion = { id: number; hash: string; size: number; rev: number; at: number; deleted: boolean; by: { id: string; name: string; } | null; agent?: string | undefined; }
 type FolderRule = { folder: string; who: string; role: "editor" | "viewer" | "none"; at: number; by: string | null; }
 function hashWith: (keys: sync/crypto:VaultKeys, data: Uint8Array) => Promise<string>
 function httpSyncAccount: (request: (path: string, init?: RequestInit) => Promise<Response>) => { vaults(): Promise<sync/http:RemoteVault[]>; create(name: string, encryption?: sync/crypto:EncryptionInfo): Promise<sync/http:RemoteVault>; rename(id: string, name: string): Promise<void>; remove(id: string): Promise<void>; people: (id: string) => Promise<{ members: { id: string; name: string; email: string; role: "owner" | "manager" | "editor" | "viewer" | "gueststringmanager" | "editor" | "viewer" | "gueststringowner" | "manager" | "editor" | "viewer" | "gueststringeditor" | "viewer" | "none"; at: number; by: string | null; }[]; epoch: number; }>; setRule(id: string, rule: { folder: string; who: string; role: sync/http:RuleRole | null; }): Promise<void>; moveRules(id: string, from: string, to: string): Promise<number>; cancelInvite(id: string, invite: string): Promise<void>; removePerson(id: string, user: string): Promise<void>; invites: () => Promise<{ invites: { id: string; vault: { id: string; name: string; encrypted: boolean; }; from: { name: string; email: string; }; createdAt: number; expiresAt: number; }[]; confirmed: boolean; canConfirm: boolean; }>; resendConfirmation(email: string): Promise<void>; answerInvite(invite: string, accept: boolean, code?: string): Promise<string>; }
@@ -60,7 +60,7 @@ const SYNC_PROTOCOL: 2
 interface SyncApi
   changes: (since: number) => Promise<{ rev: number; more: boolean; changes: sync/http:Change[]; epoch?: number; }>
   download: (path: string) => Promise<{ hash: string; data: Uint8Array; } | null>
-  upload: (path: string, base: string, data: Uint8Array, hash?: string) => Promise<sync/http:WriteResult>
+  upload: (path: string, base: string, data: Uint8Array, hash?: string, agent?: string) => Promise<sync/http:WriteResult>
   remove: (path: string, base: string, proof?: string) => Promise<sync/http:WriteResult>
   versions?: ((path: string) => Promise<sync/http:FileVersion[]>) | undefined
   version?: ((path: string, version: Pick<sync/http:FileVersion, "id" | "hash">) => Promise<Uint8Array | null>) | undefined

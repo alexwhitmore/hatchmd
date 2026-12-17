@@ -3632,6 +3632,16 @@
               "maxLength": 64,
               "description": "For encrypted vaults: the hash of the plain file"
             }
+          },
+          {
+            "name": "agent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "description": "The agent that wrote it"
+            }
           }
         ],
         "responses": {
@@ -3900,6 +3910,11 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "agent": {
+                            "type": "string",
+                            "maxLength": 80,
+                            "description": "The agent that saved this version for them, when one did"
                           }
                         },
                         "required": [

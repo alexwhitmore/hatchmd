@@ -127,8 +127,8 @@ describe('storage', () => {
       const sync = createSyncStore(db, blobs, { vaults: 5, bytes: limits?.bytes ?? 1e9, files: 100, historyDays: limits?.historyDays ?? 30, versions: limits?.versions ?? 100 })
       const v = sync.createVault('ua', 'Notes')
       let base = ''
-      const save = async (body: string, who: string) => {
-        const r = await sync.write(v.id, 'a.md', base, bytes(body), undefined, who)
+      const save = async (body: string, who: string, agent: string | null = null) => {
+        const r = await sync.write(v.id, 'a.md', base, bytes(body), undefined, who, agent)
         if (!r.ok) throw new Error('conflict')
         base = r.hash
       }
@@ -154,6 +154,25 @@ describe('storage', () => {
       clock.travel(clock.minutes(10))
       await save('one, two, three, four', 'ub')
       expect(await what(sync, v.id)).toEqual(['Bea:one, two, three, four', 'Bea:one, two, three', 'Alex:one, two'])
+    })
+
+    it('keeps an agent’s save apart from its person’s, named, so the text from before the agent stays', async () => {
+      clock.freeze('2026-12-01T10:00:00Z')
+      const { sync, v, save } = await setup()
+      await save('Sam wrote this.', 'ua')
+      clock.travel(clock.minutes(1))
+      await save('Sam wrote this.\nAgent line.', 'ua', 'claude-code')
+      clock.travel(clock.minutes(1))
+      // The agent again: one burst. Then the person: their own version again
+      await save('Sam wrote this.\nAgent line.\nAnother.', 'ua', 'claude-code')
+      clock.travel(clock.minutes(1))
+      await save('Sam wrote this.\nAgent line.\nAnother.\nSam again.', 'ua')
+      clock.travel(clock.minutes(1))
+      await save('Sam wrote this.\nAgent line.\nAnother.\nSam again.\nCodex.', 'ua', 'codex')
+      const list = sync.versions(v.id, 'a.md')
+      expect(list.map((x) => x.agent ?? '-')).toEqual(['codex', '-', 'claude-code', '-'])
+      expect(text(await sync.version(v.id, 'a.md', list[3]!.id))).toBe('Sam wrote this.')
+      expect(list.every((x) => x.by?.name === 'Alex')).toBe(true)
     })
 
     it('never folds a restore into the version before it', async () => {

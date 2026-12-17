@@ -61,7 +61,19 @@ const keyIn = (...parts: unknown[]) => {
  * An MCP server over a vault. The index refreshes before each call when it is
  * older than a second, so edits made in the app (or any editor) are seen.
  */
-export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = false }: HatchMcpOptions) {
+export async function createHatchMcpServer({ fs: disk, name = 'Vault', readOnly = false }: HatchMcpOptions) {
+  // What each tool wrote, so the agent log hashes the agent's own bytes, not a save someone made just after
+  const written = new Map<string, Uint8Array | string>()
+  const fs = new Proxy(disk, {
+    get(target, key, receiver) {
+      const v = Reflect.get(target, key, receiver) as unknown
+      if (key !== 'writeText' && key !== 'writeBinary') return typeof v === 'function' ? (v as (...a: unknown[]) => unknown).bind(target) : v
+      return async (path: string, data: string | Uint8Array) => {
+        await (v as (p: string, d: typeof data) => Promise<void>).call(target, path, data)
+        written.set(path, data)
+      }
+    },
+  })
   const vault = await Vault.open(fs, name)
   // The vault's own components, so the guide and checks know them like the app does
   let componentsKey = ''
@@ -105,7 +117,11 @@ export async function createHatchMcpServer({ fs, name = 'Vault', readOnly = fals
   )
 
   // Which notes an agent wrote, so the attention map can tell its work from the person's. Named the way the client names itself
-  const wrote = (...paths: string[]) => recordAgentWrites(fs, paths, server.server.getClientVersion()?.name ?? '')
+  const wrote = (...paths: string[]) => {
+    const bytes = new Map(paths.flatMap((p) => (written.has(p) ? [[p, written.get(p)!] as const] : [])))
+    written.clear()
+    return recordAgentWrites(disk, paths, server.server.getClientVersion()?.name ?? '', new Date(), bytes)
+  }
 
   const FM = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/
   const splitFm = (text: string) => {

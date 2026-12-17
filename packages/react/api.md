@@ -45,7 +45,7 @@ interface HatchProviderProps
   children?: react:ReactNode
 type Hint = react/live:Hint
 interface History
-  versions: { id: number; hash: string; size: number; rev: number; at: number; deleted: boolean; by: { id: string; name: string; } | null; }[]
+  versions: { id: number; hash: string; size: number; rev: number; at: number; deleted: boolean; by: { id: string; name: string; } | null; agent?: string | undefined; }[]
   loading: boolean
   error: string | null
   open: (version: sync/http:FileVersion) => Promise<string | null>

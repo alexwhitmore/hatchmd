@@ -1,4 +1,4 @@
-import { AGENT_LOG_FILE, basename, dirname, extname, type FileSystem, joinPath, mergeAgentLogs, mergeMoveLogs, MOVE_LOG_FILE, stripExt } from '@hatch/vault'
+import { AGENT_LOG_FILE, agentWhoWrote, basename, dirname, extname, type FileSystem, joinPath, mergeAgentLogs, mergeMoveLogs, MOVE_LOG_FILE, stripExt } from '@hatch/vault'
 import { type SyncApi, SyncError } from './http.ts'
 import { pool, sameBytes } from './pool.ts'
 
@@ -683,6 +683,7 @@ export class SyncEngine {
     }
     /** Contents whose upload didn't go through this run: a move's old path waits for its new one */
     const notPushed = new Set<string>()
+    const agentOf = await agentWhoWrote(fs, uploads)
     await pool(uploads, n, async (path) => {
       let data: Uint8Array
       try {
@@ -693,7 +694,7 @@ export class SyncEngine {
       let hash = await this.hashOf(data)
       let r: Awaited<ReturnType<SyncApi['upload']>>
       try {
-        r = await api.upload(path, st.base[path] ?? '', data, hash)
+        r = await api.upload(path, st.base[path] ?? '', data, hash, await agentOf(path, data))
       } catch (e) {
         if (!refusedHere(e)) throw e
         // Kept here as it is. A move whose new place was refused doesn't delete the old one either.
@@ -728,7 +729,7 @@ export class SyncEngine {
           local.set(copy, theirs.hash)
           report.conflicts.push(copy)
         }
-        r = await api.upload(path, theirs?.hash ?? '', data, hash)
+        r = await api.upload(path, theirs?.hash ?? '', data, hash, await agentOf(path, data))
       }
       if (r.ok) {
         st.base[path] = r.hash

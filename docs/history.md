@@ -38,6 +38,7 @@ In the panel:
 When the vault syncs, the History panel also shows "Synced versions": every save that reached the Hatch server, from any device and anyone the vault is shared with, with who saved it.
 
 - Saves by one person within 5 minutes of each other are one version (for up to 30 minutes), unless a save changes a lot (the same size rule as above).
+- A save an agent made through Hatch's MCP tools or the in-app chat shows as "You, via Claude Code" (or the person's name and the agent). It is never folded into the person's own saves, so the text from just before the agent wrote is always a version you can restore. Hatch knows the agent wrote it when the note goes up exactly as the agent left it: edit it yourself before it syncs and the version is yours. The agent's name goes to the server as plain text, also for end-to-end encrypted vaults.
 - The server keeps the newest 100 versions of each file, for 30 days on the free plan and a year on paid plans (`HATCH_HISTORY_DAYS`). A deleted file's versions go when its days are up. History can take up to twice the owner's storage, and past that the oldest versions go first.
 - Everyone who can read the vault can read its history, including versions saved before they joined and versions of deleted files. Remove anything you don't want them to see before you share, and know it stays in the history for the plan's days.
 - Moving to a plan with fewer days drops the versions past them on the next save.

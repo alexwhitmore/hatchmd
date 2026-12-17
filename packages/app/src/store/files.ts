@@ -76,7 +76,7 @@ export class FileActions {
       if (!md) unparseable(path, after)
       if (current !== null) await this.store.history.snapshot(path, current)
       // Logged first, so the save the editor makes of it next isn't taken for the person's typing
-      if (md) await recordAgentWrites(v.fs, [path], 'Hatch chat')
+      if (md) await recordAgentWrites(v.fs, [path], 'Hatch chat', new Date(), new Map([[path, after]]))
       const ed = this.store.editor
       // Properties live outside the editor's undo, so a change to them goes in through the file
       if (current !== null && ed && this.store.sync?.holds(path) && frontmatter(current) === frontmatter(after)) {

@@ -15,7 +15,7 @@ A note's area is its `area` property (`area: Health`, or a link like `area: "[[A
 
 ## Who did it
 
-- **Agents**: every write through Hatch's MCP tools (create, append, replace, add to a section, add to the daily note) and every edit the in-app chat makes adds a line to `.hatch/agent-writes.jsonl` in the vault: when, which note, and the agent's name as it gives it. The file syncs between devices, keeps the newest 4,000 writes and is never shown as a note. On desktop, agent sessions you've opened (Agent sessions in the sidebar) add the notes those sessions changed.
+- **Agents**: every write through Hatch's MCP tools (create, append, replace, add to a section, add to the daily note) and every edit the in-app chat makes adds a line to `.hatch/agent-writes.jsonl` in the vault: when, which note, the agent's name and a hash of what it wrote. The file syncs between devices, keeps the newest 4,000 writes and is never shown as a note. On desktop, agent sessions you've opened (Agent sessions in the sidebar) add the notes those sessions changed.
 - **You**: your saves on this device, kept in this device's settings for 45 days, never in the vault.
 - A note that changed with nothing to say who did it (on another device, or in another editor) counts as yours, at the time it changed. An agent that edits files directly, without Hatch's tools and outside a session Hatch can read, is counted as you.
 

@@ -38,8 +38,8 @@ export interface SyncApi {
   /** `epoch` changes when what this account may read does: list again from 0 */
   changes(since: number): Promise<{ rev: number; more: boolean; changes: Change[]; epoch?: number }>
   download(path: string): Promise<{ hash: string; data: Uint8Array } | null>
-  /** `hash` names this version; the server uses it for encrypted vaults */
-  upload(path: string, base: string, data: Uint8Array, hash?: string): Promise<WriteResult>
+  /** `hash` names this version; the server uses it for encrypted vaults. `agent`: the agent that wrote these bytes, for the file's history */
+  upload(path: string, base: string, data: Uint8Array, hash?: string, agent?: string): Promise<WriteResult>
   /** `proof`: an encrypted vault's sealed delete, which other devices check before they delete their copy */
   remove(path: string, base: string, proof?: string): Promise<WriteResult>
   /** A file's kept versions on the server, newest first (servers without history leave it out) */
@@ -158,9 +158,9 @@ export function httpSyncApi(request: Request, vaultId: string): SyncApi {
       await ok(res)
       return { hash: res.headers.get('x-hatch-hash') ?? '', data: new Uint8Array(await res.arrayBuffer()) }
     },
-    async upload(path, base, data, hash) {
+    async upload(path, base, data, hash, agent) {
       return write(
-        await request(routeUrl(wire.writeFile, { params, query: { path, base, hash } }), {
+        await request(routeUrl(wire.writeFile, { params, query: { path, base, hash, agent } }), {
           method: 'PUT',
           headers: { 'content-type': 'application/octet-stream' },
           body: data as Uint8Array<ArrayBuffer>,

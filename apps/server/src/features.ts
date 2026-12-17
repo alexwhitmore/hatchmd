@@ -167,6 +167,14 @@ export const FEATURES = {
           db.exec(`alter table sync_file add column proof text`)
         },
       },
+      {
+        id: 28,
+        name: 'agent versions',
+        // Which agent saved a version for the person (sync.ts), as the agent names itself. Null for the person's own saves
+        up(db) {
+          db.exec(`alter table sync_version add column agent text`)
+        },
+      },
     ],
     sitePaths: [],
   },

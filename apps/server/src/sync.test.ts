@@ -16,7 +16,7 @@ import {
   vaultTeam,
 } from '../../../packages/sync/src/index.ts'
 import { mergeText } from '../../../packages/text/src/index.ts'
-import { MemoryFileSystem } from '../../../packages/vault/src/index.ts'
+import { MemoryFileSystem, recordAgentWrites } from '../../../packages/vault/src/index.ts'
 import { createApp } from './app.ts'
 import { createAuth, migrate, openDb } from './auth.ts'
 import { createSyncStore } from './sync.ts'
@@ -340,6 +340,46 @@ describe('live editing and sync', () => {
     const r = await b.engine.run()
     expect(r.conflicts).toHaveLength(1)
     expect(await b.fs.readText(r.conflicts[0]!)).toBe('tablet\n')
+  })
+})
+
+describe('agent saves', () => {
+  it('names the agent on a version it wrote, and not once the person changed it after', async () => {
+    const { a, client, vault } = await devices({ 'Plan.md': 'Plan\n' })
+    await a.engine.run()
+    // An agent (the MCP server) writes and logs it
+    await a.fs.writeText('Plan.md', 'Plan\n\nAgent summary.\n')
+    await recordAgentWrites(a.fs, ['Plan.md'], 'claude-code')
+    await a.engine.run()
+    const api = httpSyncApi(client.request, vault.id)
+    expect((await api.versions!('Plan.md')).map((v) => v.agent ?? '-')).toEqual(['claude-code', '-'])
+    // The person edits after it: theirs, and the agent's version stays
+    await a.fs.writeText('Plan.md', 'Plan\n\nAgent summary.\n\nMine.\n')
+    await a.engine.run()
+    expect((await api.versions!('Plan.md')).map((v) => v.agent ?? '-')).toEqual(['-', 'claude-code', '-'])
+    // Edited after the agent before a sync: the person's, since the bytes aren't what the agent left
+    await a.fs.writeText('Plan.md', 'Plan, by agent\n')
+    await recordAgentWrites(a.fs, ['Plan.md'], 'codex')
+    await a.fs.writeText('Plan.md', 'Plan, by agent, then me\n')
+    await a.engine.run()
+    expect((await api.versions!('Plan.md'))[0]!.agent).toBeUndefined()
+  })
+
+  it('names the agent in an encrypted vault too', async () => {
+    const { user } = await server()
+    const client = await user('enc-agent@example.com')
+    const { info, keys } = await createEncryption('correct horse battery staple', 100_000)
+    const vault = await httpSyncAccount(client.request).create('Secret', info)
+    const fs = new MemoryFileSystem({ 'A.md': 'a\n' })
+    const state = memoryStateStore()
+    const known = async () => [...(await fs.list()).filter((e) => e.kind === 'file').map((e) => e.path), ...Object.keys(state.state?.base ?? {})]
+    const api = encryptedApi(httpSyncApi(client.request, vault.id), keys, known)
+    const engine = new SyncEngine({ fs, api, state, hash: (d) => hashWith(keys, d), device: 'X' })
+    await engine.run()
+    await fs.writeText('A.md', 'a, by codex\n')
+    await recordAgentWrites(fs, ['A.md'], 'codex')
+    await engine.run()
+    expect((await api.versions!('A.md'))[0]!.agent).toBe('codex')
   })
 })
 

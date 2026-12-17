@@ -8,6 +8,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- Synced history names the agent that saved a version ("You, via Codex"), and never folds an agent's save into its person's 5-minute burst, so the text from before an agent wrote is always there to restore. Server API: `PUT /api/sync/vaults/:vault/file` takes `agent`, and history versions carry `agent`. `@hatchmd/vault`: the agent log keeps each note's `hash`, `agentWhoWrote()`, `newestAgentWrites()`, `sha256Hex()`. Server migration 28.
 - Spreadsheet import: a sheet laid out like a page (a plan, budget or schedule) comes in as one note with its headings, notes and a table per group. The dialog starts there for such sheets, and the Table layout is now called One note.
 - Spreadsheet import: a line break in a cell becomes a space, and dates shown without a year (`m-d`) come in as shown (`6-8`). `@hatchmd/import`: `Sheet.at`, `Sheet.merges`, `Merge`, `shownDate()`.
 - Import notes is in the sidebar's + menu. On a phone, and with 7 or more columns, a table gives each column room and scrolls sideways.

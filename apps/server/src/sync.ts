@@ -86,6 +86,19 @@ export interface FileVersion {
   at: number
   deleted: boolean
   by: { id: string; name: string } | null
+  /** The agent that saved it for them ("claude-code"), as the agent named itself */
+  agent?: string
+}
+
+/** An agent's name as a client sends it: plain printable text, short, or nothing */
+const agentName = (raw: string | undefined): string | null => {
+  // Cut at 80 without leaving half of a pair behind
+  const name = (raw ?? '')
+    .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '')
+    .trim()
+    .slice(0, 80)
+    .replace(/[\uD800-\uDBFF]$/, '')
+  return name || null
 }
 
 export type PutResult = { ok: true; rev: number; hash: string } | { ok: false; current: string }
@@ -152,11 +165,11 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
     head: db.prepare(`select hash, content, deleted from sync_file where vault_id = ? and path = ?`),
     used: db.prepare(`select exists (select 1 from sync_file where vault_id = ? and content = ? and deleted = 0)
       or exists (select 1 from sync_version where vault_id = ? and content = ?) as used`),
-    lastVersion: db.prepare(`select id, user_id, since, at, deleted, content, size from sync_version where vault_id = ? and path = ? order by id desc limit 1`),
+    lastVersion: db.prepare(`select id, user_id, agent, since, at, deleted, content, size from sync_version where vault_id = ? and path = ? order by id desc limit 1`),
     supersede: db.prepare(`update sync_version set superseded = 1 where vault_id = ? and path = ? and superseded = 0`),
     seenHash: db.prepare(`select 1 from sync_version where vault_id = ? and path = ? and hash = ? limit 1`),
     addHistory: db.prepare(`update sync_vault set history_bytes = history_bytes + ? where id = ?`),
-    addVersion: db.prepare(`insert into sync_version (vault_id, path, hash, content, size, rev, user_id, since, at, deleted) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`),
+    addVersion: db.prepare(`insert into sync_version (vault_id, path, hash, content, size, rev, user_id, agent, since, at, deleted) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`),
     updateVersion: db.prepare(`update sync_version set hash = ?, content = ?, size = ?, rev = ?, at = ?, deleted = ? where id = ?`),
     // Past the newest `versions` of a path
     extraVersions: db.prepare(`select id, content, size from sync_version where vault_id = ? and path = ? order by id desc limit -1 offset ?`),
@@ -166,7 +179,7 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
     // The oldest superseded versions, to make room
     oldestVersions: db.prepare(`select id, content, size from sync_version where vault_id = ? and superseded = 1 order by id limit 50`),
     dropVersion: db.prepare(`delete from sync_version where id = ?`),
-    versions: db.prepare(`select v.id, v.hash, v.size, v.rev, v.at, v.deleted, v.user_id as userId, u.name as userName
+    versions: db.prepare(`select v.id, v.hash, v.size, v.rev, v.at, v.deleted, v.user_id as userId, u.name as userName, v.agent
       from sync_version v left join user u on u.id = v.user_id where v.vault_id = ? and v.path = ? order by v.id desc limit ?`),
     version: db.prepare(`select content, deleted from sync_version where vault_id = ? and path = ? and id = ?`),
     put: db.prepare(`insert into sync_file (vault_id, path, hash, content, size, rev, deleted, proof) values (?, ?, ?, ?, ?, ?, ?, ?)
@@ -190,10 +203,10 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
    * Keep this write in the file's history. Returns the blobs a dropped
    * version pointed at, for the caller to collect once the row is in.
    */
-  const keepVersion = (vaultId: string, path: string, hash: string, content: string, size: number, rev: number, userId: string | null, limits: Limits): string[] => {
+  const keepVersion = (vaultId: string, path: string, hash: string, content: string, size: number, rev: number, userId: string | null, agent: string | null, limits: Limits): string[] => {
     const now = clock.now()
     const deleted = hash ? 0 : 1
-    const last = q.lastVersion.get(vaultId, path) as { id: number; user_id: string | null; since: number; at: number; deleted: number; content: string; size: number } | undefined
+    const last = q.lastVersion.get(vaultId, path) as { id: number; user_id: string | null; agent: string | null; since: number; at: number; deleted: number; content: string; size: number } | undefined
     const dropped: string[] = []
     type Row = { id: number; content: string; size: number }
     const drop = (rows: Row[]) => {
@@ -205,11 +218,13 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
     }
     // A burst: the same person saving again soon, with no one else in between. A delete always stands on its own,
     // and so does a big change (select all and delete) or going back to text the file held before (a restore),
-    // so the version before it is never written over.
+    // so the version before it is never written over. A save by one of their agents is someone else in between:
+    // the text from before the agent stays a version of its own, to go back to.
     const burst =
       last &&
       userId &&
       last.user_id === userId &&
+      last.agent === agent &&
       !deleted &&
       !last.deleted &&
       now - last.at < BURST_GAP &&
@@ -222,7 +237,7 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
       dropped.push(last.content)
     } else {
       q.supersede.run(vaultId, path)
-      q.addVersion.run(vaultId, path, hash, content, size, rev, userId, now, now, deleted)
+      q.addVersion.run(vaultId, path, hash, content, size, rev, userId, agent, now, now, deleted)
       q.addHistory.run(size, vaultId)
     }
     drop(q.extraVersions.all(vaultId, path, Math.max(1, limits.versions)) as Row[])
@@ -240,7 +255,7 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
   }
 
   const commit = db.transaction(
-    (vaultId: string, path: string, base: string, hash: string, content: string, size: number, userId: string | null, proof: string | null): PutResult & { old: string[] } => {
+    (vaultId: string, path: string, base: string, hash: string, content: string, size: number, userId: string | null, proof: string | null, agent: string | null): PutResult & { old: string[] } => {
       const now = current(vaultId, path)
       if (now !== base) return { ok: false, current: now, old: [] }
       const limits = limitsOf((q.owner.get(vaultId) as { user_id: string }).user_id)
@@ -261,7 +276,7 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
       invariant(rev === before + 1 && rev > newestFile, 'sync.rev-only-goes-up', { vaultId, before, rev, newestFile })
       invariant(!hash === !content && size >= 0, 'sync.file-row-is-whole', { vaultId, path, hash, content, size })
       q.put.run(vaultId, path, hash, content, size, rev, hash ? 0 : 1, proof)
-      const dropped = keepVersion(vaultId, path, hash, content, size, rev, userId, limits)
+      const dropped = keepVersion(vaultId, path, hash, content, size, rev, userId, agent, limits)
       // What the next device reads is what was written, and the file's history has it as its newest version
       const head = q.head.get(vaultId, path) as { hash: string; content: string; deleted: number } | undefined
       invariant(head?.hash === hash && head.content === content && !!head.deleted === !hash, 'sync.head-is-the-write', { vaultId, path, rev })
@@ -279,7 +294,16 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
    * skipped), then commit the row. The vault's lock keeps a collect from
    * removing a blob between the two.
    */
-  const write = (vaultId: string, path: string, base: string, data: Uint8Array | null, userId: string | null, clientHash?: string, proof: string | null = null): Promise<PutResult> =>
+  const write = (
+    vaultId: string,
+    path: string,
+    base: string,
+    data: Uint8Array | null,
+    userId: string | null,
+    clientHash?: string,
+    proof: string | null = null,
+    agent: string | null = null,
+  ): Promise<PutResult> =>
     lock.run(vaultId, async () => {
       if (current(vaultId, path) !== base) return { ok: false, current: current(vaultId, path) }
       // Encrypted vaults: the bytes are ciphertext, so the client names the
@@ -295,7 +319,7 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
       }
       let r: ReturnType<typeof commit>
       try {
-        r = commit(vaultId, path, base, hash, content, data?.byteLength ?? 0, userId, !data && isEncrypted(vaultId) ? proof : null)
+        r = commit(vaultId, path, base, hash, content, data?.byteLength ?? 0, userId, !data && isEncrypted(vaultId) ? proof : null, data ? agent : null)
       } catch (e) {
         if (uploaded) await collect(vaultId, [content])
         throw e
@@ -410,23 +434,35 @@ export function createSyncStore(db: Database.Database, blobs: BlobStore, serverL
       const data = await blobs.get(blobKey.sync(vaultId, content))
       return data ? { hash, data } : null
     },
-    /** `userId` is who made the change, kept in the file's history */
-    write: (vaultId: string, path: string, base: string, data: Uint8Array, clientHash?: string, userId: string | null = null) => write(vaultId, path, base, data, userId, clientHash),
+    /** `userId` is who made the change, kept in the file's history, and `agent` the agent that wrote it for them, when one did */
+    write: (vaultId: string, path: string, base: string, data: Uint8Array, clientHash?: string, userId: string | null = null, agent: string | null = null) =>
+      write(vaultId, path, base, data, userId, clientHash, null, agent),
     /** `proof`: an encrypted vault's sealed delete, handed to other devices with the change so they can check it came from a device with the key */
     remove: (vaultId: string, path: string, base: string, userId: string | null = null, proof: string | null = null) => write(vaultId, path, base, null, userId, undefined, proof),
     /** A file's history, newest first: its current version, then older ones */
     versions(vaultId: string, path: string, max = 200): FileVersion[] {
-      return (q.versions.all(vaultId, path, max) as { id: number; hash: string; size: number; rev: number; at: number; deleted: number; userId: string | null; userName: string | null }[]).map(
-        (r) => ({
-          id: r.id,
-          hash: r.hash,
-          size: r.size,
-          rev: r.rev,
-          at: r.at,
-          deleted: !!r.deleted,
-          by: r.userId && r.userName !== null ? { id: r.userId, name: r.userName } : null,
-        }),
-      )
+      return (
+        q.versions.all(vaultId, path, max) as {
+          id: number
+          hash: string
+          size: number
+          rev: number
+          at: number
+          deleted: number
+          userId: string | null
+          userName: string | null
+          agent: string | null
+        }[]
+      ).map((r) => ({
+        id: r.id,
+        hash: r.hash,
+        size: r.size,
+        rev: r.rev,
+        at: r.at,
+        deleted: !!r.deleted,
+        by: r.userId && r.userName !== null ? { id: r.userId, name: r.userName } : null,
+        ...(r.agent ? { agent: r.agent } : {}),
+      }))
     },
     /**
      * Every invariant of one vault that is too costly to check on each write, as the names of those that
@@ -574,7 +610,7 @@ function mountSync(app: Hono<AppEnv>, ctx: ModuleContext, sync: SyncStore, o: { 
     if (hash !== undefined && !/^[0-9a-f]{64}$/.test(hash)) return c.json({ message: 'Bad hash' }, 400)
     if (sync.isEncrypted(params.vault) && !hash) return c.json({ message: 'Encrypted vaults need a hash' }, 400)
     const r = await tracer.span('sync.write', { 'hatch.bytes': data.byteLength }, async (span) => {
-      const w = await sync.write(params.vault, path, base, data, hash, user)
+      const w = await sync.write(params.vault, path, base, data, hash, user, agentName(query.agent))
       span.set({ 'hatch.conflict': !w.ok })
       return w
     })

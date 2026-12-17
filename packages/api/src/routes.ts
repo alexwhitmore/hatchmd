@@ -330,8 +330,8 @@ const FileVersion = s.object({
   rev: s.number(),
   at: s.number(),
   deleted: s.bool('This version is the file being deleted'),
-  // Who saved it. Null when their account is gone, or for what a file held when history started
-  by: s.nullable(s.object({ id: s.line(), name: s.line() })),
+  by: s.nullable(s.object({ id: s.line(), name: s.line() })), // Who saved it. Null when their account is gone, or for what a file held when history started
+  agent: s.optional(s.line(80, 'The agent that saved this version for them, when one did')),
 })
 const Saved = s.object({ ok: s.literal(true), rev: s.number(), hash: s.line(64) })
 
@@ -548,7 +548,7 @@ export const routes = {
     tag: 'Sync',
     summary: 'Save a file',
     description: 'The body is the file’s bytes. `base` is the hash this device last saw, so a change made elsewhere since is a 409, never lost.',
-    query: { ...PATH, base: s.optional(s.exact(64)), hash: s.optional(s.exact(64, 'For encrypted vaults: the hash of the plain file')) },
+    query: { ...PATH, base: s.optional(s.exact(64)), hash: s.optional(s.exact(64, 'For encrypted vaults: the hash of the plain file')), agent: s.optional(s.line(80, 'The agent that wrote it')) },
     raw: 'bytes',
     out: Saved,
     perPath: true,
