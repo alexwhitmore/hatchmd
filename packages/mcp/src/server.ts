@@ -112,7 +112,7 @@ export async function createHatchMcpServer({ fs: disk, name = 'Vault', readOnly 
   const server = new McpServer(
     { name: 'hatch', version: '0.0.1' },
     {
-      instructions: `Notes in the "${name}" vault. Paths are vault-relative, like "Projects/Cabin.md". Before filing anything, call vault_guide once to learn where things go (folders, tags, properties, templates, daily notes, and the owner's own rules). Search before creating to avoid duplicates. Link notes with [[Note Name]]. To give a person a link that opens a note in the Hatch app, write hatch://open/ and its path without .md, spaces as dashes ("Projects/Lake cabin.md" is hatch://open/Projects/Lake-cabin). Paths and links keep working after a note is renamed or moved in Hatch. For slides or a presentation, call the slides tool first. Prefer appending or editing a section over rewriting a note. If the vault slows you down, call report_friction.`,
+      instructions: `The person's own notes ("${name}" vault): their decisions, preferences, plans, rules and people. Call search_notes before answering what they decided or asking them. When asked to remember or note something, save it here, not in your own memory. Paths are vault-relative, like "Projects/Cabin.md". Before filing anything, call vault_guide once to learn where things go (folders, tags, properties, templates, daily notes, and the owner's own rules). Search before creating to avoid duplicates. Link notes with [[Note Name]]. To give a person a link that opens a note in the Hatch app, write hatch://open/ and its path without .md, spaces as dashes ("Projects/Lake cabin.md" is hatch://open/Projects/Lake-cabin). Paths and links keep working after a note is renamed or moved in Hatch. For slides or a presentation, call the slides tool first. Prefer appending or editing a section over rewriting a note. If the vault slows you down, call report_friction.`,
     },
   )
 
@@ -373,7 +373,8 @@ export async function createHatchMcpServer({ fs: disk, name = 'Vault', readOnly 
     'search_notes',
     {
       title: 'Search notes',
-      description: 'Ranked search of titles, tags, text. Filters: `#tag` `path:X` `prop:value` `-word`. Gives paths, titles, snippets, up to 2 linked notes as `related`.',
+      description:
+        'The person’s decisions, plans, rules and people: search before asking them. Ranked search of titles, tags, text. Filters: `#tag` `path:X` `prop:value` `-word`. Gives paths, titles, snippets, up to 2 linked notes as `related`.',
       inputSchema: { query: z.string().describe('Words to look for. Empty returns recent notes.'), limit: z.number().int().min(1).max(50).default(10) },
     },
     async ({ query, limit }) => {

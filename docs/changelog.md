@@ -56,6 +56,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Changed
 
+- The MCP server tells agents the vault holds the person's decisions, preferences, plans and rules: search it before answering what they decided or asking them, and save "remember this" there rather than in the agent's own memory. On a Mac trial, Claude Code searched the vault on 0 of 4 such questions, and on 4 of 4 with the same hint in CLAUDE.md.
 - `@hatchmd/sync`: `SyncStatus`, `SyncStatusKind` and `SYNC_OFF` live in their own module (still exported from the package as before), so an app can show sync state without bundling the sync client.
 - `@hatchmd/publish`: every picture in a page's text opens in the picture viewer, not only ones the viewer would show bigger, so readers don't have to guess which do. Icon-sized pictures (under 64px) and pictures in links stay as they are.
 
