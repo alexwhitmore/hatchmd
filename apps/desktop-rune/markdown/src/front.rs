@@ -15,6 +15,11 @@ pub struct Front {
 /// doesn't parse or isn't a map, so the caller can show the raw text instead of guessing.
 pub fn read(src: &str) -> Option<Front> {
     let inner = strip_fences(src);
+    // Anchors and aliases can make a few hundred bytes of YAML expand without end; front matter
+    // doesn't need them.
+    if inner.len() > 64 * 1024 || (has_token(inner, '&') && has_token(inner, '*')) {
+        return None;
+    }
     if inner.trim().is_empty() {
         return Some(Front::default());
     }
@@ -33,6 +38,15 @@ pub fn read(src: &str) -> Option<Front> {
         out.props.push((key, line(v)));
     }
     Some(out)
+}
+
+/// `&name` or `*name` as YAML writes an anchor or alias (after a space, `[`, `,` or `-`).
+fn has_token(yaml: &str, mark: char) -> bool {
+    yaml.match_indices(mark).any(|(i, _)| {
+        let before = yaml[..i].chars().next_back();
+        let after = yaml[i + 1..].chars().next();
+        matches!(before, None | Some(' ' | '[' | ',' | '-' | '\n' | ':')) && after.is_some_and(|c| c.is_alphanumeric())
+    })
 }
 
 fn strip_fences(src: &str) -> &str {
@@ -75,5 +89,7 @@ mod tests {
         assert_eq!(read("---\r\nstatus: done\r\n---").unwrap().props, vec![("status".into(), "done".into())]);
         assert!(read("---\n: [broken\n---").is_none());
         assert_eq!(read("---\n---"), Some(Front::default()));
+        assert!(read("---\na: &a [x, x]\nb: &b [*a, *a]\n---").is_none());
+        assert_eq!(read("---\nshop: Fjord & Pine\nnote: 2 * 3\n---").unwrap().props.len(), 2);
     }
 }

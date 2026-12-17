@@ -108,7 +108,11 @@ pub fn block_ids(src: &str) -> Vec<Range<usize>> {
         let body = line.trim_end_matches(['\n', '\r']);
         if let Some(caret) = body.rfind(" ^") {
             let id = &body[caret + 2..];
-            if !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') && !code.iter().any(|r| r.contains(&(at + caret))) {
+            // Ids have a letter (`E = mc ^2` is maths, not an id).
+            if !id.is_empty()
+                && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+                && id.chars().any(|c| c.is_ascii_alphabetic())
+                && !code.iter().any(|r| r.contains(&(at + caret))) {
                 out.push(at + caret..at + body.len());
             }
         }
@@ -239,6 +243,7 @@ mod tests {
 
     #[test]
     fn hides_block_ids() {
+        assert!(block_ids("E = mc ^2").is_empty());
         let src = "Priya · 09:14 ^m-sc001\nnot ^ this\n`code ^keep`\n";
         assert_eq!(block_ids(src), vec![14..23]);
     }

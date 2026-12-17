@@ -1,7 +1,8 @@
 //! Hatch's fenced blocks (```` ```progress ```` and ```` ```chart ````) read from their YAML and
 //! drawn with rune-kit, with the key names of Hatch's web blocks (packages/blocks/src/defs.ts).
 //! Progress reads all of its keys. Chart reads `type`, `labels`, `series` (`title`, `data`),
-//! `title` and `format` (number, currency in dollars, percent); a pie is drawn as bars, and live
+//! `title` and `format` (number, currency in dollars, percent). One series of bars or a pie is
+//! drawn as bars, anything else as lines; live
 //! sources (`collection`, `url`, `source`), colors and the other options aren't read yet.
 
 use rune::tok::type_;
@@ -36,7 +37,13 @@ fn str_of(y: &Yaml) -> Option<String> {
 
 /// A number as Hatch writes it: no trailing `.0`.
 fn fmt(v: f64) -> String {
-    if v.fract() == 0.0 { format!("{v:.0}") } else { format!("{v}") }
+    if v.abs() >= 1e15 {
+        format!("{v:e}")
+    } else if v.fract() == 0.0 {
+        format!("{v:.0}")
+    } else {
+        format!("{v}")
+    }
 }
 
 pub struct Progress {

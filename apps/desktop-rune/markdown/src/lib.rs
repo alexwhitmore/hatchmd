@@ -36,7 +36,12 @@ pub fn renderers(k: &Kit) -> MarkdownRenderers {
     let (k1, k2) = (k.clone(), k.clone());
     MarkdownRenderers::new()
         .with_fence("progress", move |src, _| blocks::progress(src, &k1))
-        .with_fence("chart", move |src, cx| blocks::chart(src, &format!("chart-{}", src.len() ^ cx.language.len()), &k2))
+        .with_fence("chart", move |src, _| {
+            use std::hash::{Hash, Hasher};
+            let mut h = std::collections::hash_map::DefaultHasher::new();
+            src.hash(&mut h);
+            blocks::chart(src, &format!("chart-{:x}", h.finish()), &k2)
+        })
 }
 
 pub struct HatchMarkdown<'a, S> {
@@ -120,7 +125,9 @@ impl<'a, S: 'static> HatchMarkdown<'a, S> {
 
     fn markdown(&self, src: &str, tasks: bool, k: &Kit) -> El {
         // Definitions go after the block, so task offsets into `src` stay the same.
-        let src = if self.defs.is_empty() { src.to_owned() } else { format!("{src}\n\n{}", self.defs) };
+        // Not after code, where an unclosed fence would swallow them.
+        let code = src.trim_start().starts_with("```") || src.trim_start().starts_with("~~~") || src.starts_with("    ");
+        let src = if self.defs.is_empty() || code || !src.contains(']') { src.to_owned() } else { format!("{src}\n\n{}", self.defs) };
         let wiki = self.on_wiki.clone();
         let tag = self.on_tag.clone();
         let mut md = Markdown::new(&src)

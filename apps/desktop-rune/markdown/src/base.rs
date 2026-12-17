@@ -2,8 +2,8 @@
 //! properties. A small part of Obsidian Bases: `file.inFolder`, `file.hasProperty`,
 //! `file.hasTag` (any of several), `prop == "x"`, `prop != "x"`, `and`/`or`/`not`, the file keys
 //! `file.name`, `file.basename`, `file.path`, `file.folder`, `file.ext`, and the first view's
-//! `order` and `sort` (numbers sort as numbers). Formulas, summaries and other views aren't
-//! read; a filter it doesn't know keeps every note.
+//! `order` and `sort` (numbers sort as numbers). Formulas, summaries, view-level filters and
+//! other views aren't read; a filter it doesn't know keeps every note.
 
 use std::cmp::Ordering;
 use std::rc::Rc;
@@ -63,6 +63,10 @@ fn matches_expr(expr: &str, r: &Row) -> bool {
             r.tags.iter().any(|x| x == t || x.starts_with(&format!("{t}/")))
         });
     }
+    // Expressions with more than one part (`a == "x" || b`) aren't read: they keep every note.
+    if ["||", "&&", "(", "!"].iter().any(|t| expr.replace("!=", "").contains(t)) {
+        return true;
+    }
     for (op, want) in [("!=", false), ("==", true)] {
         if let Some((l, rhs)) = expr.split_once(op) {
             let v = rhs.trim().trim_matches(['"', '\'']);
@@ -91,12 +95,9 @@ fn matches(f: &Yaml, r: &Row) -> bool {
     }
 }
 
-/// Numbers as numbers, anything else as text.
-fn compare(a: &str, b: &str) -> Ordering {
-    match (a.trim().parse::<f64>(), b.trim().parse::<f64>()) {
-        (Ok(x), Ok(y)) => x.partial_cmp(&y).unwrap_or(Ordering::Equal),
-        _ => a.cmp(b),
-    }
+/// A finite number, or None.
+fn number(v: &str) -> Option<f64> {
+    v.trim().parse::<f64>().ok().filter(|n| n.is_finite())
 }
 
 pub fn plan(src: &str, rows: &[Row]) -> Option<Base> {
@@ -108,11 +109,31 @@ pub fn plan(src: &str, rows: &[Row]) -> Option<Base> {
         .unwrap_or_else(|| vec!["file.name".into()]);
     let mut keep: Vec<usize> = (0..rows.len()).filter(|&i| matches(&y["filters"], &rows[i])).collect();
     if let Some(sorts) = view["sort"].as_vec() {
-        keep.sort_by(|&a, &b| {
-            for s in sorts {
-                let Some(p) = s["property"].as_str() else { continue };
+        // Per property: numbers when every value that's there is a number, else text, so the
+        // order is always a total one.
+        let keys: Vec<(&str, bool, bool)> = sorts
+            .iter()
+            .filter_map(|s| {
+                let p = s["property"].as_str()?;
                 let desc = s["direction"].as_str().is_some_and(|d| d.eq_ignore_ascii_case("desc"));
-                let o = compare(rows[a].prop(p).unwrap_or(""), rows[b].prop(p).unwrap_or(""));
+                let numeric = keep.iter().filter_map(|&i| rows[i].prop(p)).filter(|v| !v.trim().is_empty()).all(|v| number(v).is_some());
+                Some((p, desc, numeric))
+            })
+            .collect();
+        keep.sort_by(|&a, &b| {
+            for &(p, desc, numeric) in &keys {
+                let (x, y) = (rows[a].prop(p).unwrap_or(""), rows[b].prop(p).unwrap_or(""));
+                let o = if numeric {
+                    // Empty values last.
+                    match (number(x), number(y)) {
+                        (Some(x), Some(y)) => x.total_cmp(&y),
+                        (Some(_), None) => Ordering::Less,
+                        (None, Some(_)) => Ordering::Greater,
+                        (None, None) => Ordering::Equal,
+                    }
+                } else {
+                    x.cmp(y)
+                };
                 let o = if desc { o.reverse() } else { o };
                 if o != Ordering::Equal {
                     return o;
@@ -201,5 +222,11 @@ mod tests {
         let sorted = plan("views:\n  - type: table\n    order: [file.ext]\n    sort:\n      - property: n\n", &n).unwrap();
         assert_eq!(sorted.rows, vec![1, 0]);
         assert_eq!(n[0].prop("file.ext"), Some("md"));
+        // A column of numbers and words sorts as text and never panics.
+        let mixed: Vec<Row> = ["10", "9", "1a", "nan", "2", "abc", "", "inf", "-1"].iter().cycle().take(60).enumerate()
+            .map(|(i, v)| r(&format!("n{i}"), "", &[("n", v)])).collect();
+        assert_eq!(plan("views:\n  - type: table\n    sort:\n      - property: n\n", &mixed).unwrap().rows.len(), 60);
+        let compound = plan("filters: 'status == \"a\" || status == \"b\"'\nviews:\n  - type: table\n", &rows).unwrap();
+        assert_eq!(compound.rows.len(), rows.len());
     }
 }

@@ -1,8 +1,8 @@
 //! Hatch on Rune: an experiment, not the desktop app. A vault's notes in a sidebar, a note drawn
 //! as rendered Markdown blocks, and click-to-edit on any block (the block's own Markdown in a
-//! native text field). Every keystroke saves, changing only that block's bytes in the file. A
-//! note another program changes (an agent writing to it) reloads; while you're typing in it,
-//! your block is written on top of the new text instead of over it.
+//! native text field). Typing is written a moment after you pause and when you leave the block,
+//! changing only that block's bytes. A note another program changes (an agent writing to it)
+//! is read again; while you're typing in it, your block goes back in where its old text is now.
 //!
 //! `HATCH_VAULT=/path/to/vault cargo run --release`. Without it, a copy of the showcase vault in
 //! the temp folder opens (when run from a checkout), so trying it never touches a real vault.
@@ -14,7 +14,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Mutex, OnceLock};
-use std::time::{Instant, SystemTime};
+use std::time::{Duration, Instant};
 
 use rune::tok::type_;
 use rune::{AppSpec, Color, Cx, El, FileDialogOptions, ScrollSpec, TextEdit, TextStyle, Tx, Waker, col, el, row, spacer, text, text_input};
@@ -28,28 +28,63 @@ static STARTED: OnceLock<Instant> = OnceLock::new();
 /// The vault the background thread watches for added, removed and changed notes.
 static WATCHED: Mutex<Option<PathBuf>> = Mutex::new(None);
 
-/// The block being edited: where it is, and its text as last written to the file.
+/// The block being edited, as a span of the note's text: `start..end` holds
+/// `prefix + typed + suffix` (nothing at all while the editor is empty).
 struct Editing {
-    at: usize,
+    start: usize,
+    end: usize,
+    /// A blank line before a new block; empty for a block that was already there.
+    prefix: String,
+    /// The block's own blank lines after it (a line ending for a new block).
+    suffix: String,
+    /// The block as it was, and as the editor first showed it: while the editor still shows
+    /// that, the bytes stay exactly as they were (mixed line endings included).
+    src0: String,
+    shown0: String,
+    /// The line ending typed text is written with: the block's own, else the file's.
+    newline: &'static str,
+    /// What the file held in this span when last read or written.
     base: String,
 }
+
+impl Editing {
+    fn region(&self, typed: &str) -> String {
+        if typed.is_empty() {
+            return String::new();
+        }
+        let body = if typed == self.shown0 {
+            self.src0.clone()
+        } else if self.newline == "\r\n" {
+            typed.replace('\n', "\r\n")
+        } else {
+            typed.to_owned()
+        };
+        format!("{}{body}{}", self.prefix, self.suffix)
+    }
+}
+
+/// How long typing pauses before it's written.
+const SAVE_AFTER: Duration = Duration::from_millis(300);
 
 struct State {
     vault: PathBuf,
     notes: Vec<Note>,
     query: TextEdit,
     open: Option<usize>,
+    /// The open note's text with every edit in it, and its blocks.
+    text: String,
     doc: Doc,
     editing: Option<Editing>,
     edit: TextEdit,
     /// What the open note holds on disk, as last read or written.
     saved: String,
-    saved_mtime: Option<SystemTime>,
-    /// The note isn't UTF-8 text (or couldn't be read): shown, never written.
+    /// The note can't be written: it isn't UTF-8 text, can't be read, or was moved or deleted.
     read_only: bool,
     /// The last save failed; it's tried again every second, and the note stays open until then.
     unsaved: bool,
     status: &'static str,
+    last_change: Option<Instant>,
+    last_read: Option<Instant>,
     /// Time from process start to the first view, in ms.
     first_view_ms: Option<f64>,
     /// Fresh note lists from the background scan.
@@ -82,6 +117,30 @@ fn copy_dir(src: &Path, dst: &Path) {
     }
 }
 
+/// Newlines to add after `text` so the next block starts after a blank line.
+fn separator(text: &str, nl: &str) -> String {
+    if text.is_empty() {
+        return String::new();
+    }
+    let mut sep = String::new();
+    while !format!("{text}{sep}").ends_with(&format!("{nl}{nl}")) {
+        sep.push_str(nl);
+    }
+    sep
+}
+
+/// Where `base` (at `start` when last seen) is in `disk` now: still there, else the nearest copy.
+/// An empty span stays put only if everything before it is unchanged.
+fn place(disk: &str, saved: &str, base: &str, start: usize) -> Option<usize> {
+    if base.is_empty() {
+        return (saved.get(..start).is_some_and(|before| disk.starts_with(before))).then_some(start);
+    }
+    if disk.get(start..start + base.len()) == Some(base) {
+        return Some(start);
+    }
+    disk.match_indices(base).map(|(at, _)| at).min_by_key(|at| at.abs_diff(start))
+}
+
 impl State {
     fn load(vault: PathBuf) -> State {
         let notes = vault::scan(&vault);
@@ -92,14 +151,16 @@ impl State {
             notes,
             query: TextEdit::new(""),
             open: None,
+            text: String::new(),
             doc: Doc::default(),
             editing: None,
             edit: TextEdit::new(""),
             saved: String::new(),
-            saved_mtime: None,
             read_only: false,
             unsaved: false,
             status: "",
+            last_change: None,
+            last_read: None,
             first_view_ms: None,
             scans: None,
         };
@@ -117,103 +178,127 @@ impl State {
         self.open.and_then(|i| self.notes.get(i)).map(|n| n.path.clone())
     }
 
-    fn open_note(&mut self, i: usize) {
+    fn set_text(&mut self, text: String) {
+        self.text = text;
+        self.doc = Doc::parse(&self.text);
+    }
+
+    /// Saves and closes the editor; false (with a message) if the open note has text that
+    /// couldn't be saved, so it mustn't be left.
+    fn leave(&mut self) -> bool {
         self.commit();
         if self.unsaved {
             self.status = "Couldn't save, so this note stays open";
+            return false;
+        }
+        true
+    }
+
+    fn open_note(&mut self, i: usize) {
+        if !self.leave() {
             return;
         }
         let Some(path) = self.notes.get(i).map(|n| n.path.clone()) else { return };
         self.open = Some(i);
-        self.saved_mtime = vault::modified(&path);
+        self.last_read = Some(Instant::now());
         match vault::read_text(&path) {
             Ok(text) => {
-                self.doc = Doc::parse(&text);
-                self.saved = text;
+                self.saved = text.clone();
+                self.set_text(text);
                 self.read_only = false;
                 self.status = "";
             }
             Err(_) => {
-                self.doc = Doc::default();
                 self.saved.clear();
+                self.set_text(String::new());
                 self.read_only = true;
                 self.status = "Can't read this note as text";
             }
         }
     }
 
-    /// Starts editing block `at`, which the view drew from `src` (found again by its text if
-    /// the blocks moved since).
+    /// Starts editing the block the view drew at byte `at` from `src`.
     fn start_edit(&mut self, at: usize, src: &str) {
-        if self.read_only || self.editing.as_ref().is_some_and(|e| e.at == at && e.base == src) {
+        if self.read_only || self.editing.as_ref().is_some_and(|e| e.start == at && e.src0 == src) {
             return;
         }
         self.commit();
-        let Some(at) = self.doc.find(at, src) else { return };
-        let base = self.doc.blocks[at].src.clone();
-        let shown = base.replace("\r\n", "\n");
+        let Some(b) = self.doc.find(at, src) else { return };
+        let start = b.at;
+        let end = start + b.src.len() + b.gap.len();
+        let newline = if b.src.contains("\r\n") {
+            "\r\n"
+        } else if b.src.contains('\n') {
+            "\n"
+        } else {
+            self.doc.newline
+        };
+        let shown = b.src.replace("\r\n", "\n");
+        self.editing = Some(Editing {
+            start,
+            end,
+            prefix: String::new(),
+            suffix: b.gap.clone(),
+            src0: b.src.clone(),
+            shown0: shown.clone(),
+            newline,
+            base: self.text[start..end].to_owned(),
+        });
         self.edit = TextEdit::new(shown.clone());
         self.edit.focused = true;
         self.edit.set_caret(shown.len());
-        self.editing = Some(Editing { at, base });
     }
 
-    /// Writes the editor's text into its block and saves.
-    fn write_edit(&mut self) {
-        let Some(e) = &self.editing else { return };
-        let (at, base) = (e.at, e.base.clone());
-        let new = self.doc.own_newlines(&self.edit.text);
-        if new == base && self.doc.blocks.get(at).is_some_and(|b| b.src == base) {
-            return;
+    /// Puts the editor's text into the note (not on disk yet). True if anything changed.
+    fn apply_edit(&mut self) -> bool {
+        let Some(e) = &self.editing else { return false };
+        let region = e.region(&self.edit.text.replace("\r\n", "\n"));
+        if self.text[e.start..e.end] == region {
+            return false;
         }
-        if let Some(at) = self.put(at, &base, new.clone()) {
-            self.editing = Some(Editing { at, base: new });
+        let (start, end) = (e.start, e.end);
+        let mut text = std::mem::take(&mut self.text);
+        text.replace_range(start..end, &region);
+        if let Some(e) = &mut self.editing {
+            e.end = start + region.len();
         }
+        self.set_text(text);
+        self.last_change = Some(Instant::now());
+        true
     }
 
-    /// Replaces block `at`, which held `base`, with `new` in the note as it is on disk now, and
-    /// saves. Returns where the block ended up.
-    fn put(&mut self, at: usize, base: &str, new: String) -> Option<usize> {
-        if self.read_only {
-            return None;
-        }
-        self.pull_from_disk();
-        let at = match self.doc.find(at, base) {
-            Some(at) => at,
-            None if new.is_empty() => return None,
-            // Someone else removed the block: what was typed goes at the end, not nowhere.
-            None => self.doc.push_fresh(String::new()),
-        };
-        self.doc.blocks[at].src = new;
-        let text = self.doc.text();
-        self.save(text);
-        Some(at)
-    }
-
-    /// Stop editing: the edited text is split into blocks again (one edit can make several, or
-    /// none).
+    /// Stop editing: what was typed is written, and drawn as blocks again.
     fn commit(&mut self) {
         if self.editing.is_none() {
             return;
         }
-        self.write_edit();
+        self.apply_edit();
+        self.flush();
         self.editing = None;
-        let text = self.doc.text();
-        self.doc = Doc::parse(&text);
     }
 
-    fn save(&mut self, text: String) {
-        if text == self.saved {
+    /// Writes the note if it has changes, on top of what the file holds now.
+    fn flush(&mut self) {
+        if self.read_only || self.open.is_none() {
+            return;
+        }
+        // A failed save keeps its text over anything read since; otherwise read first.
+        if !self.unsaved && !self.pull() {
+            return;
+        }
+        if self.text == self.saved {
             self.unsaved = false;
             return;
         }
         let Some(path) = self.path() else { return };
-        match vault::write_atomic(&path, &text) {
+        match vault::write_atomic(&path, &self.text) {
             Ok(()) => {
-                self.saved_mtime = vault::modified(&path);
-                self.saved = text;
+                self.saved = self.text.clone();
                 self.unsaved = false;
                 self.status = "Saved";
+                if let Some(e) = &mut self.editing {
+                    e.base = self.text[e.start..e.end].to_owned();
+                }
             }
             Err(_) => {
                 self.unsaved = true;
@@ -222,33 +307,60 @@ impl State {
         }
     }
 
-    /// Reads the open note again if another program changed it. A block being edited is found
-    /// again by its text, or kept at the end if it's gone. Nothing is read over unsaved text.
-    fn pull_from_disk(&mut self) -> bool {
-        if self.unsaved {
-            return false;
-        }
+    /// Reads the open note and takes in any change another program made. False when the note
+    /// can't be written now (moved, deleted, unreadable, or not text), which makes it read-only.
+    fn pull(&mut self) -> bool {
         let Some(path) = self.path() else { return false };
-        let m = vault::modified(&path);
-        if m.is_none() || m == self.saved_mtime {
-            return false;
+        self.last_read = Some(Instant::now());
+        let disk = match vault::read_text(&path) {
+            Ok(disk) => disk,
+            Err(e) => {
+                self.read_only = true;
+                self.status = if e.kind() == std::io::ErrorKind::NotFound { "This note was moved or deleted" } else { "Can't read this note as text" };
+                return false;
+            }
+        };
+        if disk == self.saved && !self.read_only {
+            return true;
         }
-        let Ok(text) = vault::read_text(&path) else { return false };
-        self.saved_mtime = m;
         self.read_only = false;
-        if text == self.saved {
-            return false;
-        }
-        self.doc = Doc::parse(&text);
-        self.saved = text;
-        self.status = "Updated on disk";
-        if let Some(e) = &mut self.editing {
-            e.at = match self.doc.find(e.at, &e.base) {
-                Some(at) => at,
-                None => self.doc.push_fresh(e.base.clone()),
-            };
-        }
+        self.merge(disk);
         true
+    }
+
+    /// The file changed under us: take its text, and put the block being edited back in, where
+    /// its old text is now. If that's gone, typed text goes at the end; untouched, it's dropped.
+    fn merge(&mut self, disk: String) {
+        let mut text = disk.clone();
+        if let Some(mut e) = self.editing.take() {
+            let ours = self.text[e.start..e.end].to_owned();
+            let typed = self.edit.text.replace("\r\n", "\n");
+            match place(&disk, &self.saved, &e.base, e.start) {
+                Some(at) => {
+                    text.replace_range(at..at + e.base.len(), &ours);
+                    e.end = at + ours.len();
+                    e.start = at;
+                    self.editing = Some(e);
+                }
+                None if ours == e.base || typed.is_empty() => {}
+                None => {
+                    let nl = Doc::parse(&disk).newline;
+                    e.prefix = separator(&disk, nl);
+                    e.suffix = nl.to_owned();
+                    e.src0.clear();
+                    e.shown0.clear();
+                    e.base.clear();
+                    e.start = disk.len();
+                    let region = e.region(&typed);
+                    text.push_str(&region);
+                    e.end = e.start + region.len();
+                    self.editing = Some(e);
+                }
+            }
+        }
+        self.saved = disk;
+        self.set_text(text);
+        self.status = "Updated on disk";
     }
 
     /// A new list of notes from the background scan; the open note stays open by its path.
@@ -256,20 +368,27 @@ impl State {
         let open = self.path();
         self.notes = notes;
         self.open = open.as_ref().and_then(|p| self.notes.iter().position(|n| &n.path == p));
-        if open.is_some() && self.open.is_none() && !self.unsaved {
-            self.editing = None;
-            self.doc = Doc::default();
-            self.saved.clear();
-            self.status = "This note was moved or deleted";
-        } else if open.is_some() && self.open.is_none() {
-            // Unsaved text for a note that's gone: keep it on screen; saving writes it back.
-            self.notes.push(Note::read(open.unwrap_or_default(), String::new(), "Unsaved note".into()));
+        let Some(gone) = open.filter(|_| self.open.is_none()) else { return };
+        if gone.exists() {
+            // A scan from before the note was made: keep it open until the next one.
+            self.notes.push(Note::read(gone.clone(), String::new(), "Untitled".into()));
             self.open = Some(self.notes.len() - 1);
+        } else if self.text == self.saved {
+            self.editing = None;
+            self.saved.clear();
+            self.set_text(String::new());
+            self.status = "This note was moved or deleted";
+        } else {
+            // Text that isn't on disk stays on screen, read-only, rather than recreating the note.
+            self.notes.push(Note { path: gone, folder: String::new(), title: "Moved or deleted".into(), props: Vec::new(), tags: Vec::new(), modified: None });
+            self.open = Some(self.notes.len() - 1);
+            self.read_only = true;
+            self.status = "This note was moved or deleted";
         }
     }
 
     /// Opens what a `[[wiki link]]` names: a note by its path from the vault root, the end of
-    /// its path, or its name; any other file (`.canvas`, `.base`, a picture) in its own app.
+    /// its path, or its name; else a picture, PDF, canvas or other safe file in its own app.
     fn open_target(&mut self, target: &str, tx: &mut Tx) {
         let path = target.split(['#', '^']).next().unwrap_or(target).trim();
         if path.is_empty() {
@@ -293,17 +412,25 @@ impl State {
         }
     }
 
-    /// Ticks or clears the task box whose `[` is at `offset` in block `at` (drawn from `src`).
+    /// Ticks or clears the task box whose `[` is at `offset` in the block drawn at byte `at`
+    /// from `src`.
     fn set_task(&mut self, at: usize, src: &str, offset: usize, checked: bool) {
-        self.commit();
-        self.pull_from_disk();
-        let Some(at) = self.doc.find(at, src) else { return };
-        let mut new = self.doc.blocks[at].src.clone();
-        if new.get(offset..offset + 1) != Some("[") || new.get(offset + 2..offset + 3) != Some("]") {
+        if self.read_only {
             return;
         }
-        new.replace_range(offset + 1..offset + 2, if checked { "x" } else { " " });
-        self.put(at, src, new);
+        self.commit();
+        if !self.unsaved && !self.pull() {
+            return;
+        }
+        let Some(b) = self.doc.find(at, src) else { return };
+        let i = b.at + offset;
+        if self.text.get(i..i + 1) != Some("[") || self.text.get(i + 2..i + 3) != Some("]") {
+            return;
+        }
+        let mut text = std::mem::take(&mut self.text);
+        text.replace_range(i + 1..i + 2, if checked { "x" } else { " " });
+        self.set_text(text);
+        self.flush();
     }
 
     fn add_block(&mut self) {
@@ -311,14 +438,24 @@ impl State {
             return;
         }
         self.commit();
-        let at = self.doc.push_fresh(String::new());
-        self.start_edit(at, "");
+        let nl = self.doc.newline;
+        let start = self.text.len();
+        self.editing = Some(Editing {
+            start,
+            end: start,
+            prefix: separator(&self.text, nl),
+            suffix: nl.to_owned(),
+            src0: String::new(),
+            shown0: String::new(),
+            newline: nl,
+            base: String::new(),
+        });
+        self.edit = TextEdit::new("");
+        self.edit.focused = true;
     }
 
     fn new_note(&mut self) {
-        self.commit();
-        if self.unsaved {
-            self.status = "Couldn't save, so this note stays open";
+        if !self.leave() {
             return;
         }
         let mut n = 1;
@@ -367,11 +504,13 @@ fn sidebar(s: &State, k: &Kit) -> El {
             tx.open_folder(
                 FileDialogOptions { title: "Open vault".into(), ..Default::default() },
                 |s: &mut State, picked, _| {
-                    if let Ok(Some(dir)) = picked {
-                        s.commit();
-                        let scans = s.scans.take();
+                    if let Ok(Some(dir)) = picked
+                        && s.leave()
+                    {
+                        let (scans, first_view_ms) = (s.scans.take(), s.first_view_ms);
                         *s = State::load(dir);
                         s.scans = scans;
+                        s.first_view_ms = first_view_ms;
                     }
                 },
             );
@@ -439,10 +578,12 @@ fn small_button(k: &Kit, key: &str, label: &str, f: impl Fn(&mut State, &mut Tx)
 }
 
 fn page(s: &State, k: &Kit) -> El {
-    let Some(note) = s.open.and_then(|i| s.notes.get(i)) else {
-        return col().grow(1.0).h_full().center().child(text("No notes in this folder").font(type_::BODY).color(k.c.text_muted));
+    let note = s.open.and_then(|i| s.notes.get(i));
+    let crumb = match note {
+        Some(n) if n.folder.is_empty() => n.title.clone(),
+        Some(n) => format!("{} / {}", n.folder, n.title),
+        None => String::new(),
     };
-    let crumb = if note.folder.is_empty() { note.title.clone() } else { format!("{} / {}", note.folder, note.title) };
     let bar = row()
         .key("bar")
         .h(40.0)
@@ -451,6 +592,12 @@ fn page(s: &State, k: &Kit) -> El {
         .child(text(crumb).font(type_::LABEL).color(k.c.text_muted).truncate())
         .child(spacer())
         .child(text(s.status).key("status").font(type_::LABEL).color(k.c.text_faint));
+    let Some(note) = note else {
+        let empty = if s.notes.is_empty() { "No notes in this folder" } else { "Pick a note" };
+        return col().grow(1.0).h_full().min_w(0.0).child(bar).child(
+            col().w_full().grow(1.0).center().child(text(empty).font(type_::BODY).color(k.c.text_muted)),
+        );
+    };
 
     // The vault's notes as rows, only for a note that has a ```base block.
     let has_base = s.doc.blocks.iter().any(|b| b.kind == Kind::Markdown && b.src.contains("```base"));
@@ -475,56 +622,77 @@ fn page(s: &State, k: &Kit) -> El {
         src.starts_with("# ") && !src.contains('\n')
     });
     let title_text = h1.map_or_else(|| note.title.clone(), |i| s.doc.blocks[i].src[2..].trim().to_owned());
-    if h1.is_none_or(|i| s.editing.as_ref().is_none_or(|e| e.at != i)) {
+    // While a block is edited, the blocks its text now makes are hidden and the editor is drawn
+    // in their place (after all of them for a new block).
+    let span = s.editing.as_ref().map(|e| (e.start, e.end));
+    let hidden = |b: &vault::Block| span.is_some_and(|(start, end)| b.at >= start && b.at < end);
+    if h1.is_none_or(|i| !hidden(&s.doc.blocks[i])) {
         let mut title = text(title_text).key("title").font(TextStyle::new(30.0, 700.0)).color(k.c.text_strong).wrap().pb(6.0).px(8.0);
-        if let Some(i) = h1 {
-                let src = s.doc.blocks[i].src.clone();
-            title = title.on_press(move |s: &mut State| s.start_edit(i, &src));
+        if let Some(i) = h1
+            && !s.read_only
+        {
+            let (at, src) = (s.doc.blocks[i].at, s.doc.blocks[i].src.clone());
+            title = title.on_press(move |s: &mut State| s.start_edit(at, &src));
         }
         body = body.child(title);
     }
+    let editor = || {
+        col()
+            .key("editor-wrap")
+            .w_full()
+            .radius(k.radius.md)
+            .fill(k.c.layer_02)
+            .border(1.0, k.c.border_focus)
+            .padding(10.0)
+            .child(
+                text_input(&s.edit, TextStyle::new(14.0, 400.0).mono().lh(22.0))
+                    .key("editor")
+                    .w_full()
+                    .return_inserts_newline(true)
+                    .on_edit(|s: &mut State| &mut s.edit),
+            )
+            .on_escape(|s: &mut State, _| s.commit())
+    };
+    let mut drew_editor = false;
     for (i, b) in s.doc.blocks.iter().enumerate() {
-        let editing = s.editing.as_ref().is_some_and(|e| e.at == i);
-        if h1 == Some(i) && !editing {
+        if hidden(b) {
+            if !drew_editor {
+                body = body.child(col().key(format!("blk-{i}")).w_full().px(8.0).py(2.0).child(editor()));
+                drew_editor = true;
+            }
             continue;
         }
-        let inner = if editing {
-            col()
-                .key("editor-wrap")
-                .w_full()
-                .radius(k.radius.md)
-                .fill(k.c.layer_02)
-                .border(1.0, k.c.border_focus)
-                .padding(10.0)
-                .child(
-                    text_input(&s.edit, TextStyle::new(14.0, 400.0).mono().lh(22.0))
-                        .key("editor")
-                        .w_full()
-                        .return_inserts_newline(true)
-                        .on_edit(|s: &mut State| &mut s.edit),
-                )
-                .on_escape(|s: &mut State, _| s.commit())
-        } else if b.kind == Kind::Front {
+        if h1 == Some(i) {
+            continue;
+        }
+        if !drew_editor && span.is_some_and(|(start, _)| b.at >= start) {
+            body = body.child(col().key("blk-new").w_full().px(8.0).py(2.0).child(editor()));
+            drew_editor = true;
+        }
+        let (at, src) = (b.at, b.src.clone());
+        let inner = if b.kind == Kind::Front {
             properties(s, &b.src, k)
         } else if draws_nothing(&b.src) {
             // Link definitions and the like: nothing to draw, so show the source.
             source(&b.src, k)
         } else {
-            let src = b.src.clone();
+            let task_src = src.clone();
             HatchMarkdown::new(&b.src, format!("md-{i}"))
                 .on_wiki(|s: &mut State, target, tx| s.open_target(target, tx))
                 .on_tag(|s: &mut State, tag, _| s.query = TextEdit::new(format!("#{tag}")))
-                .on_task(move |s: &mut State, offset, checked| s.set_task(i, &src, offset, checked))
+                .on_task(move |s: &mut State, offset, checked| s.set_task(at, &task_src, offset, checked))
                 .definitions(defs.clone())
                 .renderers(fences.clone())
                 .build(k)
         };
         let mut wrap = col().key(format!("blk-{i}")).w_full().radius(k.radius.md).px(8.0).py(2.0).child(inner);
-        if !editing && !s.read_only {
-            let src = b.src.clone();
-            wrap = wrap.hover_fill(k.c.layer_01).on_press(move |s: &mut State| s.start_edit(i, &src));
+        if !s.read_only {
+            wrap = wrap.hover_fill(k.c.layer_01).on_press(move |s: &mut State| s.start_edit(at, &src));
         }
         body = body.child(wrap);
+    }
+    if span.is_some() && !drew_editor {
+        body = body.child(col().key("blk-new").w_full().px(8.0).py(2.0).child(editor()));
     }
     body = body.child(
         el().key("add-block")
@@ -561,8 +729,8 @@ fn source(src: &str, k: &Kit) -> El {
     text(src.replace("\r\n", "\n")).font(TextStyle::new(13.0, 400.0).mono().lh(20.0)).color(k.c.text_muted).wrap().py(4.0)
 }
 
-/// Runs each frame and once a second: takes new note lists, retries a failed save, saves
-/// edits as they happen, notices blur, and reloads a note another program changed.
+/// Runs each frame and four times a second: takes new note lists, notices blur, writes typing
+/// after a pause, retries a failed save, and reads the open note again once a second.
 fn poll(s: &mut State, _t: f64, _tx: &mut Tx) -> bool {
     let mut changed = false;
     if s.first_view_ms.is_none() {
@@ -582,47 +750,56 @@ fn poll(s: &mut State, _t: f64, _tx: &mut Tx) -> bool {
             changed = true;
         }
     }
-    if s.unsaved {
-        let text = s.doc.text();
-        s.save(text);
-        changed = true;
+    if s.editing.is_some() && !s.edit.focused {
+        s.commit();
+        return true;
     }
-    if s.editing.is_some() {
-        if !s.edit.focused {
-            s.commit();
-            return true;
+    changed |= s.apply_edit();
+    let before = (s.status, s.saved.len(), s.read_only);
+    if s.text != s.saved && !s.read_only {
+        let paused = s.last_change.is_none_or(|t| t.elapsed() >= SAVE_AFTER);
+        let retry = s.unsaved && s.last_read.is_none_or(|t| t.elapsed() >= Duration::from_secs(1));
+        if paused && (!s.unsaved || retry) {
+            s.last_read = Some(Instant::now());
+            s.flush();
         }
-        let typed = s.doc.own_newlines(&s.edit.text);
-        if s.editing.as_ref().is_some_and(|e| e.base != typed) {
-            s.write_edit();
-            changed = true;
-        } else if s.pull_from_disk() {
-            changed = true;
-        }
-        return changed;
+    } else if s.open.is_some() && s.last_read.is_none_or(|t| t.elapsed() >= Duration::from_secs(1)) {
+        s.pull();
     }
-    s.pull_from_disk() || changed
+    changed || before != (s.status, s.saved.len(), s.read_only)
 }
 
-/// A thread that wakes the app every second, and when the vault's notes change on disk (added,
-/// removed, renamed, written), reads them again off the UI thread.
+/// A thread that wakes the app four times a second, and when the vault's notes change on disk
+/// (added, removed, renamed, written), reads the changed ones again off the UI thread.
 fn setup(s: &mut State, wake: Waker) {
     let (send, scans) = channel();
     s.scans = Some(scans);
+    let known = s.notes.clone();
     std::thread::spawn(move || {
         let mut last: Option<(PathBuf, vault::Fingerprint)> = None;
-        loop {
-            std::thread::sleep(std::time::Duration::from_secs(1));
+        let mut known = known;
+        for tick in 0u64.. {
+            std::thread::sleep(Duration::from_millis(250));
+            wake();
+            if tick % 4 != 3 {
+                continue;
+            }
             let root = WATCHED.lock().unwrap_or_else(|e| e.into_inner()).clone();
-            if let Some(root) = root {
-                let now = vault::fingerprint(&root);
-                // The first look at a vault only records it: opening it already read the notes.
-                if last.as_ref().is_some_and(|(r, f)| *r == root && *f != now) && send.send((root.clone(), vault::scan(&root))).is_err() {
+            let Some(root) = root else { continue };
+            let now = vault::fingerprint(&root);
+            // The first look at a vault only records it: opening it already read the notes.
+            let moved = last.as_ref().is_some_and(|(r, f)| *r == root && *f != now);
+            if last.as_ref().is_some_and(|(r, _)| *r != root) {
+                known.clear();
+            }
+            if moved {
+                let notes = std::panic::catch_unwind(|| vault::rescan(&root, &now, &known)).unwrap_or_default();
+                known = notes.clone();
+                if send.send((root.clone(), notes)).is_err() {
                     return;
                 }
-                last = Some((root, now));
             }
-            wake();
+            last = Some((root, now));
         }
     });
 }
@@ -657,8 +834,8 @@ fn main() {
             ("note", |_| {}),
             ("editing", |s| {
                 let i = s.doc.blocks.iter().position(|b| b.kind == Kind::Markdown && b.src.starts_with("##")).unwrap_or(0) + 1;
-                if let Some(src) = s.doc.blocks.get(i).map(|b| b.src.clone()) {
-                    s.start_edit(i, &src);
+                if let Some((at, src)) = s.doc.blocks.get(i).map(|b| (b.at, b.src.clone())) {
+                    s.start_edit(at, &src);
                 }
             }),
             ("search", |s| s.query = TextEdit::new("bill")),
@@ -698,49 +875,91 @@ mod tests {
         dir
     }
 
+    /// Opens the vault's only note and starts editing its block `i`.
+    fn editing(dir: &Path, i: usize) -> State {
+        let mut s = State::load(dir.to_path_buf());
+        let (at, src) = (s.doc.blocks[i].at, s.doc.blocks[i].src.clone());
+        s.start_edit(at, &src);
+        s
+    }
+
     fn type_in(s: &mut State, text: &str) {
         s.edit = TextEdit::new(text);
         s.edit.focused = true;
-        s.write_edit();
+        s.apply_edit();
+        s.flush();
     }
 
-    fn block(s: &State, i: usize) -> String {
-        s.doc.blocks[i].src.clone()
+    fn disk(dir: &Path) -> String {
+        fs::read_to_string(dir.join("a.md")).unwrap()
     }
 
     #[test]
     fn typing_keeps_what_another_program_wrote() {
         let dir = vault("merge", &[("a.md", b"one\n\ntwo\n\nthree\n")]);
-        let mut s = State::load(dir.clone());
-        s.start_edit(0, &block(&s, 0));
+        let mut s = editing(&dir, 0);
         type_in(&mut s, "one!");
-        // An agent rewrites another block while the first is being edited.
-        std::thread::sleep(std::time::Duration::from_millis(20));
         fs::write(dir.join("a.md"), "one!\n\nzero\n\ntwo\n\nthree (agent)\n").unwrap();
         type_in(&mut s, "one!!");
         s.commit();
-        assert_eq!(fs::read_to_string(dir.join("a.md")).unwrap(), "one!!\n\nzero\n\ntwo\n\nthree (agent)\n");
+        assert_eq!(disk(&dir), "one!!\n\nzero\n\ntwo\n\nthree (agent)\n");
         // The block is deleted by the agent while being edited: what was typed lands at the end.
-        s.start_edit(1, "zero");
-        std::thread::sleep(std::time::Duration::from_millis(20));
+        let mut s = editing(&dir, 1);
         fs::write(dir.join("a.md"), "one!!\n\ntwo\n").unwrap();
         type_in(&mut s, "zero, kept");
         s.commit();
-        assert_eq!(fs::read_to_string(dir.join("a.md")).unwrap(), "one!!\n\ntwo\n\nzero, kept\n");
+        assert_eq!(disk(&dir), "one!!\n\ntwo\n\nzero, kept\n");
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn several_paragraphs_typed_stay_one_edit() {
+        let dir = vault("split", &[("a.md", b"intro\n\nend\n")]);
+        let mut s = editing(&dir, 0);
+        type_in(&mut s, "intro\n\nmore\n");
+        fs::write(dir.join("a.md"), "intro\n\nmore\n\n\nend (agent)\n").unwrap();
+        type_in(&mut s, "intro\n\nmore!");
+        s.commit();
+        assert_eq!(disk(&dir), "intro\n\nmore!\n\nend (agent)\n");
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_block_only_looked_at_is_not_brought_back() {
+        let dir = vault("look", &[("a.md", b"one\n\ntwo\n\n- [ ] t\n")]);
+        let mut s = editing(&dir, 0);
+        fs::write(dir.join("a.md"), "ONE (agent)\n\ntwo\n\n- [ ] t\n").unwrap();
+        s.pull();
+        assert!(s.editing.is_none());
+        let list = s.doc.blocks[2].clone();
+        s.set_task(list.at, &list.src, 2, true);
+        assert_eq!(disk(&dir), "ONE (agent)\n\ntwo\n\n- [x] t\n");
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn an_outside_write_with_the_same_time_is_still_seen() {
+        let dir = vault("mtime", &[("a.md", b"one\n\ntwo\n")]);
+        let p = dir.join("a.md");
+        let mut s = editing(&dir, 0);
+        let m = fs::metadata(&p).unwrap().modified().unwrap();
+        fs::write(&p, "one\n\nTWO\n").unwrap();
+        fs::File::options().write(true).open(&p).unwrap().set_modified(m).unwrap();
+        type_in(&mut s, "one!");
+        assert_eq!(disk(&dir), "one!\n\nTWO\n");
         let _ = fs::remove_dir_all(dir);
     }
 
     #[test]
     fn task_ticks_land_on_the_right_block_after_a_split() {
         let dir = vault("tasks", &[("a.md", b"intro\n\n- [ ] first\n- [ ] second\n")]);
-        let mut s = State::load(dir.clone());
-        let list = block(&s, 1);
-        // Editing block 0 into two blocks moves the list from index 1 to 2; the view still says 1.
-        s.start_edit(0, "intro");
+        let mut s = editing(&dir, 0);
+        let list = s.doc.blocks[1].clone();
+        // Editing block 0 into two blocks moves the list; the view drew it where it was.
         type_in(&mut s, "intro\n\nmore");
-        let offset = list.find("[ ] second").unwrap();
-        s.set_task(1, &list, offset, true);
-        assert_eq!(fs::read_to_string(dir.join("a.md")).unwrap(), "intro\n\nmore\n\n- [ ] first\n- [x] second\n");
+        let offset = list.src.find("[ ] second").unwrap();
+        s.set_task(list.at, &list.src, offset, true);
+        assert_eq!(disk(&dir), "intro\n\nmore\n\n- [ ] first\n- [x] second\n");
         let _ = fs::remove_dir_all(dir);
     }
 
@@ -751,45 +970,84 @@ mod tests {
         let mut s = State::load(dir.clone());
         assert!(s.read_only);
         s.add_block();
-        s.edit = TextEdit::new("typed");
-        s.write_edit();
+        type_in(&mut s, "typed");
         s.commit();
+        assert_eq!(fs::read(dir.join("a.md")).unwrap(), bytes);
+        // A note that turns into something else while open isn't written either.
+        fs::write(dir.join("a.md"), "one\n").unwrap();
+        let mut s = editing(&dir, 0);
+        fs::write(dir.join("a.md"), bytes).unwrap();
+        type_in(&mut s, "one!");
+        s.commit();
+        assert!(s.read_only);
         assert_eq!(fs::read(dir.join("a.md")).unwrap(), bytes);
         let _ = fs::remove_dir_all(dir);
     }
 
     #[test]
-    fn an_empty_new_block_writes_nothing() {
-        let dir = vault("empty", &[("a.md", b"text")]);
+    fn a_moved_note_is_not_made_again() {
+        let dir = vault("moved", &[("a.md", b"one\n")]);
+        let mut s = editing(&dir, 0);
+        fs::rename(dir.join("a.md"), dir.join("b.md")).unwrap();
+        type_in(&mut s, "one!");
+        assert!(!dir.join("a.md").exists());
+        assert_eq!(s.status, "This note was moved or deleted");
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn new_and_emptied_blocks_keep_the_file_tidy() {
+        let dir = vault("tidy", &[("a.md", b"text")]);
         let mut s = State::load(dir.clone());
         s.add_block();
         s.commit();
-        assert_eq!(fs::read_to_string(dir.join("a.md")).unwrap(), "text");
+        assert_eq!(disk(&dir), "text");
         s.add_block();
         type_in(&mut s, "more");
         s.commit();
-        assert_eq!(fs::read_to_string(dir.join("a.md")).unwrap(), "text\n\nmore\n");
+        assert_eq!(disk(&dir), "text\n\nmore\n");
+        // Emptying a block takes its blank lines with it.
+        fs::write(dir.join("a.md"), "# A\n\nmiddle\n\nend\n").unwrap();
+        let mut s = editing(&dir, 1);
+        type_in(&mut s, "");
+        s.commit();
+        assert_eq!(disk(&dir), "# A\n\nend\n");
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn line_endings_are_kept() {
+        let dir = vault("crlf", &[("a.md", b"a\r\n\r\nb\r\nc\r\n")]);
+        let mut s = editing(&dir, 1);
+        type_in(&mut s, "b\nc\nd");
+        s.commit();
+        assert_eq!(disk(&dir), "a\r\n\r\nb\r\nc\r\nd\r\n");
+        // A mixed file isn't touched by opening a block and leaving it.
+        fs::write(dir.join("a.md"), "a\nb\n\nc\r\nd\r\n").unwrap();
+        let mut s = editing(&dir, 0);
+        s.apply_edit();
+        s.commit();
+        assert_eq!(disk(&dir), "a\nb\n\nc\r\nd\r\n");
         let _ = fs::remove_dir_all(dir);
     }
 
     #[test]
     fn a_failed_save_keeps_the_note_open() {
         let dir = vault("fail", &[("a.md", b"a"), ("b.md", b"b")]);
-        let mut s = State::load(dir.clone());
-        // The vault folder goes away, so the save can't happen.
+        let mut s = editing(&dir, 0);
+        type_in(&mut s, "a");
+        // The vault folder goes away while the text is pending, so the save can't happen.
         fs::remove_dir_all(&dir).unwrap();
-        s.start_edit(0, "a");
+        s.unsaved = true;
         type_in(&mut s, "a, unsaved");
         assert!(s.unsaved);
         s.open_note(1);
         assert_eq!(s.open, Some(0));
-        assert_eq!(s.doc.text(), "a, unsaved");
-        // Once the folder is back, the retry writes it.
+        assert_eq!(s.text, "a, unsaved");
         fs::create_dir_all(&dir).unwrap();
-        let text = s.doc.text();
-        s.save(text);
+        s.flush();
         assert!(!s.unsaved);
-        assert_eq!(fs::read_to_string(dir.join("a.md")).unwrap(), "a, unsaved");
+        assert_eq!(disk(&dir), "a, unsaved");
         let _ = fs::remove_dir_all(dir);
     }
 }
