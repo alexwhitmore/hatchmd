@@ -1,5 +1,8 @@
-//! Hatch's fenced blocks (```` ```progress ````, ```` ```chart ````) read from their YAML and
-//! drawn with rune-kit. Same keys as Hatch's web blocks (packages/blocks/src/defs.ts).
+//! Hatch's fenced blocks (```` ```progress ```` and ```` ```chart ````) read from their YAML and
+//! drawn with rune-kit, with the key names of Hatch's web blocks (packages/blocks/src/defs.ts).
+//! Progress reads all of its keys. Chart reads `type`, `labels`, `series` (`title`, `data`),
+//! `title` and `format` (number, currency in dollars, percent); a pie is drawn as bars, and live
+//! sources (`collection`, `url`, `source`), colors and the other options aren't read yet.
 
 use rune::tok::type_;
 use rune::{El, TextStyle, col, el, row, text};
@@ -17,6 +20,8 @@ fn num(y: &Yaml) -> Option<f64> {
         Yaml::String(s) => s.trim().parse().ok(),
         _ => None,
     }
+    // `.nan` and `.inf` are valid YAML numbers but can't be drawn.
+    .filter(|v: &f64| v.is_finite())
 }
 
 fn str_of(y: &Yaml) -> Option<String> {
@@ -167,6 +172,8 @@ mod tests {
         assert_eq!((p.title.as_str(), p.value, p.max), ("Chapters", 12.0, 12.0));
         assert!(progress_of("title: x").is_none());
         assert!(progress_of("not: [valid").is_none());
+        assert!(progress_of("value: .nan").is_none());
+        assert_eq!(progress_of("value: 5\nmax: .inf").unwrap().max, 100.0);
     }
 
     #[test]

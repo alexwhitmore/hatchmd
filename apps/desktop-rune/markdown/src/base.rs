@@ -1,6 +1,9 @@
-//! ```` ```base ```` blocks: a live table of the vault's notes, filtered and sorted by their
-//! properties (the common part of Obsidian Bases: `file.inFolder`, `file.hasProperty`,
-//! `file.hasTag`, `prop == "x"`, `prop != "x"`, `and`/`or`, one view's `order` and `sort`).
+//! ```` ```base ```` blocks: a table of the vault's notes, filtered and sorted by their
+//! properties. A small part of Obsidian Bases: `file.inFolder`, `file.hasProperty`,
+//! `file.hasTag` (any of several), `prop == "x"`, `prop != "x"`, `and`/`or`/`not`, the file keys
+//! `file.name`, `file.basename`, `file.path`, `file.folder`, `file.ext`, and the first view's
+//! `order` and `sort` (numbers sort as numbers). Formulas, summaries and other views aren't
+//! read; a filter it doesn't know keeps every note.
 
 use std::cmp::Ordering;
 use std::rc::Rc;
@@ -15,6 +18,8 @@ use yaml_rust2::{Yaml, YamlLoader};
 pub struct Row {
     pub name: String,
     pub folder: String,
+    /// Path from the vault root, with the extension (`Projects/Billing.md`).
+    pub path: String,
     pub props: Vec<(String, String)>,
     pub tags: Vec<String>,
 }
@@ -22,8 +27,10 @@ pub struct Row {
 impl Row {
     fn prop(&self, key: &str) -> Option<&str> {
         match key {
-            "file.name" => Some(&self.name),
+            "file.name" | "file.basename" => Some(&self.name),
             "file.folder" => Some(&self.folder),
+            "file.path" => Some(&self.path),
+            "file.ext" => Some(self.path.rsplit_once('.').map_or("", |(_, e)| e)),
             _ => self.props.iter().find(|(k, _)| k == key.strip_prefix("note.").unwrap_or(key)).map(|(_, v)| v.as_str()),
         }
     }
@@ -37,21 +44,24 @@ pub struct Base {
     pub rows: Vec<usize>,
 }
 
-fn arg(expr: &str, call: &str) -> Option<String> {
+/// The quoted arguments of `call("a", "b")`.
+fn args(expr: &str, call: &str) -> Option<Vec<String>> {
     let rest = expr.trim().strip_prefix(call)?.trim().strip_prefix('(')?.strip_suffix(')')?;
-    Some(rest.trim().trim_matches(['"', '\'']).to_owned())
+    Some(rest.split(',').map(|a| a.trim().trim_matches(['"', '\'']).to_owned()).filter(|a| !a.is_empty()).collect())
 }
 
 fn matches_expr(expr: &str, r: &Row) -> bool {
-    if let Some(f) = arg(expr, "file.inFolder") {
-        return r.folder == f || r.folder.starts_with(&format!("{f}/"));
+    if let Some(f) = args(expr, "file.inFolder") {
+        return f.iter().any(|f| r.folder == *f || r.folder.starts_with(&format!("{f}/")));
     }
-    if let Some(p) = arg(expr, "file.hasProperty") {
-        return r.prop(&p).is_some_and(|v| !v.is_empty());
+    if let Some(p) = args(expr, "file.hasProperty") {
+        return p.iter().any(|p| r.prop(p).is_some_and(|v| !v.is_empty()));
     }
-    if let Some(t) = arg(expr, "file.hasTag") {
-        let t = t.trim_start_matches('#');
-        return r.tags.iter().any(|x| x == t || x.starts_with(&format!("{t}/")));
+    if let Some(tags) = args(expr, "file.hasTag") {
+        return tags.iter().any(|t| {
+            let t = t.trim_start_matches('#');
+            r.tags.iter().any(|x| x == t || x.starts_with(&format!("{t}/")))
+        });
     }
     for (op, want) in [("!=", false), ("==", true)] {
         if let Some((l, rhs)) = expr.split_once(op) {
@@ -81,6 +91,14 @@ fn matches(f: &Yaml, r: &Row) -> bool {
     }
 }
 
+/// Numbers as numbers, anything else as text.
+fn compare(a: &str, b: &str) -> Ordering {
+    match (a.trim().parse::<f64>(), b.trim().parse::<f64>()) {
+        (Ok(x), Ok(y)) => x.partial_cmp(&y).unwrap_or(Ordering::Equal),
+        _ => a.cmp(b),
+    }
+}
+
 pub fn plan(src: &str, rows: &[Row]) -> Option<Base> {
     let y = YamlLoader::load_from_str(src).ok()?.into_iter().next()?;
     let view = &y["views"][0];
@@ -94,7 +112,7 @@ pub fn plan(src: &str, rows: &[Row]) -> Option<Base> {
             for s in sorts {
                 let Some(p) = s["property"].as_str() else { continue };
                 let desc = s["direction"].as_str().is_some_and(|d| d.eq_ignore_ascii_case("desc"));
-                let o = rows[a].prop(p).unwrap_or("").cmp(rows[b].prop(p).unwrap_or(""));
+                let o = compare(rows[a].prop(p).unwrap_or(""), rows[b].prop(p).unwrap_or(""));
                 let o = if desc { o.reverse() } else { o };
                 if o != Ordering::Equal {
                     return o;
@@ -156,7 +174,8 @@ mod tests {
     use super::*;
 
     fn r(name: &str, folder: &str, props: &[(&str, &str)]) -> Row {
-        Row { name: name.into(), folder: folder.into(), props: props.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect(), tags: vec![] }
+        let path = if folder.is_empty() { format!("{name}.md") } else { format!("{folder}/{name}.md") };
+        Row { name: name.into(), folder: folder.into(), path, props: props.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect(), tags: vec![] }
     }
 
     #[test]
@@ -172,5 +191,15 @@ mod tests {
         let b = plan(src, &rows).unwrap();
         assert_eq!(b, Base { name: "Active".into(), columns: vec!["file.name".into(), "status".into(), "due".into()], rows: vec![2, 0] });
         assert_eq!(heading("file.name"), "Name");
+
+        let mut rows = rows;
+        rows[0].tags = vec!["maps/offline".into()];
+        rows[1].tags = vec!["billing".into()];
+        let tagged = plan("filters: 'file.hasTag(\"billing\", \"maps\")'\nviews:\n  - type: table\n", &rows).unwrap();
+        assert_eq!(tagged.rows, vec![0, 1]);
+        let n = vec![r("a", "", &[("n", "10")]), r("b", "", &[("n", "9")])];
+        let sorted = plan("views:\n  - type: table\n    order: [file.ext]\n    sort:\n      - property: n\n", &n).unwrap();
+        assert_eq!(sorted.rows, vec![1, 0]);
+        assert_eq!(n[0].prop("file.ext"), Some("md"));
     }
 }

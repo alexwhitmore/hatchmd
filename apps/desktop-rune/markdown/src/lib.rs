@@ -1,5 +1,6 @@
 //! Hatch's Markdown for Rune. One top-level block of a note, drawn the way Hatch draws it:
-//! callouts (`> [!tip] Title`), `[[wiki links]]`, `#tags`, task boxes you can tick, and
+//! callouts (`> [!tip] Title`), `[[wiki links]]`, `#tags`, task boxes you can tick, hidden
+//! `^block-ids`, and
 //! ```` ```progress ```` and ```` ```chart ```` blocks, on top of rune-kit's `Markdown` (tables,
 //! code, Mermaid, links, images).
 //!
@@ -16,6 +17,7 @@
 
 pub mod base;
 pub mod blocks;
+pub mod front;
 pub mod syntax;
 
 use std::rc::Rc;
@@ -44,11 +46,12 @@ pub struct HatchMarkdown<'a, S> {
     on_tag: Option<Handler<S>>,
     on_task: Option<TaskHandler<S>>,
     renderers: Option<MarkdownRenderers>,
+    defs: String,
 }
 
 impl<'a, S: 'static> HatchMarkdown<'a, S> {
     pub fn new(src: &'a str, key: impl Into<String>) -> Self {
-        HatchMarkdown { src, key: key.into(), on_wiki: None, on_tag: None, on_task: None, renderers: None }
+        HatchMarkdown { src, key: key.into(), on_wiki: None, on_tag: None, on_task: None, renderers: None, defs: String::new() }
     }
 
     /// A `[[wiki link]]` was clicked: its target as written (`Folder/Note#Heading`).
@@ -75,6 +78,13 @@ impl<'a, S: 'static> HatchMarkdown<'a, S> {
         self
     }
 
+    /// The note's link reference definitions (`[ref]: https://..`), which can sit anywhere in
+    /// the note, so `[text][ref]` links in this block resolve.
+    pub fn definitions(mut self, defs: impl Into<String>) -> Self {
+        self.defs = defs.into();
+        self
+    }
+
     pub fn build(self, k: &Kit) -> El {
         if let Some(c) = syntax::callout(self.src) {
             return self.callout(c, k);
@@ -90,8 +100,10 @@ impl<'a, S: 'static> HatchMarkdown<'a, S> {
             Tone::Quote => CalloutVariant::Neutral,
             Tone::Note | Tone::Tip => CalloutVariant::Info,
         };
-        let mut out = Callout::new().variant(variant).title(c.title.clone());
-        if !c.body.trim().is_empty() && !c.folded {
+        // Folded callouts (`[!note]-`) are drawn open: there's no fold toggle here yet, and a
+        // body you can't reach is worse than one that's always shown.
+        let mut out = Callout::new().variant(variant).title(syntax::plain(&c.title));
+        if !c.body.trim().is_empty() {
             // Task offsets inside a callout would point into the unquoted copy, so its boxes
             // stay read-only here.
             out = out.child(self.markdown(&c.body, false, k));
@@ -107,12 +119,17 @@ impl<'a, S: 'static> HatchMarkdown<'a, S> {
     }
 
     fn markdown(&self, src: &str, tasks: bool, k: &Kit) -> El {
+        // Definitions go after the block, so task offsets into `src` stay the same.
+        let src = if self.defs.is_empty() { src.to_owned() } else { format!("{src}\n\n{}", self.defs) };
         let wiki = self.on_wiki.clone();
         let tag = self.on_tag.clone();
-        let mut md = Markdown::new(src)
+        let mut md = Markdown::new(&src)
             .key(format!("{}-md", self.key))
             .input_transform(InputTransform::new(|raw: &str| {
-                syntax::table_pipe_escapes(raw).into_iter().map(|at| InputEdit::insert(at, "\\")).collect()
+                let mut edits: Vec<(usize, InputEdit)> = syntax::table_pipe_escapes(raw).into_iter().map(|at| (at, InputEdit::insert(at, "\\"))).collect();
+                edits.extend(syntax::block_ids(raw).into_iter().map(|r| (r.start, InputEdit::delete(r))));
+                edits.sort_by_key(|(at, _)| *at);
+                edits.into_iter().map(|(_, e)| e).collect()
             }))
             .text_links(1u8, |run: &str| {
                 syntax::find(run)
@@ -147,4 +164,27 @@ impl<'a, S: 'static> HatchMarkdown<'a, S> {
         }
         md.build(k)
     }
+}
+
+/// True when `src` draws nothing on its own, like a block of link reference definitions; show
+/// such a block as its source so it can still be seen and edited.
+pub fn draws_nothing(src: &str) -> bool {
+    !src.trim().is_empty() && rune_markdown::Parser::new(src).next().is_none()
+}
+
+/// Every link reference definition in `src` (lines like `[ref]: https://..`), one per line.
+pub fn definitions(src: &str) -> String {
+    let mut out = String::new();
+    for line in src.lines() {
+        let t = line.trim_start();
+        if line.len() - t.len() < 4
+            && t.starts_with('[')
+            && !t.starts_with("[^")
+            && t.find("]:").is_some_and(|at| at > 1)
+        {
+            out.push_str(t);
+            out.push('\n');
+        }
+    }
+    out
 }

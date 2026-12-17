@@ -2,6 +2,8 @@
 
 use std::ops::Range;
 
+use rune_markdown::{Event, Options, Parser, Tag};
+
 /// A `[[target]]` or `[[target|label]]` link, or a `#tag`, in a run of text.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Found {
@@ -15,9 +17,12 @@ pub fn find(run: &str) -> Vec<Found> {
     let b = run.as_bytes();
     let mut i = 0;
     while i < b.len() {
-        if b[i] == b'[' && b.get(i + 1) == Some(&b'[')
-            && let Some(end) = run[i + 2..].find("]]") {
-                let inner = &run[i + 2..i + 2 + end];
+        // `![[Note]]` (an embed) shows as a link to the note, `!` included.
+        let bang = usize::from(b[i] == b'!');
+        let at = i + bang;
+        if b.get(at) == Some(&b'[') && b.get(at + 1) == Some(&b'[')
+            && let Some(end) = run[at + 2..].find("]]") {
+                let inner = &run[at + 2..at + 2 + end];
                 if !inner.trim().is_empty() && !inner.starts_with('|') && !inner.contains('\n') && !inner.contains("[[") {
                     let (target, label) = match inner.split_once('|') {
                         Some((t, l)) => (t.trim(), l.trim()),
@@ -25,7 +30,7 @@ pub fn find(run: &str) -> Vec<Found> {
                     };
                     // `[[Folder/Note#Heading]]` reads as "Note > Heading" without its folder.
                     let label = if label == target { short_label(target) } else { label.to_owned() };
-                    let close = i + 2 + end + 2;
+                    let close = at + 2 + end + 2;
                     out.push(Found::Wiki { range: i..close, target: target.to_owned(), label });
                     i = close;
                     continue;
@@ -63,28 +68,85 @@ fn short_label(target: &str) -> String {
     }
 }
 
-/// `|` inside `[[target|label]]` on a table row would split the cell, so it's escaped
-/// before parsing (Hatch's vaults write it bare). Returns (byte offset, "\\") inserts.
+/// `|` inside `[[target|label]]` in a table would split the cell (and in a header row, stop the
+/// table being a table), so it's escaped before parsing; Hatch's vaults write it bare. Outside
+/// tables `\\|` still reads as `|`, so every wiki link is escaped except in code. Returns the
+/// byte offsets to put a `\\` before.
 pub fn table_pipe_escapes(src: &str) -> Vec<usize> {
+    if !src.contains("[[") {
+        return Vec::new();
+    }
+    let code = code_ranges(src);
+    let mut out = Vec::new();
+    let mut i = 0;
+    while let Some(open) = src[i..].find("[[") {
+        let start = i + open + 2;
+        let Some(close) = src[start..].find("]]") else { break };
+        let inner = &src[start..start + close];
+        if !inner.contains('\n') && !code.iter().any(|r| r.contains(&start)) {
+            for (p, _) in inner.match_indices('|') {
+                if p == 0 || inner.as_bytes()[p - 1] != b'\\' {
+                    out.push(start + p);
+                }
+            }
+        }
+        i = start + close + 2;
+    }
+    out
+}
+
+/// Obsidian block ids (` ^m-sc001` at the end of a line) are anchors for links, not text, so
+/// they're hidden when drawn. Returns the ranges to leave out, space included; never in code.
+pub fn block_ids(src: &str) -> Vec<Range<usize>> {
+    if !src.contains('^') {
+        return Vec::new();
+    }
+    let code = code_ranges(src);
     let mut out = Vec::new();
     let mut at = 0;
     for line in src.split_inclusive('\n') {
-        if line.trim_start().starts_with('|') {
-            let mut i = 0;
-            while let Some(open) = line[i..].find("[[") {
-                let start = i + open + 2;
-                let Some(close) = line[start..].find("]]") else { break };
-                let inner = &line[start..start + close];
-                if let Some(p) = inner.find('|')
-                    && (p == 0 || inner.as_bytes()[p - 1] != b'\\') {
-                        out.push(at + start + p);
-                    }
-                i = start + close + 2;
+        let body = line.trim_end_matches(['\n', '\r']);
+        if let Some(caret) = body.rfind(" ^") {
+            let id = &body[caret + 2..];
+            if !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') && !code.iter().any(|r| r.contains(&(at + caret))) {
+                out.push(at + caret..at + body.len());
             }
         }
         at += line.len();
     }
     out
+}
+
+fn code_ranges(src: &str) -> Vec<Range<usize>> {
+    Parser::new_ext(src, Options::ENABLE_TABLES | Options::ENABLE_GFM)
+        .into_offset_iter()
+        .filter(|(e, _)| matches!(e, Event::Start(Tag::CodeBlock(_)) | Event::Code(_) | Event::Html(_) | Event::InlineHtml(_)))
+        .map(|(_, r)| r)
+        .collect()
+}
+
+/// Inline Markdown as plain text, for places that can't draw it (a callout's title):
+/// `**Beta** on [[Launch plan|launch]]` reads as "Beta on launch".
+pub fn plain(src: &str) -> String {
+    let mut out = String::new();
+    for event in Parser::new_ext(src, Options::ENABLE_STRIKETHROUGH) {
+        match event {
+            Event::Text(t) | Event::Code(t) => out.push_str(&t),
+            Event::SoftBreak | Event::HardBreak => out.push(' '),
+            _ => {}
+        }
+    }
+    let mut shown = String::new();
+    let mut last = 0;
+    for f in find(&out) {
+        if let Found::Wiki { range, label, .. } = f {
+            shown.push_str(&out[last..range.start]);
+            shown.push_str(&label);
+            last = range.end;
+        }
+    }
+    shown.push_str(&out[last..]);
+    shown
 }
 
 /// What kind of callout, by Obsidian's names and their aliases.
@@ -163,12 +225,22 @@ mod tests {
         );
         assert_eq!(find("[[Folder/Note#Plan]]"), vec![Found::Wiki { range: 0..20, target: "Folder/Note#Plan".into(), label: "Note > Plan".into() }]);
         assert!(find("[[ ]] [[a\nb]] [[").is_empty());
+        assert_eq!(find("![[Map.png]]"), vec![Found::Wiki { range: 0..12, target: "Map.png".into(), label: "Map.png".into() }]);
+        assert_eq!(plain("**Beta** on [[A/Launch plan|launch]] `x`"), "Beta on launch x");
     }
 
     #[test]
     fn escapes_pipes_in_table_wiki_links() {
-        let src = "| [[A/B|Bee]] | x |\n| [[C\\|D]] |\n[[E|F]]\n";
-        assert_eq!(table_pipe_escapes(src), vec![7]);
+        let src = "| [[A/B|Bee]] | x |\n|---|---|\n| [[C\\|D]] | [[G|H|I]] |\n\n[[E|F]]\n\n```\n| [[J|K]] |\n```\n";
+        assert_eq!(table_pipe_escapes(src), vec![7, 46, 48, 59]);
+        // A table without outer pipes.
+        assert_eq!(table_pipe_escapes("a | [[B|C]]\n--|--\n"), vec![7]);
+    }
+
+    #[test]
+    fn hides_block_ids() {
+        let src = "Priya · 09:14 ^m-sc001\nnot ^ this\n`code ^keep`\n";
+        assert_eq!(block_ids(src), vec![14..23]);
     }
 
     #[test]

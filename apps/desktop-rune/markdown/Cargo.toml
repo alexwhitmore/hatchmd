@@ -4,9 +4,10 @@ version = "0.0.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "Hatch's Markdown for Rune: callouts, [[wiki links]], #tags, tasks, properties, and progress and chart blocks, drawn with rune-kit."
+description = "Hatch's Markdown for Rune: callouts, [[wiki links]], #tags, task boxes, front matter, and progress, chart and base blocks, drawn with rune-kit."
 
 [dependencies]
 rune = { git = "https://github.com/anomalyco/rune", rev = "38491be6f1639599929992e62c70a1c94fd6dbc9" }
 rune-kit = { git = "https://github.com/anomalyco/rune", rev = "38491be6f1639599929992e62c70a1c94fd6dbc9", default-features = false, features = ["markdown", "syntax", "mermaid", "chart"] }
+rune-markdown = { git = "https://github.com/anomalyco/rune", rev = "38491be6f1639599929992e62c70a1c94fd6dbc9" }
 yaml-rust2 = "0.10"
