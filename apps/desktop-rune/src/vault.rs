@@ -13,6 +13,34 @@ pub struct Note {
     /// Folder inside the vault ("" at the top).
     pub folder: String,
     pub title: String,
+    /// Front matter as flat `key: value` rows.
+    pub props: Vec<(String, String)>,
+    /// `tags:` in front matter and `#tags` in the text, without `#`.
+    pub tags: Vec<String>,
+}
+
+impl Note {
+    pub fn read(path: PathBuf, folder: String, title: String) -> Note {
+        let text = fs::read_to_string(&path).unwrap_or_default();
+        let doc = Doc::parse(&text);
+        let props = doc.properties();
+        let mut tags: Vec<String> = props
+            .iter()
+            .filter(|(k, _)| k == "tags")
+            .flat_map(|(_, v)| v.split(',').map(|t| t.trim().trim_start_matches('#').to_owned()))
+            .filter(|t| !t.is_empty())
+            .collect();
+        for b in doc.blocks.iter().filter(|b| b.kind == Kind::Markdown && !b.src.starts_with("```")) {
+            for f in hatch_rune_markdown::syntax::find(&b.src) {
+                if let hatch_rune_markdown::Found::Tag { tag, .. } = f {
+                    tags.push(tag);
+                }
+            }
+        }
+        tags.sort();
+        tags.dedup();
+        Note { path, folder, title, props, tags }
+    }
 }
 
 /// Every `.md` file under `root`, skipping dot folders (`.hatch`, `.git`), sorted by folder then
@@ -36,7 +64,7 @@ pub fn scan(root: &Path) -> Vec<Note> {
                     .and_then(|p| p.strip_prefix(root).ok())
                     .map(|p| p.to_string_lossy().into_owned())
                     .unwrap_or_default();
-                out.push(Note { path, folder, title: title.to_owned() });
+                out.push(Note::read(path, folder, title.to_owned()));
             }
         }
     }
@@ -116,9 +144,15 @@ impl Doc {
             .lines()
             .filter(|l| *l != "---" && !l.starts_with(' ') && !l.starts_with('-'))
             .filter_map(|l| l.split_once(':'))
-            .map(|(k, v)| (k.trim().to_owned(), v.trim().trim_matches(['[', ']']).to_owned()))
+            .map(|(k, v)| (k.trim().to_owned(), unquote(v.trim().trim_matches(['[', ']']).trim())))
             .collect()
     }
+}
+
+/// `"Fjord & Pine"` reads as Fjord & Pine.
+fn unquote(v: &str) -> String {
+    let b = v.as_bytes();
+    if b.len() >= 2 && (b[0] == b'"' || b[0] == b'\'') && b[b.len() - 1] == b[0] { v[1..v.len() - 1].to_owned() } else { v.to_owned() }
 }
 
 /// Byte offset in `rest` just past the closing `---` line of front matter.

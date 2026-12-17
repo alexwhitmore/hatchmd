@@ -16,7 +16,9 @@ use std::time::{Instant, SystemTime};
 
 use rune::tok::type_;
 use rune::{AppSpec, Color, Cx, El, FileDialogOptions, ScrollSpec, TextEdit, TextStyle, Tx, Waker, col, el, row, spacer, text, text_input};
-use rune_kit::{Button, ButtonVariant, ControlSize, Kit, Markdown, TextInput};
+use hatch_rune_markdown::{HatchMarkdown, base, renderers};
+use rune_kit::{Button, ButtonVariant, ControlSize, Kit, TextInput};
+use std::rc::Rc;
 
 use vault::{Doc, Kind, Note};
 
@@ -81,7 +83,11 @@ impl State {
             status: "",
             first_view_ms: None,
         };
-        if let Some(i) = first {
+        // HATCH_NOTE=<folder/title> opens that note first (for pictures of every note).
+        let wanted = std::env::var("HATCH_NOTE").ok().and_then(|w| {
+            s.notes.iter().position(|n| if n.folder.is_empty() { n.title == w } else { format!("{}/{}", n.folder, n.title) == w })
+        });
+        if let Some(i) = wanted.or(first) {
             s.open_note(i);
         }
         s
@@ -146,6 +152,32 @@ impl State {
             }
             Err(_) => self.status = "Couldn't save",
         }
+    }
+
+    /// Opens the note a `[[wiki link]]` names: by path from the vault root, else by name.
+    fn open_target(&mut self, target: &str) {
+        let path = target.split('#').next().unwrap_or(target).trim().trim_end_matches(".md").to_lowercase();
+        let by_path = |n: &Note| {
+            let rel = if n.folder.is_empty() { n.title.clone() } else { format!("{}/{}", n.folder, n.title) };
+            rel.to_lowercase() == path
+        };
+        let found = self.notes.iter().position(by_path).or_else(|| self.notes.iter().position(|n| n.title.to_lowercase() == path));
+        match found {
+            Some(i) => self.open_note(i),
+            None => self.status = "No note with that name",
+        }
+    }
+
+    /// Ticks or clears the task box whose `[` is at `offset` in block `i`.
+    fn set_task(&mut self, i: usize, offset: usize, checked: bool) {
+        self.commit();
+        let Some(b) = self.doc.blocks.get_mut(i) else { return };
+        if b.src.get(offset..offset + 1) != Some("[") || b.src.get(offset + 2..offset + 3) != Some("]") {
+            return;
+        }
+        b.src.replace_range(offset + 1..offset + 2, if checked { "x" } else { " " });
+        let text = self.doc.text();
+        self.save(text);
     }
 
     fn add_block(&mut self) {
@@ -215,8 +247,13 @@ fn sidebar(s: &State, k: &Kit) -> El {
     let q = s.query.text.trim().to_lowercase();
     let mut list = col().key("notes").w_full().gap(1.0);
     let mut folder: Option<&str> = None;
+    let selected = if k.dark { k.c.layer_03 } else { k.c.layer_02 };
     for (i, n) in s.notes.iter().enumerate() {
-        if !q.is_empty() && !n.title.to_lowercase().contains(&q) && !n.folder.to_lowercase().contains(&q) {
+        let hit = match q.strip_prefix('#') {
+            Some(t) => n.tags.iter().any(|x| x.to_lowercase() == t || x.to_lowercase().starts_with(&format!("{t}/"))),
+            None => n.title.to_lowercase().contains(&q) || n.folder.to_lowercase().contains(&q),
+        };
+        if !q.is_empty() && !hit {
             continue;
         }
         if folder != Some(n.folder.as_str()) {
@@ -238,8 +275,8 @@ fn sidebar(s: &State, k: &Kit) -> El {
                 .px(8.0)
                 .radius(k.radius.sm)
                 .center_y()
-                .fill(if on { k.c.layer_03 } else { Color::TRANSPARENT })
-                .hover_fill(if on { k.c.layer_03 } else { k.c.hover })
+                .fill(if on { selected } else { Color::TRANSPARENT })
+                .hover_fill(if on { selected } else { k.c.hover })
                 .child(text(n.title.clone()).font(type_::BODY).color(if on { k.c.text_strong } else { k.c.text_base }).truncate())
                 .on_press(move |s: &mut State| s.open_note(i)),
         );
@@ -282,10 +319,33 @@ fn page(s: &State, k: &Kit) -> El {
         .child(spacer())
         .child(text(s.status).key("status").font(type_::LABEL).color(k.c.text_faint));
 
+    let rows: Rc<Vec<base::Row>> = Rc::new(
+        s.notes.iter().map(|n| base::Row { name: n.title.clone(), folder: n.folder.clone(), props: n.props.clone(), tags: n.tags.clone() }).collect(),
+    );
+    let bk = k.clone();
+    let fences = renderers(k).with_fence("base", move |src, _| {
+        base::view(src, &rows, &bk, Rc::new(|s: &mut State, i: usize, _: &mut Tx| s.open_note(i)))
+    });
     let mut body = col().key("doc").w_full().max_w(720.0).px(24.0).pt(32.0).pb(160.0).gap(10.0);
-    body = body.child(text(note.title.clone()).key("title").font(TextStyle::new(30.0, 700.0)).color(k.c.text_strong).pb(6.0));
+    // A note that starts with its own `# Heading` shows it as the page title, in place of the
+    // file name; clicking it edits that heading.
+    let h1 = s.doc.blocks.iter().position(|b| b.kind == Kind::Markdown).filter(|&i| {
+        let src = &s.doc.blocks[i].src;
+        src.starts_with("# ") && !src.contains('\n')
+    });
+    let title_text = h1.map_or_else(|| note.title.clone(), |i| s.doc.blocks[i].src[2..].trim().to_owned());
+    if h1.is_none_or(|i| s.editing != Some(i)) {
+        let mut title = text(title_text).key("title").font(TextStyle::new(30.0, 700.0)).color(k.c.text_strong).wrap().pb(6.0).px(8.0);
+        if let Some(i) = h1 {
+            title = title.on_press(move |s: &mut State| s.start_edit(i));
+        }
+        body = body.child(title);
+    }
     for (i, b) in s.doc.blocks.iter().enumerate() {
         let editing = s.editing == Some(i);
+        if h1 == Some(i) && !editing {
+            continue;
+        }
         let inner = if editing {
             col()
                 .key("editor-wrap")
@@ -305,11 +365,16 @@ fn page(s: &State, k: &Kit) -> El {
         } else if b.kind == Kind::Front {
             properties(s, k)
         } else {
-            Markdown::new(&b.src).key(format!("md-{i}")).build(k)
+            HatchMarkdown::new(&b.src, format!("md-{i}"))
+                .on_wiki(|s: &mut State, target, _| s.open_target(target))
+                .on_tag(|s: &mut State, tag, _| s.query = TextEdit::new(format!("#{tag}")))
+                .on_task(move |s: &mut State, offset, checked| s.set_task(i, offset, checked))
+                .renderers(fences.clone())
+                .build(k)
         };
         let mut wrap = col().key(format!("blk-{i}")).w_full().radius(k.radius.md).px(8.0).py(2.0).child(inner);
         if !editing {
-            wrap = wrap.hover_fill(k.c.hover.alpha(0.5)).on_press(move |s: &mut State| s.start_edit(i));
+            wrap = wrap.hover_fill(k.c.layer_01).on_press(move |s: &mut State| s.start_edit(i));
         }
         body = body.child(wrap);
     }
