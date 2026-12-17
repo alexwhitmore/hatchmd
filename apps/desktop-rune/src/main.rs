@@ -33,7 +33,7 @@ static WATCHED: Mutex<Option<PathBuf>> = Mutex::new(None);
 struct Editing {
     start: usize,
     end: usize,
-    /// A blank line before a new block; empty for a block that was already there.
+    /// A blank line before a new block, until it's in the file; empty otherwise.
     prefix: String,
     /// The block's own blank lines after it (a line ending for a new block).
     suffix: String,
@@ -43,23 +43,28 @@ struct Editing {
     shown0: String,
     /// The line ending typed text is written with: the block's own, else the file's.
     newline: &'static str,
-    /// What the file held in this span when last read or written.
-    base: String,
+    /// The block's text (without its blank lines) as the file held it when last read or
+    /// written; empty while it isn't in the file.
+    body: String,
 }
 
 impl Editing {
-    fn region(&self, typed: &str) -> String {
-        if typed.is_empty() {
+    /// The block's bytes for what the editor shows: nothing when that's only whitespace.
+    fn body_of(&self, typed: &str) -> String {
+        if typed.trim().is_empty() {
             return String::new();
         }
-        let body = if typed == self.shown0 {
-            self.src0.clone()
-        } else if self.newline == "\r\n" {
-            typed.replace('\n', "\r\n")
-        } else {
-            typed.to_owned()
-        };
-        format!("{}{body}{}", self.prefix, self.suffix)
+        if typed == self.shown0 {
+            return self.src0.clone();
+        }
+        // Blank lines typed before or after belong to the gaps around the block, not in it.
+        let typed = typed.trim_matches('\n');
+        if self.newline == "\r\n" { typed.replace('\n', "\r\n") } else { typed.to_owned() }
+    }
+
+    fn region(&self, typed: &str) -> String {
+        let body = self.body_of(typed);
+        if body.is_empty() { body } else { format!("{}{body}{}", self.prefix, self.suffix) }
     }
 }
 
@@ -74,7 +79,10 @@ struct State {
     /// The open note's text with every edit in it, and its blocks.
     text: String,
     doc: Doc,
+    /// The block being edited, or an edit that couldn't be written yet.
     editing: Option<Editing>,
+    /// The editor is on screen (an edit can be pending with it closed).
+    editor_open: bool,
     edit: TextEdit,
     /// What the open note holds on disk, as last read or written.
     saved: String,
@@ -129,16 +137,47 @@ fn separator(text: &str, nl: &str) -> String {
     sep
 }
 
-/// Where `base` (at `start` when last seen) is in `disk` now: still there, else the nearest copy.
-/// An empty span stays put only if everything before it is unchanged.
-fn place(disk: &str, saved: &str, base: &str, start: usize) -> Option<usize> {
-    if base.is_empty() {
-        return (saved.get(..start).is_some_and(|before| disk.starts_with(before))).then_some(start);
+/// Where a block's text `body` (at `start` when last seen) is in the file now: the run of whole
+/// blocks of `doc` that spells it, nearest `start`, as (where it starts, where its text ends,
+/// the blank lines after it). A match inside another block doesn't count.
+fn place(doc: &Doc, disk: &str, body: &str, start: usize) -> Option<(usize, usize, String)> {
+    if body.is_empty() {
+        return None;
     }
-    if disk.get(start..start + base.len()) == Some(base) {
-        return Some(start);
+    let crlf = body.replace("\r\n", "\n").replace('\n', "\r\n");
+    let lf = body.replace("\r\n", "\n");
+    let mut best: Option<(usize, usize, String)> = None;
+    for b in &doc.blocks {
+        for v in [body, lf.as_str(), crlf.as_str()] {
+            if !disk[b.at..].starts_with(v) {
+                continue;
+            }
+            let end = b.at + v.len();
+            let Some(last) = doc.blocks.iter().find(|x| x.at + x.src.len() == end) else { continue };
+            if best.as_ref().is_none_or(|(at, _, _)| b.at.abs_diff(start) < at.abs_diff(start)) {
+                best = Some((b.at, end, last.gap.clone()));
+            }
+            break;
+        }
     }
-    disk.match_indices(base).map(|(at, _)| at).min_by_key(|at| at.abs_diff(start))
+    if best.is_some() {
+        return best;
+    }
+    // What was typed may not parse as whole blocks on its own (a line joined to a list, say).
+    // Then take it where it was, or its only copy anywhere, as long as that copy is whole lines.
+    let lines = |at: usize| {
+        let end = at + body.len();
+        (at == 0 || disk[..at].ends_with('\n')) && (end == disk.len() || disk[end..].starts_with(['\n', '\r']))
+    };
+    let mut copies = disk.match_indices(body).map(|(at, _)| at).filter(|&at| lines(at));
+    let at = match (copies.next(), copies.next()) {
+        _ if disk.get(start..start + body.len()) == Some(body) && lines(start) => start,
+        (Some(at), None) => at,
+        _ => return None,
+    };
+    let end = at + body.len();
+    let gap = &disk[end..];
+    Some((at, end, gap[..gap.len() - gap.trim_start_matches(['\n', '\r']).len()].to_owned()))
 }
 
 impl State {
@@ -154,6 +193,7 @@ impl State {
             text: String::new(),
             doc: Doc::default(),
             editing: None,
+            editor_open: false,
             edit: TextEdit::new(""),
             saved: String::new(),
             read_only: false,
@@ -191,7 +231,22 @@ impl State {
             self.status = "Couldn't save, so this note stays open";
             return false;
         }
+        // Text for a note that was moved or deleted can't go anywhere: leaving drops it.
+        self.editing = None;
         true
+    }
+
+    /// Before starting a new change: the last edit is written and the file read again. False
+    /// when that can't happen.
+    fn ready(&mut self) -> bool {
+        if self.read_only {
+            return false;
+        }
+        self.commit();
+        if self.editing.is_some() {
+            return false;
+        }
+        self.pull().is_some()
     }
 
     fn open_note(&mut self, i: usize) {
@@ -219,10 +274,12 @@ impl State {
 
     /// Starts editing the block the view drew at byte `at` from `src`.
     fn start_edit(&mut self, at: usize, src: &str) {
-        if self.read_only || self.editing.as_ref().is_some_and(|e| e.start == at && e.src0 == src) {
+        if self.editor_open && self.editing.as_ref().is_some_and(|e| e.start == at && e.src0 == src) {
             return;
         }
-        self.commit();
+        if !self.ready() {
+            return;
+        }
         let Some(b) = self.doc.find(at, src) else { return };
         let start = b.at;
         let end = start + b.src.len() + b.gap.len();
@@ -242,16 +299,17 @@ impl State {
             src0: b.src.clone(),
             shown0: shown.clone(),
             newline,
-            base: self.text[start..end].to_owned(),
+            body: b.src.clone(),
         });
         self.edit = TextEdit::new(shown.clone());
         self.edit.focused = true;
         self.edit.set_caret(shown.len());
+        self.editor_open = true;
     }
 
     /// Puts the editor's text into the note (not on disk yet). True if anything changed.
     fn apply_edit(&mut self) -> bool {
-        let Some(e) = &self.editing else { return false };
+        let Some(e) = self.editing.as_ref().filter(|_| self.editor_open) else { return false };
         let region = e.region(&self.edit.text.replace("\r\n", "\n"));
         if self.text[e.start..e.end] == region {
             return false;
@@ -267,23 +325,23 @@ impl State {
         true
     }
 
-    /// Stop editing: what was typed is written, and drawn as blocks again.
+    /// Stop editing: what was typed is written, and drawn as blocks again. If it can't be
+    /// written yet, the edit stays pending (its span kept) until it can.
     fn commit(&mut self) {
         if self.editing.is_none() {
             return;
         }
         self.apply_edit();
         self.flush();
-        self.editing = None;
+        self.editor_open = false;
+        if self.text == self.saved {
+            self.editing = None;
+        }
     }
 
     /// Writes the note if it has changes, on top of what the file holds now.
     fn flush(&mut self) {
-        if self.read_only || self.open.is_none() {
-            return;
-        }
-        // A failed save keeps its text over anything read since; otherwise read first.
-        if !self.unsaved && !self.pull() {
+        if self.read_only || self.open.is_none() || self.pull().is_none() {
             return;
         }
         if self.text == self.saved {
@@ -296,8 +354,17 @@ impl State {
                 self.saved = self.text.clone();
                 self.unsaved = false;
                 self.status = "Saved";
+                let typed = self.edit.text.replace("\r\n", "\n");
                 if let Some(e) = &mut self.editing {
-                    e.base = self.text[e.start..e.end].to_owned();
+                    e.body = e.body_of(&typed);
+                    if !e.body.is_empty() {
+                        // The blank line before a new block is in the file now.
+                        e.start += e.prefix.len();
+                        e.prefix.clear();
+                    }
+                }
+                if !self.editor_open {
+                    self.editing = None;
                 }
             }
             Err(_) => {
@@ -307,49 +374,64 @@ impl State {
         }
     }
 
-    /// Reads the open note and takes in any change another program made. False when the note
-    /// can't be written now (moved, deleted, unreadable, or not text), which makes it read-only.
-    fn pull(&mut self) -> bool {
-        let Some(path) = self.path() else { return false };
+    /// Reads the open note and takes in any change another program made: Some(true) if it
+    /// changed. None when the note can't be written now (moved, deleted, unreadable, or not
+    /// text), which makes it read-only until it can be read again.
+    fn pull(&mut self) -> Option<bool> {
+        let path = self.path()?;
         self.last_read = Some(Instant::now());
         let disk = match vault::read_text(&path) {
             Ok(disk) => disk,
             Err(e) => {
                 self.read_only = true;
+                self.unsaved = false;
                 self.status = if e.kind() == std::io::ErrorKind::NotFound { "This note was moved or deleted" } else { "Can't read this note as text" };
-                return false;
+                return None;
             }
         };
-        if disk == self.saved && !self.read_only {
-            return true;
+        let was_read_only = std::mem::replace(&mut self.read_only, false);
+        if disk == self.saved {
+            if was_read_only {
+                self.status = "";
+            }
+            return Some(was_read_only);
         }
-        self.read_only = false;
         self.merge(disk);
-        true
+        Some(true)
     }
 
-    /// The file changed under us: take its text, and put the block being edited back in, where
+    /// The file changed under us: take its text, and put the block being edited back where
     /// its old text is now. If that's gone, typed text goes at the end; untouched, it's dropped.
     fn merge(&mut self, disk: String) {
         let mut text = disk.clone();
+        let doc = Doc::parse(&disk);
         if let Some(mut e) = self.editing.take() {
-            let ours = self.text[e.start..e.end].to_owned();
             let typed = self.edit.text.replace("\r\n", "\n");
-            match place(&disk, &self.saved, &e.base, e.start) {
-                Some(at) => {
-                    text.replace_range(at..at + e.base.len(), &ours);
-                    e.end = at + ours.len();
+            let ours = e.body_of(&typed);
+            match place(&doc, &disk, &e.body, e.start) {
+                Some((at, body_end, gap)) => {
+                    if ours == e.body {
+                        // Nothing typed since: take the file's bytes as they are now.
+                        e.src0 = disk[at..body_end].to_owned();
+                        e.shown0 = e.src0.replace("\r\n", "\n");
+                    }
+                    e.prefix.clear();
+                    e.suffix = gap;
                     e.start = at;
+                    e.end = body_end + e.suffix.len();
+                    e.body = disk[at..body_end].to_owned();
+                    let region = e.region(&typed);
+                    text.replace_range(e.start..e.end, &region);
+                    e.end = e.start + region.len();
                     self.editing = Some(e);
                 }
-                None if ours == e.base || typed.is_empty() => {}
+                None if ours.is_empty() || ours == e.body => self.editor_open = false,
                 None => {
-                    let nl = Doc::parse(&disk).newline;
-                    e.prefix = separator(&disk, nl);
-                    e.suffix = nl.to_owned();
+                    e.prefix = separator(&disk, doc.newline);
+                    e.suffix = doc.newline.to_owned();
                     e.src0.clear();
                     e.shown0.clear();
-                    e.base.clear();
+                    e.body.clear();
                     e.start = disk.len();
                     let region = e.region(&typed);
                     text.push_str(&region);
@@ -415,11 +497,7 @@ impl State {
     /// Ticks or clears the task box whose `[` is at `offset` in the block drawn at byte `at`
     /// from `src`.
     fn set_task(&mut self, at: usize, src: &str, offset: usize, checked: bool) {
-        if self.read_only {
-            return;
-        }
-        self.commit();
-        if !self.unsaved && !self.pull() {
+        if !self.ready() {
             return;
         }
         let Some(b) = self.doc.find(at, src) else { return };
@@ -434,10 +512,9 @@ impl State {
     }
 
     fn add_block(&mut self) {
-        if self.read_only {
+        if !self.ready() {
             return;
         }
-        self.commit();
         let nl = self.doc.newline;
         let start = self.text.len();
         self.editing = Some(Editing {
@@ -448,10 +525,11 @@ impl State {
             src0: String::new(),
             shown0: String::new(),
             newline: nl,
-            base: String::new(),
+            body: String::new(),
         });
         self.edit = TextEdit::new("");
         self.edit.focused = true;
+        self.editor_open = true;
     }
 
     fn new_note(&mut self) {
@@ -489,18 +567,27 @@ fn kit(cx: &Cx<State>) -> Kit {
 
 fn view(s: &State, cx: &mut Cx<State>) -> El {
     let k = kit(cx);
-    row().w_full().h_full().fill(k.c.page).child(sidebar(s, &k)).child(page(s, &k))
+    // The open page is one panel on the window's background, inset 8 px, edge to edge when
+    // the window is narrow.
+    let wide = cx.window_width() >= 760.0;
+    let panel = page(s, &k).fill(k.c.bg_base);
+    let panel = if wide {
+        col().grow(1.0).h_full().min_w(0.0).pt(8.0).pr(8.0).pb(8.0).child(panel.border(1.0, k.c.border_weak).radius(10.0).clip_rounded(10.0))
+    } else {
+        col().grow(1.0).h_full().min_w(0.0).pt(8.0).child(panel)
+    };
+    row().w_full().h_full().fill(k.c.page).child(sidebar(s, &k)).child(panel)
 }
 
 fn sidebar(s: &State, k: &Kit) -> El {
     let name = s.vault.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "Vault".into());
     let head = row()
-        .h(36.0)
+        .h(40.0)
         .gap(6.0)
         .center_y()
-        .child(text(name).font(type_::TITLE).color(k.c.text_base).grow(1.0).truncate())
+        .child(text(name).font(TextStyle::new(13.0, 500.0)).color(k.c.text_base).grow(1.0).truncate())
         .child(small_button(k, "new-note", "New", |s: &mut State, _| s.new_note()))
-        .child(small_button(k, "open-vault", "Open…", |_: &mut State, tx: &mut Tx| {
+        .child(small_button(k, "open-vault", "Open", |_: &mut State, tx: &mut Tx| {
             tx.open_folder(
                 FileDialogOptions { title: "Open vault".into(), ..Default::default() },
                 |s: &mut State, picked, _| {
@@ -519,7 +606,7 @@ fn sidebar(s: &State, k: &Kit) -> El {
     let q = s.query.text.trim().to_lowercase();
     let mut list = col().key("notes").w_full().gap(1.0);
     let mut folder: Option<&str> = None;
-    let selected = if k.dark { k.c.layer_03 } else { k.c.layer_02 };
+    let selected = if k.dark { k.c.layer_03 } else { k.c.pressed };
     for (i, n) in s.notes.iter().enumerate() {
         let hit = match q.strip_prefix('#') {
             Some(t) => n.tags.iter().any(|x| x.to_lowercase() == t || x.to_lowercase().starts_with(&format!("{t}/"))),
@@ -532,7 +619,7 @@ fn sidebar(s: &State, k: &Kit) -> El {
             folder = Some(n.folder.as_str());
             if !n.folder.is_empty() {
                 list = list.child(
-                    text(n.folder.clone()).key(format!("folder-{i}")).font(type_::SECTION).color(k.c.text_faint).pt(12.0).pb(4.0).px(8.0),
+                    text(n.folder.replace('/', " / ")).key(format!("folder-{i}")).font(type_::LABEL).color(k.c.text_faint).pt(12.0).pb(4.0).px(8.0),
                 );
             }
         }
@@ -545,7 +632,7 @@ fn sidebar(s: &State, k: &Kit) -> El {
                 .focusable(true)
                 .h(28.0)
                 .px(8.0)
-                .radius(k.radius.sm)
+                .radius(k.radius.md)
                 .center_y()
                 .fill(if on { selected } else { Color::TRANSPARENT })
                 .hover_fill(if on { selected } else { k.c.hover })
@@ -562,9 +649,8 @@ fn sidebar(s: &State, k: &Kit) -> El {
         .w(264.0)
         .h_full()
         .fill(k.c.layer_01)
-        .border_sides([0.0, 1.0, 0.0, 0.0], k.c.border_weak)
         .px(10.0)
-        .pt(12.0)
+        .pt(8.0)
         .pb(10.0)
         .gap(8.0)
         .child(head)
@@ -581,7 +667,7 @@ fn page(s: &State, k: &Kit) -> El {
     let note = s.open.and_then(|i| s.notes.get(i));
     let crumb = match note {
         Some(n) if n.folder.is_empty() => n.title.clone(),
-        Some(n) => format!("{} / {}", n.folder, n.title),
+        Some(n) => format!("{} / {}", n.folder.replace('/', " / "), n.title),
         None => String::new(),
     };
     let bar = row()
@@ -624,8 +710,8 @@ fn page(s: &State, k: &Kit) -> El {
     let title_text = h1.map_or_else(|| note.title.clone(), |i| s.doc.blocks[i].src[2..].trim().to_owned());
     // While a block is edited, the blocks its text now makes are hidden and the editor is drawn
     // in their place (after all of them for a new block).
-    let span = s.editing.as_ref().map(|e| (e.start, e.end));
-    let hidden = |b: &vault::Block| span.is_some_and(|(start, end)| b.at >= start && b.at < end);
+    let span = s.editing.as_ref().filter(|_| s.editor_open).map(|e| (e.start, e.end));
+    let hidden = |b: &vault::Block| span.is_some_and(|(start, end)| b.at < end && b.at + b.src.len() > start);
     if h1.is_none_or(|i| !hidden(&s.doc.blocks[i])) {
         let mut title = text(title_text).key("title").font(TextStyle::new(30.0, 700.0)).color(k.c.text_strong).wrap().pb(6.0).px(8.0);
         if let Some(i) = h1
@@ -641,11 +727,12 @@ fn page(s: &State, k: &Kit) -> El {
             .key("editor-wrap")
             .w_full()
             .radius(k.radius.md)
-            .fill(k.c.layer_02)
+            .fill(k.c.layer_01)
             .border(1.0, k.c.border_focus)
             .padding(10.0)
             .child(
                 text_input(&s.edit, TextStyle::new(14.0, 400.0).mono().lh(22.0))
+                    .color(k.c.text_base)
                     .key("editor")
                     .w_full()
                     .return_inserts_newline(true)
@@ -687,7 +774,7 @@ fn page(s: &State, k: &Kit) -> El {
         };
         let mut wrap = col().key(format!("blk-{i}")).w_full().radius(k.radius.md).px(8.0).py(2.0).child(inner);
         if !s.read_only {
-            wrap = wrap.hover_fill(k.c.layer_01).on_press(move |s: &mut State| s.start_edit(at, &src));
+            wrap = wrap.hover_fill(k.c.hover).on_press(move |s: &mut State| s.start_edit(at, &src));
         }
         body = body.child(wrap);
     }
@@ -718,7 +805,7 @@ fn properties(s: &State, src: &str, k: &Kit) -> El {
         grid = grid.child(
             row()
                 .gap(12.0)
-                .child(text(key).font(type_::LABEL).color(k.c.text_muted).w(110.0))
+                .child(text(key).font(type_::BODY).color(k.c.text_muted).w(96.0).truncate())
                 .child(text(value).font(type_::BODY).color(k.c.text_base).wrap().grow(1.0).shrink()),
         );
     }
@@ -750,23 +837,29 @@ fn poll(s: &mut State, _t: f64, _tx: &mut Tx) -> bool {
             changed = true;
         }
     }
-    if s.editing.is_some() && !s.edit.focused {
+    if s.editor_open && !s.edit.focused {
         s.commit();
         return true;
     }
     changed |= s.apply_edit();
-    let before = (s.status, s.saved.len(), s.read_only);
-    if s.text != s.saved && !s.read_only {
-        let paused = s.last_change.is_none_or(|t| t.elapsed() >= SAVE_AFTER);
-        let retry = s.unsaved && s.last_read.is_none_or(|t| t.elapsed() >= Duration::from_secs(1));
-        if paused && (!s.unsaved || retry) {
-            s.last_read = Some(Instant::now());
-            s.flush();
+    let status = s.status;
+    let due_read = s.last_read.is_none_or(|t| t.elapsed() >= Duration::from_secs(1));
+    if s.open.is_none() {
+    } else if s.read_only {
+        // Unreadable, moved or not text: look again each second, in case it comes back.
+        if due_read {
+            changed |= s.pull().unwrap_or(false);
         }
-    } else if s.open.is_some() && s.last_read.is_none_or(|t| t.elapsed() >= Duration::from_secs(1)) {
-        s.pull();
+    } else if s.text != s.saved {
+        let paused = s.last_change.is_none_or(|t| t.elapsed() >= SAVE_AFTER);
+        if paused && (!s.unsaved || due_read) {
+            s.flush();
+            changed = true;
+        }
+    } else if due_read {
+        changed |= s.pull().unwrap_or(false);
     }
-    changed || before != (s.status, s.saved.len(), s.read_only)
+    changed || s.status != status
 }
 
 /// A thread that wakes the app four times a second, and when the vault's notes change on disk
@@ -833,7 +926,8 @@ fn main() {
         scenes: &[
             ("note", |_| {}),
             ("editing", |s| {
-                let i = s.doc.blocks.iter().position(|b| b.kind == Kind::Markdown && b.src.starts_with("##")).unwrap_or(0) + 1;
+                // The first callout or paragraph after the title.
+                let i = s.doc.blocks.iter().skip(1).position(|b| b.kind == Kind::Markdown && !b.src.starts_with('#') && !b.src.starts_with("```")).map_or(0, |i| i + 1);
                 if let Some((at, src)) = s.doc.blocks.get(i).map(|b| (b.at, b.src.clone())) {
                     s.start_edit(at, &src);
                 }
@@ -920,7 +1014,7 @@ mod tests {
         fs::write(dir.join("a.md"), "intro\n\nmore\n\n\nend (agent)\n").unwrap();
         type_in(&mut s, "intro\n\nmore!");
         s.commit();
-        assert_eq!(disk(&dir), "intro\n\nmore!\n\nend (agent)\n");
+        assert_eq!(disk(&dir), "intro\n\nmore!\n\n\nend (agent)\n");
         let _ = fs::remove_dir_all(dir);
     }
 
@@ -1031,23 +1125,94 @@ mod tests {
         let _ = fs::remove_dir_all(dir);
     }
 
+    fn read_only_file(dir: &Path, on: bool) {
+        let p = dir.join("a.md");
+        let mut perm = fs::metadata(&p).unwrap().permissions();
+        perm.set_readonly(on);
+        fs::set_permissions(&p, perm).unwrap();
+    }
+
     #[test]
-    fn a_failed_save_keeps_the_note_open() {
-        let dir = vault("fail", &[("a.md", b"a"), ("b.md", b"b")]);
+    fn a_failed_save_keeps_the_note_open_and_still_merges() {
+        let dir = vault("fail", &[("a.md", b"one\n\ntwo\n"), ("b.md", b"b")]);
         let mut s = editing(&dir, 0);
-        type_in(&mut s, "a");
-        // The vault folder goes away while the text is pending, so the save can't happen.
-        fs::remove_dir_all(&dir).unwrap();
-        s.unsaved = true;
-        type_in(&mut s, "a, unsaved");
+        read_only_file(&dir, true);
+        type_in(&mut s, "one!");
         assert!(s.unsaved);
         s.open_note(1);
         assert_eq!(s.open, Some(0));
-        assert_eq!(s.text, "a, unsaved");
-        fs::create_dir_all(&dir).unwrap();
+        // Before the retry, an agent adds a block: both changes end up in the file.
+        read_only_file(&dir, false);
+        fs::write(dir.join("a.md"), "one\n\ntwo\n\nthree, by an agent\n").unwrap();
         s.flush();
         assert!(!s.unsaved);
-        assert_eq!(disk(&dir), "a, unsaved");
+        assert_eq!(disk(&dir), "one!\n\ntwo\n\nthree, by an agent\n");
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn blank_line_changes_around_the_block_dont_duplicate_it() {
+        for (start, outside, expected) in [
+            ("one\n\ntwo\n", "one!\n", "one!!\n"),
+            ("one\n\n\n\ntwo\n", "one!\n\ntwo\n", "one!!\n\ntwo\n"),
+            ("one\r\n\r\ntwo\r\n", "one!\n\ntwo\n", "one!!\n\ntwo\n"),
+        ] {
+            let dir = vault("blank", &[("a.md", start.as_bytes())]);
+            let mut s = editing(&dir, 0);
+            type_in(&mut s, "one!");
+            fs::write(dir.join("a.md"), outside).unwrap();
+            type_in(&mut s, "one!!");
+            s.commit();
+            assert_eq!(disk(&dir), expected, "{start:?}");
+            let _ = fs::remove_dir_all(dir);
+        }
+    }
+
+    #[test]
+    fn an_edit_never_lands_inside_another_block() {
+        let dir = vault("inside", &[("a.md", b"one\n\nsomeone\n\nlast\n")]);
+        let mut s = editing(&dir, 0);
+        fs::write(dir.join("a.md"), "someone\n\nlast\n").unwrap();
+        s.pull();
+        assert!(!s.editor_open);
+        let mut s = editing(&dir, 0);
+        fs::write(dir.join("a.md"), "x someone\n\nlast\n").unwrap();
+        type_in(&mut s, "someone more");
+        s.commit();
+        assert_eq!(disk(&dir), "x someone\n\nlast\n\nsomeone more\n");
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn typing_kept_while_the_note_is_briefly_gone() {
+        let dir = vault("gone", &[("a.md", b"one\n\ntwo\n")]);
+        let mut s = editing(&dir, 0);
+        s.edit = TextEdit::new("one, with a sentence");
+        s.apply_edit();
+        fs::remove_file(dir.join("a.md")).unwrap();
+        s.commit();
+        assert!(s.read_only);
+        fs::write(dir.join("a.md"), "one\n\ntwo\n").unwrap();
+        s.pull();
+        s.flush();
+        assert_eq!(disk(&dir), "one, with a sentence\n\ntwo\n");
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn clicking_reads_the_file_first() {
+        let dir = vault("click", &[("a.md", b"one\n\ntwo\n")]);
+        let mut s = State::load(dir.clone());
+        let b = s.doc.blocks[0].clone();
+        fs::write(dir.join("a.md"), "one, fixed by agent\n\ntwo\n").unwrap();
+        s.start_edit(b.at, &b.src);
+        assert!(s.editing.is_none());
+        assert_eq!(s.doc.blocks[0].src, "one, fixed by agent");
+        // Only whitespace typed into a new block writes nothing.
+        s.add_block();
+        type_in(&mut s, "  \n");
+        s.commit();
+        assert_eq!(disk(&dir), "one, fixed by agent\n\ntwo\n");
         let _ = fs::remove_dir_all(dir);
     }
 }

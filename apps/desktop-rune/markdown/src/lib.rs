@@ -119,8 +119,15 @@ impl<'a, S: 'static> HatchMarkdown<'a, S> {
     /// rune-kit's task boxes draw their unticked outline in `border_weak`, about 1.2:1 on the
     /// page (WCAG asks 3:1 for a control's edge), so they're drawn in the muted icon colour, and
     /// ticked ones solid like Hatch's.
+    /// Table edges and the quote bar use [`edge`], which reads in both themes.
     fn style(k: &Kit) -> MarkdownStyle {
-        MarkdownStyle::from_kit(k).task_checkbox(16.0, k.radius.sm, 8.0, None, k.c.text_base, k.c.page, Color::TRANSPARENT, k.c.icon_muted)
+        MarkdownStyle::from_kit(k)
+            .task_checkbox(16.0, k.radius.sm, 8.0, None, k.c.text_base, k.c.bg_base, Color::TRANSPARENT, k.c.icon_muted)
+            .table_outline(Some(edge(k)))
+            .table_rules(edge(k))
+            .table_header_weight(500.0)
+            .table_header_fill(head_fill(k))
+            .quote_rule(edge(k))
     }
 
     fn markdown(&self, src: &str, tasks: bool, k: &Kit) -> El {
@@ -194,4 +201,16 @@ pub fn definitions(src: &str) -> String {
         }
     }
     out
+}
+
+/// A table's header row: the window colour in light, a faint lift in dark (the dark window
+/// colour would read as a hole in the page).
+pub fn head_fill(k: &Kit) -> Color {
+    if k.dark { Color::WHITE.alpha(0.04) } else { k.c.layer_01 }
+}
+
+/// Hairlines (table edges, the quote bar, empty progress) that stay visible in the dark theme,
+/// where rune-kit's own weak border is about 1.1:1 on the page.
+pub fn edge(k: &Kit) -> Color {
+    if k.dark { Color::WHITE.alpha(0.12) } else { k.c.border_weak }
 }

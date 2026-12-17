@@ -9,7 +9,7 @@ use std::cmp::Ordering;
 use std::rc::Rc;
 
 use rune::tok::type_;
-use rune::{Color, El, Tx, col, row, text};
+use rune::{Color, El, TextStyle, Tx, col, row, text};
 use rune_kit::Kit;
 use yaml_rust2::{Yaml, YamlLoader};
 
@@ -159,10 +159,12 @@ pub type Open<S> = Rc<dyn Fn(&mut S, usize, &mut Tx)>;
 pub fn view<S: 'static>(src: &str, rows: &[Row], k: &Kit, open: Open<S>) -> Option<El> {
     let b = plan(src, rows)?;
     let cell = |s: String, c: Color| text(s).font(type_::BODY).color(c).truncate();
+    // Names give way when narrow (they truncate); other columns keep room for a date.
+    let part = |n: usize| row().grow(if n == 0 { 2.0 } else { 1.0 }).shrink().min_w(if n == 0 { 0.0 } else { 88.0 });
     let line = |i: usize| -> El {
         b.columns.iter().enumerate().fold(row().w_full().h(32.0).px(10.0).gap(12.0).center_y(), |r, (n, c)| {
             let v = rows[i].prop(c).unwrap_or("").to_owned();
-            let part = row().grow(if n == 0 { 2.0 } else { 1.0 }).shrink().min_w(0.0);
+            let part = part(n);
             if n == 0 {
                 let open = open.clone();
                 r.child(
@@ -177,11 +179,11 @@ pub fn view<S: 'static>(src: &str, rows: &[Row], k: &Kit, open: Open<S>) -> Opti
         })
     };
     let head = b.columns.iter().enumerate().fold(row().w_full().h(30.0).px(10.0).gap(12.0).center_y(), |r, (n, c)| {
-        r.child(row().grow(if n == 0 { 2.0 } else { 1.0 }).shrink().min_w(0.0).child(cell(heading(c), k.c.text_muted)))
+        r.child(part(n).child(text(heading(c)).font(TextStyle::new(13.0, 500.0)).color(k.c.text_base).truncate()))
     });
-    let mut table = col().w_full().radius(k.radius.md).border(1.0, k.c.border_weak).clip_rounded(k.radius.md).child(head.fill(k.c.layer_01));
+    let mut table = col().w_full().radius(k.radius.md).border(1.0, crate::edge(k)).clip_rounded(k.radius.md).child(head.fill(crate::head_fill(k)));
     for &i in &b.rows {
-        table = table.child(line(i).border_sides([1.0, 0.0, 0.0, 0.0], k.c.border_weak));
+        table = table.child(line(i).border_sides([1.0, 0.0, 0.0, 0.0], crate::edge(k)));
     }
     if b.rows.is_empty() {
         table = table.child(row().h(40.0).px(10.0).center_y().child(cell("No notes match".into(), k.c.text_muted)));

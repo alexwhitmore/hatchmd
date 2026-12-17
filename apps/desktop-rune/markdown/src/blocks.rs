@@ -75,7 +75,7 @@ pub fn progress(src: &str, k: &Kit) -> Option<El> {
         .w_full()
         .h(8.0)
         .radius(4.0)
-        .fill(k.c.surface_hover)
+        .fill(if k.dark { rune::Color::WHITE.alpha(0.1) } else { k.c.layer_02 })
         .clip_rounded(4.0)
         .child(el().grow(done).shrink().h_full().radius(4.0).fill(k.c.text_base))
         .child(el().grow(100.0 - done).shrink());
@@ -143,8 +143,10 @@ pub fn chart(src: &str, key: &str, k: &Kit) -> Option<El> {
     let label_at = |i: usize| c.labels.get(i).cloned().unwrap_or_else(|| (i + 1).to_string());
     let body = if c.kind != "line" && c.series.len() == 1 {
         // Bars, and pie drawn as bars until there's a native pie.
+        // The first chart colour is neutral, like the progress bar; accent is for links.
         BarChart::new(format!("{key}-bars"))
             .label(c.title.clone())
+            .color(k.c.text_muted)
             .bars(c.series[0].1.iter().enumerate().map(|(i, v)| (label_at(i), *v)))
             .format(formatter(&c.format))
             .height(200.0)
@@ -160,7 +162,7 @@ pub fn chart(src: &str, key: &str, k: &Kit) -> Option<El> {
         }
         line.build(k)
     };
-    let mut out = col().w_full().gap(8.0).py(6.0);
+    let mut out = col().w_full().gap(14.0).py(6.0);
     if !c.title.is_empty() {
         out = out.child(text(c.title).font(TextStyle::new(14.0, 600.0)).color(k.c.text_base));
     }

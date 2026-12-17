@@ -38,3 +38,13 @@ WCAG 2.2 (1.4.11, non-text contrast) asks 3:1 for the edge that shows a control 
 **Fix asked for.** Default `border_off` to a token that clears 3:1 on `page` (for example `c.icon_muted`, which measures 7.5:1 dark and 5.3:1 light).
 
 **Workaround.** `MarkdownStyle::task_checkbox(.., border_off: k.c.icon_muted)`, as `markdown/src/lib.rs` does.
+
+## 3. Markdown table edges and the quote bar nearly vanish in the dark theme
+
+**Repro.** `Markdown::new("> quote\n\n| a | b |\n|---|---|\n| 1 | 2 |").build(&Kit::neutral(true))`, snapshot at scale 2, read the pixels.
+
+**Seen.** The table outline and row rules are `#1F2021` on a `#121314` page, about 1.14:1, and the quote bar is about the same. In light they're plainly visible. `MarkdownStyle::from_kit` takes `table_outline`, `table_rule` and `quote_rule` from `border_muted` / `layer_03`, which in `Kit::neutral(true)` are white at 5.5% and 8.5%.
+
+**Fix asked for.** A stronger hairline in the dark neutral kit for these, or `border_base`/`border_strong` values that reach about 1.5:1 or more. WCAG doesn't require 3:1 for table rules, but at 1.1:1 a table reads as loose text.
+
+**Workaround.** `.table_outline(Some(Color::WHITE.alpha(0.12))).table_rules(..).quote_rule(..)` on the style when dark (`markdown/src/lib.rs`, `edge`).
