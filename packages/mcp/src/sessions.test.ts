@@ -1,8 +1,8 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { callerTool, createSessionsMcpServer, fenced, included } from './sessions.ts'
 
@@ -108,20 +108,24 @@ describe('sessions MCP', () => {
     edited('p2', 'shop/login.ts', 'secret/keys.ts')
     edited('p3', 'blog/post.ts')
     const call = await connect(w.home, dev, w.data)
-    expect((await call('search_sessions', { query: 'rate' })).text).toContain('Name one right inside it')
-    const r = (await call('search_sessions', { query: 'rate', repo: 'shop' })).text
+    const r = (await call('search_sessions', { query: 'rate', repo: 'shop', limit: 10 })).text
     expect(r).toContain('claude:a1')
     // Sessions started in the folder of repos could have read an excluded one, and other repos' stay out
     for (const id of ['p1', 'p2', 'p3', 'b1', 's1']) expect(r).not.toContain(`claude:${id}`)
     expect((await call('read_session', { id: 'claude:a1', repo: 'shop' })).error).toBe(false)
     expect((await call('read_session', { id: 'claude:p1', repo: 'shop' })).error).toBe(true)
     expect((await call('active_sessions', { repo: 'shop' })).text).not.toContain('claude:p')
+    // With no repo named: every included repo's sessions, still none started in the folder
+    const all = (await call('search_sessions', { query: 'rate', limit: 10 })).text
+    for (const id of ['a1', 'b1']) expect(all).toContain(`claude:${id}`)
+    for (const id of ['p1', 'p2', 'p3', 's1']) expect(all).not.toContain(`claude:${id}`)
+    expect((await call('read_session', { id: 'claude:p1' })).error).toBe(true)
     expect((await call('read_session', { id: 'claude:b1', repo: 'shop' })).error).toBe(true)
     // An excluded repo, a path out, and a repo named from inside another one
     for (const repo of ['secret', 'Secret', 'SHOP', '..', '../dev/shop']) expect((await call('search_sessions', { query: 'rate', repo })).text).toContain('Name one right inside it')
     const inShop = await connect(w.home, w.shop, w.data)
     expect((await inShop('search_sessions', { query: 'rate', repo: 'blog' })).text).not.toContain('claude:b1')
-    expect((await inShop('search_sessions', { query: 'rate' })).text).not.toContain('claude:p1')
+    expect((await inShop('search_sessions', { query: 'rate', limit: 10 })).text).not.toContain('claude:p1')
   })
 
   it('shows the sessions working in this repo now, with what they changed', async () => {
@@ -259,10 +263,30 @@ describe('sessions MCP', () => {
     expect(r.text).toContain('claude:a1')
   })
 
-  it('shows nothing outside a git repo, where the scope would take in every repo under it', async () => {
+  it('in a folder of repos with no repo named, searches every included repo in it', async () => {
     const w = world()
     const call = await connect(w.home, join(w.home, 'dev'), w.data)
-    expect((await call('search_sessions', { query: 'rate' })).text).toContain('isn’t in one')
+    const r = (await call('search_sessions', { query: 'rate', limit: 10 })).text
+    for (const id of ['a1', 'b1']) expect(r).toContain(`claude:${id}`)
+    // Excluded repos and other accounts stay out
+    for (const id of ['s1', 'w1']) expect(r).not.toContain(`claude:${id}`)
+    expect((await call('pick_up', {})).text).toMatch(/The latest session in dev, in (shop|blog)/)
+  })
+
+  it('never searches the home folder or above it, which would take in everything, even through a link', async () => {
+    const w = world()
+    writeFileSync(join(w.data, 'settings.json'), JSON.stringify({ folders: { [w.home]: 'include' } }))
+    const link = join(mkdtempSync(join(tmpdir(), 'hatch-home-link-')), 'home')
+    symlinkSync(w.home, link)
+    for (const [home, cwd] of [
+      [w.home, w.home],
+      [w.home, dirname(w.home)],
+      [link, w.home],
+      [w.home, link],
+    ] as const) {
+      const call = await connect(home, cwd, w.data)
+      expect((await call('search_sessions', { query: 'rate' })).text).toContain('too wide')
+    }
   })
 
   it('takes the account Hatch gave it over the inherited one', async () => {
