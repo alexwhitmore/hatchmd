@@ -3,7 +3,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { setCustomBlocks } from '@hatch/blocks'
-import { MemoryFileSystem } from '@hatch/vault'
+import { MemoryFileSystem, readAgentLog, sha256Hex } from '@hatch/vault'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createHatchMcpServer } from './server.ts'
 
@@ -33,6 +33,19 @@ describe('hatch mcp', () => {
     const call = async (args: Record<string, string>) => ((await client.callTool({ name: 'about_hatch', arguments: args })) as { content: { text: string }[] }).content[0]!.text
     expect(await call({ question: 'can I present a note as slides?' })).toContain('## Slides')
     expect(await call({})).toContain('- Publishing sites:')
+  })
+
+  it('logs each write with its agent and the hash of what it wrote, even when the note changes right after', async () => {
+    const { call, fs } = await connect()
+    await call('append_to_note', { note: 'Welcome', content: 'From the agent.' })
+    const wrote = await fs.readText('Welcome.md')
+    // The person saves before the log line goes in: the line still has the agent's bytes
+    await fs.writeText('Welcome.md', `${wrote}Mine.\n`)
+    await new Promise((r) => {
+      setTimeout(r, 20)
+    })
+    const [line] = await readAgentLog(fs)
+    expect(line).toMatchObject({ path: 'Welcome.md', agent: 'test', hash: await sha256Hex(new TextEncoder().encode(wrote)) })
   })
 
   it('lists the tools', async () => {

@@ -278,10 +278,10 @@ export function encryptedApi(inner: SyncApi, keys: VaultKeys, known: () => Promi
       if (!got) untrusted.add(path)
       return got ? { hash: got.hash, data: got.data } : null
     },
-    async upload(path, base, data, hash) {
+    async upload(path, base, data, hash, agent) {
       const id = await idOf(path)
       const version = versions.get(id) + 1
-      const r = await inner.upload(id, base, await pack(id, path, data, version), hash ?? (await hashWith(keys, data)))
+      const r = await inner.upload(id, base, await pack(id, path, data, version), hash ?? (await hashWith(keys, data)), agent)
       if (r.ok) versions.set(id, version)
       return r
     },

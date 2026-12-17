@@ -5,7 +5,7 @@ Written by `npx tsx scripts/api-report.ts`. Don't edit by hand: a change here is
 ## @hatchmd/mcp
 
 ```ts
-function createHatchMcpServer: ({ fs, name, readOnly }: HatchMcpOptions) => Promise<{ server: McpServer; vault: Vault; }>
+function createHatchMcpServer: ({ fs: disk, name, readOnly }: HatchMcpOptions) => Promise<{ server: McpServer; vault: Vault; }>
 const FRICTION_NOTE: "Agent friction.md"
 interface HatchMcpOptions
   fs: FileSystem

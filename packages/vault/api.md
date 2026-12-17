@@ -8,10 +8,12 @@ Written by `npx tsx scripts/api-report.ts`. Don't edit by hand: a change here is
 const AGENT_LOG_FILE: ".hatch/agent-writes.jsonl"
 const AGENT_LOG_MAX: 4000
 const AGENTS_KEY: "agents"
+function agentWhoWrote: (fs: vault/fs:FileSystem, paths: readonly string[]) => Promise<(path: string, data: Uint8Array) => Promise<string | undefined>>
 interface AgentWrite
   at: string
   path: string
   agent: string
+  hash?: string | undefined
 const basename: (p: string) => string
 function confirmedDate: (note: { mtime?: number; frontmatter?: markdown/frontmatter:Frontmatter | null; }) => string | undefined
 const dirname: (p: string) => string
@@ -97,6 +99,7 @@ interface MoveRecord
   to: string
 type Moves = vault/moves:Moves
 function moveWithLinks: (vault: vault/vault:Vault, from: string, to: string, hooks?: vault/moves:MoveHooks) => Promise<vault/moves:MoveOutcome>
+function newestAgentWrites: (log: readonly vault/agentLog:AgentWrite[]) => Map<string, vault/agentLog:AgentWrite>
 function normalizePath: (p: string) => string
 interface NoteMeta
   path: string
@@ -116,7 +119,7 @@ const pagesOf: (note: string) => string
 function parseAgentLog: (text: string) => vault/agentLog:AgentWrite[]
 function parseMoveLog: (text: string) => vault/moveLog:MoveRecord[]
 function readAgentLog: (fs: vault/fs:FileSystem) => Promise<vault/agentLog:AgentWrite[]>
-function recordAgentWrites: (fs: vault/fs:FileSystem, paths: readonly string[], agent: string, at?: Date) => Promise<void>
+function recordAgentWrites: (fs: vault/fs:FileSystem, paths: readonly string[], agent: string, at?: Date, wrote?: ReadonlyMap<string, Uint8Array | string>) => Promise<void>
 function sanitizeName: (name: string) => string
 interface SearchHit
   path: string
@@ -124,6 +127,7 @@ interface SearchHit
   score: number
   snippet: string
 const serializeMoveLog: (records: readonly vault/moveLog:MoveRecord[]) => string
+function sha256Hex: (data: Uint8Array) => Promise<string>
 const slug: (s: string) => string
 const slugPath: (path: string) => string
 interface Slugs

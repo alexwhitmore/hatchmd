@@ -26,6 +26,18 @@ function useMinuteTick() {
   }, [])
 }
 
+/** An agent's name as people know it, from the name its MCP client gives ("claude-code" is Claude Code) */
+export function agentLabel(name: string): string {
+  const n = name.toLowerCase()
+  if (n.includes('claude')) return n.includes('desktop') || n === 'claude-ai' ? 'Claude' : 'Claude Code'
+  if (n.includes('codex')) return 'Codex'
+  if (n.includes('cursor')) return 'Cursor'
+  if (n.includes('antigravity') || /(^|[^a-z])agy([^a-z]|$)/.test(n)) return 'Antigravity'
+  if (n.includes('grok')) return 'Grok'
+  if (n.includes('gemini')) return 'Gemini'
+  return name.slice(0, 40)
+}
+
 export function HistoryPanel({ store }: { store: Store }) {
   const path = useSyncExternalStore(store.subscribe, () => store.activeFile())
   const extra = useSyncExternalStore(historyGroups(store).subscribe, historyGroups(store).all)
@@ -224,7 +236,9 @@ function SharedVersions({ store, path }: { store: Store; path: string }) {
 
   if (!remote) return null
   // No name: from before history was kept, or by someone whose account is gone
-  const who = (v: FileVersion) => (!v.by ? 'Earlier' : v.by.id === me ? 'You' : v.by.name || 'Someone')
+  const person = (v: FileVersion) => (!v.by ? 'Earlier' : v.by.id === me ? 'You' : v.by.name || 'Someone')
+  // Saved by one of their agents: "You, via Codex"
+  const who = (v: FileVersion) => (v.agent && v.by ? `${person(v)}, via ${agentLabel(v.agent)}` : person(v))
 
   const show = async (v: FileVersion) => {
     const ticket = ++asked.current
