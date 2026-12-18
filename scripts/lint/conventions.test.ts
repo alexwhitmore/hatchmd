@@ -28,6 +28,15 @@ describe('design convention lint checks', () => {
     expect(codes('// Never write <select> here')).toEqual([])
   })
 
+  it('catches a <button> dressed as the shared Button or IconButton', () => {
+    expect(codes('<button type="button" className="h-btn primary" onClick={go}>Save</button>')).toEqual(['hatch/use-button'])
+    expect(conv('<button className={"h-icon-btn"} aria-label="Undo" />')[0].message).toContain('<IconButton>')
+    expect(codes('<Button variant="primary" onClick={go}>Save</Button>')).toEqual([])
+    // A class that only starts the same is someone else's
+    expect(codes('<button className="h-btn-row" onClick={go} />')).toEqual([])
+    expect(codes('<button className="h-btn" />', 'packages/app/src/components/ui.tsx')).toEqual([])
+  })
+
   it('catches native date and time inputs', () => {
     const bad = conv('<input className="h-input"\n  type="date" value={d} />')
     expect(bad.map((d) => d.code)).toEqual(['hatch/use-date-picker'])
@@ -41,7 +50,7 @@ describe('design convention lint checks', () => {
   })
 
   it('catches native browser title tooltips while allowing Dialog title and iframe title', () => {
-    const bad = conv('<button className="h-icon-btn" title="Close" onClick={close} />')
+    const bad = conv('<button className="h-tab" title="Close" onClick={close} />')
     expect(bad.map((d) => d.code)).toEqual(['hatch/no-title-tooltip'])
     expect(bad[0].message).toContain('data-tip')
     expect(codes('<IconButton label="Close" icon="x" title="Close" />')).toEqual(['hatch/no-title-tooltip'])
@@ -52,7 +61,7 @@ describe('design convention lint checks', () => {
     expect(
       codes(`
         <IconButton label="Close" tooltip="Close" icon="x" />
-        <button className="h-btn" data-tip="Save note">Save</button>
+        <button className="h-tab" data-tip="Save note">Save</button>
         <Dialog open={open} onClose={close} title="Settings">Body</Dialog>
         <iframe src={url} title="Embedded preview" />
       `),
@@ -64,7 +73,7 @@ describe('design convention lint checks', () => {
     expect(lib.map((d) => d.code)).toEqual(['hatch/use-icon'])
     expect(lib[0].message).toContain('components/Icon.tsx')
 
-    const svg = conv('<button className="h-icon-btn"><svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg></button>')
+    const svg = conv('<button className="h-tab"><svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg></button>')
     expect(svg.map((d) => d.code)).toEqual(['hatch/use-icon'])
 
     const unknown = conv('<Icon name="not-a-real-lucide-icon" size={16} />')

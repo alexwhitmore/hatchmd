@@ -65,6 +65,16 @@
       "kind": "clipped",
       "check": "scripts/e2e-phone-app.py",
       "since": "2026-12-13"
+    },
+    {
+      "kind": "reuse",
+      "check": "lint hatch/use-button (scripts/lint/conventions.mjs)",
+      "since": "2026-12-18"
+    },
+    {
+      "kind": "reuse",
+      "check": "lint hatch/use-button (scripts/lint/conventions.mjs)",
+      "since": "2026-12-18"
     }
   ]
 }
