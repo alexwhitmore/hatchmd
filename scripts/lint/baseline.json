@@ -41,28 +41,44 @@
   "apps/team/src/team.css": {
     "design/spacing": 4
   },
+  "apps/team/src/ui/TaskProps.tsx": {
+    "hatch/use-button": 2
+  },
   "apps/wiki/src/wiki.css": {
     "design/spacing": 1
   },
+  "packages/app/src/App.tsx": {
+    "hatch/use-button": 3
+  },
   "packages/app/src/ai/ChatPanel.tsx": {
-    "hatch/format": 1
+    "hatch/format": 1,
+    "hatch/use-button": 4
+  },
+  "packages/app/src/components/BasesView.tsx": {
+    "hatch/use-button": 2
   },
   "packages/app/src/components/BoardView.tsx": {
+    "hatch/use-button": 4,
     "jsx-a11y(no-noninteractive-element-interactions)": 1
   },
   "packages/app/src/components/CanvasView.tsx": {
     "hatch/file-size": 1,
     "hatch/format": 1,
+    "hatch/use-button": 4,
     "hatch/use-icon": 1,
     "jsx-a11y(no-noninteractive-element-interactions)": 1,
     "jsx-a11y(no-noninteractive-tabindex)": 1,
     "jsx-a11y(no-static-element-interactions)": 1
   },
   "packages/app/src/components/Chrome.tsx": {
-    "hatch/format": 1
+    "hatch/format": 1,
+    "hatch/use-button": 2
   },
   "packages/app/src/components/CommandPalette.tsx": {
     "jsx-a11y(no-noninteractive-element-interactions)": 1
+  },
+  "packages/app/src/components/CommentThreads.tsx": {
+    "hatch/use-button": 4
   },
   "packages/app/src/components/CoverPicker.tsx": {
     "jsx-a11y(no-noninteractive-element-interactions)": 1
@@ -70,46 +86,95 @@
   "packages/app/src/components/DiffView.tsx": {
     "jsx-a11y(no-noninteractive-tabindex)": 1
   },
+  "packages/app/src/components/EmailCandidate.tsx": {
+    "hatch/use-button": 2
+  },
+  "packages/app/src/components/FeatureOff.tsx": {
+    "hatch/use-button": 3
+  },
   "packages/app/src/components/Icon.tsx": {
     "react(no-danger)": 1
   },
   "packages/app/src/components/IconPicker.tsx": {
+    "hatch/use-button": 1,
     "jsx-a11y(no-noninteractive-element-interactions)": 1
   },
+  "packages/app/src/components/Import.tsx": {
+    "hatch/use-button": 2
+  },
   "packages/app/src/components/Kit.tsx": {
+    "hatch/use-button": 40,
     "jsx-a11y(control-has-associated-label)": 1
   },
   "packages/app/src/components/NoteView.tsx": {
     "jsx-a11y(no-noninteractive-tabindex)": 1,
     "jsx-a11y(no-static-element-interactions)": 1
   },
+  "packages/app/src/components/Properties.tsx": {
+    "hatch/use-button": 3
+  },
   "packages/app/src/components/Publish.tsx": {
-    "hatch/format": 1
+    "hatch/format": 1,
+    "hatch/use-button": 5
+  },
+  "packages/app/src/components/Settings.tsx": {
+    "hatch/use-button": 3
   },
   "packages/app/src/components/Sidebar.tsx": {
     "hatch/format": 1,
+    "hatch/use-button": 3,
     "jsx-a11y(click-events-have-key-events)": 2,
     "jsx-a11y(no-noninteractive-element-interactions)": 2,
     "jsx-a11y(role-supports-aria-props)": 1
   },
+  "packages/app/src/components/SidebarButtons.tsx": {
+    "hatch/use-button": 1
+  },
+  "packages/app/src/components/SignIn.tsx": {
+    "hatch/use-button": 8
+  },
   "packages/app/src/components/SiteBlocks.tsx": {
     "hatch/use-icon": 1
+  },
+  "packages/app/src/components/SiteDomain.tsx": {
+    "hatch/use-button": 1
   },
   "packages/app/src/components/SiteStats.tsx": {
     "hatch/use-icon": 1
   },
   "packages/app/src/components/Sites.tsx": {
+    "hatch/use-button": 4,
     "jsx-a11y(no-static-element-interactions)": 1
   },
+  "packages/app/src/components/SitesButton.tsx": {
+    "hatch/use-button": 1
+  },
+  "packages/app/src/components/TemplateGallery.tsx": {
+    "hatch/use-button": 1
+  },
+  "packages/app/src/components/TemplatePicker.tsx": {
+    "hatch/use-button": 2
+  },
+  "packages/app/src/components/ThemeStudio.tsx": {
+    "hatch/use-button": 3
+  },
   "packages/app/src/components/bases/Board.tsx": {
+    "hatch/use-button": 3,
     "jsx-a11y(no-noninteractive-element-interactions)": 2
   },
   "packages/app/src/components/bases/Chart.tsx": {
     "hatch/use-icon": 1
   },
   "packages/app/src/components/bases/Results.tsx": {
+    "hatch/use-button": 3,
     "jsx-a11y(click-events-have-key-events)": 1,
     "jsx-a11y(no-static-element-interactions)": 1
+  },
+  "packages/app/src/components/bases/SourceEditor.tsx": {
+    "hatch/use-button": 4
+  },
+  "packages/app/src/components/bases/Toolbar.tsx": {
+    "hatch/use-button": 11
   },
   "packages/app/src/components/canvas/nodes.tsx": {
     "hatch/use-icon": 1,
@@ -118,8 +183,21 @@
     "jsx-a11y(no-noninteractive-tabindex)": 1,
     "react(no-danger)": 2
   },
+  "packages/app/src/components/settings/Account.tsx": {
+    "hatch/use-button": 3
+  },
+  "packages/app/src/components/settings/Appearance.tsx": {
+    "hatch/use-button": 3
+  },
   "packages/app/src/components/settings/Security.tsx": {
+    "hatch/use-button": 5,
     "hatch/use-icon": 1
+  },
+  "packages/app/src/components/settings/SingleSignOn.tsx": {
+    "hatch/use-button": 1
+  },
+  "packages/app/src/components/settings/Sync.tsx": {
+    "hatch/use-button": 7
   },
   "packages/app/src/components/ui.tsx": {
     "jsx-a11y(control-has-associated-label)": 1,
@@ -130,8 +208,14 @@
     "jsx-a11y(no-static-element-interactions)": 1,
     "react(no-danger)": 1
   },
+  "packages/app/src/gitBackupView.tsx": {
+    "hatch/use-button": 5
+  },
   "packages/app/src/grid.css": {
     "design/spacing": 1
+  },
+  "packages/app/src/historyView.tsx": {
+    "hatch/use-button": 8
   },
   "packages/app/src/shell.css": {
     "design/z-index": 2
@@ -271,6 +355,12 @@
   },
   "packages/app/src/styles/40-invite-link.css": {
     "design/spacing": 2
+  },
+  "packages/app/src/tagColorPicker.tsx": {
+    "hatch/use-button": 1
+  },
+  "packages/app/src/tagsPanel.tsx": {
+    "hatch/use-button": 1
   },
   "packages/blocks/src/custom.ts": {
     "hatch/format": 1

@@ -207,6 +207,23 @@ export function conventionDiagnostics(file, text) {
       )
     }
 
+    // A button that copies the shared button's class instead of using it: it drifts from Button's
+    // focus ring, sizes, loading state, tooltip and hotkey the next time Button changes
+    if (file.endsWith('.tsx') && !file.endsWith('components/ui.tsx')) {
+      for (const m of code.matchAll(/<button\b/g)) {
+        const at = m.index ?? 0
+        const cls = /\bclassName\s*=\s*(?:\{\s*)?(['"`])([^'"`]*)\1/.exec(tagSlice(code, at + m[0].length))
+        const own = cls && /(?:^|\s)(h-btn|h-icon-btn)(?=\s|$)/.exec(cls[2])
+        if (own) {
+          report(
+            at,
+            'hatch/use-button',
+            `Use <${own[1] === 'h-btn' ? 'Button' : 'IconButton'}> from components/ui.tsx instead of a <button> with the ${own[1]} class (docs/design-rules.md, Never: One-off controls). It keeps the shared focus ring, sizes, tooltip and hotkey.`,
+          )
+        }
+      }
+    }
+
     // Browser title tooltips (iframes use title as their accessible name, not a tooltip)
     if (file.endsWith('.tsx')) {
       for (const m of code.matchAll(/<([a-z][a-z0-9]*|Button|IconButton)\b/g)) {
