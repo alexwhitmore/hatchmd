@@ -47,7 +47,7 @@ const KINDS: [CaughtKind, RegExp][] = [
   ['copy', /\bwalls? of text\b|\bsounds? (?:weird|off|wrong|robotic|like (?:an )?ai)\b|\breads? (?:weird|wrong|badly)\b|\btypo\b/i],
   [
     'looks',
-    /\b(?:looks?|sounds?) (?:kind of |kinda |a bit |pretty |really |so )?(?:bad|off|weird|hacky|wrong|terrible|cheap|broken|awful|strange)\b|\bugly\b|\bis (?:absolutely |just |pretty )?terrible\b/i,
+    /\b(?:doesn'?t|does not|don'?t) look (?:good|right)\b|\b(?:looks?|sounds?) (?:kind of |kinda |a bit |pretty |really |so )?(?:bad|off|weird|hacky|wrong|terrible|cheap|broken|awful|strange)\b|\bugly\b|\bis (?:absolutely |just |pretty )?terrible\b/i,
   ],
 ]
 

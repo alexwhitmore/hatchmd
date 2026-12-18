@@ -24,6 +24,7 @@ const REPORTS: [string, CaughtKind][] = [
   ['the footer looks bad', 'looks'],
   ['also this looks hacky', 'looks'],
   ['the video sounds and looks kind of bad', 'looks'],
+  ['this does not look good after import', 'looks'],
   ['uploading an image crashed the app', 'broken'],
   ['I tap one row and another thing pops up', 'broken'],
 ]
