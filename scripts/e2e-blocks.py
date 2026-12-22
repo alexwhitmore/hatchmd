@@ -741,9 +741,13 @@ with sync_playwright() as pw:
     p.keyboard.press('Escape')
 
     # Equations and diagrams have the same Done button, and close the same ways
-    DRAWN = '# Drawn\n\n$$\nE = mc^2\n$$\n\nAfter the equation.\n\n```mermaid\ngraph LR\n  A --> B\n```\n'
+    DRAWN = '# Drawn\n\n$$\nE = mc^2\n$$\n\nAfter the equation.\n\n```mermaid\ngraph LR\n  A["$$x^2$$"] --> B[fa:fa-car Car]\n```\n'
     p.evaluate(f"__hatch.state.vault.write('Drawn.md', {json.dumps(DRAWN)}).then(() => __hatch.open('Drawn.md'))")
     p.wait_for_selector('.h-rendered-math .katex'); p.wait_for_selector('.h-rendered-mermaid svg')
+    # Mermaid ignores a font it can't read (a var(), say) and falls back to Arial without a word
+    label = p.evaluate("(() => { const t = [...document.querySelectorAll('.h-rendered-mermaid svg text')].find((x) => x.textContent === 'Car'); return t && getComputedStyle(t).fontFamily })()")
+    check('a diagram is lettered in the interface font, without the name of an icon it can\'t draw', label is not None and label == p.evaluate("getComputedStyle(document.body).fontFamily"), label)
+    check('$$math$$ in a diagram label is typeset', '$$' not in p.evaluate("document.querySelector('.h-rendered-mermaid svg').textContent"))
     for kind, after in (('math', 'After the equation.'), ('mermaid', None)):
         shown = f"!!document.querySelector('.h-rendered-{kind}.editing')"
         p.click(f'.h-rendered-{kind} .h-rendered-out'); wait_true(p, shown)

@@ -37,7 +37,7 @@ async function firstLoad(code: string): Promise<number> {
     splitting: true,
     outdir: '/size',
     target: 'es2022',
-    external: ['katex', 'katex/*', 'mermaid'],
+    external: ['katex', 'katex/*', 'mermaid', '@mermaid-js/plugin-math'],
     loader: { '.css': 'text' },
     logLevel: 'silent',
   })

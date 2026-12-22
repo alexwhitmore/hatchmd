@@ -14,9 +14,7 @@ import { katexStyle } from './katexStyle.ts'
  */
 
 type Katex = { render(tex: string, el: HTMLElement, opts: Record<string, unknown>): void }
-type Mermaid = (typeof import('mermaid'))['default']
 let katexP: Promise<Katex> | null = null
-let mermaidP: Promise<Mermaid> | null = null
 /** KaTeX's own CSS goes in the lowest layer, so the app's math styles still apply on top of it */
 /** Whether KaTeX's stylesheet is in the page. Without it, math is drawn as MathML, which browsers lay out themselves */
 let katexStyled = true
@@ -37,7 +35,6 @@ async function katexCss() {
   document.head.append(style)
 }
 const katex = () => (katexP ??= Promise.all([import('katex'), katexCss()]).then(([m]) => (m as unknown as { default?: Katex }).default ?? (m as unknown as Katex)))
-const mermaid = () => (mermaidP ??= import('mermaid').then((m) => m.default))
 
 /** Math and diagrams still drawing, and who is waiting for them to finish */
 let drawing = 0
@@ -68,10 +65,11 @@ const dark = (el: HTMLElement) => {
   if (mode === 'system') return matchMedia('(prefers-color-scheme: dark)').matches
   return mode === 'dark' || (mode === null && themed.classList.contains('dark'))
 }
-let mermaidTheme: string | null = null
-let mermaidSeq = 0
-/** Diagram ids differ from one load to the next: the last frame shown over a reload (in the app) holds the last load's diagrams, ids and all, and a diagram must never pick up another's styles */
-const mermaidLoad = Math.random().toString(36).slice(2, 8)
+/** The interface font as a plain list of names, with its var() looked up */
+const labelFont = (el: HTMLElement) =>
+  getComputedStyle(el.isConnected ? el : document.documentElement)
+    .getPropertyValue('--h-font-ui')
+    .trim() || 'system-ui, sans-serif'
 
 /** Draw TeX into `el` (a canvas card uses it too) */
 export function renderMath(el: HTMLElement, tex: string, display: boolean) {
@@ -176,15 +174,9 @@ function holdSpace(el: HTMLElement, kind: 'math' | 'mermaid', src: string) {
 }
 
 async function drawMermaid(el: HTMLElement, src: string) {
-  const m = await mermaid()
-  const theme = dark(el) ? 'dark' : 'neutral'
-  if (mermaidTheme !== theme) {
-    // strict: no scripts, no clicks, labels escaped
-    m.initialize({ startOnLoad: false, securityLevel: 'strict', theme, fontFamily: 'var(--h-font-ui)' })
-    mermaidTheme = theme
-  }
   try {
-    const { svg } = await m.render(`h-mermaid-${mermaidLoad}-${++mermaidSeq}`, src)
+    const { diagramSvg } = await import('./mermaid.ts')
+    const svg = await diagramSvg(src, dark(el) ? 'dark' : 'neutral', labelFont(el))
     el.innerHTML = svg
     el.classList.remove('h-render-error')
     keepDiagramSize(src, el.querySelector('svg'))
@@ -259,9 +251,6 @@ export function renderedBlock(kind: 'math' | 'mermaid', actionsFor?: (view: Edit
 
 /** Mermaid source to an SVG string (for publishing). Uses the light "neutral" look. */
 export async function renderMermaidSvg(src: string): Promise<string> {
-  const m = await mermaid()
-  m.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'neutral', fontFamily: 'system-ui, sans-serif' })
-  mermaidTheme = 'neutral'
-  const { svg } = await m.render(`h-publish-${++mermaidSeq}`, src)
-  return svg
+  const { diagramSvg } = await import('./mermaid.ts')
+  return diagramSvg(src, 'neutral', 'system-ui, sans-serif', 'h-publish')
 }
