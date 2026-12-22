@@ -11,13 +11,13 @@
   "dependencies": {
     "@hatch/mcp": "workspace:*",
     "@hatch/vault": "workspace:*",
-    "@modelcontextprotocol/sdk": "^1.20.0"
+    "@modelcontextprotocol/sdk": "^1.32.3"
   },
   "peerDependencies": {
     "ai": ">=7"
   },
   "devDependencies": {
-    "ai": "7.1.1"
+    "ai": "7.1.15"
   },
   "license": "MIT"
 }

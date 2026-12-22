@@ -14,21 +14,21 @@
     "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --external:better-sqlite3 --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --outfile=dist/server.mjs && esbuild src/admin.ts --bundle --platform=node --format=esm --target=node22 --external:better-sqlite3 --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --outfile=dist/admin.mjs"
   },
   "dependencies": {
-    "@better-auth/passkey": "^1.7.29",
-    "@better-auth/scim": "1.7.29",
-    "@better-auth/sso": "^1.7.29",
+    "@better-auth/passkey": "^1.7.31",
+    "@better-auth/scim": "1.7.31",
+    "@better-auth/sso": "^1.7.31",
     "@hatch/api": "workspace:*",
     "@hatch/blocks": "workspace:*",
     "@hatch/errors": "workspace:*",
     "@hatch/import": "workspace:*",
     "@hatch/net": "workspace:*",
     "@hatch/text": "workspace:*",
-    "@hono/node-server": "^2.1.11",
-    "better-auth": "^1.7.29",
+    "@hono/node-server": "^2.1.13",
+    "better-auth": "^1.7.31",
     "better-sqlite3": "^13.2.0",
-    "hono": "^5.0.0",
-    "tsx": "^4.23.15",
-    "ws": "^8.23.1"
+    "hono": "^5.0.3",
+    "tsx": "^4.23.16",
+    "ws": "^8.23.4"
   },
   "devDependencies": {
     "@hatch/account": "workspace:*",
