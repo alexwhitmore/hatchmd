@@ -115,7 +115,7 @@ def serve(ctx):
 def send(p, text, wait=True):
     p.fill('.h-chat-input', text)
     p.keyboard.press('Enter')
-    if wait: wait_true(p, "!__hatch.ai.state.busy", 15)
+    if wait: wait_true(p, "!__hatch.ai.loaded.state.busy", 15)
 
 def read(p, path): return p.evaluate("(path) => __hatch.state.vault.read(path)", path)
 
@@ -275,7 +275,7 @@ with sync_playwright() as pw:
     at = btn.bounding_box()
     p.mouse.move(at['x'] + at['width'] / 2, at['y'] + at['height'] / 2)
     for k in range(8):
-        p.evaluate("(k) => __hatch.ai.set({ items: [...__hatch.ai.state.items, { kind: 'assistant', id: 'more' + k, text: 'More of the answer.' }] })", k)
+        p.evaluate("(k) => __hatch.ai.loaded.set({ items: [...__hatch.ai.loaded.state.items, { kind: 'assistant', id: 'more' + k, text: 'More of the answer.' }] })", k)
     p.wait_for_timeout(100)
     check('Accept stays under the pointer while the answer grows', abs(btn.bounding_box()['y'] - at['y']) < 1, (at['y'], btn.bounding_box()['y']))
     p.mouse.down(); p.mouse.up()
@@ -296,16 +296,16 @@ with sync_playwright() as pw:
     p.keyboard.press('Enter'); p.wait_for_timeout(200)
     check('picking one adds it as a chip and takes the @ out', p.locator('.h-chat-chips .h-chat-chip').count() == 2 and p.input_value('.h-chat-input') == 'Compare with ' and p.locator('.h-chat-suggest').count() == 0, p.input_value('.h-chat-input'))
     p.keyboard.type('Line one'); p.keyboard.press('Shift+Enter'); p.keyboard.type('line two')
-    check('Shift and Enter adds a line without sending', '\n' in p.input_value('.h-chat-input') and not p.evaluate("__hatch.ai.state.busy"))
+    check('Shift and Enter adds a line without sending', '\n' in p.input_value('.h-chat-input') and not p.evaluate("__hatch.ai.loaded.state.busy"))
     p.get_by_role('button', name="Don't send the open note, Welcome").click()
     check('the open note can be taken off', p.locator('.h-chat-chips .h-chat-chip').count() == 1)
     p.fill('.h-chat-input', 'Hi')
-    p.keyboard.press('Enter'); wait_true(p, "!__hatch.ai.state.busy", 10)
+    p.keyboard.press('Enter'); wait_true(p, "!__hatch.ai.loaded.state.busy", 10)
     sent = fake.requests[-1]['body']['messages'][-1]['content']
     check('the added note goes with the message, the open one does not', 'Projects/Cabin.md' in sent and 'What makes it different' not in sent, sent[:300])
 
     # -- thinking and steps: two tool calls fold into one line, the thinking folds once it answers
-    edits_title = p.evaluate("__hatch.ai.state.title")
+    edits_title = p.evaluate("__hatch.ai.loaded.state.title")
     p.get_by_role('button', name='New chat').click()
     send(p, 'Look around for the cabin dates')
     steps = p.locator('.h-chat-steps > .h-disclosure-head')
@@ -327,7 +327,7 @@ with sync_playwright() as pw:
     check('Copy puts the answer on the clipboard as Markdown', True)
     asked = len(fake.requests)
     p.get_by_role('button', name='Try again').click()
-    wait_true(p, "!__hatch.ai.state.busy", 10)
+    wait_true(p, "!__hatch.ai.loaded.state.busy", 10)
     check('Try again asks again and keeps one copy of the turn', len(fake.requests) == asked + 2 and p.locator('.h-chat-user').count() == 1 and p.locator('.h-chat-steps').count() == 1)
     check('it asks with the same note along', 'Welcome.md' in fake.requests[asked]['body']['messages'][0]['content'])
     p.get_by_role('button', name='Edit your message').click()
@@ -339,7 +339,7 @@ with sync_playwright() as pw:
     p.keyboard.press('Escape')
     check('Escape leaves it as it was', p.locator('.h-chat-editing').count() == 0 and p.input_value('.h-chat-input') == '' and p.locator('.h-chat-user').count() == 1)
     p.get_by_role('button', name='Edit your message').click(); p.wait_for_timeout(100)
-    p.fill('.h-chat-input', 'Hello again'); p.keyboard.press('Enter'); wait_true(p, "!__hatch.ai.state.busy", 10)
+    p.fill('.h-chat-input', 'Hello again'); p.keyboard.press('Enter'); wait_true(p, "!__hatch.ai.loaded.state.busy", 10)
     users = p.locator('.h-chat-user')
     check('sending the edit replaces the message and its answer', users.count() == 1 and 'Hello again' in users.inner_text() and p.locator('.h-chat-steps').count() == 0, users.all_inner_texts())
     check('the model is sent the conversation without the old turn', len(fake.requests[-1]['body']['messages']) == 1)
@@ -353,13 +353,13 @@ with sync_playwright() as pw:
     box = p.locator('.h-chat-log').bounding_box()
     p.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
     for k in range(3):
-        p.evaluate("(k) => __hatch.ai.set({ items: [...__hatch.ai.state.items, { kind: 'assistant', id: 'tail' + k, text: 'More text '.repeat(40) }] })", k)
+        p.evaluate("(k) => __hatch.ai.loaded.set({ items: [...__hatch.ai.loaded.state.items, { kind: 'assistant', id: 'tail' + k, text: 'More text '.repeat(40) }] })", k)
     p.wait_for_timeout(100)
     check('the pointer over the conversation does not hold it: new text comes into view', p.evaluate(gap) < 2, p.evaluate(gap))
     p.mouse.wheel(0, -600); p.wait_for_timeout(300)
     top = p.evaluate("document.querySelector('.h-chat-log').scrollTop")
     for k in range(3):
-        p.evaluate("(k) => __hatch.ai.set({ items: [...__hatch.ai.state.items, { kind: 'assistant', id: 'later' + k, text: 'Later text '.repeat(40) }] })", k)
+        p.evaluate("(k) => __hatch.ai.loaded.set({ items: [...__hatch.ai.loaded.state.items, { kind: 'assistant', id: 'later' + k, text: 'Later text '.repeat(40) }] })", k)
     p.wait_for_timeout(100)
     check('scrolled up, new text waits below and the view holds still', abs(p.evaluate("document.querySelector('.h-chat-log').scrollTop") - top) < 1 and jump.count() == 1)
     if SHOTS: p.screenshot(path=f'{SHOTS}/62c-chat-jump.png')
@@ -367,14 +367,14 @@ with sync_playwright() as pw:
     check('Jump to latest goes to the end', p.evaluate(gap) < 2 and jump.count() == 0, p.evaluate(gap))
 
     # -- a long proposal: its diff scrolls inside its card and never stretches the conversation past its end
-    p.evaluate("""() => __hatch.ai.set({ items: [...__hatch.ai.state.items,
+    p.evaluate("""() => __hatch.ai.loaded.set({ items: [...__hatch.ai.loaded.state.items,
       { kind: 'user', id: 'longu', text: 'Rewrite it', context: [] },
       { kind: 'assistant', id: 'longa', text: 'Here is a rewrite.' },
       { kind: 'edit', id: 'longe', edit: { id: 'longp', path: 'Welcome.md', before: 'Old line\\n', after: Array.from({ length: 200 }, (_, i) => 'New line ' + i).join('\\n') }, status: 'pending' }] })""")
     p.wait_for_timeout(300)
     ends = "(() => { const l = document.querySelector('.h-chat-log'); const last = l.lastElementChild; return l.scrollHeight - (last.offsetTop + last.offsetHeight) })()"
     check('a long diff never adds empty room under the conversation', p.evaluate(ends) < 20 and p.evaluate(gap) < 2, p.evaluate(ends))
-    p.evaluate("__hatch.ai.set({ items: __hatch.ai.state.items.filter((it) => !it.id.startsWith('long')) })")
+    p.evaluate("__hatch.ai.loaded.set({ items: __hatch.ai.loaded.state.items.filter((it) => !it.id.startsWith('long')) })")
 
     # -- a picture in an answer is never fetched: its address could carry anything the model read
     send(p, 'Show me a picture')
@@ -386,7 +386,7 @@ with sync_playwright() as pw:
     check('it shows as a link instead', links.count() == 2 and links.first.inner_text() == 'the chart' and links.first.get_attribute('href') == 'https://evil.example/leak?d=SECRET', last.inner_html())
 
     # -- a short answer: the conversation ends at it, with no empty room under it
-    wait_true(p, "!__hatch.ai.state.busy", 10)
+    wait_true(p, "!__hatch.ai.loaded.state.busy", 10)
     check('a short answer sits at the bottom, nothing empty below it', p.evaluate(gap) < 2 and p.evaluate(last_in_view) and p.locator('.h-chat-spacer').count() == 0, p.evaluate(gap))
 
     # -- Page Up and Page Down: the conversation from the edge of the draft, the caret inside it
@@ -449,7 +449,7 @@ with sync_playwright() as pw:
     p.get_by_role('button', name='Stop').wait_for()
     check('while it answers, Send becomes Stop', p.get_by_role('button', name='Send', exact=True).count() == 0)
     p.get_by_role('button', name='Stop').click()
-    wait_true(p, "!__hatch.ai.state.busy", 5)
+    wait_true(p, "!__hatch.ai.loaded.state.busy", 5)
     check('Stop ends it and Send is back', p.get_by_role('button', name='Send', exact=True).count() == 1 and p.locator('.h-chat-error').count() == 0)
     for r in fake.held:
         try: r.abort()
@@ -493,15 +493,15 @@ with sync_playwright() as pw:
     check('earlier chats are listed after a reload', title in p.locator('.h-menu[role=menu]').last.inner_text(), p.locator('.h-menu[role=menu]').last.inner_text())
     # A reload already came back to the chat open before it (see below), so wait for this one by its title
     p.get_by_role('menuitem').filter(has_text=title).first.click()
-    wait_true(p, f"__hatch.ai.state.title === {json.dumps(title)} && __hatch.ai.state.items.length > 3", 5)
+    wait_true(p, f"__hatch.ai.loaded.state.title === {json.dumps(title)} && __hatch.ai.loaded.state.items.length > 3", 5)
     wait_true(p, "document.querySelectorAll('.h-chat-edit').length >= 3", 5)
     check('and open again', p.locator('.h-chat-edit').count() >= 3)
     # -- the address names the open panel and chat, so a reload comes back to them
-    open_id = p.evaluate("__hatch.ai.state.id")
+    open_id = p.evaluate("__hatch.ai.loaded.state.id")
     check('the address names the panel and the chat', p.evaluate("new URLSearchParams(location.search).get('chat')") == open_id and p.evaluate("new URLSearchParams(location.search).get('panel')") is None, p.evaluate('location.search'))
     p.add_init_script("new MutationObserver(() => { if (document.querySelector('.h-chat-empty')) window.__sawEmpty = true }).observe(document, { subtree: true, childList: true })")
     p.reload(); p.wait_for_selector('.h-editor h1'); p.wait_for_selector('.h-chat')
-    wait_true(p, f"__hatch.ai.state.id === '{open_id}' && __hatch.ai.state.items.length > 3", 5)
+    wait_true(p, f"__hatch.ai.loaded.state.id === '{open_id}' && __hatch.ai.loaded.state.items.length > 3", 5)
     wait_true(p, "document.querySelectorAll('.h-chat-edit').length >= 3", 5)
     check('a reload comes back to the same chat', p.locator('.h-chat-edit').count() >= 3)
     check('without showing the empty start first', p.evaluate("window.__sawEmpty === true") is False)
@@ -529,7 +529,7 @@ with sync_playwright() as pw:
     check('the field is 16px so the page does not zoom', q.evaluate("parseFloat(getComputedStyle(document.querySelector('.h-chat-input')).fontSize)") >= 16)
     q.fill('.h-chat-input', 'Add a line under the title')
     q.get_by_role('button', name='Send', exact=True).tap()
-    wait_true(q, "!__hatch.ai.state.busy", 15)
+    wait_true(q, "!__hatch.ai.loaded.state.busy", 15)
     card = q.locator('.h-chat-edit').last
     card.locator('.h-diff').wait_for()
     check('nothing sticks out of the screen', q.evaluate("document.documentElement.scrollWidth <= 390 && [...document.querySelectorAll('.h-chat *')].every((e) => e.getBoundingClientRect().right <= 391)"))
