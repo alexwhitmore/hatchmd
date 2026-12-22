@@ -121,7 +121,7 @@ with sync_playwright() as pw:
     page.click(row('Projects/Drawings'), button='right')
     pick(page, 'New canvas here')
     name_it(page, 'Site')
-    check('New canvas here lands inside and opens', wait_until(page, exists, 'Projects/Drawings/Site.canvas') and page.evaluate("__hatch.state.activePath") == 'Projects/Drawings/Site.canvas', str(rows(page)))
+    check('New canvas here lands inside and opens', wait_until(page, exists, 'Projects/Drawings/Site.canvas') and wait_until(page, "(p) => __hatch.state.activePath === p", 'Projects/Drawings/Site.canvas'), f'{page.evaluate("__hatch.state.activePath")} {rows(page)}')
     page.click(row('Archive'), button='right')
     pick(page, 'New collection here')
     name_it(page, 'Old things', old='Untitled collection')
