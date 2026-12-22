@@ -18,7 +18,7 @@
     "@hatch/net": "workspace:*",
     "@hatch/routines": "workspace:*",
     "@hatch/vault": "workspace:*",
-    "tsx": "^4.19.0"
+    "tsx": "^4.23.16"
   },
   "license": "MIT"
 }
