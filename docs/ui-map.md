@@ -72,8 +72,8 @@ You don't need the official name. Find the words you'd use in the left column: e
 |---|---|---|---|
 | Note view | the page, the editor screen | `components/NoteView.tsx`, `packages/editor/src/editor.ts`, `packages/editor/src/editor.css` | e2e |
 | Note title | page title | `components/NoteView.tsx` | e2e |
-| Page icon picker | emoji picker, Change icon | `components/IconPicker.tsx` | e2e |
-| Cover picker | page cover, banner | `components/CoverPicker.tsx` | e2e-images |
+| Page icon picker | emoji picker, Change icon | `components/IconPicker.tsx` (loads late, through `pickers.tsx`) | e2e |
+| Cover picker | page cover, banner | `components/CoverPicker.tsx` (loads late, through `pickers.tsx`), `covers.ts` | e2e-images |
 | Properties | frontmatter, note properties | `components/Properties.tsx`, `store/noteProps.ts`, `styles/05-properties.css` | e2e-properties |
 | Page outline | mini-outline, the quiet marks on the right edge of a long note that open into a list of headings (not the Outline panel) | `components/PageOutline.tsx` | e2e-page-outline |
 | Selection toolbar | bubble menu, format bar | `packages/editor/src/bubble.ts` | e2e |
@@ -197,15 +197,15 @@ The settings screen is `components/Settings.tsx` (sections list, `styles/11-sett
 | Name | Also called | Code | Suite |
 |---|---|---|---|
 | Sites button | Sites list | `components/SitesButton.tsx`, `components/Sites.tsx` | e2e-publish |
-| Publish settings | site settings, kind of site | `components/Publish.tsx`, `components/PublishStart.tsx`, `components/siteChanges.ts`, `styles/22-publish.css` | e2e-publish |
-| Site preview | preview before publishing, see the site first | `components/SitePreview.tsx`, `packages/publish/src/preview.ts`, `styles/22-publish.css` | e2e-publish |
-| Site panel | live site preview, the page beside the note, hot reload for sites | `sitePagePanel.tsx`, `components/SitePage.tsx`, `packages/publish/src/preview.ts`, `styles/22-publish.css` | e2e-site-page |
+| Publish settings | site settings, kind of site | `components/Publish.tsx`, `components/PublishStart.tsx`, `components/siteChanges.ts`, `styles/22-publish-screens.css` (loads with it, through `styles/views/publish.css`; what other screens share in `styles/22-publish.css`) | e2e-publish |
+| Site preview | preview before publishing, see the site first | `components/SitePreview.tsx`, `packages/publish/src/preview.ts`, `styles/22-publish-screens.css` | e2e-publish |
+| Site panel | live site preview, the page beside the note, hot reload for sites | `sitePagePanel.tsx`, `components/SitePage.tsx`, `packages/publish/src/preview.ts`, `styles/22-publish-screens.css` | e2e-site-page |
 | Visitors section | site analytics, stats | `components/SiteStats.tsx` | e2e-analytics |
 | Domain section | custom domain | `components/SiteDomain.tsx` | e2e-domains |
 | Notifications section | email me when something arrives | `components/SiteNotify.tsx` | e2e-publish |
 | Webhook section | form webhooks | `components/SiteWebhook.tsx` | e2e-publish |
 | Content API section | pages as JSON | `components/SiteContentApi.tsx` | e2e-publish |
-| Look section | site template, fonts, spacing, header, post list, footer links, saved templates, style JSON | `components/SiteLook.tsx`, `components/SiteLookPreview.tsx` (the live preview), `components/SiteBlocks.tsx` (the Blocks tab), `components/SiteFooter.tsx` (footer links), `components/SiteLogo.tsx` (logo, header and footer slots), `packages/publish/src/siteStyle.ts`, `packages/publish/src/styleFields.ts`, `styles/22-publish.css` | e2e-site-look |
+| Look section | site template, fonts, spacing, header, post list, footer links, saved templates, style JSON | `components/SiteLook.tsx`, `components/SiteLookPreview.tsx` (the live preview), `components/SiteBlocks.tsx` (the Blocks tab), `components/SiteFooter.tsx` (footer links), `components/SiteLogo.tsx` (logo, header and footer slots), `packages/publish/src/siteStyle.ts`, `packages/publish/src/styleFields.ts`, `styles/22-publish-screens.css` | e2e-site-look |
 | Docs settings | docs site, tabs, fade between pages, API reference, Try it | `components/DocsSettings.tsx` (see `docs/docs-sites.md`) | e2e-docs |
 | Languages field | site languages, translations, how many pages are translated | `components/LanguagesField.tsx`, `packages/publish/src/i18n.ts` (see `docs/site-templates.md`) | e2e-publish |
 | Email updates | newsletter | `components/Publish.tsx`, `styles/25-newsletter.css` | e2e-publish |

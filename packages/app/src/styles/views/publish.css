@@ -1,0 +1,2 @@
+/* Loads with the code of publishing, Sites, the Site panel and Sessions' usage page (deferred.ts, screens.ts), into the layer app.css set aside for it */
+@import '../22-publish-screens.css' layer(hatch.app.publish);

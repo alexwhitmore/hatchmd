@@ -42,6 +42,7 @@
 /* 20-theme-studio.css loads with Settings (styles/views/theme-studio.css) */
 @import './styles/21-fixes-review-4.css' layer(hatch.app.fixes-review-4);
 @import './styles/22-publish.css' layer(hatch.app.publish);
+/* 22-publish-screens.css loads with publishing, Sites, the Site panel and Sessions (styles/views/publish.css) */
 @import './styles/23-canvas-frame.css' layer(hatch.app.canvas);
 @import './styles/24-git-backup.css' layer(hatch.app.git-backup);
 @import './styles/25-newsletter.css' layer(hatch.app.newsletter);
