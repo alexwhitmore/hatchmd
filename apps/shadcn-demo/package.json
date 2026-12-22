@@ -18,7 +18,7 @@
     "@hatch/registry": "workspace:*",
     "@hatch/team-model": "workspace:*",
     "@hatch/vault": "workspace:*",
-    "ai": "7.1.14",
+    "ai": "7.1.15",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
