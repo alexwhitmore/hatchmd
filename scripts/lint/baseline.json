@@ -286,7 +286,7 @@
     "design/spacing": 14
   },
   "packages/app/src/styles/22-publish.css": {
-    "design/spacing": 19
+    "design/spacing": 4
   },
   "packages/app/src/styles/23-canvas.css": {
     "design/no-gradient": 1,

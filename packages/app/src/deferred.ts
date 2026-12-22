@@ -3,6 +3,7 @@ import { createElement, type ReactNode, useEffect, useSyncExternalStore } from '
 import { createRoot } from 'react-dom/client'
 import type { ExportKind } from './export/index.ts'
 import { ALL_ON, type Features } from './features.ts'
+import { preloadPickers } from './pickers.tsx'
 import { withStyles } from './preloadable.ts'
 import type { Store } from './store.ts'
 
@@ -44,7 +45,7 @@ export const cloudCode = deferred(() => import('./cloudClient.ts'))
 /** Word and PDF export, with KaTeX and the docx writer behind it */
 const exportCode = deferred(() => import('./export/index.ts'))
 /** Publishing settings, with the site builder behind them */
-export const publishCode = deferred(() => withStyles(import('./components/Publish.tsx'), import('./styles/views/theme-studio.css')))
+export const publishCode = deferred(() => withStyles(import('./components/Publish.tsx'), Promise.all([import('./styles/views/theme-studio.css'), import('./styles/views/publish.css')])))
 /** The settings screen, with the theme studio and vault sharing behind it */
 export const settingsCode = deferred(() => withStyles(import('./components/Settings.tsx'), import('./styles/views/theme-studio.css')))
 /** The import dialog, with the Notion and Markdown readers behind it */
@@ -58,10 +59,12 @@ export const presentCode = deferred(() => withStyles(import('./components/Presen
 export const slidesCode = deferred(() => withStyles(import('./slidesView.tsx'), import('./styles/views/present.css')))
 /** The template gallery, with every item in it */
 export const galleryCode = deferred(() => import('./components/TemplateGallery.tsx'))
+/** The list of templates to start a note from, or insert */
+export const templatePickerCode = deferred(() => import('./components/TemplatePicker.tsx'))
 /** The Site panel's live page, with the site builder behind it */
-export const sitePageCode = deferred(() => import('./components/SitePage.tsx'))
+export const sitePageCode = deferred(() => withStyles(import('./components/SitePage.tsx'), import('./styles/views/publish.css')))
 /** The Sites button's panel, with the hosted site client behind it */
-export const sitesCode = deferred(() => import('./components/Sites.tsx'))
+export const sitesCode = deferred(() => withStyles(import('./components/Sites.tsx'), import('./styles/views/publish.css')))
 /** The chat panel's screen, with its message and diff views behind it */
 export const chatCode = deferred(() => import('./ai/ChatPanel.tsx'))
 /** The History panel's screen, with the diff view behind it */
@@ -153,6 +156,8 @@ export function warmDeferred(features: Features = ALL_ON) {
     if (features.slides) void presentCode.get()
     if (features.slides) void slidesCode.get()
     void galleryCode.get()
+    void templatePickerCode.get()
+    void preloadPickers()
     void warmGraph()
   }
   if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 3000 })

@@ -9,7 +9,6 @@ import { withHotkeys } from './hotkeys.ts'
 import { useResetOn } from './hooks.ts'
 import { runBack } from './back.ts'
 import { watchNarrow } from './narrow.ts'
-import { TemplatePicker } from './components/TemplatePicker.tsx'
 import { SendToMenu } from './components/SendToMenu.tsx'
 import { Peek } from './components/Peek.tsx'
 import { Welcome } from './components/Welcome.tsx'
@@ -18,18 +17,17 @@ import { PhoneBar, RightPanel, StatusBar, Toasts, TopBar } from './components/Ch
 import { CommandPalette } from './components/CommandPalette.tsx'
 import { NoteView } from './components/NoteView.tsx'
 import { PluginActionConfirm } from './components/PluginAction.tsx'
-import { SignIn } from './components/SignIn.tsx'
 import { Sidebar } from './components/Sidebar.tsx'
 import { type AccountClient, Store, StoreContext, useAppState, useStore } from './store.ts'
 
 import { FileView, isFilePath } from './components/FileView.tsx'
 import { BOARD as BOARD_PREFIX, isPluginView, isSessions, isView, pageTitle, SESSIONS } from './views.ts'
 import { PluginView, usePluginViewTitle } from './components/PluginView.tsx'
-import { galleryCode, importCode, presentCode, pullInbox, settingsCode, useDeferred, warmDeferred, warmSearch } from './deferred.ts'
+import { galleryCode, importCode, presentCode, pullInbox, settingsCode, templatePickerCode, useDeferred, warmDeferred, warmSearch } from './deferred.ts'
 import { watchIntent } from './intent.ts'
 import { featureOfView } from './features.ts'
 import { FeatureOff } from './components/FeatureOff.tsx'
-import { BasesView, BoardView, CanvasView, DeleteCandidates, EmailCandidate, Sessions } from './screens.ts'
+import { BasesView, BoardView, CanvasView, DeleteCandidates, EmailCandidate, Sessions, SignIn } from './screens.ts'
 
 export function HatchApp({ platform, account, store: given }: { platform: Platform; account?: AccountClient; store?: Store }) {
   const [store] = useState(() => given ?? new Store(platform, account ?? null))
@@ -112,6 +110,7 @@ function Shell() {
   }, [ready])
   // Code for export, publishing, import and settings loads once the app is on screen
   const importer = useDeferred(importCode)
+  const templates = useDeferred(templatePickerCode, !!useAppState((s) => s.templatePicker))
   const settingsOpen = useAppState((s) => s.settingsOpen)
   const settings = useDeferred(settingsCode, settingsOpen)
   // Presenting and the gallery are deferred too, drawn once their code is in (closed until asked for)
@@ -260,6 +259,9 @@ function Shell() {
 
   // Accounts are optional. Only a build that sets `required` gates the app.
   const gate = account.available && account.required && account.checked && !account.user
+  useEffect(() => {
+    if (account.required && !account.user) void SignIn.preload().catch(() => {})
+  }, [account.required, account.user])
 
   return (
     <div className={`h-app is-${kind} os-${os} ${sidebarOpen ? 'sidebar-open' : 'sidebar-closed'} ${panel ? 'panel-open' : ''}`} style={style}>
@@ -275,7 +277,9 @@ function Shell() {
       </a>
       {gate ? (
         <main className="h-gate">
-          <SignIn />
+          <Suspense fallback={null}>
+            <SignIn />
+          </Suspense>
         </main>
       ) : (
         <>
@@ -338,7 +342,7 @@ function Shell() {
             </Suspense>
           )}
           {ready && vault && <SendToMenu />}
-          <TemplatePicker />
+          {templates && <templates.TemplatePicker />}
           {gallery && <gallery.TemplateGallery />}
           {present && <present.Present />}
           <Welcome />
