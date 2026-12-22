@@ -190,9 +190,6 @@ const ABOUT: Record<string, string> = {
   page: 'A new page inside this one, linked from here.',
 }
 
-const tick = (done: boolean, text: string) =>
-  `<div class="h-slash-s-task${done ? ' done' : ''}"><input type="checkbox" class="h-checkbox" tabindex="-1"${done ? ' checked' : ''}><span>${text}</span></div>`
-
 /** A small example of each built in item. Fixed markup, nothing from the note */
 const SAMPLES: Record<string, string> = {
   text: '<p>Plain text, the way every note starts. Type / for anything else.</p>',
@@ -201,7 +198,9 @@ const SAMPLES: Record<string, string> = {
   h3: '<h3 class="h-slash-s-h3">Small heading</h3><p>Text under it.</p>',
   bullet: '<ul><li>Milk</li><li>Eggs</li><li>Bread</li></ul>',
   ordered: '<ol><li>Plan the trip</li><li>Book the train</li><li>Pack</li></ol>',
-  task: tick(true, 'Draft the outline') + tick(false, 'Ask for feedback'),
+  task:
+    '<div class="h-slash-s-task done"><input type="checkbox" class="h-checkbox" tabindex="-1" checked><span>Draft the outline</span></div>' +
+    '<div class="h-slash-s-task"><input type="checkbox" class="h-checkbox" tabindex="-1"><span>Ask for feedback</span></div>',
   quote: '<blockquote>The best way out is always through.</blockquote>',
   callout: '<div class="h-slash-s-callout"><div class="h-slash-s-callout-title">Note</div>Worth knowing before you start.</div>',
   agents: '<div class="h-slash-s-callout h-slash-s-audience is-agents"><div class="h-slash-s-callout-title">For AI tools</div>Run <code>hatch deploy</code> from the project folder.</div>',

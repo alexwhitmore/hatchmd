@@ -548,4 +548,4 @@ export function highlightHtml(code: string, lang: string | null | undefined): st
 }
 
 /** The rules that color tokens, for sites and anything else without the app's style sheet */
-export const HIGHLIGHT_CSS = TOKEN_KINDS.map((k) => `.tok-${k}{color:var(--h-syntax-${k})}`).join('\n')
+export const HIGHLIGHT_CSS = /* @__PURE__ */ TOKEN_KINDS.map((k) => `.tok-${k}{color:var(--h-syntax-${k})}`).join('\n')

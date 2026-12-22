@@ -7,7 +7,7 @@ import { renderedBlock, renderMath } from './rendered.ts'
 // Math and Mermaid in the editor: which block the caret is in, and inline $math$.
 // The drawing itself is in rendered.ts.
 
-const editingKey = new PluginKey<DecorationSet>('rendered-editing')
+const editingKey = /* @__PURE__ */ new PluginKey<DecorationSet>('rendered-editing')
 
 /** Mark the rendered block the caret is in, and render inline $math$ the caret isn't in. */
 function decorations(state: EditorState): DecorationSet {

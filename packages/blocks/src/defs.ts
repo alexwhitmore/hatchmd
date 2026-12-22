@@ -19,7 +19,7 @@ export interface KeySpec {
   /** Flag a warning when the key is missing */
   required?: boolean
   /** For enums */
-  values?: string[]
+  values?: readonly string[]
   /** For `items`: the keys each list item has */
   itemKeys?: KeySpec[]
   /** Suggestions for each line of a list */
@@ -97,7 +97,7 @@ export const BLOCKS: BlockDef[] = [
       },
       { name: 'button', type: 'text', doc: 'The send button. Default: Send' },
       { name: 'thanks', type: 'text', doc: 'Shown after someone sends it' },
-      { name: 'align', type: 'enum', doc: 'Where the form sits: left, center, right, or full for the whole width. Default: left', values: [...FORM_ALIGNS] },
+      { name: 'align', type: 'enum', doc: 'Where the form sits: left, center, right, or full for the whole width. Default: left', values: FORM_ALIGNS },
     ],
     example: 'title: Get in touch\nfolder: Leads\nfields:\n  - Name*\n  - Email (email)*\n  - Message (long)\nbutton: Send\n',
   },

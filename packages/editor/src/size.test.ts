@@ -18,9 +18,10 @@ import { describe, expect, it } from 'vitest'
  * shows for a moment). Drawing it and its handwriting (about 13 KB) load on their own, only when a note has a sketch.
  * full grew 16 bytes on 2026-12-12 for YAML that reads `[it's]` and keeps whole numbers past 2^53 (packages/yaml).
  * full grew 0.6 KB on 2026-12-13 for readable colors found in OKLCH, so a tag or link keeps its hue (theme's color.ts).
+ * full shrank 4.4 KB on 2026-12-22: constants made by a call are marked @__PURE__, so a bundler drops the unused ones.
  * The bench in bench/editors compares the built package with Tiptap and Lexical.
  */
-const BUDGET = { core: 148_300, lean: 155_800, full: 214_000 }
+const BUDGET = { core: 148_300, lean: 155_800, full: 212_000 }
 const ENTRIES = {
   core: `import { createEditor } from './index.ts'\ncreateEditor({ mount: document.body, content: '' })`,
   lean: `import { createEditor, RichRender, slashExtension } from './index.ts'\ncreateEditor({ mount: document.body, content: '', extensions: [RichRender, slashExtension()] })`,

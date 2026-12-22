@@ -80,7 +80,7 @@ interface DataKey
   type: blocks/defs:KeyType
   doc: string
   required?: boolean | undefined
-  values?: string[] | undefined
+  values?: readonly string[] | undefined
   listValues?: { label: string; doc: string; }[] | undefined
   default?: string | undefined
 interface DataProblem
@@ -137,7 +137,7 @@ interface KeySpec
   type: blocks/defs:KeyType
   doc: string
   required?: boolean | undefined
-  values?: string[] | undefined
+  values?: readonly string[] | undefined
   itemKeys?: blocks/defs:KeySpec[] | undefined
   listValues?: { label: string; doc: string; }[] | undefined
   default?: string | undefined
