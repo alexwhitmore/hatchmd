@@ -26,7 +26,8 @@ if os.path.exists(OUTBOX): open(OUTBOX, 'w').close()
 
 with sync_playwright() as pw:
     b = launch(pw, args=['--no-sandbox'])
-    ctx = b.new_context(viewport={'width': 1360, 'height': 900}, device_scale_factor=2, accept_downloads=True)
+    # At 1x: Playwright's emulated 2x lays out the preview's sandboxed frame at half width, so clicks in it miss
+    ctx = b.new_context(viewport={'width': 1360, 'height': 900}, accept_downloads=True)
     p = ctx.new_page()
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
