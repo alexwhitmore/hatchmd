@@ -15,7 +15,7 @@ export const isBlock = (n: Node) => n.type.name === 'code_block' && claims(n.att
 
 // -- problems --------------------------------------------------------------------
 
-export const diagKey = new PluginKey<{ set: DecorationSet; typing: string | null }>('block-diagnostics')
+export const diagKey = /* @__PURE__ */ new PluginKey<{ set: DecorationSet; typing: string | null }>('block-diagnostics')
 
 /** The component line the caret is at the end of, as "blockPos:line". Its problems wait until you leave it */
 export function typingLine(state: EditorState): string | null {
@@ -87,7 +87,7 @@ export interface SuggestState {
   passive?: boolean
 }
 
-export const suggestKey = new PluginKey<SuggestState | null>('block-suggest')
+export const suggestKey = /* @__PURE__ */ new PluginKey<SuggestState | null>('block-suggest')
 /** Marks the "plain code block" suggestion after ``` */
 const CODE = '\u0000code:'
 

@@ -21,7 +21,10 @@ DIST = ROOT / 'packages/editor/dist'
 # gzip bytes for what a page loads first. About 3% over 2026-12-06; lower them when the package gets smaller.
 # Both grew 1.8 KB on 2026-12-10 for bold, italic and links that write the way every Markdown reader reads
 # them, and the phone format bar's growth the same day
-BUDGET = {'core': 186_500, 'full': 225_500}
+# On 2026-12-22 core shrank 9.7 KB and full 4.9 KB: constants made by a call are marked @__PURE__, so a bundler
+# drops the ones a page doesn't use. full still went up 1.5 KB for the sketch block of 2026-12-12 (reading one,
+# and its stand-in), which size.test.ts had counted and this had not
+BUDGET = {'core': 183_500, 'full': 227_000}
 
 failures = []
 def check(name, ok, detail=''):

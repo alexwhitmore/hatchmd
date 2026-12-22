@@ -50,7 +50,7 @@ export interface EditingState {
   /** The caret is still in a block whose source was closed (Done, Escape, a click elsewhere) */
   closed: boolean
 }
-export const editingKey = new PluginKey<EditingState>('block-editing')
+export const editingKey = /* @__PURE__ */ new PluginKey<EditingState>('block-editing')
 /** Blocks decides which block shows its source, equations and diagrams included, when it is in the editor */
 export const ownsEditing = (state: EditorState) => !!editingKey.get(state)
 

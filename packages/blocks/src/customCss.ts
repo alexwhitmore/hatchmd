@@ -13,10 +13,9 @@ export const LIMITS = { template: 20_000, css: 20_000, keys: 30, items: 100, dep
 export class TemplateError extends Error {}
 
 /** Every --h-* token a component may read: each theme's colors, plus sizes, corners, shadows and timing */
-export const THEME_TOKENS: readonly string[] = [...new Set([...Object.keys(themeToCss(builtinThemes[0]!)), ...Object.keys(FOUNDATION), '--h-font-ui', '--h-font-mono'])]
-  .filter((t) => t !== '--h-font-text' && t !== '--h-select-chevron')
-  .sort()
-const TOKEN_SET = new Set(THEME_TOKENS)
+export const THEME_TOKENS: readonly string[] = /* @__PURE__ */ (() =>
+  [...new Set([...Object.keys(themeToCss(builtinThemes[0]!)), ...Object.keys(FOUNDATION), '--h-font-ui', '--h-font-mono'])].filter((t) => t !== '--h-font-text' && t !== '--h-select-chevron').sort())()
+const TOKEN_SET = /* @__PURE__ */ new Set(THEME_TOKENS)
 
 function nearest(word: string, options: readonly string[]): string | null {
   let best: string | null = null
@@ -37,8 +36,8 @@ function nearest(word: string, options: readonly string[]): string | null {
 const COLORISH =
   /^(color|background|background-color|background-image|border|border-(top|right|bottom|left|block|inline)(-start|-end)?(-color)?|border-color|outline|outline-color|box-shadow|text-shadow|fill|stroke|caret-color|accent-color|column-rule|column-rule-color|text-decoration|text-decoration-color|text-emphasis|text-emphasis-color|font|font-family|scrollbar-color|-{2}.*)$/
 /** Words allowed in those properties. A color name ("red") is not one of them */
-const PLAIN_WORDS = new Set(
-  'none solid dashed dotted double groove ridge inset outset hidden transparent currentcolor inherit initial unset revert in srgb srgb-linear oklab oklch display-p3 hsl shorter longer increasing decreasing thin medium thick auto no-repeat repeat repeat-x repeat-y round space cover contain center top bottom left right padding-box border-box content-box text linear-gradient radial-gradient conic-gradient repeating-linear-gradient repeating-radial-gradient to at circle ellipse closest-side closest-corner farthest-side farthest-corner underline overline line-through wavy from-font fixed scroll local var calc min max clamp color-mix normal italic bold bolder lighter small-caps'.split(
+const PLAIN_WORDS = /* @__PURE__ */ new Set(
+  /* @__PURE__ */ 'none solid dashed dotted double groove ridge inset outset hidden transparent currentcolor inherit initial unset revert in srgb srgb-linear oklab oklch display-p3 hsl shorter longer increasing decreasing thin medium thick auto no-repeat repeat repeat-x repeat-y round space cover contain center top bottom left right padding-box border-box content-box text linear-gradient radial-gradient conic-gradient repeating-linear-gradient repeating-radial-gradient to at circle ellipse closest-side closest-corner farthest-side farthest-corner underline overline line-through wavy from-font fixed scroll local var calc min max clamp color-mix normal italic bold bolder lighter small-caps'.split(
     ' ',
   ),
 )

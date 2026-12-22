@@ -56,6 +56,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Changed
 
+- `@hatchmd/editor`: a page that uses `createEditor` alone loads about 10 kB less (gzip): unused block code is dropped by the app's bundler. `@hatchmd/blocks`: `KeySpec.values` and `DataKey.values` are `readonly`.
 - `@hatchmd/editor` draws diagrams with Mermaid 13 (11 and 12 still work in an app that has one). The first flowchart loads 189 KB of code, not 688 KB, and diagrams hold no HTML. ELK layouts and the hand-drawn look fall back to the normal ones. Labels are lettered in `--h-font-ui`, and `$$math$$` in a label is drawn by `@mermaid-js/plugin-math`, loaded for the first diagram that has any.
 - The MCP server tells agents the vault holds the person's decisions, preferences, plans and rules: search it before answering what they decided or asking them, and save "remember this" there rather than in the agent's own memory. On a Mac trial, Claude Code searched the vault on 0 of 4 such questions, and on 4 of 4 with the same hint in CLAUDE.md.
 - `@hatchmd/sync`: `SyncStatus`, `SyncStatusKind` and `SYNC_OFF` live in their own module (still exported from the package as before), so an app can show sync state without bundling the sync client.
