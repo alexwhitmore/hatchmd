@@ -267,9 +267,12 @@ export function Menu({ anchor, items, label, onClose, search, footer }: MenuProp
     if (!menu) return
     const r = anchor instanceof HTMLElement ? anchor.getBoundingClientRect() : { left: anchor.x, right: anchor.x, top: anchor.y, bottom: anchor.y }
     const w = menu.offsetWidth
-    const h = menu.offsetHeight
     // What's on screen: above a phone's keyboard too
     const v = visibleViewport()
+    // Taller than the room above or below its button: it takes the bigger side and scrolls, never covering the button
+    const room = Math.floor(Math.max(v.bottom - r.bottom, r.top - v.top)) - 12
+    if (anchor instanceof HTMLElement) menu.style.maxHeight = menu.scrollHeight + menu.offsetHeight - menu.clientHeight > room ? `${room}px` : ''
+    const h = menu.offsetHeight
     let left = anchor instanceof HTMLElement ? r.right - w : r.left
     let top = r.bottom + 4
     if (left < v.left + 8) left = Math.max(v.left + 8, r.left)
