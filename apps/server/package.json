@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.30",
-    "@better-auth/scim": "1.7.30",
+    "@better-auth/scim": "1.7.31",
     "@better-auth/sso": "^1.7.30",
     "@hatch/api": "workspace:*",
     "@hatch/blocks": "workspace:*",
