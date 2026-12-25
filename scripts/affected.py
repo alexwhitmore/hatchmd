@@ -27,7 +27,7 @@ OWN = {
     '@hatch/icons': EVERYTHING,
     '@hatch/vault': LOCAL + ['e2e-sync'],
     '@hatch/platform': LOCAL + ['e2e-sync'],
-    '@hatch/editor': ['e2e', 'e2e-blocks', 'e2e-block-layout', 'e2e-focus-ring', 'e2e-images', 'e2e-video', 'e2e-comments', 'e2e-templates', 'a11y-check', 'e2e-live', 'responsive-check', 'fit-check'],
+    '@hatch/editor': ['e2e', 'e2e-blocks', 'e2e-block-layout', 'e2e-focus-ring', 'e2e-images', 'e2e-video', 'e2e-comments', 'e2e-templates', 'a11y-check', 'e2e-live', 'responsive-check', 'fit-check', 'e2e-dead-clicks'],
     '@hatch/blocks': ['e2e-blocks', 'e2e-block-layout', 'e2e-focus-ring', 'e2e-chart-labels', 'e2e-docs', 'e2e-video', 'e2e-publish', 'e2e-export', 'responsive-check'],
     '@hatch/highlight': ['e2e-blocks', 'e2e-publish'],
     '@hatch/markdown': ['e2e', 'e2e-blocks', 'e2e-import', 'e2e-publish', 'e2e-export'],

@@ -74,7 +74,9 @@ for (const file of args) {
   }
 }
 
-const guards = existsSync(guardsFile) ? (JSON.parse(readFileSync(guardsFile, 'utf8')) as { guards: CaughtGuard[] }).guards : []
+const listed = existsSync(guardsFile) ? (JSON.parse(readFileSync(guardsFile, 'utf8')) as { guards: CaughtGuard[] }).guards : []
+// A check listed twice for one kind (a line added again in a rebase) is still one check
+const guards = [...new Map(listed.map((g) => [`${g.kind} ${g.check}`, g])).values()]
 const lines = caughtReport(said, guards)
 
 if (json) {
