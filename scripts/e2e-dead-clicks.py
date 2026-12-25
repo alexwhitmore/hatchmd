@@ -9,12 +9,17 @@ changes, a request goes out, a new window, download or file picker opens, or
 the clipboard is written. A control that does none of these fails: people click it, nothing
 happens, and they report it.
 
+First, every item in the / menu of a note: each must change the note or open
+something (a picker, a dialog, a field), and Image goes on to upload a real
+picture. An error thrown in the page at any point fails the run too, since a
+crash is the other way something "does nothing".
+
 Skipped: disabled controls, the tab or option already chosen, and controls
 whose label says they delete, sign out or leave (they work, but clicking them
 would wreck the rest of the run).
 
 Usage: python3 scripts/e2e-dead-clicks.py <url> [shots-dir]
-  ONLY=note,settings   run only states whose name contains one of these
+  ONLY=note,slash      run only states whose name contains one of these
   MAX=40               new controls clicked per state (one on many screens counts once)
 """
 import os, re, sys
@@ -34,7 +39,9 @@ exec(_src[_src.index('NOTES = {'):_src.index('def shot(')], {}, NOTES)
 NOTES = NOTES['NOTES']
 
 W, H = 1280, 800
-dead, setup_errors, clicked = [], [], [0]
+dead, setup_errors, clicked, crashes = [], [], [0], []
+# What the run was doing, for errors thrown in the page
+doing = ['loading']
 # A control that shows on many screens (the top bar, the sidebar) is clicked once, on the first
 seen = set()
 
@@ -104,7 +111,7 @@ INIT = """(() => {
   document.addEventListener('click', (e) => { const a = e.target.closest?.('a[download], a[target=_blank]'); if (a) { count(); e.preventDefault() } }, true)
   for (const k of ['showDirectoryPicker', 'showOpenFilePicker', 'showSaveFilePicker']) window[k] = () => { count(); return Promise.reject(new DOMException('The user aborted a request.', 'AbortError')) }
   HTMLInputElement.prototype.showPicker = function () { count() }
-  const click = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.type === 'file') { count(); return } return click.call(this) }
+  const click = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.type === 'file' && !window.__dcRealFiles) { count(); return } return click.call(this) }
 })()"""
 
 
@@ -145,6 +152,7 @@ def state(p, name, setup):
             c = now
             loc = p.locator(f'[data-dead-click="{c["id"]}"]')
             if not loc.count() or not loc.first.is_visible(): continue
+            doing[0] = f'clicking {c["role"] or c["tag"]} "{c["label"]}" in {name}'
             loc.first.hover(timeout=2000); p.wait_for_timeout(180)
             p.evaluate(WATCH, c['id'])
             loc.first.click(timeout=2000, no_wait_after=True)
@@ -157,6 +165,75 @@ def state(p, name, setup):
         except Exception:
             # A control that moved or went away while we got to it isn't dead
             pass
+
+
+MENU = '.h-slash:not(.hb-suggest):not([hidden]) [role=option]'
+# A 2x2 picture, for the upload after Image
+PNG = bytes.fromhex('89504e470d0a1a0a0000000d494844520000000200000002080200000001f338dd0000000c4944415478da63f8cfc0f01f0005fe02fe0dbf35a70000000049454e44ae426082')
+
+
+def slash_note(p, n):
+    """A new note with the caret on an empty line, so each item starts from the same place"""
+    reset(p)
+    p.evaluate("__hatch.closeSettings?.()")
+    path = f'Slash check {n}.md'
+    p.evaluate("(path) => __hatch.state.vault.fs.writeText(path, '# Slash check\\n\\nStart.\\n')", path)
+    p.evaluate("__hatch.state.vault.syncFromDisk()")
+    p.evaluate("(path) => __hatch.open(path)", path)
+    p.wait_for_function("__hatch.editor?.view.state.doc.textContent === 'Slash checkStart.'")
+    p.locator('.h-editor p', has_text='Start.').first.click()
+    p.evaluate("(() => { const v = __hatch.editor.view; const S = v.state.selection.constructor; v.dispatch(v.state.tr.setSelection(S.atEnd(v.state.doc))); v.focus() })()")
+    p.keyboard.press('End'); p.keyboard.press('Enter')
+    before = p.evaluate("JSON.stringify(__hatch.editor.view.state.doc.toJSON())")
+    p.keyboard.type('/')
+    try:
+        p.wait_for_selector(MENU, timeout=4000)
+    except Exception:
+        # Focus can land late after a screen closes: once more from a click on the line
+        p.keyboard.press('Backspace'); p.locator('.h-editor p').last.click(); p.keyboard.type('/')
+        p.wait_for_selector(MENU, timeout=4000)
+    return before
+
+
+def slash(p):
+    if not want('slash'): return
+    print('  slash menu', file=sys.stderr, flush=True)
+    try:
+        slash_note(p, 0)
+        titles = p.evaluate(f"[...document.querySelectorAll('{MENU}')].map((o) => o.querySelector('.h-slash-title')?.textContent || o.textContent.trim())")
+    except Exception as e:
+        setup_errors.append(('slash menu', str(e).split('\n')[0][:200])); return
+    for i, title in enumerate(titles):
+        # Text on an empty line is already text
+        if title == 'Text': continue
+        doing[0] = f'picking "{title}" in the / menu'
+        try:
+            before = slash_note(p, i + 1)
+            opt = p.locator(MENU).nth(i)
+            opt.scroll_into_view_if_needed()
+            p.evaluate("window.__dcOther = 0")
+            if title == 'Image':
+                p.evaluate("window.__dcRealFiles = true")
+                with p.expect_file_chooser(timeout=4000) as fc: opt.click()
+                fc.value.set_files({'name': 'dot.png', 'mimeType': 'image/png', 'buffer': PNG})
+                p.evaluate("window.__dcRealFiles = false")
+                ok = p.wait_for_function("__hatch.editor?.view.state.doc.toJSON() && JSON.stringify(__hatch.editor.view.state.doc.toJSON()).includes('dot')", timeout=6000) is not None
+                clicked[0] += 1
+                if not ok: dead.append(('the / menu', {'role': 'option', 'tag': '', 'label': 'Image, then a picture', 'cls': 'h-slash'}))
+                continue
+            opt.click(); p.wait_for_timeout(500)
+            clicked[0] += 1
+            r = p.evaluate("""(before) => ({
+              changed: JSON.stringify(__hatch.editor?.view.state.doc.toJSON()) !== before,
+              other: window.__dcOther || 0,
+              open: !!document.querySelector('[role=dialog]:not([hidden]), .h-menu:not([hidden]), .h-toolbar:not([hidden]) input, .h-slash:not([hidden])'),
+            })""", before)
+            if not (r['changed'] or r['other'] or r['open']):
+                dead.append(('the / menu', {'role': 'option', 'tag': '', 'label': title, 'cls': 'h-slash'}))
+        except Exception as e:
+            dead.append(('the / menu', {'role': 'option', 'tag': '', 'label': f'{title} ({str(e).splitlines()[0][:80]})', 'cls': 'h-slash'}))
+    p.evaluate("window.__dcRealFiles = false")
+    reset(p)
 
 
 def open_(path, wait=None):
@@ -197,10 +274,13 @@ with sync_playwright() as pw:
     p = ctx.new_page()
     p.set_default_timeout(8000)
     p.on('popup', lambda pop: pop.close())
+    p.on('pageerror', lambda e: crashes.append((doing[0], str(e).splitlines()[0][:200])))
     p.goto(BASE + '/?e2e'); p.wait_for_selector('.h-editor h1')
     for path, text in NOTES.items():
         p.evaluate("([path, text]) => __hatch.state.vault.fs.writeText(path, text)", [path, text])
     p.evaluate("__hatch.state.vault.syncFromDisk()"); p.wait_for_timeout(600)
+    # First, while every setting is as it ships: the settings tabs' switches can turn the menu off
+    slash(p)
     run(p)
     ctx.close()
     b.close()
@@ -208,10 +288,12 @@ with sync_playwright() as pw:
 for name, c in dead:
     what = c['role'] or c['tag']
     print(f'FAIL [does nothing] {what} "{c["label"]}" ({c["cls"]}) in {name}')
+for what, err in crashes:
+    print(f'FAIL [crashed] {err} while {what}')
 for name, err in setup_errors:
     print(f'FAIL could not open "{name}": {err}')
 print(f'{clicked[0]} controls clicked')
-if dead or setup_errors:
-    print(f'{len(dead)} controls did nothing, {len(setup_errors)} states not reached: failed')
+if dead or setup_errors or crashes:
+    print(f'{len(dead)} controls did nothing, {len(crashes)} errors thrown, {len(setup_errors)} states not reached: failed')
     sys.exit(1)
 print('all passed')
