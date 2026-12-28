@@ -16,7 +16,7 @@
     "@hatch/plugin-api": "workspace:*",
     "@hatch/ui-dom": "workspace:*",
     "@hatch/vault": "workspace:*",
-    "prosemirror-model": "^1.24.0"
+    "prosemirror-model": "^1.26.0"
   },
   "license": "MIT"
 }
