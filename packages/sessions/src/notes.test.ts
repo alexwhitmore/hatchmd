@@ -154,6 +154,9 @@ describe('notes your agents share', () => {
     expect(p).toContain('Notes kept for this repo in Hatch')
     expect(p).toContain('- "The cache table lives in SQLite and needs a vacuum after imports" (session codex:019a-x, kept ')
     expect(said(run({ session_id: 's', prompt: 'rename the button label please', cwd: clone, hook_event_name: 'UserPromptSubmit' }))).toBe('')
+    // A session gets a note once, not on every prompt; another session still gets it
+    expect(said(run({ session_id: 's', prompt: 'the cache table is slow after imports again', cwd: clone, hook_event_name: 'UserPromptSubmit' }))).toBe('')
+    expect(said(run({ session_id: 's2', prompt: 'why is the cache table slow after imports?', cwd: clone, hook_event_name: 'UserPromptSubmit' }))).toContain('needs a vacuum')
     const start = said(run({ session_id: 's', hook_event_name: 'SessionStart', source: 'startup', cwd: clone }))
     expect(start).toContain('Notes kept for this repo:')
     // Quotes and new lines can't break out of the line, and a bad session id is left out
@@ -164,7 +167,7 @@ describe('notes your agents share', () => {
       .trim()
       .split('\n')
       .map((l) => JSON.parse(l) as { session: string; notes: string[]; from: string })
-    expect(used.map((u) => u.from)).toEqual(['prompt', 'start'])
+    expect(used.map((u) => u.from)).toEqual(['prompt', 'prompt', 'start'])
     expect(used[0]!.notes).toEqual([hash('The cache table lives in SQLite and needs a vacuum after imports')])
     expect(readFileSync(join(dir, 'notes-used.log'), 'utf8')).not.toContain('vacuum')
     expect(said(run({ session_id: 's', hook_event_name: 'SessionStart', source: 'startup', cwd: bare }))).toContain('Notes for the repo with no remote')
