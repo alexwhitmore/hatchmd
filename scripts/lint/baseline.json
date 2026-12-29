@@ -103,8 +103,7 @@
     "hatch/use-button": 2
   },
   "packages/app/src/components/Kit.tsx": {
-    "hatch/use-button": 40,
-    "jsx-a11y(control-has-associated-label)": 1
+    "hatch/use-button": 40
   },
   "packages/app/src/components/NoteView.tsx": {
     "jsx-a11y(no-noninteractive-tabindex)": 1,
@@ -200,7 +199,6 @@
     "hatch/use-button": 7
   },
   "packages/app/src/components/ui.tsx": {
-    "jsx-a11y(control-has-associated-label)": 1,
     "jsx-a11y(no-noninteractive-element-interactions)": 2
   },
   "packages/app/src/embeds.tsx": {
