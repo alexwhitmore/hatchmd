@@ -15,12 +15,12 @@
     "check:ios": "node scripts/ios-permissions.mjs --check"
   },
   "dependencies": {
-    "@capacitor/app": "^8.0.0",
-    "@capacitor/core": "^8.7.1",
-    "@capacitor/filesystem": "^8.0.0",
-    "@capacitor/haptics": "^8.0.2",
-    "@capacitor/keyboard": "^8.0.6",
-    "@capacitor/status-bar": "^8.0.0",
+    "@capacitor/app": "^8.1.3",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/filesystem": "^8.1.7",
+    "@capacitor/haptics": "^8.0.3",
+    "@capacitor/keyboard": "^8.0.7",
+    "@capacitor/status-bar": "^8.0.5",
     "@hatch/account": "workspace:*",
     "@hatch/app": "workspace:*",
     "@hatch/errors": "workspace:*",
@@ -32,10 +32,10 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@capacitor/android": "^8.7.1",
-    "@capacitor/cli": "^8.7.1",
-    "@capacitor/ios": "^8.7.1",
-    "@vitejs/plugin-react": "~6.3.1",
-    "vite": "~8.4.4"
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/cli": "^8.7.2",
+    "@capacitor/ios": "^8.7.2",
+    "@vitejs/plugin-react": "~6.4.0",
+    "vite": "~8.4.6"
   }
 }
