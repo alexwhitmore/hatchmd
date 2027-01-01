@@ -15,7 +15,7 @@
     "@hatch/openapi": "workspace:*",
     "@hatch/theme": "workspace:*",
     "@hatch/vault": "workspace:*",
-    "katex": "^0.19.1",
+    "katex": "^0.19.2",
     "@hatch/blocks": "workspace:*",
     "@hatch/bases": "workspace:*",
     "@hatch/highlight": "workspace:*",
