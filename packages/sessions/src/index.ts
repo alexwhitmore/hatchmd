@@ -86,6 +86,7 @@ export {
   saidIn,
   caughtReport,
   caughtNext,
+  caughtWindows,
   CAUGHT_KINDS,
   CAUGHT_SETTLE_PROMPTS,
   type Caught,
@@ -94,6 +95,7 @@ export {
   type CaughtLine,
   type CaughtRate,
   type CaughtVerdict,
+  type CaughtWindow,
   type Said,
 } from './caught.ts'
 export { liveEntries, type LiveEntry } from './live.ts'

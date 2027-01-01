@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CAUGHT_SETTLE_PROMPTS, caughtIn, caughtReport, type CaughtGuard, type CaughtKind, type Said } from './caught.ts'
+import { CAUGHT_SETTLE_PROMPTS, caughtIn, caughtReport, caughtWindows, type CaughtGuard, type CaughtKind, type Said } from './caught.ts'
 
 /**
  * The report decides which check gets built next and which one is kept, so
@@ -77,5 +77,22 @@ describe('caught mistakes', () => {
     expect(by.broken!.verdict).toBe('no check')
     // Kinds with no check come first: they are the next check to build
     expect(caughtReport(said, guards)[0]!.kind).toBe('broken')
+  })
+
+  it('compares the last days with the same span before them', () => {
+    const said: Said[] = [
+      { at: day(1), text: 'the menu is cut off', where: 'a' },
+      { at: day(2), text: 'build the page', where: 'a' },
+      { at: day(8), text: 'the page flickers on reload', where: 'b' },
+      { at: day(9), text: 'nothing happens when I click save', where: 'b' },
+      { at: day(10), text: 'build the menu', where: 'b' },
+      { at: day(11), text: 'build the footer', where: 'b' },
+      { at: day(15), text: 'the menu is cut off', where: 'c' },
+    ]
+    const [now, before] = caughtWindows(said, 7, day(15))
+    expect([now.prompts, now.caught, now.per100]).toEqual([4, 2, 50])
+    expect(now.kinds).toEqual({ flicker: 1, broken: 1 })
+    expect([before.prompts, before.caught]).toEqual([2, 1])
+    expect(before.to).toBe(now.from)
   })
 })

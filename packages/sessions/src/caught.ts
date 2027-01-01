@@ -179,6 +179,28 @@ export function caughtReport(said: Said[], guards: CaughtGuard[], opts: { eviden
   return lines.toSorted((a, b) => order[a.verdict] - order[b.verdict] || b.caught - a.caught)
 }
 
+export interface CaughtWindow extends CaughtRate {
+  /** Start of the window, inclusive, in ms */
+  from: number
+  /** End of the window, exclusive, in ms */
+  to: number
+  /** Caught in the window, by kind */
+  kinds: Partial<Record<CaughtKind, number>>
+}
+
+/** The last `days` days before `until` and the same span before that: is this week better than last? */
+export function caughtWindows(said: Said[], days: number, until: number): [CaughtWindow, CaughtWindow] {
+  const caught = findCaught(said)
+  const span = days * 86_400_000
+  const window = (from: number, to: number): CaughtWindow => {
+    const mine = caught.filter((c) => c.at >= from && c.at < to)
+    const kinds: Partial<Record<CaughtKind, number>> = {}
+    for (const c of mine) kinds[c.kind] = (kinds[c.kind] ?? 0) + 1
+    return { ...rate(mine.length, said.filter((p) => p.at >= from && p.at < to).length), from, to, kinds }
+  }
+  return [window(until - span, until), window(until - 2 * span, until - span)]
+}
+
 /** What to do about a line: the next check to build, or the check to fix */
 export function caughtNext(line: CaughtLine): string | null {
   if (line.verdict === 'no check' && line.caught >= 2) return `Build a check that finds "${line.name.toLowerCase()}" before handing work over, then add it to scripts/guards.json.`

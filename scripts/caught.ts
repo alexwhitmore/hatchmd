@@ -8,16 +8,19 @@
  * --claude reads Claude Code transcripts in a folder (every account's
  * `projects` folder works); --cwd keeps sessions whose folder contains the
  * text. Sessions a cloud thread or Remote Control started are skipped: an agent
- * wrote their prompts. A JSONL file holds prompts from anywhere else, such as cloud threads:
+ * wrote their prompts. So are sessions a script ran, where every turn's
+ * turnOrigin is "sdk" (claude -p, the Agent SDK). A JSONL file holds prompts from anywhere else, such as cloud threads:
  * one {"at"|"created_at", "text"|"body", "where"|"thread_id"} per line.
  * --guards names the guards file (default scripts/guards.json).
+ * --days 7 also compares the last 7 days with the 7 before them, ending at
+ * --until (a day, default now): the weekly "better than last week?" line.
  *
  * It only reads. The report says which kind needs a check next and which
  * check still lets its kind through.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { caughtNext, caughtReport, readClaude, saidIn, type CaughtGuard, type Said } from '../packages/sessions/src/index.ts'
+import { CAUGHT_KINDS, caughtNext, caughtReport, caughtWindows, readClaude, saidIn, type CaughtGuard, type Said } from '../packages/sessions/src/index.ts'
 
 const root = resolve(import.meta.dirname, '..')
 const args = process.argv.slice(2)
@@ -32,6 +35,9 @@ const json = args.includes('--json') ? (args.splice(args.indexOf('--json'), 1), 
 const claudeDir = flag('--claude')
 const cwd = flag('--cwd')
 const guardsFile = flag('--guards') ?? join(root, 'scripts/guards.json')
+const days = Number(flag('--days') ?? 0)
+const untilDay = flag('--until')
+const until = untilDay ? Date.parse(`${untilDay}T00:00:00Z`) + 86_400_000 : Date.now()
 
 const said: Said[] = []
 
@@ -52,6 +58,9 @@ if (claudeDir) {
     // Sessions started from a cloud thread or Remote Control: their prompts were written by an agent
     // (or relay the person's words, which the thread's own export already counts), not typed here
     if (/"(?:textNotTyped|projectsSession)":true/.test(text)) continue
+    // Sessions a script ran (claude -p, the Agent SDK, tools started from the desktop app): every turn says so
+    const origins = [...text.matchAll(/"turnOrigin":"([^"]*)"/g)].map((m) => m[1])
+    if (origins.length && origins.every((o) => o === 'sdk')) continue
     const s = readClaude(text, {
       nativeId: file
         .split('/')
@@ -78,10 +87,22 @@ const listed = existsSync(guardsFile) ? (JSON.parse(readFileSync(guardsFile, 'ut
 // A check listed twice for one kind (a line added again in a rebase) is still one check
 const guards = [...new Map(listed.map((g) => [`${g.kind} ${g.check}`, g])).values()]
 const lines = caughtReport(said, guards)
+const windows = days > 0 ? caughtWindows(said, days, until) : null
 
 if (json) {
-  console.log(JSON.stringify({ prompts: said.length, lines }, null, 2))
+  console.log(JSON.stringify({ prompts: said.length, lines, windows }, null, 2))
 } else {
+  if (windows) {
+    for (const [label, w] of [
+      [`Last ${days} days`, windows[0]],
+      [`${days} days before`, windows[1]],
+    ] as const) {
+      const day = (t: number) => new Date(t).toISOString().slice(0, 10)
+      const kinds = Object.entries(w.kinds).map(([k, n]) => `${CAUGHT_KINDS[k as keyof typeof CAUGHT_KINDS].toLowerCase()} ${n}`)
+      console.log(`${label} (${day(w.from)} to ${day(w.to - 1)}): ${w.prompts} prompts, ${w.caught} caught (${w.per100} per 100)${kinds.length ? `: ${kinds.join(', ')}` : ''}`)
+    }
+    console.log()
+  }
   const total = lines.reduce((n, l) => n + l.caught, 0)
   console.log(`${said.length} prompts, ${total} mistakes you caught (${said.length ? ((total / said.length) * 100).toFixed(1) : 0} per 100 prompts)\n`)
   for (const l of lines) {

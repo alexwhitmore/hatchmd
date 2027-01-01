@@ -62,6 +62,14 @@ interface CaughtRate
   per100: number
 function caughtReport: (said: sessions/caught:Said[], guards: sessions/caught:CaughtGuard[], opts?: { evidence?: number; }) => sessions/caught:CaughtLine[]
 type CaughtVerdict = sessions/caught:CaughtVerdict
+interface CaughtWindow
+  from: number
+  to: number
+  kinds: Partial<Record<sessions/caught:CaughtKind, number>>
+  caught: number
+  prompts: number
+  per100: number
+function caughtWindows: (said: sessions/caught:Said[], days: number, until: number) => [sessions/caught:CaughtWindow, sessions/caught:CaughtWindow]
 const CHECK_MAX: 15
 function checkHarness: (files: sessions/doctor:DoctorFile[], o: { home: string; exists: (path: string) => Promise<boolean>; }) => Promise<sessions/doctor:DoctorFinding[]>
 function checkPrompt: (list: sessions/corrections:Correction[]) => string
