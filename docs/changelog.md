@@ -8,6 +8,7 @@ Add to "Unreleased" in the same pull request as the change. On release, it becom
 
 ### Added
 
+- `@hatchmd/sessions`: `caughtWindows()` and `CaughtWindow`, the mistakes caught in the last days against the same span before. `scripts/caught.ts` takes `--days` and `--until`, and leaves out sessions a script ran.
 - Kept notes go to an agent session once, not on every prompt that matches them.
 - Synced history names the agent that saved a version ("You, via Codex"), and never folds an agent's save into its person's 5-minute burst, so the text from before an agent wrote is always there to restore. Server API: `PUT /api/sync/vaults/:vault/file` takes `agent`, and history versions carry `agent`. `@hatchmd/vault`: the agent log keeps each note's `hash`, `agentWhoWrote()`, `newestAgentWrites()`, `sha256Hex()`. Server migration 28.
 - Spreadsheet import: a sheet laid out like a page (a plan, budget or schedule) comes in as one note with its headings, notes and a table per group. The dialog starts there for such sheets, and the Table layout is now called One note.

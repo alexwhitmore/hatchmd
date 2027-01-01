@@ -59,6 +59,8 @@ Counts the mistakes you found in work agents handed over, by kind, and says whet
 > - For each kind, the rate you caught it per 100 prompts before its first check and since. A check is working when the rate since is at most half. With fewer than 50 prompts on either side it's too soon to say.
 > - A kind you caught twice with no check is the next check to build. A kind still caught after its check means the check misses it or agents don't run it.
 > - `npx tsx scripts/caught.ts --claude ~/.claude/projects --cwd <repo>` reads Claude Code sessions. Prompts from anywhere else, such as cloud threads, go in as JSONL files (`{"at", "text", "where"}` per line). It only reads.
+> - Sessions a script ran (every turn's `turnOrigin` is `sdk`, as with `claude -p`) and sessions a cloud thread or Remote Control started are left out: nobody typed their prompts.
+> - `--days 7` adds this week against last week: prompts, mistakes caught and the rate per 100, by kind. `--until 2026-12-17` ends the weeks on that day.
 
 ### Blocked commands
 
