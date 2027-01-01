@@ -4,7 +4,7 @@
 #   docker build -f deploy/Dockerfile --target web --build-arg HATCH_API_URL=https://api.example.com -t hatch-web .
 #   docker build -f deploy/Dockerfile --target runner -t hatch-runner .   (routines, docs/routines.md)
 
-FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS build
+FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS build
 # Node 26 ships without Corepack, so it comes from npm. It then installs the pnpm in package.json
 RUN npm install -g --no-audit --no-fund corepack@0.37.0 && corepack enable
 WORKDIR /src
@@ -26,9 +26,9 @@ RUN pnpm --filter @hatch/runner build && mkdir -p /out/runner && cp packages/run
 RUN cd /out/server && npm init -y >/dev/null && npm install --omit=dev --no-audit --no-fund --ignore-scripts better-sqlite3@$(node -p "require('/src/apps/server/node_modules/better-sqlite3/package.json').version")
 
 # Continuous backups (deploy/litestream.yml). Its image also has the CA certificates the slim Node image lacks.
-FROM litestream/litestream:0.5.19-scratch@sha256:13ad722125cd60391a24fc762fca52edcfe5b57330f4f16e94af0ea1f8b071fe AS litestream
+FROM litestream/litestream:0.5.21-scratch@sha256:1d27972093a7f6c0f2ca2f0af051b22520f8dcc7322cc84014776a3d0cdb9575 AS litestream
 
-FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS server
+FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS server
 ENV NODE_ENV=production PORT=8787 HATCH_DB=/data/hatch.db HATCH_TRUST_PROXY=1
 WORKDIR /app
 COPY --from=litestream /usr/local/bin/litestream /usr/local/bin/litestream
@@ -45,7 +45,7 @@ CMD ["/app/start.sh"]
 
 # Runs a vault's routines (docs/routines.md, deploy/runner.compose.yml). Mount the vault at /vault and
 # runner.json with the runner's data at /runner, outside the vault. No ports: it only reaches out.
-FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS runner
+FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS runner
 ENV NODE_ENV=production HATCH_RUNNER_CONFIG=/runner/runner.json TZ=UTC
 WORKDIR /app
 COPY --from=build /out/runner/hatch-runner.mjs ./
@@ -54,14 +54,14 @@ CMD ["node", "/app/hatch-runner.mjs"]
 
 # The web app on plain HTTP, for a proxy that adds HTTPS in front (Coolify). Before `web`, so a build
 # without --target still gets the usual image
-FROM caddy:2.11@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b AS web-plain
+FROM caddy:2.11@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7 AS web-plain
 COPY deploy/tailnet/Caddyfile /etc/caddy/Caddyfile
 COPY deploy/web-start.sh /usr/local/bin/web-start.sh
 COPY --from=build /out/app /srv/app
 VOLUME /srv/assets
 CMD ["/usr/local/bin/web-start.sh"]
 
-FROM caddy:2.11@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b AS web
+FROM caddy:2.11@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7 AS web
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
 COPY deploy/web-start.sh /usr/local/bin/web-start.sh
 COPY --from=build /out/app /srv/app
