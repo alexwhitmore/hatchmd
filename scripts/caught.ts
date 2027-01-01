@@ -37,7 +37,14 @@ const cwd = flag('--cwd')
 const guardsFile = flag('--guards') ?? join(root, 'scripts/guards.json')
 const days = Number(flag('--days') ?? 0)
 const untilDay = flag('--until')
-const until = untilDay ? Date.parse(`${untilDay}T00:00:00Z`) + 86_400_000 : Date.now()
+// Weeks end at the end of a UTC day, so the two windows never print the same day
+const until = (untilDay ? Date.parse(`${untilDay}T00:00:00Z`) : Math.floor(Date.now() / 86_400_000) * 86_400_000) + 86_400_000
+if (!Number.isFinite(until) || !Number.isFinite(days) || days < 0) {
+  console.error('--days takes a number of days and --until a day like 2026-12-31')
+  process.exit(2)
+}
+const MAX_BYTES = 256 * 1024 * 1024
+const skipped = { agent: 0, script: 0, tooBig: 0 }
 
 const said: Said[] = []
 
@@ -48,19 +55,48 @@ function* jsonl(dir: string): Generator<string> {
     if (!st) continue
     if (st.isDirectory()) {
       if (name !== 'subagents') yield* jsonl(p)
-    } else if (name.endsWith('.jsonl') && st.size < 64 * 1024 * 1024) yield p
+    } else if (name.endsWith('.jsonl')) {
+      if (st.size < MAX_BYTES) yield p
+      else skipped.tooBig++
+    }
   }
+}
+
+/** Every prompt record says a script sent it (claude -p, the Agent SDK, tools the desktop app starts) */
+function scriptRan(text: string): boolean {
+  let prompts = 0
+  for (const line of text.split('\n')) {
+    if (!line.includes('"type":"user"')) continue
+    let r: { type?: string; turnOrigin?: unknown; isMeta?: boolean; message?: { content?: unknown } }
+    try {
+      r = JSON.parse(line) as typeof r
+    } catch {
+      continue
+    }
+    const c = r.message?.content
+    const prompt = r.type === 'user' && !r.isMeta && (typeof c === 'string' || (Array.isArray(c) && (c as { type?: string }[]).some((p) => p?.type === 'text')))
+    if (!prompt) continue
+    prompts++
+    // A prompt with no turnOrigin, or any other one, may have been typed
+    if (r.turnOrigin !== 'sdk') return false
+  }
+  return prompts > 0
 }
 
 if (claudeDir) {
   for (const file of jsonl(claudeDir)) {
     const text = readFileSync(file, 'utf8')
+    const mine = !cwd || text.includes(`"cwd":"${cwd}`)
     // Sessions started from a cloud thread or Remote Control: their prompts were written by an agent
     // (or relay the person's words, which the thread's own export already counts), not typed here
-    if (/"(?:textNotTyped|projectsSession)":true/.test(text)) continue
-    // Sessions a script ran (claude -p, the Agent SDK, tools started from the desktop app): every turn says so
-    const origins = [...text.matchAll(/"turnOrigin":"([^"]*)"/g)].map((m) => m[1])
-    if (origins.length && origins.every((o) => o === 'sdk')) continue
+    if (/"(?:textNotTyped|projectsSession)":true/.test(text)) {
+      if (mine) skipped.agent++
+      continue
+    }
+    if (scriptRan(text)) {
+      if (mine) skipped.script++
+      continue
+    }
     const s = readClaude(text, {
       nativeId: file
         .split('/')
@@ -90,8 +126,14 @@ const lines = caughtReport(said, guards)
 const windows = days > 0 ? caughtWindows(said, days, until) : null
 
 if (json) {
-  console.log(JSON.stringify({ prompts: said.length, lines, windows }, null, 2))
+  console.log(JSON.stringify({ prompts: said.length, skipped, lines, windows }, null, 2))
 } else {
+  if (claudeDir) {
+    // So an empty week can't pass for a clean one
+    console.log(
+      `Sessions left out: ${skipped.agent} started by a cloud thread or Remote Control (count those from the thread's export), ${skipped.script} run by a script, ${skipped.tooBig} files over ${MAX_BYTES / 1024 / 1024} MB`,
+    )
+  }
   if (windows) {
     for (const [label, w] of [
       [`Last ${days} days`, windows[0]],
